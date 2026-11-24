@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "path": ".claude/skills/asdg-admin/SKILL.md",
+      "sha256": "054d97d7da391c95982533488abca23fa0afa424dba285573f219ac4cbe427e8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-approve/SKILL.md",
+      "sha256": "e536eff9d3c4a4444d607f0b3781b690b7108ff5ac39138edf64dd1241ef4223",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-attitude/SKILL.md",
+      "sha256": "2677aec69f0330d0db6fe0459ea41a07cfab8e0e3b16254cd10dcb1c3cbf1567",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-create-team/SKILL.md",
+      "sha256": "457fa162e27a19ee5130600fda9e1dbbfd16f86643ecbed4c7c6085f2099e803",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-decision/SKILL.md",
+      "sha256": "e0cb40d51d3b6a2081e528c02c8aa716bd062968fd73217611d0e0aa8e411975",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-documentation/SKILL.md",
+      "sha256": "2f69a019c6b226f2aedc4622f06c70b0250f01447aa831550e37dd7e338a32f6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-focus/SKILL.md",
+      "sha256": "b107b457dfe0d19b49d9738bfe6a83194dcd3c848f243e7cc966c1936b9eaa8b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-help/SKILL.md",
+      "sha256": "989071edd7f93f1a827fcc05ea441b55480048eef16a7f546cb391effd16eeb4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-init/SKILL.md",
+      "sha256": "e4c1aecc4b3354aeb7dd3aea7e0798226658880b60d68b45cd9ac6116ea00afb",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-openspec-propose/SKILL.md",
+      "sha256": "00073cda62cd8627f4fa15633b60cda404aa8bac691438d90e40079daf73de9b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-report-project-status/SKILL.md",
+      "sha256": "2f82db0e70629bdb10392c5383d52ad8ffdf0eea3fe0fb39cd163e9c4ce12593",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-role/SKILL.md",
+      "sha256": "e01a75c89793a4c5f0a78a215faba50da239ab70b0970005967b1520d9b9f796",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-sprint-close/SKILL.md",
+      "sha256": "1d127a79f3daeab96aaea99ebfb11c1b0c608d9b647eab713ffd9ba872d53e14",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-sprint-review/SKILL.md",
+      "sha256": "53979ce63fd664849496da1d8209e89b8343e9b272e6b38c0bb171f22984655d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-sprint-start/SKILL.md",
+      "sha256": "16e3cad2e9d4002df04289feba402f44bd4a75dbf12515bb4d74ff2c0eae05af",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-status/SKILL.md",
+      "sha256": "24675e5d92b157d38eb30627c5ac2e3286827b059c35cb1a35a62c1737dc91d5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-suggestion/SKILL.md",
+      "sha256": "6b5d4aa2c201de8b05e34d98723dd6875ced8fa84e1706ef0de10227ab5e29e2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-update/SKILL.md",
+      "sha256": "9fc31ad5543fe814276d324d183eb4cbd2f6101d8e4ddafeaaae5e6651586cc3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".claude/skills/asdg-view-dev/SKILL.md",
+      "sha256": "e553ff1ee4faf586a5c4e6f33152b6369e8167ada94a5c3a22e19da6d732cd30",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": ".asdg/backups/AGENTS-before-c29f6aa26a2be73f5a781509fa17c45cd4fef1a22233b03def1d0b6fb3fa7d9b.md",
+      "sha256": "c29f6aa26a2be73f5a781509fa17c45cd4fef1a22233b03def1d0b6fb3fa7d9b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "02635035a61753288729bc1cd85fad410293e13f10d434011fa9bbf2dff48a7d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      },
+      "previous_state": {
+        "sha256": "c29f6aa26a2be73f5a781509fa17c45cd4fef1a22233b03def1d0b6fb3fa7d9b",
+        "visible_review_markers": [
+          "AI-MODIFIED - 2026-11-03"
+        ],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "docs/asdg/README.md",
+      "sha256": "11a4726fbb986d1d6db9d507c6da6a1c52f5c23d6d706835f0a205892709c4a7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/00-governance/README.md",
+      "sha256": "2deea05c3efeb67144788d2f1913e3b2fb2b9bbd9b4f29704e7e68a1f9a5ad47",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/01-context-and-domain-analysis/README.md",
+      "sha256": "a959964c2df935b0be3b5638d3ff6f6a2be890ea2b4440811a4a2b2fbbdbf8e5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/02-purpose/README.md",
+      "sha256": "7706a98d97d01a68a7b1dc8d8cf9fc5bdb9921cb79dcff8fad5dcc33723ebeb4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/03-system-model-and-use-cases/README.md",
+      "sha256": "b004d3a50e6a39b64260653aa34cde005b9a2b5f6287f8e9f0467ff64acc02ca",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/04-benchmarks-and-eval-strategy/README.md",
+      "sha256": "10cb57ced2299d8434548052e25b993fda35ee20c4656ceb24374f1ab4793265",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/05-high-level-design-and-architecture/README.md",
+      "sha256": "dc3299853d2c60a05ca219732de61305b5ec82a078ae00660a21c4f49b21c10b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/06-viable-proof-of-concept/README.md",
+      "sha256": "794133410a753ecbe0b9e103223f416911c2d00869e4731f4f16e6db593ed7e9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/07-planning/README.md",
+      "sha256": "4dd0b70b98ed09024cda677cddc3a5fb8acd6c61244778c7cad806ddaf9f4ebc",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/08-low-level-design/README.md",
+      "sha256": "db4fcb98ecddbe31226b17faaa686d18d383a823e93eec72d49d3f31acd09079",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/09-build-and-test-cycle/README.md",
+      "sha256": "7538230fa2e461c2db29fc8355628b3427538fc6689b6dc6a4295503cf485ab6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/10-document-review-and-release/README.md",
+      "sha256": "206f79041e6765771e59da5896ecec89059205eb0359857cb246bdee79ce2f33",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/11-operational-reality-devops-and-user-acceptance/README.md",
+      "sha256": "d1bfe76939986db629ccb2122dfb3cbbee4293cb0ff6fbdaaf16bf5e25eeae50",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    },
+    {
+      "path": "docs/asdg/12-observability-insights-and-learning/README.md",
+      "sha256": "b5006c6291bb5bbe5df81715e2df45eb5ff3184ba9f9cc1dc41014e800abcc10",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-23T21:34:50Z",
+      "human_approval": null,
+      "provenance": {
+        "generator": "asdg embedded init"
+      }
+    }
+  ]
+}
