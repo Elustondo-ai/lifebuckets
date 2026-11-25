@@ -17,6 +17,7 @@ sys.path.insert(0, str(CORE / 'scripts/lib'))
 from cli_files import Conflict
 from cli_install import install, render
 from distribution_files import package_files
+os.environ.setdefault('ASDG_OPENSPEC', '0')  # Hermetic: setup's OpenSpec step would run a separately installed command.
 
 
 def tree(root):
@@ -36,7 +37,7 @@ class InstallTests(unittest.TestCase):
         self.source = self.root / 'canonical clone'
         self.source.mkdir()
         git(self.source, 'init', '-q')
-        git(self.source, 'remote', 'add', 'origin', 'https://github.com/Elustondo-ai/asdg.git')
+        git(self.source, 'remote', 'add', 'origin', 'https://github.com/Elustondo-ai/asdg2.git')
         for p in package_files(CORE):
             target = self.source / 'asdg' / p.relative_to(CORE)
             target.parent.mkdir(parents=True, exist_ok=True)

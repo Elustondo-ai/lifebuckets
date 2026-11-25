@@ -7,11 +7,13 @@ Both commands use the same conservative file comparison; neither decides that on
 
 The conversational [Update skill](../skills/asdg-update/SKILL.md) guides approved upgrades and a separate integration preview for new command adapters; it preserves the engine prerequisites below.
 
+For an intentional reset of proven ASDG-owned package and integration files, use [push replacement](push-replace.md). Its exact-plan transaction, backup and recovery contract is separate from the conservative promote/upgrade commands described here.
+
 ## Preview, review, apply
 
 Use Python 3.9+ and Git. Run the current project-local entry point; no global command or model is required.
 Supply absolute Git roots, each with an identifiable HTTP(S)/SSH `origin`, a HEAD commit and a versioned distribution (canonical source at repository root; consumers under `asdg/`).
-The canonical descriptor's `canonical_repository` must match its origin. The pilot must have a valid `.asdg/project.json` binding.
+The canonical descriptor's `canonical_repository` must match its origin. A pilot installed under a name listed in that descriptor's `former_repositories` is the same distribution and keeps its adoption record. The pilot must have a valid `.asdg/project.json` binding.
 
 ```sh
 python3 -B asdg/scripts/cli.py promote --source /path/to/pilot --target /path/to/canonical --dry-run

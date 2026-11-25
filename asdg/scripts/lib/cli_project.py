@@ -199,18 +199,39 @@ def client_report(root, repo, installed):
                        'runtime': 'NOT_VERIFIED'} for name in CLIENTS}, [problem]
     recorded = current['clients'] if current else ({'codex': {'recorded_from': 'legacy installation'}} if installed else {})
     report, problems = {}, []
+    ownership, ownership_problem = None, None
+    receipt = root / '.asdg/installation-ownership.json'
+    transactions = root / '.asdg/backups/push-replace'
+    has_receipt = receipt.exists() or receipt.is_symlink()
+    if has_receipt or transactions.exists() or transactions.is_symlink():
+        try:
+            from cli_push_transaction import assert_idle
+            assert_idle(root)
+            if has_receipt:
+                from cli_push_inventory import load_ownership, target_identity
+                ownership = load_ownership(root, target=target_identity(root), clients=sorted(recorded))
+        except (OSError, ValueError) as exc:
+            ownership_problem = str(exc)
     for name in CLIENTS:
         if name not in recorded:
             report[name] = {'selection': 'not-selected', 'status': 'NOT_SELECTED', 'problems': [], 'runtime': 'NOT_VERIFIED'}
             continue
-        found = [f'{relative}: missing or locally modified integration'
-                 for relative, data in client_files(root, repo, name) if read_bytes(safe_path(root, relative)) != data]
-        if name == 'claude':
-            found += claude_bridge_problems(root)
+        if ownership_problem:
+            found = [ownership_problem]
+        elif ownership is not None:
+            from cli_push_integrations import integration_problems
+            found = integration_problems(root, distribution_core(repo), [name], ownership['entries'])
+        else:
+            found = [f'{relative}: missing or locally modified integration'
+                     for relative, data in client_files(root, repo, name) if read_bytes(safe_path(root, relative)) != data]
+            if name == 'claude':
+                found += claude_bridge_problems(root)
         report[name] = {'selection': 'recorded' if current else 'legacy-unrecorded',
                         'recorded_from': recorded[name]['recorded_from'],
                         'status': 'DAMAGED' if found else 'COMPLETE', 'problems': found, 'runtime': 'NOT_VERIFIED'}
         problems.extend(found)
+    if ownership_problem and not recorded:
+        problems.append(ownership_problem)
     return report, problems
 
 
@@ -370,6 +391,8 @@ def inspect(root, repo=REPO):
         missing.append(str(exc))
     integrations, problems = client_report(root, repo, value is not None)
     missing.extend(problems)
+    from cli_openspec import presence
+    openspec = presence(root, [name for name, item in integrations.items() if item['status'] != 'NOT_SELECTED'])
     codex = integrations['codex']['status'] != 'NOT_SELECTED'
     body = read_bytes(safe_path(root, 'AGENTS.md'))
     if body is None or not bootstrap_is_current(body.decode('utf-8', 'replace')):
@@ -396,6 +419,7 @@ def inspect(root, repo=REPO):
     return {'provider': PROVIDER, 'cli_version': VERSION, 'project_root': str(root),
             'initialized': value is not None, 'structure_ok': not missing, 'missing': missing,
             'semantic_compliance': 'NOT_ASSESSED', 'sprint_state': sprint, 'integrations': integrations,
+            'openspec_skills': openspec, 'openspec_project': (root / 'openspec/config.yaml').is_file(),
             'implementation_enforcement': 'HOOK_TRUST_NOT_ASSESSED' if codex else 'NO_ASDG_GUARD_INSTALLED',
             'methodology_root': str(repo / 'asdg'), 'catalog_sha256': digest,
             'methodology_revision_now': None, 'methodology_revision_at_init': (value or {}).get('methodology_revision_at_init'),

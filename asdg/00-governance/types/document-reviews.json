@@ -35434,6 +35434,1794 @@
         "visible_review_markers": [],
         "approval_binding": "No approval inferred or transferred."
       }
+    },
+    {
+      "path": "skills/asdg-focus/rename-chat.md",
+      "sha256": "7ddcacc1bb9b102bb01b113c2901d65fab32d2ba952bd24a5461bce2ea3235c8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T16:54:18Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Team lead title and name sort for Claude role teams",
+        "review": "docs/asdg/07-planning/02.23-review-team-lead-title-and-name-sort.json"
+      },
+      "previous_state": {
+        "sha256": "e37c9284a61db66d7e18482e4e565015826551bf4a4cc1939aa4463cfd3e5e79",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-focus/session-policy.md",
+      "sha256": "cfed2204ce19d0c721845ba8ef050d24a1aeacac344c5f3a5a96cc40d124e47a",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T16:54:18Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Team lead title and name sort for Claude role teams",
+        "review": "docs/asdg/07-planning/02.23-review-team-lead-title-and-name-sort.json"
+      },
+      "previous_state": {
+        "sha256": "3c52c70c2d05b2528f493121a431700c9caf4ac69828a27fc6eb3b91f3f63c1a",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/ordering.md",
+      "sha256": "fc1ff279110f0fe0a0e548511ce448283c9a94bf3ee0de8c8e2ef719a4b918b0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T16:54:18Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Team lead title and name sort for Claude role teams",
+        "review": "docs/asdg/07-planning/02.23-review-team-lead-title-and-name-sort.json"
+      },
+      "previous_state": {
+        "sha256": "93d6fa76d190fe062d689a9838362492598ce85ddb2a633329c4bdd342922e8e",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/create-chats.md",
+      "sha256": "5296df04210a34df2b802b6e5812b220e9bae904ce787a04281d7c8d109ad90f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T16:54:18Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Team lead title and name sort for Claude role teams",
+        "review": "docs/asdg/07-planning/02.23-review-team-lead-title-and-name-sort.json"
+      },
+      "previous_state": {
+        "sha256": "03be339d5d7d36887bbc108135e15c800b36231bfc15e4e4f0cd18500d32428a",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-pre-code-review/SKILL.md",
+      "sha256": "a8bc8505d494dc0ecc0160c7e3e3a16d4bc926c8210ec3aa563fee11a0bde863",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-pre-code-review/build_deck.md",
+      "sha256": "3aad2fb1961f025584c0c685a111a168fef21f8b842094bf2a52da1803b4cedf",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-pre-code-review/build_deck.py",
+      "sha256": "d3b4e7d0f68aa5af5e3ca6dfa760e68f194a0a1f219847ffb0f5b3b3f580f206",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "templates/.agents/skills/asdg-pre-code-review/SKILL.md",
+      "sha256": "959770350a685a1623a4e67ca6a3f4cbbe60a6170c5a5f267ff261dee304c992",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "templates/.agents/skills/asdg-pre-code-review/agents/openai.yaml",
+      "sha256": "babf3c66312cf450b6d661a79110b46878f2c770be2f7f2d46ff1db51245b5da",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/test_pre_code_review.md",
+      "sha256": "68e33de17da4acfd7255fc8a4ed537f51fc38c91ba9a55933cb20e28d0cb6ef8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/test_pre_code_review.py",
+      "sha256": "41da13e1e656a26b98b40771503b9ff64d60d7b6f60753c50bcc7058461871cb",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "metadata/package-files.json",
+      "sha256": "ad9b506a0b4b211091554dc438d58e337f69af3baa6be925b4f4556d4c488e19",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": "1b2840ebc59a88353695d532cc2b10f20e25bc72b1a648a2ad0fc7958d6cd7ac",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/README.md",
+      "sha256": "e911357ab43dd92ee046b79deadc280a46c070dd0d250985dbbf428697035935",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": "f2ae206071847eb7d2b63882f254a118a4c3730cfa5d15067ff012f4ed83c55b",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-help/SKILL.md",
+      "sha256": "45847a72b703f94f8b9446950e9e61e98a98526eeff40cbd4e4ce37be80ebe6b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": "23e80d273ee22e2cc934f2aeef10e48e3512b6c913d6d49b32e6eec5b9a469c8",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "8ed14adaae8436e9989361ab8fd577e5f2e8db583c229c12257a261d19fb9cb1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-18T18:07:45Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Pre-code review skill",
+        "review": "docs/asdg/07-planning/02.24-review-pre-code-review-skill.json"
+      },
+      "previous_state": {
+        "sha256": "37eea668c4048dac8c9f066617d984c0d6ad6178953eb5d039137fb49d918793",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/hooks/register.tsx",
+      "sha256": "a8101b903375c5aa9c0a30cb6806714b039a4b61b84c8ef7036dc0820fcabdd7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "5768a0fdef9ab95e1d24c4a4f6ea9c769c62b996efc82b2f784e979738635a9f",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/hooks/register.md",
+      "sha256": "a04bdc4dab85c2f1f1fd79f77cacd5ca45efb2724cbcd216c0c84cae4bb05ba8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "380f618f90119f8d5894f64211fb590abf731d2dc56582c19dd6a626023ed559",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/hooks/register.test.tsx",
+      "sha256": "0884de23b98f05bebf57c5ab6144197d4cd3097bb344db0c3c9d23c6f94e3786",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "b3f2fa26dfa851cddb81ca975cddb5d2631163f89e72b01afbd238ec88c864ae",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/hooks/register.test.md",
+      "sha256": "844548ab2bc63438edc41f4de395bc38e877481a699e4adc0cc25bc44eb52be9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "f6c58f956671ff514d35d5f0dafbfd2dc2672a5ff77cc782926ff34be39630e9",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/types/index.d.ts",
+      "sha256": "af482ff0fa1fd3b614e3675542da76f35a1e7057784531c6d9ba6b41d1293f52",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "ed69a5036bb0549e46eafa135678f63af177a8051f2c599b73550d68b362eb36",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/types/index.d.md",
+      "sha256": "7560d731de23c5e0fe42c5f0618cc0d11d623036c59ce12a5362ec0a15934e85",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "b07501076e77e18540c2cf3772739b20e1ea0a1ba313e4c965160653eeb19bef",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "mods/asdg-sprint-status/.claude-plugin/plugin.json",
+      "sha256": "06e402628b33dbe870cd758b7047cb7a0c44229bd0d68f96880e87f5cc3a54f0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-19T18:15:32Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Sprint status mod: show the proposed next sprint",
+        "review": "docs/asdg/07-planning/02.25-review-sprint-status-next-sprint.md"
+      },
+      "previous_state": {
+        "sha256": "56997dfe1e771fdabff3de77f08f89752bbd22bc883b4078ac0db200a14b9a7c",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/SKILL.md",
+      "sha256": "42a95ad79331faca5a90d16ec8a0d7cd6433870ff6bb545776b955946d519ee8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "63a84df3c75af26445467f47a4f860239ff81e55a2d885e409f2207edaf0c358",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/numbered-teams.md",
+      "sha256": "2ca0aa2faecf4ac28d0851e6bb859e73901f0324f6554445a63b1237289bbbc4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/team_worktree.py",
+      "sha256": "70e1ab5103945248f54a9779fb47bb15f4d26127564ec8503b78a8d7468ffa03",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/team_worktree.md",
+      "sha256": "010bdf3ad7ec6a2afb3f2be99b93f2e87691abda887668f90385dd51384ec0aa",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team/create-chats.md",
+      "sha256": "f2f4b32d549bb4968f310c39ca965134fe05ca546087bf1eac7946e47c08e3a4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "5296df04210a34df2b802b6e5812b220e9bae904ce787a04281d7c8d109ad90f",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-focus/rename-chat.md",
+      "sha256": "14f7779cd5de02efdaa70ae5c83dd1d6ce300e0757abb2a3e0e7ac282ebd345a",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "7ddcacc1bb9b102bb01b113c2901d65fab32d2ba952bd24a5461bce2ea3235c8",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-create-team-admin/SKILL.md",
+      "sha256": "1e3b70c8e32b3f957b0d78ec87ef3e6a6f167e711b4b8da545d94339b945ca6e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "templates/.agents/skills/asdg-create-team-admin/SKILL.md",
+      "sha256": "c702970e947c42734ab63ec1017a66b82a66b62694f9180ac346a19dd332d2e9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "templates/.agents/skills/asdg-create-team-admin/agents/openai.yaml",
+      "sha256": "805056f7f00aa498e0550fc954de714f48dcabd3f1dc5515f99193d6c0e1a941",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "admin/AGENTS.md",
+      "sha256": "ad809cb437ab1cbe45909aa84130b0926278e4d34a87c663a6367ff178e979d1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "9f636bbdff9a9750960c3ea596a16ab93428dfd6e10482b8ba28cc8ee59a7c30",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/README.md",
+      "sha256": "6d31cac948b9b03fa07a2fe9968ac1a5dda21116184e889ef433fa6c811b4e45",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "e911357ab43dd92ee046b79deadc280a46c070dd0d250985dbbf428697035935",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "skills/asdg-help/SKILL.md",
+      "sha256": "57d9cf98631b21cc3a9d979218b4c076e290233f8f64a329bf53e9afefaa13fa",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "45847a72b703f94f8b9446950e9e61e98a98526eeff40cbd4e4ce37be80ebe6b",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "metadata/package-files.json",
+      "sha256": "56cb5f269e9af607f3d6ada1bc7de972071530c3c2c2061ec5b2abf56e77c303",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "ad9b506a0b4b211091554dc438d58e337f69af3baa6be925b4f4556d4c488e19",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/test_numbered_teams.py",
+      "sha256": "b0c5e262379ee4fdaf0ea467358836d4dc6f3f331288866060bc608b987e7485",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/test_numbered_teams.md",
+      "sha256": "93f1ed836320e91a455bdae618db2bfbf4b63a237d7fea01b48a7770a288fd8c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": null,
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "febb19b99641eb96d4cd723aaf3637c178780d43c8e0df0217de6b6cf92b052f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-22T22:45:00Z",
+      "human_approval": null,
+      "provenance": {
+        "role": "ASDG-ADMIN",
+        "task": "Numbered teams: a worktree and branch per team, and the create-team-admin skill",
+        "review": "docs/asdg/07-planning/02.26-review-numbered-teams.md"
+      },
+      "previous_state": {
+        "sha256": "8ed14adaae8436e9989361ab8fd577e5f2e8db583c229c12257a261d19fb9cb1",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "040bf6c20f3833f4f4e37f6ec1c2e9e808bf9d2dad89ee59e37258613907c734",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli.md",
+      "sha256": "e876025a526e196f14b77b1c49e79db0d48b5f2a462284eb0e9757c77abe126b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      },
+      "previous_state": {
+        "sha256": "e82c7f037b229d6f39369a7a775a4161f39567380e162ce047a79680c10fec93",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_project.md",
+      "sha256": "6baa9bf7fdb7bc8ec94d8937c3b490bfa089266031ff0146deed607ec5f7b420",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      },
+      "previous_state": {
+        "sha256": "b45455969e84a410e809f2e12719fbfb6fe4c8f75e798583e683c00312d1a482",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push.md",
+      "sha256": "ef628c92b9e957cff604386beedfd6ab28aaa314594082dfa88dcc5dd6026274",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_integrations.md",
+      "sha256": "ef391ba6638eafc9bccfb5beab394f0dcc0aafe73a64eb5b43c5c4167f0d5103",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "040f89c403395323700e2d44148248ab0a59009d368a6f0fa905355b193b0723",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_transaction.md",
+      "sha256": "d9e9c2f5b875d6ea9df5598c8dd3793530d076b0b18df91fad84f60d878e7aaa",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_replace.md",
+      "sha256": "b246c95f8c087e07c22bdcf607efd5f718df142a0b0dccbe0060f6d0cc775bb0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_integrations.md",
+      "sha256": "725a48d53772c61d59b1daead5704a5d617162a62953bfff0364574e320c9a32",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_inventory.md",
+      "sha256": "6a3a89e4e2c3649fd362dfdb5ef452388c94e491f2d6086c83ce0209ebd46309",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_transaction.md",
+      "sha256": "d35f34940e1e1e875e56535506a8e23f34053ce0d3e7fe0506506ab3d0d2e72d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:20:23.185428+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Complete deterministic push-replace command for Claude Code and Codex"
+      }
+    },
+    {
+      "path": "asdg/AGENTS.md",
+      "sha256": "7339b122025b1902f006cb43384842399dfeeef6777c88bc77e25be09cc00071",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:21:52.063148+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Document explicit replacement command and preserved integration selection"
+      },
+      "previous_state": {
+        "sha256": "d8e3edd6a3c0a62166b8e685e527fca70b3c39295e6f735cc8b58ca07642e897",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/synchronization.md",
+      "sha256": "f2606b2da6f453d8dca1d9f356961a9d8036fd2183d4f944e57a3b2dbaebeff6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:21:52.063148+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Document explicit replacement command and preserved integration selection"
+      },
+      "previous_state": {
+        "sha256": "9260e5179003c20972fb4efd87e9f9ce1d789f88b07265155fa9db5ac8791f6f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/client-integrations.md",
+      "sha256": "3794357ea85ca0396f9cd7521f2b6a62bac22278a31546388a5b8163630f4f12",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:21:52.063148+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Document explicit replacement command and preserved integration selection"
+      },
+      "previous_state": {
+        "sha256": "126607b5a20c788b945375105a2e185826d613ac62f23535b9c425fcf10e1154",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/README.md",
+      "sha256": "d59397d1f42cb4ec5264331d6d478a88c62305055da4e8dfb444a1fbb4f2bef1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:21:52.063148+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Document explicit replacement command and preserved integration selection"
+      },
+      "previous_state": {
+        "sha256": "7ad3a5a1b51c245c9edce944913beab0fe0d5b3de3a0cb81e44102ddba6ac3d8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/command-reference.md",
+      "sha256": "783b001aab48ade0eea903c608c14f58f16b597859e476c4e40ca52fff8fa7cf",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-24T21:21:52.063148+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-ADMIN",
+        "requester": "Pablo",
+        "scope": "Document explicit replacement command and preserved integration selection"
+      },
+      "previous_state": {
+        "sha256": "ee2055185b3615773370ecc0dfb81ea2863788bb29733dbce5b5ffda472937df",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/plan-roles.md",
+      "sha256": "060dae95c66bb280955b723216893ef7cd1c1c6c7c54fbe2e3eca148f92cd61d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      }
+    },
+    {
+      "path": "asdg/02-purpose/AGENTS.md",
+      "sha256": "869f1812dac6b008c86183f560767761d8053488ac98733f9f9407e5420c3c55",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "4fbd3f18fad3c79fac563c48b9e7407458ee693f5aedb50fda16fa54adcbf8b4",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/03-system-model-and-use-cases/AGENTS.md",
+      "sha256": "a284c1ff56ea300822ca200e9f8c8b9d1061365901073618b236e0dbb1a6a54b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "9cffe11872a8cc451ac05ef0bf755a763011d6de2f90801b75e6cfce5408c8b8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/04-benchmarks-and-eval-strategy/AGENTS.md",
+      "sha256": "58e6d9a8fb7d2f97e4661539935c6d8b29fba1960553f94ad8e5cb0a5172e34e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "e17be3acd1bd5725dfa27ce0db6a4787e7a099dd5625a2f7a77d583d0be43046",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/05-high-level-design-and-architecture/AGENTS.md",
+      "sha256": "cee437f01489f788df3dd65b89103b0d1dc15305eb9fc94886ff77f9f8183ab1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "00763e6864f25d716005d7c6ccbe368f57d0154ff9bb39e7ef1b7e3384b35c21",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/AGENTS.md",
+      "sha256": "4297208ea0f7fc8b883b5c2da6d564f8a98aa745b87feff7bdf4cf7d0fc88f6c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "9bf1d4e956a3a66494f84c335acb4834de4bef02eac33a755a4129da198178b3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/types/contract.md",
+      "sha256": "ab3fbfb6c45d5fee87cc95f125eeed0900a2e976f01211f14c61ec7498bb9c93",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "7963eb70fa38237c399ee16ef37b12fced04e49c48ada9903d732dfde606adbd",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/skills/prepare-plan/SKILL.md",
+      "sha256": "bac45e4374ba784d9132f59a648a668c2885185be892caf628d796b935c551f2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "895a3ad5e89efe77becb9c6be090adfbf711204ad33d5997dd7650c5a31a28ab",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/templates/.codex/agents/asdg_07.toml",
+      "sha256": "03e38b52b36ab156a089ebb0b65105b1febd9d14c05412b70efc4e3423508b08",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "27a882bd35ff3da660adc8f22b82f31e89b96f87a275a15d8e6d0b380d661f4c",
+        "visible_review_markers": [
+          "# AI-MODIFIED - 2026-10-10T04:17:45Z"
+        ],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/08-low-level-design/AGENTS.md",
+      "sha256": "687084bb052d45bc227e19846ef3826085724793924a453b8b26dd91fc2586b0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "839f6e9e04d4c8d7c58ab1bc91cb44077acead80e6118480716aa42d0bd5f7b3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/08-low-level-design/types/contract.md",
+      "sha256": "f1dfb4d99e8695904978602ea82dcf7b4bdabdb865ef91ea8d79c3586b6e5657",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "50ec96dd998c91a57cfe86704aef312a15d9b40f1a04bb414a90fd42f998e3da",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/09-build-and-test-cycle/AGENTS.md",
+      "sha256": "9bf26768812e637bfdf42d0be031384cb4ea306a20c0452ea069d2bb852091c2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "52fc4ed5d01eb88205b99f419020b91c52dfe61230e44caa85fec1d0f4506bcf",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/09-build-and-test-cycle/types/contract.md",
+      "sha256": "00cbf08a1a240e85d5e01fbb9c568cbf060784a22e949865c20713170be4e500",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "425e18cffcec8c6d81f80e6a5f2377a469149868ba950e876a2e7c80629862b3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/01-context-and-domain-analysis/AGENTS.md",
+      "sha256": "23e292968e9e863ccadede80921eca23cb49ab1cc2f9dbc6221bc474ca1074b5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "40f215f45326be4745e578635693ee1e4bcbb1acecdf50132953755aaa8f181d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/06-viable-proof-of-concept/AGENTS.md",
+      "sha256": "9583ffc807d40ae4e54050d2a4910ea279d18324f775f1e28c7ddd62e1c67e0d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "147df3732e1137fc287dbc7989172cb227cc1fa9c5a43c5cdec6b8884a8b210d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/10-document-review-and-release/AGENTS.md",
+      "sha256": "c48fd6ae1a18329c468350d70aca40d755d25a6c7c08a2fe28e4b1ed9a9b03be",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "d1e78f9dcf306cfa3cadec12548cc958fbbd97c723cc98a7bad3162bc3f03f67",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/11-operational-reality-devops-and-user-acceptance/AGENTS.md",
+      "sha256": "d464614965a84c2215d1484cf4daaf27c77f1c0910236efd6ea2ed431ec38a87",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "d7b86483472f62ef9f1610a6c339c4998503d3b4a00b3090a5c9e37ddb375fc6",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/12-observability-insights-and-learning/AGENTS.md",
+      "sha256": "32b81600e4594406321f2776afbf129294e4b8d4095198819f9d77238569eac2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "3e360bc56529f058d617a3dcb90f2d54d9ed1b772bd6b50c0decb01175030dac",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/AGENTS.md",
+      "sha256": "e0a4eed20442aecdf80739a404489560cf9d99848be1c949e6205f05dd71426e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T14:09:06.714082+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASDG-COORDINATOR",
+        "requester": "Pablo",
+        "scope": "Plan vocabulary and ownership of epics, stories and tasks across all roles",
+        "authority": "Developer-directed methodology edit; ASDG Admin was not selected because the developer stated it is not required in the canonical repository"
+      },
+      "previous_state": {
+        "sha256": "bd34bd6b4aac193ea65f2bd1a2741db72d71f3eeea23cc1267b189909766be84",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/AGENTS.md",
+      "sha256": "f0975f1e70fffc1e0827e21f90561bf8eec46e3b073b9988d9917fd97e504ef1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:25:11.517054+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Describe the workshop layout: the product lives in asdg/ and does not govern its maintainers",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7339b122025b1902f006cb43384842399dfeeef6777c88bc77e25be09cc00071",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/README.md",
+      "sha256": "fd1cf02dcc24cc5207df6ba49e1a538f3828e38e0f9b49ed2b889c9ad7b90ce3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:25:11.517054+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Describe the workshop layout: the product lives in asdg/ and does not govern its maintainers",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6a2c895a356a08ac93e3ff1a5b275e466a1989977a98368bb59b118afacf2668",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "da4c8a5445b9194b33fec79206fadc633f23f273c71e6edb1d3853aa1c55f5a5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:51:29.401475+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace reads its source from either layout: package at the Git root or in its asdg folder",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "040f89c403395323700e2d44148248ab0a59009d368a6f0fa905355b193b0723",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push.md",
+      "sha256": "d876ba9fddacad8ce3b70a88cace92c51a7dc7e3c3ad6358335424ddc0a55064",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:51:29.401475+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace reads its source from either layout: package at the Git root or in its asdg folder",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "ef628c92b9e957cff604386beedfd6ab28aaa314594082dfa88dcc5dd6026274",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_inventory.md",
+      "sha256": "29d991ce98dfba1b0b4ecfeee1717ca1e12709218c337dda0e04d7bb8a39ec7c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:51:29.401475+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace reads its source from either layout: package at the Git root or in its asdg folder",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6a3a89e4e2c3649fd362dfdb5ef452388c94e491f2d6086c83ce0209ebd46309",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_replace.md",
+      "sha256": "dd7985fb25d14e292e9ab71bf780611947fe50fc95f2ae0701dbd7a9bc5f875c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:51:29.401475+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace reads its source from either layout: package at the Git root or in its asdg folder",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b246c95f8c087e07c22bdcf607efd5f718df142a0b0dccbe0060f6d0cc775bb0",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "e0e42a20a24baa035931148ec2dbe8e6a65a0a9b55c809b61791cf0d4111cdd3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T15:51:29.401475+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace reads its source from either layout: package at the Git root or in its asdg folder",
+        "authority": "Workshop maintenance on the developer's instruction; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "040bf6c20f3833f4f4e37f6ec1c2e9e808bf9d2dad89ee59e37258613907c734",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "fbd3ed468632511d3107b479c15e5b469f2f665c025049ae8173fa6f430fc0e2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:15:04.217344+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace accepts the workshop repository asdg2 as a canonical source during the move",
+        "authority": "Workshop maintenance on the developer's instruction (\"accept asdg2\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "da4c8a5445b9194b33fec79206fadc633f23f273c71e6edb1d3853aa1c55f5a5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_inventory.md",
+      "sha256": "8c49c83a952534323c2026446f88d5b2619631aca8a406fcf7a2bb6ab093a1dc",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:15:04.217344+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace accepts the workshop repository asdg2 as a canonical source during the move",
+        "authority": "Workshop maintenance on the developer's instruction (\"accept asdg2\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "29d991ce98dfba1b0b4ecfeee1717ca1e12709218c337dda0e04d7bb8a39ec7c",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_replace.md",
+      "sha256": "842fb2c09451cd915d05f33d37e32bbeb31d9380f6bcbb502354f400306c0ea6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:15:04.217344+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace accepts the workshop repository asdg2 as a canonical source during the move",
+        "authority": "Workshop maintenance on the developer's instruction (\"accept asdg2\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "dd7985fb25d14e292e9ab71bf780611947fe50fc95f2ae0701dbd7a9bc5f875c",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "121492e17436d2411faa572db29ee69d3669a8f94feef31c64129fe4f7e5de34",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:15:04.217344+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "push-replace accepts the workshop repository asdg2 as a canonical source during the move",
+        "authority": "Workshop maintenance on the developer's instruction (\"accept asdg2\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "e0e42a20a24baa035931148ec2dbe8e6a65a0a9b55c809b61791cf0d4111cdd3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/client-integrations.md",
+      "sha256": "5ebd54d3f231e561c411c166f0416671bd46af905ff17787b2b6bd3dff548a50",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3794357ea85ca0396f9cd7521f2b6a62bac22278a31546388a5b8163630f4f12",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/installation.md",
+      "sha256": "faf1296f37bafdf41d81cd63014aa2368ec1f3b392afac38227642a54a868145",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "c0c7eb1a06e81363eaf2bcaf8efcfbdb685130c1037d802f8648f9d79f618722",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_clients.md",
+      "sha256": "875dc1328926ed637d0f93718773afb98a21f1969370274dd164c4d2c0d9dcf5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3f98774dae1aadeb251a14d8112b98556ac33daf2fa7581283a7ec82803f9574",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_integrations.md",
+      "sha256": "e7fc166ac8d2fd0f26cf6f110be7adb8cb3ab24491bb0988709bf4d0ba687880",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "ef391ba6638eafc9bccfb5beab394f0dcc0aafe73a64eb5b43c5c4167f0d5103",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_portable-cases-clients.md",
+      "sha256": "bbfb1b3b81e541482d0de5d45d97b5ff2fbe208ff34855a12d9ee9dcaacce3d9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7722ebd8e1283f4b87a6342d7147d676901534300626790dda45cd9ca7445dea",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_replace.md",
+      "sha256": "f3422d1e2dbd2bdecac093fb706917c2fd36eccf40ea3239f7030f72e3fff079",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T17:42:35.064211+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Setup and push-replace share one rule for the Claude bridge: always ensured, placed first",
+        "authority": "Workshop maintenance on the developer's instruction (\"One shared rule, used by both\"); no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "842fb2c09451cd915d05f33d37e32bbeb31d9380f6bcbb502354f400306c0ea6",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/AGENTS.md",
+      "sha256": "bbb8fc2f5af6173707d7085816f217f638efda4bf2a38af14a27eb9d346d8e47",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f0975f1e70fffc1e0827e21f90561bf8eec46e3b073b9988d9917fd97e504ef1",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/README.md",
+      "sha256": "9702a385ad856d0e3fbb98530b2a8963d160523ec3ec19163e287238eccceca6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fd1cf02dcc24cc5207df6ba49e1a538f3828e38e0f9b49ed2b889c9ad7b90ce3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/distribution-build.md",
+      "sha256": "78f7cba2e359c7ddcbc1f3edddd47966943753fb2f9767f6806cf398aadc04ee",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "9dff6197f759bfd8d608c3bed4c652c2bc3248f706eb620567a9cccfd2c76c07",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/install-clone-prompt.md",
+      "sha256": "1a382d5fdb73c015a5e2a1e182a4f26bf22061758dbf339754ad67809f29b6ba",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6ee7fc0f556db1b05fdf0db831cc5baffe3877f02bf404c1a1aaf02c080b90ba",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/installation.md",
+      "sha256": "7653c0ea24c668ce79ee224e64cffc2d70a1e3f8ed2ffc0fd3dae05de9b04e9d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "faf1296f37bafdf41d81cd63014aa2368ec1f3b392afac38227642a54a868145",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "76e64c8ba4e718437bf123448eae2ed46c462beaa2c1aff2e26c527f437253e8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "121492e17436d2411faa572db29ee69d3669a8f94feef31c64129fe4f7e5de34",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/review-loop.md",
+      "sha256": "e6555e8cf064c3f18e5c1db46ee99dd842721347549e9cf227c6cefd015f8c8e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "974697aac988cb366123e6a948d9d4b38c44c008c336c15a015b4c36cacf28f6",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/synchronization.md",
+      "sha256": "453d4a891404894ea05c1c9286c7047ac50a684ce31666d1212f8141427b3b13",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f2606b2da6f453d8dca1d9f356961a9d8036fd2183d4f944e57a3b2dbaebeff6",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "62bfc5bbac2aea72f095783aae0abd28cffaeec9d0ce762c5ee394b3268a43ae",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fbd3ed468632511d3107b479c15e5b469f2f665c025049ae8173fa6f430fc0e2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_sync.md",
+      "sha256": "9e8a938b39637f340abf3ca9053a8d64623fc1bac71311a86d8301d2865c5097",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "d6b3e754d24ed46dc3e289690b3bb082910afb1d7e1b4f053983e51ba25d2e9e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_sync_manifest.md",
+      "sha256": "3ab7d57e563d793f6feb8fd960fc5d0a3a79c2ec7c89ffcc1eba941a3ac46904",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7cdaaf2c03227f297d1af67dca2a9110438926dc4010100baf90cb2b0362a664",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_inventory.md",
+      "sha256": "6e7745d3f0006861a67bb5a7b1d1b1b12b5e33d375775a6c037a42e7518e6b9c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "8c49c83a952534323c2026446f88d5b2619631aca8a406fcf7a2bb6ab093a1dc",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_replace.md",
+      "sha256": "5d0999a29965625e891fbad5cba6960643cd08577b807afada0ae8d97846d009",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f3422d1e2dbd2bdecac093fb706917c2fd36eccf40ea3239f7030f72e3fff079",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "91e9040e6ab2e607d2d4f5449fd95757bb8510b5bde784bad18d105baf85f6ed",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T18:45:26.046633+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "asdg2 is the canonical repository; Elustondo-ai/asdg stays accepted as its former name",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "150d047193d3552bcb5dbe6516528ea43205cb9205ae3f5b3d41fc61861a6be2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "ba92c5cb75c6275ea0cb3668131a79481781d4422ff3f3c031d9d71cbf8e6060",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T20:22:03.967262+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Help explains that user-only commands are missing from the agent's own skill list in Claude Code",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b5c8f550bdfb40a31595767b99d202cbae5fe16d63956ece25135a128dcb4b9f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
     }
   ],
   "distribution_version": "0.3.0-pilot.2"

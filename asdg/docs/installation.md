@@ -2,7 +2,7 @@
 
 ASDG initialization installs the methodology and prepares the project’s ASDG team.
 
-The recommended [repository-URL Quick Start](https://github.com/Elustondo-ai/asdg#quick-start--give-your-agent-the-repository-url) lets the agent acquire the ZIP safely. Manual ZIP + Prompt and Clone + Prompt remain alternatives using one Python 3.9+ engine on macOS/Linux. The prompts select inputs, show the plan and wait for approval; they never implement a second installer.
+The recommended [repository-URL Quick Start](../README.md#quick-start--give-your-agent-the-repository-url) lets the agent acquire the ZIP safely. Manual ZIP + Prompt and Clone + Prompt remain alternatives using one Python 3.9+ engine on macOS/Linux. The prompts select inputs, show the plan and wait for approval; they never implement a second installer.
 
 ![Both acquisitions use one integrity, approval and verification engine; the approved team workflow prepares Governance before the final Status assessment.](images/installation-engine.svg)
 
@@ -32,7 +32,7 @@ Run `python3 asdg/scripts/cli.py verify --json` in the target, and repeat the pr
 The [canonical Create team workflow](../skills/asdg-create-team/initialization.md) prepares native inventory before preview; `--team-inventory PATH` binds Codex create/reuse effects to the same plan token. APPROVE covers those displayed effects without a second team question.
 After verified file installation, Init executes that workflow, confirms team readiness and reports Status from Governance. Native actions are outside file rollback; partial success is retained and rediscovered before retry.
 A plain Python invocation cannot operate native chats: it reports file installation complete and initialization pending. The canonical agent workflow completes the client phase automatically. Missing tools or ambiguous inventory prevent a readiness claim.
-Claude prepares role/skill sources and adapters with Governance available by default; specialists use manual Focus. Codex prepares thirteen activated project chats. Admin is excluded. See [client readiness](client-integrations.md).
+Claude prepares role/skill sources and adapters with Governance available by default; specialists use manual Focus, or role chats where a later Create team request can open them. Codex prepares thirteen activated project chats. Admin is excluded. See [client readiness](client-integrations.md).
 
 | Location | Ownership and protection |
 | --- | --- |
@@ -40,7 +40,7 @@ Claude prepares role/skill sources and adapters with Governance available by def
 | `.asdg/` | Target binding/provenance, inactive initial sprint, lifecycle, integration selection and append-only document receipts; existing state preserved |
 | `.agents/`, `.codex/` | Selected Codex adapters/configuration/hooks; collisions block, trust is separate |
 | `.claude/skills/` | Selected Claude adapters; existing files preserved or reported as conflicts |
-| `AGENTS.md`, optional `CLAUDE.md`, `.gitignore` | Managed integration plus preserved project text; instruction changes appear in preview, with instruction backups |
+| `AGENTS.md`, `CLAUDE.md` with the Claude integration, `.gitignore` | Managed integration plus preserved project text; instruction changes appear in preview, with instruction backups |
 | `docs/asdg/`, `logs/` | Missing generic stage introductions and log marker only; authored project content preserved |
 
 Existing incompatible versions, edited adapters or legacy linked installations require explicit repair/upgrade. Initialization does not reconcile them or grant lifecycle acceptance.

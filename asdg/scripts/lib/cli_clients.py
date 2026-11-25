@@ -1,4 +1,4 @@
-"""Choose client integrations and render Claude skill adapters from the shared adapter templates."""
+"""Choose client integrations; render Claude skill adapters and copy Claude mods from the distribution."""
 from __future__ import annotations
 
 import json
@@ -13,8 +13,10 @@ CHOICES = {'codex': ('codex',), 'claude': ('claude',), 'both': ('codex', 'claude
 INTEGRATIONS = Path('.asdg/integrations.json')
 SKILL_TEMPLATES = Path('asdg/templates/.agents/skills')
 CLAUDE_SKILLS = Path('.claude/skills')
+MODS = Path('asdg/mods')
+# A mod's runtime files. Its companions and tests stay in the distribution and are never installed.
+MOD_FILES = ('.claude-plugin/plugin.json', 'hooks/hooks.json', 'hooks/register.tsx', 'types/index.d.ts')
 # Any of these, in the project or a parent folder, makes Claude Code skip its native AGENTS.md read.
-SUPPRESSORS = ('CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md')
 BRIDGE_BEGIN, BRIDGE_END = '<!-- ASDG:BEGIN claude-bridge-v1 -->', '<!-- ASDG:END claude-bridge -->'
 
 
@@ -87,19 +89,36 @@ def claude_adapter(repo: Path, name: str) -> bytes:
     return (head + '---\n' + text[match.end():]).encode('utf-8')
 
 
+def mod_names(repo: Path) -> list[str]:
+    """Claude mods: folders under asdg/mods that carry a plugin manifest. None in a package without mods."""
+    base = safe_path(repo, MODS)
+    if not base.is_dir():
+        return []
+    return sorted(path.parent.parent.name for path in base.glob('*/.claude-plugin/plugin.json'))
+
+
+def claude_mod(repo: Path, name: str) -> list[tuple[Path, bytes]]:
+    """Copy one mod's runtime files unchanged; Claude loads the folder from the project's skills directory."""
+    files = []
+    for relative in MOD_FILES:
+        data = read_bytes(safe_path(repo, MODS / name / relative))
+        if data is None:
+            raise Conflict(f'Claude mod {name} is missing {relative}')
+        files.append((CLAUDE_SKILLS / name / relative, data))
+    try:
+        manifest = json.loads(files[0][1])
+    except ValueError as exc:
+        raise Conflict(f'Claude mod {name} has an invalid manifest: {exc}') from exc
+    if not isinstance(manifest, dict) or manifest.get('name') != name:
+        raise Conflict(f'Claude mod manifest name must equal its folder: {name}')
+    if name in skill_names(repo):
+        raise Conflict(f'Claude mod and skill share one installed folder: {name}')
+    return files
+
+
 def claude_files(repo: Path) -> list[tuple[Path, bytes]]:
-    return [(CLAUDE_SKILLS / name / 'SKILL.md', claude_adapter(repo, name)) for name in skill_names(repo)]
-
-
-def suppressors(root: Path) -> list[str]:
-    """Instruction files that would make Claude skip AGENTS.md, here or in any parent folder."""
-    found = []
-    for directory in (root, *root.resolve().parents):
-        for name in SUPPRESSORS:
-            path = directory / name
-            if path.is_file() or path.is_symlink():
-                found.append(name if directory == root else str(path))
-    return found
+    adapters = [(CLAUDE_SKILLS / name / 'SKILL.md', claude_adapter(repo, name)) for name in skill_names(repo)]
+    return adapters + [row for name in mod_names(repo) for row in claude_mod(repo, name)]
 
 
 def _imports_agents(text: str, line: str) -> bool:
@@ -111,30 +130,48 @@ def _imports_agents(text: str, line: str) -> bool:
     return re.search(pattern, prose) is not None
 
 
-def claude_bridge(root: Path) -> tuple[str, bytes] | None:
-    """Return (path, new bytes) that keep Claude loading AGENTS.md, or None when nothing is needed."""
-    if not suppressors(root):
-        return None
+def claude_bridge_rule(root: Path) -> tuple[str, str, str]:
+    """The one bridge rule shared by setup and push-replace: destination, import line and exact block.
+
+    A selected Claude integration always gets the bridge, so the outcome never depends on
+    instruction files in parent folders. See bridge_needed for the single exception.
+    """
     target = '.claude/CLAUDE.md' if not (root / 'CLAUDE.md').exists() and (root / '.claude/CLAUDE.md').exists() else 'CLAUDE.md'
     line = '@AGENTS.md' if target == 'CLAUDE.md' else '@../AGENTS.md'
+    return target, line, f'{BRIDGE_BEGIN}\n{line}\n{BRIDGE_END}\n'
+
+
+def bridge_needed(text: str, line: str) -> bool:
+    """False only when marker-free text already imports AGENTS.md itself; that import is left alone."""
+    return BRIDGE_BEGIN in text or BRIDGE_END in text or not _imports_agents(text, line)
+
+
+def bridge_bytes(old: bytes | None, block: str) -> bytes:
+    """A new bridge goes first, one blank line above whatever the file already held."""
+    return block.encode() if old is None else (block + '\n' + old.decode('utf-8')).encode()
+
+
+def claude_bridge(root: Path) -> tuple[str, bytes] | None:
+    """Return (path, new bytes) that keep Claude loading AGENTS.md, or None when nothing is needed."""
+    target, line, block = claude_bridge_rule(root)
     path = root / target
     if path.is_symlink():
         if path.resolve() == (root / 'AGENTS.md').resolve():
             return None
         raise Conflict(f'{target} is a symlink; add {line} to its target manually.')
-    block = f'{BRIDGE_BEGIN}\n{line}\n{BRIDGE_END}\n'
     old = read_bytes(safe_path(root, target))
     if old is None:
-        return target, block.encode()
+        return target, bridge_bytes(None, block)
     text = old.decode('utf-8')
     markers = (text.count(BRIDGE_BEGIN), text.count(BRIDGE_END))
-    if markers == (1, 1) and text.startswith(block):
+    # The exact block is accepted wherever it sits; push-replace once wrote it at the end.
+    if markers == (1, 1) and (text.startswith(block) or text.endswith(block) or '\n' + block in text):
         return None
     if markers != (0, 0):
         raise Conflict(f'Edited, moved or duplicated ASDG Claude bridge in {target}; reconcile it manually.')
-    if _imports_agents(text, line):
+    if not bridge_needed(text, line):
         return None
-    return target, (block + '\n' + text).encode()
+    return target, bridge_bytes(old, block)
 
 
 def claude_bridge_problems(root: Path) -> list[str]:
@@ -144,5 +181,5 @@ def claude_bridge_problems(root: Path) -> list[str]:
         return [str(exc)]
     if change is None:
         return []
-    return [f"{change[0]}: Claude would skip AGENTS.md because of {', '.join(suppressors(root))}; "
+    return [f'{change[0]}: the ASDG bridge that makes Claude load AGENTS.md is missing; '
             'run setup with --client claude to add the @AGENTS.md import']
