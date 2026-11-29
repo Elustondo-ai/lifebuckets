@@ -4,14 +4,40 @@ description: Create a numbered Claude team in its own Git worktree, or resume th
 disable-model-invocation: true
 ---
 
-Each new team uses a fresh parent chat. Its three-digit ID and checkout are independent of sprint assignments.
+Open a fresh Claude parent for a new team. A repeat in the same parent resumes it. Team IDs and checkouts are independent of sprints.
 
-1. Inspect this parent and its direct children before Git writes. On a rerun, recover the existing team ID from this parent's prior setup result or its children's launch prompts. Identify specialists by role ID and worktree in their launch prompts. Ignore unrelated chats. If ownership or inventory is ambiguous, stop.
-2. From the source project root, use `python3 -B .claude/skills/asdg-create-team-new/team.py` with these arguments:
-   - Fresh parent: run `--suggest`. Ask once, “Use Team 001 or give it a nickname?” Substitute the proposed ID. After the user chooses, run `--create ID`, adding `--nickname "NICKNAME"` as one safely quoted argument if supplied. If the nickname is taken, ask for a different one. If the suggested ID is stale, show the new proposal.
-   - Existing team in this parent: run `--resume ID` and use its saved name.
-   Report errors before launching specialists. Rename the parent to the returned title. The parent may stay open in the source checkout.
-3. Reuse existing direct children for this team, including those still loading. For each missing role, start one native Claude child directly under this parent, setting its actual checkout to the returned `worktree` path, and use the row's exact title and prompt. If the native launcher cannot explicitly target that folder from this parent, stop before launching and report the path. Submit all missing starts before waiting. If concurrency is limited, continue as slots open. If a launch result is uncertain, check the children before retrying.
-4. Check titles after activation and correct drift on the existing child when supported. Count a role as ready upon its own exact `<role_id> ready` reply following the checkout and role checks. Report the parent title, branch, worktree, and counts for created this run, present, ready, and correctly titled. List outstanding roles and the observed reason. A completed team has twelve unique specialists, idle pending a task. A repeat creates zero new chats.
+**Orchestration pseudocode.** Claude supplies the native operations below. `helper` runs `python3 -B` with the primary checkout’s installed `.claude/skills/asdg-create-team-new/team.py` as an argument vector and reads its JSON. Keyword arguments map to CLI flags (omit nulls, expand the member pair). Use the helper’s absolute path when calling from a linked worktree. The first worktree listed by Git is the primary checkout.
 
-Team setup creates a local branch and worktree. The specialist launch only loads roles and waits.
+```python
+parent = current_session()                       # observed Claude ID and optional section
+children = list_direct_children(parent.id)       # include loading sessions
+saved = helper("--lookup", parent=parent.id)
+team_id = resolve_team(saved, parent.history, children)
+if team_id is None:
+    team_id = helper("--suggest")["team_id"]
+    nickname = ask_name(team_id)                 # default Team NNN or unique nickname
+    team = helper("--create", team_id, parent=parent.id, section=parent.section, nickname=nickname)
+else:
+    team = helper("--resume", team_id, parent=parent.id, section=parent.section)
+rename_session(parent.id, team["title"])
+members = {}
+created = 0
+for row in team["specialists"]:
+    role = row["role_id"]
+    prior = team["sessions"].get(role)
+    child = match_direct_child(children, prior, row, team["worktree"])
+    if child is None:
+        child = start_direct_child(parent.id, team["worktree"], row["title"], row["prompt"])
+        created += 1
+    members[role] = child.id                     # confirmed native result or inventory ID
+    helper("--checkpoint", team_id, parent=parent.id, member=(role, child.id), replaces=prior)
+checks = verify_children(parent.id, members, team)
+if checks.all_twelve_ready_and_correctly_titled:
+    helper("--finish", team_id, parent=parent.id)
+report(team, created, checks)
+```
+
+- **Discover.** Use Claude Desktop's current-session lookup, session history and direct-child inventory. Resolve the team from the registry and corroborating setup history or child launch prompts. Use that evidence to adopt pre-registry teams. A title alone cannot establish ownership. Stop on conflicts, incomplete inventory or multiple candidates.
+- **Name and start.** Ask the user once for the proposed ID or nickname. On a stale ID or taken nickname show the helper error and ask again. Use the native rename and start-session actions. Target the returned worktree explicitly and submit every missing start before waiting for readiness. Continue as capacity opens.
+- **Match and checkpoint.** Match actual parent, role ID and worktree using each child's checkout and launch brief, including children still loading. Reuse a matching child even if its checkpoint is missing. Replace a stored ID only after confirming the old session is absent. After an uncertain start, refresh inventory and reconcile before any retry; stop if the outcome remains unknown. Stop on helper errors.
+- **Verify and report.** Inspect each direct child's title and own reply after checkout and role activation. Correct title drift on the existing child when supported. Require its exact `ASDG-NN ready` line. Report parent title, branch, worktree, created/present/ready/correct-title counts and outstanding roles with reasons. Specialists then wait for a task.

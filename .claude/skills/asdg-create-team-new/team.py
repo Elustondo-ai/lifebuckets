@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import registry
 from roster import roster
 
 
@@ -16,10 +17,12 @@ def git(root, *args, check=True):
     return subprocess.run(command, check=check, capture_output=True, text=True)
 
 
-def next_id(root, nickname=None):
+def next_id(root, records, nickname=None):
     refs = git(root, "for-each-ref", "--format=%(refname:short)",
                "refs/heads/asdg/team/").stdout.splitlines()
-    used = []
+    used = [int(key) for key in records]
+    if nickname and any((item["nickname"] or "").casefold() == nickname.casefold() for item in records.values()):
+        raise ValueError(f"Nickname already in use: {nickname}")
     for ref in refs:
         name = ref.rsplit("/", 1)[-1]
         if nickname and name.casefold() == nickname.casefold():
@@ -31,14 +34,14 @@ def next_id(root, nickname=None):
     return f"{max(used, default=0) + 1:03d}"
 
 
-def team(root, common, name, nickname, resume):
+def team(root, common, name, nickname, pending_commit):
     branch = f"asdg/team/{name}"
     key = f"branch.{branch}.asdgNickname"
     worktree = root.with_name(f"{root.name}-teams") / name
     branch_exists = git(root, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}",
                         check=False).returncode == 0
 
-    if resume:
+    if branch_exists or not pending_commit:
         if not branch_exists or not worktree.is_dir():
             raise ValueError(f"Cannot resume {name}: expected {branch} at {worktree}")
         actual_root = git(worktree, "rev-parse", "--show-toplevel").stdout.strip()
@@ -47,32 +50,17 @@ def team(root, common, name, nickname, resume):
         if (Path(actual_root).resolve() != worktree or actual_branch != branch
                 or common != Path(team_common).resolve()):
             raise ValueError(f"Cannot resume {name}: worktree, branch or repository differs.")
-        nickname = git(root, "config", "--local", "--get", key, check=False).stdout.strip()
+        saved = git(root, "config", "--local", "--get", key, check=False).stdout.strip()
+        if nickname and saved and nickname != saved:
+            raise ValueError(f"Nickname differs for {branch}")
+        nickname = saved or nickname
     else:
-        if worktree.parent.is_symlink():
-            raise ValueError(f"Team directory is a symbolic link: {worktree.parent}")
-        commit = git(root, "rev-parse", "HEAD").stdout.strip()
-        changes = git(root, "status", "--porcelain", "--", "asdg").stdout.strip()
-        if changes:
-            raise ValueError("ASDG files have uncommitted changes. A team starts from committed HEAD.")
-        # Validate the source roster before creating Git state.
-        roster(root)
-        with (common / "asdg-team.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            if next_id(root, nickname) != name:
-                raise ValueError("The proposed ID is stale. Ask for the next team ID again.")
-            if nickname:
-                saved_names = git(root, "config", "--local", "--get-regexp",
-                                  r"^branch\.asdg/team/.*\.asdgnickname$", check=False)
-                for line in saved_names.stdout.splitlines():
-                    if line.split(maxsplit=1)[1].casefold() == nickname.casefold():
-                        raise ValueError(f"Nickname already in use: {nickname}")
-            if worktree.exists() or worktree.is_symlink():
-                raise ValueError(f"Worktree path already in use: {worktree}")
-            git(root, "worktree", "add", "-b", branch, str(worktree), commit)
-            if nickname:
-                git(root, "config", "--local", key, nickname)
+        if worktree.parent.is_symlink() or worktree.exists() or worktree.is_symlink():
+            raise ValueError(f"Worktree path unavailable: {worktree}")
+        git(root, "worktree", "add", "-b", branch, str(worktree), pending_commit)
 
+    if nickname and pending_commit:
+        git(root, "config", "--local", key, nickname)
     try:
         rows = roster(worktree)
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -86,35 +74,100 @@ def team(root, common, name, nickname, resume):
         )
     title = f"{root.name} ASDG · {nickname or f'Team {name}'}"
     return dict(team_id=name, nickname=nickname or None, title=title, branch=branch, worktree=str(worktree),
-                created=not resume, specialists=rows)
+                created=not branch_exists, specialists=rows)
+
+
+def dispatch(args, root, common):
+    path = root / ".asdg/local/teams.json"
+    data = registry.read(path)
+    records = data["teams"]
+    owned = next((r for r in records.values() if r["parent_session_id"] == args.parent), None)
+    if args.suggest:
+        return {"team_id": next_id(root, records)}
+    if not registry.valid_id(args.parent):
+        raise ValueError("Supply the observed --parent session ID.")
+    if args.lookup:
+        return owned
+    name = args.create or args.resume or args.checkpoint or args.finish
+    if not re.fullmatch(r"(?!000)[0-9]{3}", name):
+        raise ValueError("Use a team ID from 001 to 999.")
+    record = records.get(name)
+    if (record and record is not owned) or (owned and owned is not record):
+        raise ValueError("Team and parent session ownership differ.")
+    nickname = args.nickname.strip() if args.nickname is not None else None
+    if nickname is not None and (not args.create or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{0,39}", nickname)
+                                 or re.fullmatch(r"team[ -]+[0-9]{3}", nickname, re.I)):
+        raise ValueError("Invalid nickname: use 1–40 letters, digits, spaces or hyphens; Team NNN is reserved.")
+    target = root.with_name(root.name + "-teams") / name
+    branch = f"asdg/team/{name}"
+    if record and record["worktree"] != str(target):
+        raise ValueError("Registered worktree differs from expected location.")
+    if args.checkpoint or args.finish:
+        if not record:
+            raise ValueError("Unknown team.")
+        if args.checkpoint:
+            if not args.member:
+                raise ValueError("Supply --member ROLE SESSION.")
+            role, child = args.member
+            prior = record["sessions"].get(role)
+            if prior and prior != child and prior != args.replaces:
+                raise ValueError(f"Conflicting child for {role}: {prior}")
+            record["sessions"][role] = child
+        else:
+            record["status"] = "ready"
+        registry.save(path, data)
+        return record
+    if not record and args.create:
+        if next_id(root, records, nickname) != name:
+            raise ValueError("Stale proposal; suggest again.")
+        saved = git(root, "config", "--local", "--get-regexp", r"^branch\.asdg/team/.*\.asdgnickname$", check=False)
+        if nickname and any(line.partition(" ")[2].casefold() == nickname.casefold() for line in saved.stdout.splitlines()):
+            raise ValueError(f"Nickname already in use: {nickname}")
+        if target.exists() or target.is_symlink() or target.parent.is_symlink():
+            raise ValueError(f"Worktree path unavailable: {target}")
+        if git(root, "status", "--porcelain", "--", "asdg").stdout.strip():
+            raise ValueError("ASDG files have uncommitted changes.")
+        roster(root)
+    if not record:
+        record = dict(team_id=name, nickname=nickname, branch=branch, worktree=str(target),
+                      host="claude", parent_session_id=args.parent, section_id=args.section,
+                      status="creating", sessions={})
+        if args.create:
+            record["pending_commit"] = git(root, "rev-parse", "HEAD").stdout.strip()
+            records[name] = record
+            registry.save(path, data)  # Reserve before the first Git mutation.
+    result = team(root, common, name, record["nickname"], record.get("pending_commit"))
+    record.pop("pending_commit", None)
+    records[name] = record
+    record.update(nickname=result["nickname"], status="creating")
+    registry.save(path, data)
+    return dict(result, sessions=record["sessions"])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--suggest", action="store_true", help="show the next available ID")
-    mode.add_argument("--create", metavar="ID", help="create the team with the proposed ID")
-    mode.add_argument("--resume", metavar="ID", help="reuse the same team's worktree")
-    parser.add_argument("--nickname", help="optional unique display name")
-    arguments = parser.parse_args()
+    for flag in ("suggest", "lookup"):
+        mode.add_argument("--" + flag, action="store_true")
+    for flag in ("create", "resume", "checkpoint", "finish"):
+        mode.add_argument("--" + flag, metavar="ID")
+    parser.add_argument("--parent")
+    parser.add_argument("--section")
+    parser.add_argument("--nickname")
+    parser.add_argument("--replaces", help="previous child ID confirmed absent from this parent")
+    parser.add_argument("--member", nargs=2, metavar=("ROLE", "SESSION"))
+    args = parser.parse_args()
     try:
-        root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").stdout.strip()).resolve()
-        if arguments.suggest:
-            print(json.dumps({"team_id": next_id(root)}))
-            return
-        name = arguments.create or arguments.resume
-        if not re.fullmatch(r"[0-9]{3}", name) or name == "000":
-            raise ValueError("Use a team ID from 001 to 999.")
-        nickname = arguments.nickname.strip() if arguments.nickname else None
-        if arguments.nickname and (
-            not arguments.create or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{0,39}", nickname)
-            or re.fullmatch(r"team[ -]+[0-9]{3}", nickname, re.IGNORECASE)
-        ):
-            raise ValueError("Use up to 40 letters, digits, spaces or hyphens for a nickname. "
-                             "Names like Team 001 are reserved.")
-        common = Path(git(root, "rev-parse", "--path-format=absolute",
-                          "--git-common-dir").stdout.strip()).resolve()
-        result = team(root, common, name, nickname, bool(arguments.resume))
+        cwd = Path.cwd()
+        common = Path(git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())
+        first = git(cwd, "worktree", "list", "--porcelain", "-z").stdout.split("\0", 1)[0]
+        root = Path(first[len("worktree "):]).resolve()
+        if args.suggest or args.lookup:
+            result = dispatch(args, root, common)
+        else:
+            with (common / "asdg-team.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                result = dispatch(args, root, common)
     except subprocess.CalledProcessError as error:
         sys.exit(f"Cannot prepare ASDG team: {error.stderr.strip()}")
     except (OSError, ValueError, KeyError, TypeError) as error:

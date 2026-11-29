@@ -22,3 +22,6 @@ __pycache__/
 /.asdg/backups/
 /.asdg/cache/
 # ASDG generated files: END
+
+# Machine-local Claude team registry and atomic writes
+/.asdg/local/
