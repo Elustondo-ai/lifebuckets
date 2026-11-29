@@ -37222,6 +37222,1939 @@
         "visible_review_markers": [],
         "approval_binding": "Legacy declarations only; no approval inferred or transferred."
       }
+    },
+    {
+      "path": "asdg/skills/asdg-status/status-format.md",
+      "sha256": "32015fa685818b4fcc8ba4679e106f91aeef8dfe8c50f31430407b0a8a7c8320",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T20:30:42.691450+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Repoint two links to the renamed Status section on team readiness",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "37200c661bb7aca591938ef0486856fc8838595d4618f9db333c829aa0eb0d8a",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-suggestion/SKILL.md",
+      "sha256": "924e59e159ca73077f572262ea378b628481db97c77b0a38610c83f6abe7aeab",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T20:30:42.691450+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Repoint two links to the renamed Status section on team readiness",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "175e26873427bd6410bc4ffcc1c4bb5d2135472ace9bf786e511e420012de326",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/01-context-and-domain-analysis/AGENTS.md",
+      "sha256": "ca7a48b2b370ef9e563008e5d2cf9a17cb8d3eb0d0eb4074a467223a0df35bb7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "23e292968e9e863ccadede80921eca23cb49ab1cc2f9dbc6221bc474ca1074b5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/03-system-model-and-use-cases/AGENTS.md",
+      "sha256": "9694fd0045bfcc113fdc6e77150484bc87fe5c36c520279c0da043872ba70e97",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "a284c1ff56ea300822ca200e9f8c8b9d1061365901073618b236e0dbb1a6a54b",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/04-benchmarks-and-eval-strategy/AGENTS.md",
+      "sha256": "87486d676d2ea763bfd451faad536de70a9dcc11f48bc4f9c58aebd902676f48",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "58e6d9a8fb7d2f97e4661539935c6d8b29fba1960553f94ad8e5cb0a5172e34e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/05-high-level-design-and-architecture/AGENTS.md",
+      "sha256": "13ed365404f573376a7497f64e0289a650a7185c78f38f0cf1db26d9e9b0e308",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "cee437f01489f788df3dd65b89103b0d1dc15305eb9fc94886ff77f9f8183ab1",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/06-viable-proof-of-concept/AGENTS.md",
+      "sha256": "9d6ed028f53541051dd8300d7fc835237142dee1d2e1556eae1a8e85df5005e4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "9583ffc807d40ae4e54050d2a4910ea279d18324f775f1e28c7ddd62e1c67e0d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/08-low-level-design/AGENTS.md",
+      "sha256": "90a62542ae8de511538079444bfa7e98017e3d6d811ee27fbf2ce8af1b0133e4",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "687084bb052d45bc227e19846ef3826085724793924a453b8b26dd91fc2586b0",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/10-document-review-and-release/AGENTS.md",
+      "sha256": "fecbede3e6d1f1ab21869ba945ad9b1837c29c43db630aef3e7a10efaf029461",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "c48fd6ae1a18329c468350d70aca40d755d25a6c7c08a2fe28e4b1ed9a9b03be",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/11-operational-reality-devops-and-user-acceptance/AGENTS.md",
+      "sha256": "9e452857b2ddd09ca00261a3b729eb73ffcb0ff5ccd0026f14cd60aad890f89c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "d464614965a84c2215d1484cf4daaf27c77f1c0910236efd6ea2ed431ec38a87",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/12-observability-insights-and-learning/AGENTS.md",
+      "sha256": "b99231c11c3a6f8a71ca0f32b088912ab64a27b2289d80f2e51db03710d720a0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "32b81600e4594406321f2776afbf129294e4b8d4095198819f9d77238569eac2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/check.md",
+      "sha256": "962405359eed6f4e1a8d175ac9b470692b9da74205f9f82de410c2451b1ed4c1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-25T22:48:06.312572+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Role entry headings use the catalogue's full role titles, checked by the structural check",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "36b199c33032e9269efc2ae7c4b5ca6b0c9590e407bbb856469c3f5ec46c5ca1",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team-admin/SKILL.md",
+      "sha256": "983e0ce8d1ecbba17387d6cb02ea8eb2bc4b301bf03e40d5586fae2507be81d5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "1e3b70c8e32b3f957b0d78ec87ef3e6a6f167e711b4b8da545d94339b945ca6e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/SKILL.md",
+      "sha256": "2c205e866547406608c402417b53fcd63fcb2128f344865562389c200d77779e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "42a95ad79331faca5a90d16ec8a0d7cd6433870ff6bb545776b955946d519ee8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/create-chats.md",
+      "sha256": "67ce5e2e7610e4ca372c5d1cbf7e0b8e5fc1ad1085700b876d4855e168c8ed13",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f2f4b32d549bb4968f310c39ca965134fe05ca546087bf1eac7946e47c08e3a4",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/numbered-teams.md",
+      "sha256": "b780d9c83ff35cda487b277c4df6dd93b96c88bd574d3dc1071ac9d2b867e496",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "2ca0aa2faecf4ac28d0851e6bb859e73901f0324f6554445a63b1237289bbbc4",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/ordering.md",
+      "sha256": "fcb6337a7ca4d928137700380f1ff58ab188310819211381f013e524ac5f6bab",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fc1ff279110f0fe0a0e548511ce448283c9a94bf3ee0de8c8e2ef719a4b918b0",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_numbered_teams.md",
+      "sha256": "ac762be719218461be661f4057c3734d33e19254cb613cc5f7192275cc13a2f9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:00:25.121250+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, each numbered team's chats are started by that team's own lead, so a later team is no longer listed under, or archived with, the first team's lead.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "93f1ed836320e91a455bdae618db2bfbf4b63a237d7fea01b48a7770a288fd8c",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team-admin/SKILL.md",
+      "sha256": "719049183bcecdd21342db1b962af0f90eeffdeecd0db609a5c6f12fadd5ced1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:53:19.015270+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Create team: the new team lead stays nested under the calling chat and starts its own twelve members; the detach step is removed",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "983e0ce8d1ecbba17387d6cb02ea8eb2bc4b301bf03e40d5586fae2507be81d5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/numbered-teams.md",
+      "sha256": "215674acda689466fd2443c33afdbcd49d7a3326155cf61b4459192a627b67a7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:53:19.015270+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Create team: the new team lead stays nested under the calling chat and starts its own twelve members; the detach step is removed",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b780d9c83ff35cda487b277c4df6dd93b96c88bd574d3dc1071ac9d2b867e496",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_numbered_teams.md",
+      "sha256": "bd72104187bd4072c8175ee17963b3a06f6228f55ef7e622e458faf8eb9a7957",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T00:53:19.015270+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Create team: the new team lead stays nested under the calling chat and starts its own twelve members; the detach step is removed",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "ac762be719218461be661f4057c3734d33e19254cb613cc5f7192275cc13a2f9",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/create-chats.md",
+      "sha256": "de85a1513db30cfd18da87b0fabb05fdeaeb9fc79da3f898f3e5035ba653b857",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:13:32.721551+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "A new team lead creates its twelve chats only when the user asks for Create team there, and asks the user for a second go when the app refuses further starts.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "67ce5e2e7610e4ca372c5d1cbf7e0b8e5fc1ad1085700b876d4855e168c8ed13",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/numbered-teams.md",
+      "sha256": "93144e78a8bc66f9fe0dccca53a11b6ba1f76833001bb6a2c8ac23648d0c2cf9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:13:32.721551+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "A new team lead creates its twelve chats only when the user asks for Create team there, and asks the user for a second go when the app refuses further starts.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "215674acda689466fd2443c33afdbcd49d7a3326155cf61b4459192a627b67a7",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_numbered_teams.md",
+      "sha256": "9fd09151a658b8aa7585f4cffed73cb489099d79ff0404ccc831d16679d80fe5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:13:32.721551+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "A new team lead creates its twelve chats only when the user asks for Create team there, and asks the user for a second go when the app refuses further starts.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "bd72104187bd4072c8175ee17963b3a06f6228f55ef7e622e458faf8eb9a7957",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/SKILL.md",
+      "sha256": "210698bb6b049e5c6619ce441e141f196d1b1d92156dc3732d5f516ab401cdb3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "2c205e866547406608c402417b53fcd63fcb2128f344865562389c200d77779e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/create-chats.md",
+      "sha256": "3cf0d59ce45bea61592c3b81f2df0bf95d19ab7a5a35a0f287b4d9cdcf70e72b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "de85a1513db30cfd18da87b0fabb05fdeaeb9fc79da3f898f3e5035ba653b857",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/numbered-teams.md",
+      "sha256": "8dba05375c0342184f7f0a0b261203b4e9bb0bb6fb8a0dfd5bd697f72749f1f8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "93144e78a8bc66f9fe0dccca53a11b6ba1f76833001bb6a2c8ac23648d0c2cf9",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/ordering.md",
+      "sha256": "3585ea5dc9d26dfbcd55cc8a487bb4e3a397ac7c71b3750329f992c6fd11f47b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fcb6337a7ca4d928137700380f1ff58ab188310819211381f013e524ac5f6bab",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-focus/rename-chat.md",
+      "sha256": "f9c7e64d5c51185933fd17a110664b525dfea3f30af33157861ca79a38d79832",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "14f7779cd5de02efdaa70ae5c83dd1d6ce300e0757abb2a3e0e7ac282ebd345a",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_numbered_teams.md",
+      "sha256": "dc3197632ae01346ee2088e13d5f3b0a6c467cce7c473a11155d83f5300d4a97",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T01:33:04.675637+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, a project chat at the top starts every team's lead, team 1 included, and each lead starts its own twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "9fd09151a658b8aa7585f4cffed73cb489099d79ff0404ccc831d16679d80fe5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/SKILL.md",
+      "sha256": "192f84991e58cffb5e34afd42d5c0b544ad2cffae0df746d165748e7b382a78b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:09:52.614502+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, the project chat quotes the user's Create team request to each new team lead, which then creates its own twelve role chats, asking for a go only if the app refuses.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "210698bb6b049e5c6619ce441e141f196d1b1d92156dc3732d5f516ab401cdb3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/create-chats.md",
+      "sha256": "036ab5c20358ac010016981392c307e93d7288cf3b717a9c550aba7d4d0b42bf",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:09:52.614502+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, the project chat quotes the user's Create team request to each new team lead, which then creates its own twelve role chats, asking for a go only if the app refuses.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3cf0d59ce45bea61592c3b81f2df0bf95d19ab7a5a35a0f287b4d9cdcf70e72b",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/numbered-teams.md",
+      "sha256": "1518daa0d4316c41a8c83511107ea7c625e4a74eb87dcd30d5e6c7c04fb13ff9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:09:52.614502+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, the project chat quotes the user's Create team request to each new team lead, which then creates its own twelve role chats, asking for a go only if the app refuses.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "8dba05375c0342184f7f0a0b261203b4e9bb0bb6fb8a0dfd5bd697f72749f1f8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_numbered_teams.md",
+      "sha256": "c66c437c07a473631847ecf8e0ef0220e461b6ddd59e60721c5c4d589f6d2eff",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:09:52.614502+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "In Claude, the project chat quotes the user's Create team request to each new team lead, which then creates its own twelve role chats, asking for a go only if the app refuses.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "dc3197632ae01346ee2088e13d5f3b0a6c467cce7c473a11155d83f5300d4a97",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-create-team/create-chats.md",
+      "sha256": "45019e7025f3a7d1d2cc66ef848039e042c0ceb3c1218ccb6608377660e77011",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:10:37.876597+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Chat creation records that a chat's first turn was seen starting a chat, and keeps the go fallback for automatic follow-up turns.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3cf0d59ce45bea61592c3b81f2df0bf95d19ab7a5a35a0f287b4d9cdcf70e72b",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/runtime-contract.md",
+      "sha256": "4fde45b990c5a11ccacd9683036d7854148619ffc8d1a17b236c6f8e05674f1f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "49f7dc04a6bbd289d1eeabb88f73ca2c6040bee005a9bd71859b90a1aa144c13",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/README.md",
+      "sha256": "56d45e7a5dc72f6fac96dd492b5f1fe4c044e65d6222341fe81e55117e5c1218",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6d31cac948b9b03fa07a2fe9968ac1a5dda21116184e889ef433fa6c811b4e45",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-focus/session-policy.md",
+      "sha256": "5dd52f6def8f187162fa2133dc0b2143b05aff748f78325c6d86e263a8fb1209",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "cfed2204ce19d0c721845ba8ef050d24a1aeacac344c5f3a5a96cc40d124e47a",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "7790ec0f040e0cb93fec610001ad131acb246708475f0b1c41d7d1739654a591",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "ba92c5cb75c6275ea0cb3668131a79481781d4422ff3f3c031d9d71cbf8e6060",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create/SKILL.md",
+      "sha256": "3447ca3d86f3f5bd2d7a175b1c33b34ccb7d59009c2f4d16cbc8518a1dd39020",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/SKILL.md",
+      "sha256": "bc4149d8b7ec30b794e08c610f14d93b208cd290a749bc61dff2331a22978818",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-team-create/SKILL.md",
+      "sha256": "cfb20f352d5b20269e5ebc053e877cedeb5b6eac385797b6cd09c505ad82e29e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-team-members-create/SKILL.md",
+      "sha256": "860a2a566aa3bbbdbab5248a6d8ed0fb85cfef700746272da7cf402575f420b7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/tests/README.md",
+      "sha256": "b49208d3c13bec5fe60042e8147f130e356b9d8b169ef353b58c7f1288d8c6d3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "febb19b99641eb96d4cd723aaf3637c178780d43c8e0df0217de6b6cf92b052f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_create.md",
+      "sha256": "b765534ad5d548baa1ed198b38eee98d95470f753a914b9971b5cfe7f69707a2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:31:15.956771+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Two new skills for the Claude desktop app: Team create starts a team's lead chat in the right folder, and Team members create starts its twelve role chats.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/SKILL.md",
+      "sha256": "3260a304cfabebdf6033c764b4db964cd55b8e828fc27d4ae3a85b9ba7a3d1f9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:43:38.163132+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create starts role chats in rounds of five, continues when the app wakes the lead, and skips a refused or denied role.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "bc4149d8b7ec30b794e08c610f14d93b208cd290a749bc61dff2331a22978818",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_create.md",
+      "sha256": "8ab3e2427b50a0a35dd6381e286465cc8cbfaf76c09d70b4ebf6416a94ec19f7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T02:43:38.163132+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create starts role chats in rounds of five, continues when the app wakes the lead, and skips a refused or denied role.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b765534ad5d548baa1ed198b38eee98d95470f753a914b9971b5cfe7f69707a2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/SKILL.md",
+      "sha256": "fc4f01b55fc352d43785024ac3aa44507ad844c61cc625091d3a504e0432c2c9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T03:40:11.615797+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create is now a loop driven by a step program that decides one action at a time, checks each role chat in the app's list, and plans for the app's limits.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3260a304cfabebdf6033c764b4db964cd55b8e828fc27d4ae3a85b9ba7a3d1f9",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/team_members.md",
+      "sha256": "f494a86e2f5db6fcfc7ffc3477674fb19c553070c42b95963e86bd174195c172",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T03:40:11.615797+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create is now a loop driven by a step program that decides one action at a time, checks each role chat in the app's list, and plans for the app's limits.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/tests/README.md",
+      "sha256": "a94357a5db516d7999e6088d336a752cea14e6192740d934cd5b3db4d1fb4c31",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T03:40:11.615797+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create is now a loop driven by a step program that decides one action at a time, checks each role chat in the app's list, and plans for the app's limits.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b49208d3c13bec5fe60042e8147f130e356b9d8b169ef353b58c7f1288d8c6d3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_create.md",
+      "sha256": "de1606a8673d17594703392baf12dda166f27e86de1b29a90736ccea01075465",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T03:40:11.615797+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create is now a loop driven by a step program that decides one action at a time, checks each role chat in the app's list, and plans for the app's limits.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "8ab3e2427b50a0a35dd6381e286465cc8cbfaf76c09d70b4ebf6416a94ec19f7",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_members.md",
+      "sha256": "514201c4c7e6fcd2a6728e5e9ef7748e87f3bb7b4e6a2d95cb17d36ff0f0d5bb",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T03:40:11.615797+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team members create is now a loop driven by a step program that decides one action at a time, checks each role chat in the app's list, and plans for the app's limits.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/README.md",
+      "sha256": "079956167b5d6437c66f64c5e3f7f8ae056e647428e68cbe138dafceb211fa1f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "56d45e7a5dc72f6fac96dd492b5f1fe4c044e65d6222341fe81e55117e5c1218",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "4bb9f927d8799f26d45642ae4e83d18b3914c4060ef5ab710b66239c2a9623a7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7790ec0f040e0cb93fec610001ad131acb246708475f0b1c41d7d1739654a591",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create/SKILL.md",
+      "sha256": "bde2f480f8d0dc2e5183f63b744f2cdd21879e87f4a0cec54a93119d0c208f90",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3447ca3d86f3f5bd2d7a175b1c33b34ccb7d59009c2f4d16cbc8518a1dd39020",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/SKILL.md",
+      "sha256": "50cc80987bed382dc4b6cf36afeb94198c4c4867e2e49a2fffa61575166feb30",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fc4f01b55fc352d43785024ac3aa44507ad844c61cc625091d3a504e0432c2c9",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-members-create/team_members.md",
+      "sha256": "a6e2b55c967449e0bc3d1d5b40cfcfe56a240d7b0714bcf56173661d0b7c9237",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f494a86e2f5db6fcfc7ffc3477674fb19c553070c42b95963e86bd174195c172",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-team-create/SKILL.md",
+      "sha256": "03136cf5af9e257b8c2fa60e43ae62bf5859f4a312f25af154e654cc12d0678b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "cfb20f352d5b20269e5ebc053e877cedeb5b6eac385797b6cd09c505ad82e29e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_create.md",
+      "sha256": "196b0078c87c6d112cf5a3eb574dfc7f5ffab3a2ee12a25ea189488b7499043e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "de1606a8673d17594703392baf12dda166f27e86de1b29a90736ccea01075465",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_team_members.md",
+      "sha256": "52b0189f642965b1680a291ae595839ec4990adaa69e3ba5b79a28e3065b8d7f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T06:05:27.822588+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Team create makes the fresh chat the human types into the team lead and has it create the twelve role chats, since only chats the human typed into start them without caps or denials.",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "514201c4c7e6fcd2a6728e5e9ef7748e87f3bb7b4e6a2d95cb17d36ff0f0d5bb",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/runtime-contract.md",
+      "sha256": "f7702c757e1ee96dd77bc71487ef0bec337131507a34879c1dfff2a91dd7f7a2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "4fde45b990c5a11ccacd9683036d7854148619ffc8d1a17b236c6f8e05674f1f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/README.md",
+      "sha256": "61805ebfac946f5b40dd9f6b52091eb04d4f3a1792c18c747ef5b13898d323b3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "079956167b5d6437c66f64c5e3f7f8ae056e647428e68cbe138dafceb211fa1f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-focus/session-policy.md",
+      "sha256": "387ed5b2748c68063853b427a21b1f31ccc7e2f9e7564c79efd7100ffe7a4abc",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "5dd52f6def8f187162fa2133dc0b2143b05aff748f78325c6d86e263a8fb1209",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "528cf53c6037346891c34bbea7eeb30d3a36cab0de259b35b74d6150c30cc1af",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "4bb9f927d8799f26d45642ae4e83d18b3914c4060ef5ab710b66239c2a9623a7",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/command-reference.md",
+      "sha256": "e1b88d9a9f95f90217afd9b9f803db8ebe4685b511c4b1766d0347fc29f6bcac",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "d11771805d6798090a000d60f77e091a283a3ae16b366f120b48b1b4edf2efe5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create2/SKILL.md",
+      "sha256": "ea7e89aec8a75731376d7046174079c6d4df9d339ea093dc1aaee323af84be55",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create2/TRY-IT.md",
+      "sha256": "12c520dcd0c367930acd50bc482a601043e244788f2df2c3692c192ede194cf5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create2/activation.md",
+      "sha256": "e4f66b8056b05a38e44e9e6309ed700959a1df4ac3f152f95da1fb4b9e064b0d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-team-create2/session-protocol.md",
+      "sha256": "2bd7b7334430147f2ceb32ad8d49b143fb455e9d8fab2f02fd69ab24fe86dbd8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-team-create2/SKILL.md",
+      "sha256": "5207c4d6267bff85d9aa66121c46a81f5471907070df7e0ba595ad0d96796064",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/tests/test_distribution.md",
+      "sha256": "a1dac679953c32bb0a1322b81c08a2dd2485f04b6e7110ab35e631b9b29a358a",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-26T22:26:11.831503+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Promote the validated Copilot asdg-team-create2 workflow and registration into the ASDG product",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6345646f08aedcbefa714d9b4a96b052099e139b8226b461418a187a44d7082f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/plan-roles.md",
+      "sha256": "0826e9745e62e9a66dd9648f588a3934ce5fdc4ec366c95bc71606ae12675873",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "060dae95c66bb280955b723216893ef7cd1c1c6c7c54fbe2e3eca148f92cd61d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/runtime-contract.md",
+      "sha256": "d2b19fb73691efaa5d774d23079cd4d765c23019f69c4d9ac403d6a76fc8a242",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f7702c757e1ee96dd77bc71487ef0bec337131507a34879c1dfff2a91dd7f7a2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/write-controls.md",
+      "sha256": "17dc3138ed42173ecd0f3ea3bd245bf6513bd509240ddfbd227af7756b984da2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "233940dc3b7a310a7b331303be00b305e26822cb52192ebd0ac6ac05b7b4d023",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/write-exceptions.md",
+      "sha256": "dcdf03cd642021cd395bcecd7080d2ca287fb2d0bce4d5a507ab1d4d935794af",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "1d898c37d62ef6ba1a469bbd7ddd588ae7a2629ebff1257ccb595077c1015cb1",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/AGENTS.md",
+      "sha256": "25387ab379fa3e0fa18b93484a6e9587904d86fcf0c81548ea02b44d1ece227c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "4297208ea0f7fc8b883b5c2da6d564f8a98aa745b87feff7bdf4cf7d0fc88f6c",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/README.md",
+      "sha256": "da52d54ad3284563c259062bb675cfac7171d0f1a73a9b666a8a3cd7eb2fd888",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "4d217d93ea476f9ffc04afd14a80006f0709c9b0d7b829856dafd835e7155ff1",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/skills/prepare-plan/SKILL.md",
+      "sha256": "53c3d88345cf691109a4d35db07da5832795ada6033ab045b57e61dad21415fd",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "bac45e4374ba784d9132f59a648a668c2885185be892caf628d796b935c551f2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/07-planning/skills/project-plan-sync/SKILL.md",
+      "sha256": "f1389f145d3c23843461e0d324da202942b777ca3d32212b57c7d58eb193ff4b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      }
+    },
+    {
+      "path": "asdg/07-planning/tests/acceptance.md",
+      "sha256": "dd06994569371706cbb895aafd3cd47979749f983e647dc4bfde941dc379b467",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "59697049f082817a9f62d4ada6ff5ef735d522b3bcfa0731a4680f1b26b791ae",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/project-plan-sync.md",
+      "sha256": "4a9c1d6c12ac4fb0c246004ad9a088ee3f920b26a27dd52605bb9552de02f7e9",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "71c8d98ac23e65c38d50a27dd46591ee4703081c6561e3f77f48b8e848fda8ad",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_ownership.md",
+      "sha256": "6613f0161c5358ef144f40ed60f39c9fc7415778fcffa322763f1379c6a5a504",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "bad0a94d14338d54c23b9075fb7ce58567e0d95e4786669572fa64b12665c776",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "a3ee204d7654acdfd8d0bfd31d97331409b92a015ee525e6897fea007b1777d6",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "528cf53c6037346891c34bbea7eeb30d3a36cab0de259b35b74d6150c30cc1af",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-project-plan-sync/SKILL.md",
+      "sha256": "ef94988fb8783015741c7ab6bf7b95040212a8a7a917e381bb6d3a0499e324d2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T00:37:02.073070+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: canonical skill moved to 07-planning, cache-write exception limited to 07, routing and direct plan reading stated",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7acf29c170655a867d6f3f44211660072df0dfd03d3060af578707d3b602ec2b",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/00-governance/docs/plan-roles.md",
+      "sha256": "332e0c04f83c33f644dabf15f42716c68d4c447ebb5ccb90c40f8b7e0d0f86d1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-27T03:55:47.232796+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Planning (ASDG-07) owns Project Plan Sync: freshness wording",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "060dae95c66bb280955b723216893ef7cd1c1c6c7c54fbe2e3eca148f92cd61d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "40cc71fdaf29959f6095e31fdf9a47444721371c6b090c5ff0e7dc434c571be8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T18:45:13.624204+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add a regression test for the documented update path after one skill template change; the defect it exposes is marked as an expected failure",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "91e9040e6ab2e607d2d4f5449fd95757bb8510b5bde784bad18d105baf85f6ed",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/distribution-build.md",
+      "sha256": "3fcc61d1306c97f695b8680046e74b07beea8676e67ce626831aae41e51dc66e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "78f7cba2e359c7ddcbc1f3edddd47966943753fb2f9767f6806cf398aadc04ee",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "7547427fc9dd21dfc40079817a7e2fd00582528bbdf7771644526f4efcc8919d",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "76e64c8ba4e718437bf123448eae2ed46c462beaa2c1aff2e26c527f437253e8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/synchronization.md",
+      "sha256": "132562ecaef0c018189eca556f4b479b35b37287a185dc4f0588b52f071ae618",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "453d4a891404894ea05c1c9286c7047ac50a684ce31666d1212f8141427b3b13",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli.md",
+      "sha256": "fc15b8692546926aa5f31d5191a112889a1ab2ae47de60872d8ce20252013dd0",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7a98c55302ed0d75b07d3bb7c8836d1ac31841bc10e39670932768f7ac7f4a7f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push.md",
+      "sha256": "7536e54b54038e3d46b0c547c02273ac06c9a58814a8eedc2c728c4726a53d0e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "d876ba9fddacad8ce3b70a88cace92c51a7dc7e3c3ad6358335424ddc0a55064",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_integrations.md",
+      "sha256": "0bc715f6b07830b10b84dbbd1e10825bbe927c23562eb7980264e97ce962e677",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "e7fc166ac8d2fd0f26cf6f110be7adb8cb3ab24491bb0988709bf4d0ba687880",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "b225af40cb7217b7cb4f9fcd179e12b053ce2fd545324d313e9f5df7c470e686",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "62bfc5bbac2aea72f095783aae0abd28cffaeec9d0ce762c5ee394b3268a43ae",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/README.md",
+      "sha256": "53eaaf023e114e341b00bb8b93e421773b95d01ccc1d81ef6d879ee3bc8a7c3e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "61805ebfac946f5b40dd9f6b52091eb04d4f3a1792c18c747ef5b13898d323b3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/SKILL.md",
+      "sha256": "62a820d06e78bbe78ac38549b9498aee174a1ecbdca2c92e3a2c70f83f0a3f75",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "a3ee204d7654acdfd8d0bfd31d97331409b92a015ee525e6897fea007b1777d6",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-help/command-reference.md",
+      "sha256": "f1d846f0195bb18dc9a75d99b3040e27fbaeb2e33ebce2362310c090cf85a64f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "e1b88d9a9f95f90217afd9b9f803db8ebe4685b511c4b1766d0347fc29f6bcac",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/skills/asdg-update/SKILL.md",
+      "sha256": "ece4f9074e316a15828ac30e31877d7afcfe7ff78514f2091889febd734fa3b7",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "f467a177c0122a22ce9c6b936b4848eb20e3afad79bbf590bf13fd002c1c1432",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/templates/.agents/skills/asdg-update/SKILL.md",
+      "sha256": "841a84e57375bc0a8b34960c40f6182e5a65583608705e63205438d67b9c6922",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "9fc31ad5543fe814276d324d183eb4cbd2f6101d8e4ddafeaaae5e6651586cc3",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "fce68c060824f1eb6b97b6a3637d9dea1472b288be7c2b78370eda0c116edbb8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T19:32:41.125088+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Add one update command that refreshes asdg/ and client adapters in one transaction, keeps local edits whose upstream is unchanged and recovers clients stranded by upgrade then init",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "40cc71fdaf29959f6095e31fdf9a47444721371c6b090c5ff0e7dc434c571be8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "43e9535173fc50ccfff116b5ffc31896aaf4cac7fe00746f009c571b0c87e3c2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:20:10.480973+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Retire adapters of skills removed upstream on clients without a receipt, conflict on edited ones, and test second edits, removals and collisions for update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7547427fc9dd21dfc40079817a7e2fd00582528bbdf7771644526f4efcc8919d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_integrations.md",
+      "sha256": "259e5021a2e0352c44cffa18dc27af055650f57c97638f99724341cc95c5fc27",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:20:10.480973+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Retire adapters of skills removed upstream on clients without a receipt, conflict on edited ones, and test second edits, removals and collisions for update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "0bc715f6b07830b10b84dbbd1e10825bbe927c23562eb7980264e97ce962e677",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "71d57686acbcb0659e7abd0832578019868d13df2d60c99a4838f55727c96ab1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:20:10.480973+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Retire adapters of skills removed upstream on clients without a receipt, conflict on edited ones, and test second edits, removals and collisions for update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fce68c060824f1eb6b97b6a3637d9dea1472b288be7c2b78370eda0c116edbb8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "5f412b7c70d5411369d3c407d03f309d7614c8b19cf6ccee95581d201da2298f",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:54:21.696476+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Name a client without a Git remote local/<project ID> so update serves it; promote and upgrade still need an origin",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7547427fc9dd21dfc40079817a7e2fd00582528bbdf7771644526f4efcc8919d",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "928e76fba7ad1f1b761efa24bed50304e3cc0591280d7017ee5dba82eb08c3fe",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:54:21.696476+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Name a client without a Git remote local/<project ID> so update serves it; promote and upgrade still need an origin",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "b225af40cb7217b7cb4f9fcd179e12b053ce2fd545324d313e9f5df7c470e686",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_sync_manifest.md",
+      "sha256": "e0ac48e983b00a8089b5a4f8d025b2b5347e172f7cbaf341649cd7e6167f6328",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:54:21.696476+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Name a client without a Git remote local/<project ID> so update serves it; promote and upgrade still need an origin",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "3ab7d57e563d793f6feb8fd960fc5d0a3a79c2ec7c89ffcc1eba941a3ac46904",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "578e2af1e4393d6fbca8391407a7d4823b6aedd7c056e6d55410f9de8ac42ec5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T20:54:21.696476+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Name a client without a Git remote local/<project ID> so update serves it; promote and upgrade still need an origin",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "fce68c060824f1eb6b97b6a3637d9dea1472b288be7c2b78370eda0c116edbb8",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/docs/push-replace.md",
+      "sha256": "0919593f201c6915d181e11fd19ec30a4eb328d4bb2de6970cefa1014278db5c",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T21:29:47.499492+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Bind the ownership receipt to the project, not to a folder, so any clone or worktree of a client can update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "5f412b7c70d5411369d3c407d03f309d7614c8b19cf6ccee95581d201da2298f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push.md",
+      "sha256": "5f81d6557d68691f6fba1b10997560ba8a8d3173b27c8d2e6bc0f7d99ffa5048",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T21:29:47.499492+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Bind the ownership receipt to the project, not to a folder, so any clone or worktree of a client can update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "7536e54b54038e3d46b0c547c02273ac06c9a58814a8eedc2c728c4726a53d0e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/scripts/lib/cli_push_inventory.md",
+      "sha256": "26869ddfe6d113ffcbe0ec7945859be45c5a5ddc5fbdc9a96c6f4f54d18056e2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T21:29:47.499492+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Bind the ownership receipt to the project, not to a folder, so any clone or worktree of a client can update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "928e76fba7ad1f1b761efa24bed50304e3cc0591280d7017ee5dba82eb08c3fe",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_push_inventory.md",
+      "sha256": "c0e7966fb3760c10ecb7a1012eaa322f8248dc793bcf2fc8a60618948584a4af",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T21:29:47.499492+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Bind the ownership receipt to the project, not to a folder, so any clone or worktree of a client can update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "6e7745d3f0006861a67bb5a7b1d1b1b12b5e33d375775a6c037a42e7518e6b9c",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asdg/tests/test_sync.md",
+      "sha256": "cc55e07d348faf365a148817f2636da4d43405cb2832fb64426ccaed8a727804",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-11-28T21:29:47.499492+00:00",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "MAINTAINER",
+        "requester": "Pablo",
+        "scope": "Bind the ownership receipt to the project, not to a folder, so any clone or worktree of a client can update",
+        "authority": "Workshop maintenance; no ASDG role applies in the workshop"
+      },
+      "previous_state": {
+        "sha256": "578e2af1e4393d6fbca8391407a7d4823b6aedd7c056e6d55410f9de8ac42ec5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
     }
   ],
   "distribution_version": "0.3.0-pilot.2"
