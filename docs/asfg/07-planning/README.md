@@ -43,6 +43,7 @@ flowchart LR
 5. [Open decisions](05-open-decisions.md): the twelve September questions and what each blocks.
 6. [Migration record](06-migration-record.md): every old source and what happened to it.
 7. [Handoffs and questions](07-handoffs-and-questions.md): material for other stages and questions for Pablo.
+8. [Sprint 006 proposal](08-sprint-006-proposal.md), for Pablo's decision, with its [scope](09-sprint-006-scope.md), [acceptance](10-sprint-006-acceptance.md), [blockers](11-sprint-006-blockers.md) and [alignment](12-sprint-006-alignment.md) pages.
 
 ## How to read these pages
 

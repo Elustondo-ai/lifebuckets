@@ -36,6 +36,8 @@ Key dependency: "OAuth consent, minimum scopes, token storage and disconnect/rev
 
 > Add an explicit connection flow for the current LifeBuckets user. The Sprint Plan must identify the exact Drive/Sheets scopes, server-side credential handling, approved files, disconnect behavior and hosted acceptance evidence. Broad account-wide access is not assumed.
 
+A sprint definition for this candidate is proposed in [Sprint 006 proposal](08-sprint-006-proposal.md); it has not been started.
+
 ## Candidate Sprint 007: LifeBuckets UI-to-server-to-Sheets synchronization
 
 Outcome: "LifeBucket changes made in the UI reach the server and update the designated Google Sheet."
