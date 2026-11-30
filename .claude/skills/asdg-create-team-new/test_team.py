@@ -38,7 +38,8 @@ class TeamTest(unittest.TestCase):
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
                  "commit", "-qm", "disposable fixture")
         self.children = {}
-        self.parent = SimpleNamespace(id="parent-A", section=None, history=[])
+        self.parent = SimpleNamespace(id="parent-A", section=None, history=[], cwd=str(self.root))
+        self.move_requests = []
         self.interrupt = None
         self.hidden = set()   # Roles an incomplete inventory fails to list.
         self.suffix = ""      # Distinguishes a replacement child from the one it replaces.
@@ -96,13 +97,35 @@ class TeamTest(unittest.TestCase):
         def listed(_):
             return {role: child for role, child in self.children.items() if role not in self.hidden}
 
+        def change_directory(path):
+            record = self.call("--lookup", parent=self.parent.id)
+            self.assertEqual((record["status"], record["worktree"]), ("ready", path))
+            self.move_requests.append(path)
+            return "move queued for end of turn"
+
         scope = dict(current_session=lambda: self.parent, list_direct_children=listed,
                      confirm_absent=absent, stop=stop,
                      helper=self.call, resolve_team=resolve, ask_name=lambda _: "Orion",
                      rename_session=lambda *args: None, matching_children=matching,
-                     start_direct_child=start, verify_children=verify, report=lambda *args: None)
+                     start_direct_child=start, verify_children=verify, change_directory=change_directory,
+                     report=lambda *args: None)
         exec(FLOW, scope)
+        if hasattr(scope["checks"], "lead_move"):
+            self.parent.cwd = self.move_requests[-1]  # Simulate the native end-of-turn move.
         return scope["created"]
+
+    def test_lead_move_on_create_and_existing_team_resume(self):
+        self.assertEqual(self.run_flow(), 12)
+        team = self.call("--lookup", parent=self.parent.id)
+        target = team["worktree"]
+        self.assertEqual(self.move_requests, [target])
+        self.assertEqual(self.run_flow(), 0)
+        self.assertEqual(self.move_requests, [target])
+        self.parent.cwd = str(self.root)  # Existing lead whose native folder is still the primary checkout.
+        self.assertEqual(self.run_flow(), 0)
+        self.assertEqual(self.move_requests, [target, target])
+        self.assertEqual(self.parent.cwd, target)
+        self.assertEqual(self.call("--lookup", parent=self.parent.id), team)
 
     def test_fresh_rerun_linked_and_second(self):
         self.assertEqual(self.run_flow(), 12)

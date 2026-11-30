@@ -41,6 +41,8 @@ for row in team["specialists"]:
 checks = verify_children(parent.id, members, team)
 if checks.all_twelve_ready_and_correctly_titled:
     helper("--finish", team_id, parent=parent.id)
+    if current_session().cwd != team["worktree"]:  # native folder of this same Governance chat
+        checks.lead_move = change_directory(path=team["worktree"])
 report(team, created, checks)
 ```
 
@@ -48,3 +50,4 @@ report(team, created, checks)
 - **Name and start.** Ask once in plain text, “Use Team NNN or give it a nickname?”, and wait for the reply; a question tool must offer both choices. A rejected or unanswered question is not an answer, so never pick the name yourself: a nickname can only be set at creation. On a stale ID or taken nickname show the helper error and ask again. If the helper lists uncommitted files, show them and stop, because a team starts from committed HEAD. Use the native rename and start-session actions. Target the returned worktree explicitly and submit every missing start before waiting for readiness. Continue as capacity opens.
 - **Match and checkpoint.** Identify a child by its actual parent ID, role ID and worktree, read from its checkout and launch brief, including children still loading; never compare the rest of the brief, which names the branch checked out at launch. Two children with the same parent, role and worktree are a conflict even when one has the saved ID: name the role and stop before any start, checkpoint or finish. Reuse a matching child even if its checkpoint is missing. Replace a stored ID, and pass `replaces`, only after a refreshed inventory confirms the old session is absent; if it still exists, stop before starting another. After an uncertain start, refresh inventory and reconcile before any retry; stop if the outcome remains unknown. Stop on helper errors.
 - **Verify and report.** Inspect each direct child's title and own reply after checkout and role activation. Correct title drift on the existing child when supported. Require its exact `ASDG-NN ready` line. Report parent title, branch, `current_branch` when it differs, worktree, created/present/ready/correct-title counts and outstanding roles with reasons. Specialists then wait for a task.
+- **Move the lead last.** On both create and resume, use Claude Desktop’s native `mcp__ccd_directory__change_directory` on this chat with the absolute worktree returned by the helper. The existing worktree supplies the branch. A shell `cd` only changes the shell. If Claude queues the move, report that it takes effect at turn end. If the action is unavailable or declined, report the lead’s outstanding move separately from the specialist counts.
