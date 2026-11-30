@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG Sprint review"
+  short_description: "Review sprint outcomes against evidence"
+  default_prompt: "Use $asfg-sprint-review to assess the current sprint against its acceptance criteria."

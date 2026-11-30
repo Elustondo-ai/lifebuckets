@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "role_id": "ASFG-ADMIN",
+  "short_label": "Admin",
+  "title": "ASFG Admin",
+  "lifecycle_stage": null,
+  "folder": "asfg/admin",
+  "entry": "asfg/admin/AGENTS.md",
+  "contract": "asfg/admin/types/contract.md",
+  "skill": "asfg/admin/skills/maintain-rules/SKILL.md",
+  "activation": "explicit-human-selection-only",
+  "default": false,
+  "selectors": ["$asfg-admin", "admin", "asfg admin", "asfg-admin", "ASFG-ADMIN"],
+  "native_adapter": null
+}

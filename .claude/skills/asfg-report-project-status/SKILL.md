@@ -1,0 +1,11 @@
+---
+name: asfg-report-project-status
+description: Author the specialist or Governance status report as editable presentation sources, then export PowerPoint.
+disable-model-invocation: true
+---
+
+# ASFG Report Project Status
+
+Read and follow [the canonical workflow](../../../asfg/skills/asfg-report-project-status/SKILL.md).
+Resolve the link relative to this installed adapter. Pass the user's request unchanged.
+If the canonical workflow is missing, report the missing dependency.

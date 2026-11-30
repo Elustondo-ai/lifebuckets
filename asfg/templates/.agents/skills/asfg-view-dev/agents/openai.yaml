@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG view dev"
+  short_description: "Open project documentation and a terminal"
+  default_prompt: "Use $asfg-view-dev to open my development panes for this project."

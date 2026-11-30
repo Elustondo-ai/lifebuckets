@@ -15,13 +15,13 @@ server/.venv/
 __pycache__/
 .pytest_cache/
 
-# ASDG generated files: BEGIN
+# ASFG generated files: BEGIN
 /logs/
-/asdg/**/__pycache__/
-/asdg/**/*.pyc
-/.asdg/backups/
-/.asdg/cache/
-# ASDG generated files: END
+/asfg/**/__pycache__/
+/asfg/**/*.pyc
+/.asfg/backups/
+/.asfg/cache/
+# ASFG generated files: END
 
 # Machine-local Claude team registry and atomic writes
-/.asdg/local/
+/.asfg/local/

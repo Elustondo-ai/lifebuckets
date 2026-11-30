@@ -1,0 +1,6 @@
+interface:
+  display_name: "ASFG documentation"
+  short_description: "Use the local ASFG project workflow"
+  default_prompt: "Use $asfg-documentation for this project."
+policy:
+  allow_implicit_invocation: false

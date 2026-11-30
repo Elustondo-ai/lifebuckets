@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG openspec propose"
+  short_description: "Propose a change from ASFG project evidence"
+  default_prompt: "Use $asfg-openspec-propose to prepare a planning-only OpenSpec proposal from the relevant ASFG evidence."

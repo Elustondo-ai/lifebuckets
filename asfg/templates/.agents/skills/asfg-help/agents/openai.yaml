@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG help"
+  short_description: "Explain ASFG commands and invocation examples"
+  default_prompt: "Use $asfg-help to explain the available ASFG commands and when to use them."

@@ -1,0 +1,6 @@
+interface:
+  display_name: "ASFG init"
+  short_description: "Use the local ASFG project workflow"
+  default_prompt: "Use $asfg-init for this project."
+policy:
+  allow_implicit_invocation: false

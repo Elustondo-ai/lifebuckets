@@ -1,3 +1,3 @@
-<!-- ASDG:BEGIN claude-bridge-v1 -->
+<!-- ASFG:BEGIN claude-bridge-v1 -->
 @AGENTS.md
-<!-- ASDG:END claude-bridge -->
+<!-- ASFG:END claude-bridge -->

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "Explicit identity-only migration; legacy values are not active aliases",
+  "identities": {
+    "ASDLC-NN": "ASFG-NN",
+    "ASDLC-COORDINATOR": "ASFG-COORDINATOR",
+    "asdlc_NN": "asfg_NN",
+    "asdlc_coordinator": "asfg_coordinator",
+    "elustondo.ai/asdlc": "elustondo.ai/asfg",
+    "asdlc/": "asfg/",
+    "docs/asdlc/": "docs/asfg/",
+    ".asdlc/": ".asfg/",
+    "asdlc-": "asfg-",
+    "02-intent": "02-purpose",
+    "elicit-intent": "elicit-purpose",
+    "root launcher asfg": "bin/asfg"
+  },
+  "preserved": ["stage numbers", "responsibilities", "project identity", "sprint decisions", "historical evidence", "permissions"],
+  "unchanged_platform_names": [".codex/", ".agents/", ".claude/", "AGENTS.md", "SKILL.md"]
+}

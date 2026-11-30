@@ -1,0 +1,6 @@
+interface:
+  display_name: "ASFG create team"
+  short_description: "Set up governance and twelve specialist chats"
+  default_prompt: "Use $asfg-create-team to create my project team, reusing existing specialist chats."
+policy:
+  allow_implicit_invocation: false

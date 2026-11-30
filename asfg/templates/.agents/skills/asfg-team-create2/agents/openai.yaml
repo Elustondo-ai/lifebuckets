@@ -1,0 +1,6 @@
+interface:
+  display_name: "ASFG team create2"
+  short_description: "Create a top-level team with twelve specialist chats"
+  default_prompt: "Use $asfg-team-create2 to create a separate top-level team with twelve ASFG specialists, preserving this caller."
+policy:
+  allow_implicit_invocation: true

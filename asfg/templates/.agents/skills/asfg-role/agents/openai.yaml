@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG role"
+  short_description: "Explain this chat’s ASFG role and boundaries"
+  default_prompt: "Use $asfg-role to explain your current role in this project."

@@ -1,0 +1,149 @@
+{
+  "version": "0.2",
+  "mode": "evaluation-with-documentation",
+  "agents": [
+    {
+      "stage": 0,
+      "role_id": "ASFG-COORDINATOR",
+      "native_name": "asfg_coordinator",
+      "title": "ASFG Coordinator",
+      "folder": "asfg/00-governance",
+      "entry": "asfg/00-governance/AGENTS.md",
+      "skill": "asfg/00-governance/skills/review-routing/SKILL.md",
+      "skill_name": "asfg-review-routing",
+      "adapter": ".codex/agents/asfg_coordinator.toml"
+    },
+    {
+      "stage": 1,
+      "role_id": "ASFG-01",
+      "native_name": "asfg_01",
+      "title": "Context and Domain Agent",
+      "folder": "asfg/01-context-and-domain-analysis",
+      "entry": "asfg/01-context-and-domain-analysis/AGENTS.md",
+      "skill": "asfg/01-context-and-domain-analysis/skills/analyze-context/SKILL.md",
+      "skill_name": "asfg-analyze-context",
+      "adapter": ".codex/agents/asfg_01.toml"
+    },
+    {
+      "stage": 2,
+      "role_id": "ASFG-02",
+      "native_name": "asfg_02",
+      "title": "Purpose Agent",
+      "folder": "asfg/02-purpose",
+      "entry": "asfg/02-purpose/AGENTS.md",
+      "skill": "asfg/02-purpose/skills/elicit-purpose/SKILL.md",
+      "skill_name": "asfg-elicit-purpose",
+      "adapter": ".codex/agents/asfg_02.toml"
+    },
+    {
+      "stage": 3,
+      "role_id": "ASFG-03",
+      "native_name": "asfg_03",
+      "title": "System Model and Use Cases Agent",
+      "folder": "asfg/03-system-model-and-use-cases",
+      "entry": "asfg/03-system-model-and-use-cases/AGENTS.md",
+      "skill": "asfg/03-system-model-and-use-cases/skills/model-use-cases/SKILL.md",
+      "skill_name": "asfg-model-use-cases",
+      "adapter": ".codex/agents/asfg_03.toml"
+    },
+    {
+      "stage": 4,
+      "role_id": "ASFG-04",
+      "native_name": "asfg_04",
+      "title": "Benchmark and Test Strategy Agent",
+      "folder": "asfg/04-benchmarks-and-eval-strategy",
+      "entry": "asfg/04-benchmarks-and-eval-strategy/AGENTS.md",
+      "skill": "asfg/04-benchmarks-and-eval-strategy/skills/evaluate-alternatives/SKILL.md",
+      "skill_name": "asfg-evaluate-alternatives",
+      "adapter": ".codex/agents/asfg_04.toml"
+    },
+    {
+      "stage": 5,
+      "role_id": "ASFG-05",
+      "native_name": "asfg_05",
+      "title": "High-Level Architecture Agent",
+      "folder": "asfg/05-high-level-design-and-architecture",
+      "entry": "asfg/05-high-level-design-and-architecture/AGENTS.md",
+      "skill": "asfg/05-high-level-design-and-architecture/skills/propose-architecture/SKILL.md",
+      "skill_name": "asfg-propose-architecture",
+      "adapter": ".codex/agents/asfg_05.toml"
+    },
+    {
+      "stage": 6,
+      "role_id": "ASFG-06",
+      "native_name": "asfg_06",
+      "title": "Viable POC Agent",
+      "folder": "asfg/06-viable-proof-of-concept",
+      "entry": "asfg/06-viable-proof-of-concept/AGENTS.md",
+      "skill": "asfg/06-viable-proof-of-concept/skills/plan-experiment/SKILL.md",
+      "skill_name": "asfg-plan-experiment",
+      "adapter": ".codex/agents/asfg_06.toml"
+    },
+    {
+      "stage": 7,
+      "role_id": "ASFG-07",
+      "native_name": "asfg_07",
+      "title": "Planning Agent",
+      "folder": "asfg/07-planning",
+      "entry": "asfg/07-planning/AGENTS.md",
+      "skill": "asfg/07-planning/skills/prepare-plan/SKILL.md",
+      "skill_name": "asfg-prepare-plan",
+      "adapter": ".codex/agents/asfg_07.toml"
+    },
+    {
+      "stage": 8,
+      "role_id": "ASFG-08",
+      "native_name": "asfg_08",
+      "title": "Low-Level Design Agent",
+      "folder": "asfg/08-low-level-design",
+      "entry": "asfg/08-low-level-design/AGENTS.md",
+      "skill": "asfg/08-low-level-design/skills/specify-design/SKILL.md",
+      "skill_name": "asfg-specify-design",
+      "adapter": ".codex/agents/asfg_08.toml"
+    },
+    {
+      "stage": 9,
+      "role_id": "ASFG-09",
+      "native_name": "asfg_09",
+      "title": "Build and Test Agent",
+      "folder": "asfg/09-build-and-test-cycle",
+      "entry": "asfg/09-build-and-test-cycle/AGENTS.md",
+      "skill": "asfg/09-build-and-test-cycle/skills/review-build-task/SKILL.md",
+      "skill_name": "asfg-review-build-task",
+      "adapter": ".codex/agents/asfg_09.toml"
+    },
+    {
+      "stage": 10,
+      "role_id": "ASFG-10",
+      "native_name": "asfg_10",
+      "title": "Document, Review and Release Agent",
+      "folder": "asfg/10-document-review-and-release",
+      "entry": "asfg/10-document-review-and-release/AGENTS.md",
+      "skill": "asfg/10-document-review-and-release/skills/review-readiness/SKILL.md",
+      "skill_name": "asfg-review-readiness",
+      "adapter": ".codex/agents/asfg_10.toml"
+    },
+    {
+      "stage": 11,
+      "role_id": "ASFG-11",
+      "native_name": "asfg_11",
+      "title": "Operational Reality, DevOps and User Acceptance Agent",
+      "folder": "asfg/11-operational-reality-devops-and-user-acceptance",
+      "entry": "asfg/11-operational-reality-devops-and-user-acceptance/AGENTS.md",
+      "skill": "asfg/11-operational-reality-devops-and-user-acceptance/skills/assess-operations/SKILL.md",
+      "skill_name": "asfg-assess-operations",
+      "adapter": ".codex/agents/asfg_11.toml"
+    },
+    {
+      "stage": 12,
+      "role_id": "ASFG-12",
+      "native_name": "asfg_12",
+      "title": "Observability, Insights and Learning Agent",
+      "folder": "asfg/12-observability-insights-and-learning",
+      "entry": "asfg/12-observability-insights-and-learning/AGENTS.md",
+      "skill": "asfg/12-observability-insights-and-learning/skills/derive-insights/SKILL.md",
+      "skill_name": "asfg-derive-insights",
+      "adapter": ".codex/agents/asfg_12.toml"
+    }
+  ]
+}

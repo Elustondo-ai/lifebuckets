@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG Sprint align"
+  short_description: "Check a sprint is ready to implement"
+  default_prompt: "Use $asfg-sprint-align to check the current sprint from purpose to specifications before implementation."

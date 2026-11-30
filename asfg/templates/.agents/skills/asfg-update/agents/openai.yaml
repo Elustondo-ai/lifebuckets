@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG update"
+  short_description: "Preview and apply one ASFG update plan"
+  default_prompt: "Use $asfg-update to prepare an update of this project from my selected canonical distribution."
