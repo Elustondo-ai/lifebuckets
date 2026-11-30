@@ -40,6 +40,8 @@ class TeamTest(unittest.TestCase):
         self.children = {}
         self.parent = SimpleNamespace(id="parent-A", section=None, history=[], cwd=str(self.root))
         self.move_requests = []
+        self.reports = []     # Arguments of each report() call.
+        self.waits = 0        # Calls to wait_for_update across runs.
         self.interrupt = None
         self.hidden = set()   # Roles an incomplete inventory fails to list.
         self.suffix = ""      # Distinguishes a replacement child from the one it replaces.
@@ -95,6 +97,7 @@ class TeamTest(unittest.TestCase):
             self.assertGreater(loading_checks, 0)
             self.assertEqual(self.call("--lookup", parent=self.parent.id)["status"], "creating")
             loading_checks -= 1
+            self.waits += 1
 
         def absent(parent, session):
             return all(child.id != session for child in self.children.values())
@@ -117,8 +120,9 @@ class TeamTest(unittest.TestCase):
                      rename_session=lambda *args: None, matching_children=matching,
                      start_direct_child=start, verify_children=verify, wait_for_update=wait_for_update,
                      change_directory=change_directory,
-                     report=lambda *args: None)
+                     report=lambda *args: self.reports.append(args))
         exec(FLOW, scope)
+        self.scope = scope
         if hasattr(scope["checks"], "lead_move"):
             self.parent.cwd = self.move_requests[-1]  # Simulate the native end-of-turn move.
         return scope["created"]
@@ -130,6 +134,18 @@ class TeamTest(unittest.TestCase):
         self.assertEqual(team["status"], "ready")
         self.assertEqual(self.move_requests, [team["worktree"]])
         self.assertEqual(self.parent.cwd, team["worktree"])
+
+    def test_activation_wait_is_bounded_and_a_rerun_finishes(self):
+        previous = self.parent.cwd = str(self.root.parent / "previous-team")
+        self.assertEqual(self.run_flow(loading_checks=10**6), 12)  # children that never settle
+        self.assertEqual(self.waits, self.scope["MAX_WAITS"])
+        self.assertEqual(self.call("--lookup", parent=self.parent.id)["status"], "creating")
+        self.assertEqual((self.move_requests, self.parent.cwd), ([], previous))
+        self.assertTrue(self.reports[-1][2].awaiting_activation)  # reported, not finished
+        self.assertEqual(self.run_flow(), 0)  # the same parent resumes the same twelve children
+        team = self.call("--lookup", parent=self.parent.id)
+        self.assertEqual(team["status"], "ready")
+        self.assertEqual((self.move_requests, self.parent.cwd), ([team["worktree"]], team["worktree"]))
 
     def test_lead_move_on_create_and_existing_team_resume(self):
         self.assertEqual(self.run_flow(), 12)
