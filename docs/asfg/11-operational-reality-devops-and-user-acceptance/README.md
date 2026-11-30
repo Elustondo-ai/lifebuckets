@@ -1,18 +1,54 @@
-# Operations
+# LifeBuckets operations
 
-Find out whether the system works in realistic environments and helps its users.
+This folder covers how LifeBuckets runs outside a developer's computer. It describes the personal production environment and the releases made to it in September 2026, then how to release and roll back safely. It also separates what was checked live from what the owner still had to check, and lists the operational risks open today.
+
+**Baseline.** Sources were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was deployed, built, run or inspected live for this work.
+**Status.** ASFG-11 (Operations) proposes these pages, migrated from the old records, for review. No human has reviewed or accepted them.
+
+## Two deployment limits
+
+- **What is running today has not been verified.** Four historical deployments are documented, R1 to R4, the last on 13 September 2026. Nobody has inspected the live project since then. The release, configuration and data in production today are unknown; the records describe the past only.
+- **The backend release script still requires the old Sprint 004 branch.** [`scripts/chatkit/deploy.py`](../../../scripts/chatkit/deploy.py) (line 71) refuses its provision, backend and hosting steps unless the current branch is `codex/sprint-004-chatkit-poc`. Only the read-only preflight runs on other branches. So the documented backend release cannot be followed from any current branch without a code change, and how R4's backend was released is unexplained.
 
 ```mermaid
 flowchart LR
-    A["Real conditions"] --> B["Observed behavior"] --> C["User feedback"]
+    env["01 Environment<br/>where it runs"]
+    proc["03 Release procedure<br/>how to ship"]
+    safe["04 Safeguards<br/>rules every release keeps"]
+    rel["02 Release history<br/>what was shipped"]
+    back["05 Rollback<br/>how to undo"]
+    acc["06 Live checks<br/>what was observed"]
+    risk["07 Risks<br/>what is open"]
+    env --> rel
+    safe --> proc
+    proc --> rel
+    rel --> back
+    rel --> acc
+    acc --> risk
+    back --> risk
 ```
 
-## What belongs here
+*Figure: How the pages build on each other, from the environment to today's open risks.*
 
-Describe delivery, recovery, compatibility and user trials. Separate technical reliability from user acceptance.
+## Reading order
 
-## Project details
+| Page | What it answers |
+| --- | --- |
+| [Personal production environment](01-production-environment.md) | What production consists of, its data and access rules, and how testing stays apart from it |
+| [Release history](02-release-history.md) | The four September 2026 releases and their identities |
+| [Release procedure](03-release-procedure.md) | How a web app release and an Assistant release are carried out |
+| [Release safeguards](04-release-safeguards.md) | The rules every production change keeps, from decisions before provisioning to checks after publishing |
+| [Rollback and recovery](05-rollback-and-recovery.md) | How to undo a release without touching personal data |
+| [Live checks and acceptance](06-acceptance-evidence.md) | What was observed in production and what the owner still had to check |
+| [Operational risks](07-operational-risks.md) | What could go wrong now, and proposed responses |
+| [Migration record](08-migration-record.md) | What came from the old folders and what was left |
+| [Open questions and handoffs](09-open-questions-and-handoffs.md) | Questions for Pablo and proposals for other stages |
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## How to read the claims
 
-Document operating procedures, observed deployment conditions and acceptance evidence.
+- **Records report**: stated in the September 2026 records and not re-checked. Every cloud fact falls here.
+- **Code shows**: read directly in the source at the baseline commit.
+- **Inferred**: reasoned from the above, and said so where it appears.
+- **Unknown**: no evidence available, including what is live today.
+
+Past releases are history, not the current live state. Old sources are cited by path at commit `5737a9b`, because the old folders may be deleted; read one with `git show 5737a9b:<path>`. Evidence files the pages rely on are copied into `evidence/`, starting with the [R1 build log](evidence/r1-2026-09-11/build.log.txt).

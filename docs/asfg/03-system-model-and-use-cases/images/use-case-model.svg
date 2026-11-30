@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="830" viewBox="0 0 980 830" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">LifeBuckets use-case model</title>
+  <desc id="desc">UML use-case diagram. The Owner, on the left, uses six built use cases inside the LifeBuckets boundary: Sign in, Review the life map, Sign out and clear this device, and Chat with the Assistant. Record a color locally extends Review the life map, and Dictate a message extends Chat with the Assistant. Three proposed use cases, drawn dashed, are Choose the first open day, Close the day, and Send local changes to the server. On the right, the supporting systems are Cloud Firestore for Review the life map, Firebase Authentication for Sign in and for Chat, and OpenAI for Chat and Dictate.</desc>
+  <defs>
+    <marker id="open-arrow" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#374151" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect width="980" height="830" fill="#ffffff"/>
+
+  <!-- System boundary -->
+  <rect x="240" y="30" width="480" height="775" rx="8" fill="#f8fafc" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="480" y="56" text-anchor="middle" font-size="17" font-weight="bold" fill="#111827">LifeBuckets</text>
+  <text x="480" y="74" text-anchor="middle" font-size="12" fill="#4b5563">web app and chat service</text>
+  <text x="705" y="98" text-anchor="end" font-size="12" font-style="italic" fill="#4b5563">Built today, as the code shows</text>
+  <line x1="240" y1="550" x2="720" y2="550" stroke="#9ca3af" stroke-dasharray="4 4"/>
+  <text x="705" y="574" text-anchor="end" font-size="12" font-style="italic" fill="#8a5a00">Proposed in documents, not built</text>
+
+  <!-- Associations: Owner -->
+  <g stroke="#374151" stroke-width="1.3">
+    <line x1="140" y1="410" x2="310" y2="135"/>
+    <line x1="140" y1="410" x2="300" y2="212"/>
+    <line x1="140" y1="410" x2="295" y2="352"/>
+    <line x1="140" y1="410" x2="295" y2="430"/>
+    <line x1="140" y1="410" x2="290" y2="615" stroke-dasharray="6 4"/>
+    <line x1="140" y1="410" x2="305" y2="688" stroke-dasharray="6 4"/>
+    <line x1="140" y1="410" x2="280" y2="760" stroke-dasharray="6 4"/>
+  </g>
+  <!-- Associations: supporting systems -->
+  <g stroke="#374151" stroke-width="1.3">
+    <line x1="845" y1="155" x2="500" y2="212"/>
+    <line x1="845" y1="340" x2="490" y2="135"/>
+    <line x1="845" y1="340" x2="505" y2="430"/>
+    <line x1="845" y1="505" x2="505" y2="430"/>
+    <line x1="845" y1="505" x2="678" y2="500"/>
+  </g>
+  <!-- Extend relationships -->
+  <g stroke="#374151" stroke-width="1.3" stroke-dasharray="6 4" fill="none">
+    <line x1="531" y1="260" x2="461" y2="234" marker-end="url(#open-arrow)"/>
+    <line x1="534" y1="479" x2="462" y2="453" marker-end="url(#open-arrow)"/>
+  </g>
+  <g font-size="11" font-style="italic" fill="#374151" text-anchor="middle">
+    <text x="470" y="268">«extend»</text>
+    <text x="470" y="490">«extend»</text>
+  </g>
+
+  <!-- Built use cases -->
+  <g fill="#e8f0fe" stroke="#1f3b73" stroke-width="1.5">
+    <ellipse cx="400" cy="135" rx="90" ry="27"/>
+    <ellipse cx="400" cy="212" rx="100" ry="28"/>
+    <ellipse cx="590" cy="282" rx="95" ry="28"/>
+    <ellipse cx="400" cy="352" rx="105" ry="30"/>
+    <ellipse cx="400" cy="430" rx="105" ry="28"/>
+    <ellipse cx="590" cy="500" rx="88" ry="27"/>
+  </g>
+  <g font-size="14" fill="#111827" text-anchor="middle">
+    <text x="400" y="140">Sign in</text>
+    <text x="400" y="217">Review the life map</text>
+    <text x="590" y="287">Record a color locally</text>
+    <text x="400" y="348">Sign out and</text>
+    <text x="400" y="365">clear this device</text>
+    <text x="400" y="435">Chat with the Assistant</text>
+    <text x="590" y="505">Dictate a message</text>
+  </g>
+
+  <!-- Proposed use cases -->
+  <g fill="#ffffff" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="6 4">
+    <ellipse cx="400" cy="615" rx="110" ry="30"/>
+    <ellipse cx="400" cy="688" rx="95" ry="28"/>
+    <ellipse cx="400" cy="760" rx="120" ry="32"/>
+  </g>
+  <g font-size="11" font-style="italic" fill="#8a5a00" text-anchor="middle">
+    <text x="400" y="606">«proposed»</text>
+    <text x="400" y="680">«proposed»</text>
+    <text x="400" y="746">«proposed»</text>
+  </g>
+  <g font-size="14" fill="#111827" text-anchor="middle">
+    <text x="400" y="624">Choose the first open day</text>
+    <text x="400" y="697">Close the day</text>
+    <text x="400" y="762">Send local changes</text>
+    <text x="400" y="778">to the server</text>
+  </g>
+
+  <!-- Actors -->
+  <g stroke="#111827" stroke-width="2" fill="none">
+    <circle cx="110" cy="380" r="14" fill="#ffffff"/>
+    <line x1="110" y1="394" x2="110" y2="440"/><line x1="88" y1="410" x2="132" y2="410"/>
+    <line x1="110" y1="440" x2="92" y2="472"/><line x1="110" y1="440" x2="128" y2="472"/>
+    <circle cx="870" cy="125" r="14" fill="#ffffff"/>
+    <line x1="870" y1="139" x2="870" y2="185"/><line x1="848" y1="155" x2="892" y2="155"/>
+    <line x1="870" y1="185" x2="852" y2="217"/><line x1="870" y1="185" x2="888" y2="217"/>
+    <circle cx="870" cy="310" r="14" fill="#ffffff"/>
+    <line x1="870" y1="324" x2="870" y2="370"/><line x1="848" y1="340" x2="892" y2="340"/>
+    <line x1="870" y1="370" x2="852" y2="402"/><line x1="870" y1="370" x2="888" y2="402"/>
+    <circle cx="870" cy="475" r="14" fill="#ffffff"/>
+    <line x1="870" y1="489" x2="870" y2="535"/><line x1="848" y1="505" x2="892" y2="505"/>
+    <line x1="870" y1="535" x2="852" y2="567"/><line x1="870" y1="535" x2="888" y2="567"/>
+  </g>
+  <g text-anchor="middle" fill="#111827">
+    <text x="110" y="494" font-size="14" font-weight="bold">Owner</text>
+    <text x="110" y="510" font-size="11" fill="#4b5563">the one user</text>
+    <text x="870" y="103" font-size="11" font-style="italic" fill="#4b5563">«system»</text>
+    <text x="870" y="237" font-size="13">Cloud Firestore</text>
+    <text x="870" y="288" font-size="11" font-style="italic" fill="#4b5563">«system»</text>
+    <text x="870" y="419" font-size="13">Firebase</text>
+    <text x="870" y="434" font-size="13">Authentication</text>
+    <text x="870" y="453" font-size="11" font-style="italic" fill="#4b5563">«system»</text>
+    <text x="870" y="587" font-size="13">OpenAI</text>
+    <text x="870" y="603" font-size="11" fill="#4b5563">GPT and transcription</text>
+  </g>
+
+  <!-- Key -->
+  <text x="20" y="700" font-size="12" font-weight="bold" fill="#111827">Key</text>
+  <ellipse cx="40" cy="720" rx="16" ry="8" fill="#e8f0fe" stroke="#1f3b73" stroke-width="1.5"/>
+  <text x="64" y="724" font-size="12" fill="#111827">built today</text>
+  <ellipse cx="40" cy="744" rx="16" ry="8" fill="#ffffff" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="64" y="748" font-size="12" fill="#111827">proposed only</text>
+  <line x1="22" y1="768" x2="56" y2="768" stroke="#374151" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#open-arrow)"/>
+  <text x="64" y="772" font-size="12" fill="#111827">«extend»: optional step</text>
+</svg>

@@ -1,18 +1,47 @@
-# Architecture
+# LifeBuckets architecture
 
-Explain the major components, their responsibilities and how they work together.
+LifeBuckets is a personal web application. Its life map is a React single-page app that reads the owner's data straight from Cloud Firestore; its Assistant sends chat through a small Python service to OpenAI.
+This folder explains how that is built and why, and keeps the ideas that are still only proposals clearly apart from what exists.
+
+**Baseline.** Code and documents were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run, tested or deployed for this work, and no cloud resource was inspected.
+
+**Status.** Proposed by ASFG-05 (Architecture) for review. No human has reviewed or accepted this folder. Approvals and status labels in the older documents do not carry over.
 
 ```mermaid
-flowchart LR
-    A["Required behavior"] --> B["Design alternatives"] --> C["Component boundaries"]
+flowchart TB
+    built["<b>Built: described from the code</b><br/>01 At a glance · 02 Life map data path<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
+    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration"]
+    records["<b>Records</b><br/>08 Documented versus built<br/>09 Migration record · decisions/"]
+    built -->|"may grow toward"| proposed
+    built -->|"checked and traced in"| records
+    classDef ours fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
+    classDef idea fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2937
+    class built ours
+    class proposed idea
 ```
 
-## What belongs here
+*Figure: How the folder is organized. The main architecture picture is in [01 At a glance](01-architecture-at-a-glance.md).*
 
-Record interfaces, dependencies and trade-offs. Separate candidate designs from implemented architecture.
+## Reading order
 
-## Project details
+| Document | What it answers |
+| --- | --- |
+| [At a glance](01-architecture-at-a-glance.md) | Who uses LifeBuckets, its two screens, where our code runs and the five choices behind it |
+| [Life map data path](02-life-map-data-path.md) | How the map reads, caches, edits locally and clears data, with no server of its own |
+| [Assistant chat path](03-assistant-chat-path.md) | How a chat turn is authenticated, limited and sent to OpenAI |
+| [Deployment and environments](04-deployment-and-environments.md) | How Hosting and Cloud Run are released, and what keeps local and production apart |
+| [Scaling and state](05-scaling-and-state.md) | Why the chat service runs one instance, and what must change before it can run more |
+| [Proposed evolution](06-proposed-evolution.md) | The September sketch of collaborating agents, and how far the code has come |
+| [Agent collaboration principles](07-agent-collaboration-principles.md) | How future agents should exchange tasks and events safely |
+| [Documented versus built](08-documented-versus-built.md) | Which claims in the older architecture documents still hold |
+| [Migration record](09-migration-record.md) | What came from the old folder, what was skipped, handoffs and open questions |
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## Decisions
 
-Record the selected architecture, its constraints and design decisions. Link implementation evidence for as-built claims.
+- [Assistant chat server runtime](decisions/Assistant%20chat%20server%20runtime/README.md): Python ChatKit server, selected as the Sprint 004 records report.
+- [Messaging between future agents](decisions/Messaging%20between%20future%20agents/README.md): Pub/Sub or Kafka, undecided.
+
+## How claims are labeled
+
+Like the [Context package](../01-context-and-domain-analysis/README.md), these pages say **code shows** for what was read in the source, **documents report** for older project records not re-checked here (all cloud facts), and say so when something is **inferred** or **unknown**.
+Older sources outside `docs/asfg/` are cited by path at commit `5737a9b`, so the citations stay valid after the old `docs/` folders are removed.

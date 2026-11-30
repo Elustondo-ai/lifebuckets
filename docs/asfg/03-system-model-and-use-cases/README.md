@@ -1,18 +1,35 @@
-# Use Cases
+# LifeBuckets use cases
 
-Describe who interacts with the system, what happens and what each person should experience.
+LifeBuckets is a personal web application for looking after one's whole life as a map of categories and "luckets", with a separate GPT Assistant. Its one user is the owner, on a phone or a desktop browser.
+This folder describes who interacts with LifeBuckets, what they are trying to do, and what they should see happen. It has one overall UML use-case model and seven illustrated scenarios.
 
-```mermaid
-flowchart LR
-    A["Actors"] --> B["Interactions"] --> C["Observable outcomes"]
-```
+**Baseline.** Code and documents read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run or tested for this package.
+**Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
-## What belongs here
+The main picture is the [use-case diagram](01-system-model.md). Six use cases are built; three are proposed in documents only.
 
-Use concrete scenarios, system boundaries and important exceptions to make intended behavior discussable.
+## Reading order
 
-## Project details
+| Document | What it answers |
+| --- | --- |
+| [System model](01-system-model.md) | Actors, the system boundary and the UML use-case diagram |
+| [Use cases](02-use-cases.md) | Each use case's goal, status, evidence and scenarios |
+| [SC-01 Morning review on a phone](03-scenario-morning-review.md) | Signing in, scanning the map, opening categories |
+| [SC-02 Record a color on one lucket](04-scenario-record-a-color.md) | Choosing a condition or action color, saved only in this browser |
+| [SC-03 The open day stays put](05-scenario-open-day-stays-put.md) | Why midnight, refreshes and time zones never move the date |
+| [SC-04 Reopen the map without a connection](06-scenario-reopen-offline.md) | Offline use on a trusted device, and honest gaps |
+| [SC-05 Sign out and leave nothing behind](07-scenario-sign-out-and-clear.md) | Clearing the device across tabs |
+| [SC-06 Talk something through with the Assistant](08-scenario-chat-and-dictate.md) | Typed and dictated chat, and its limits |
+| [SC-07 Close the day while another device is behind](09-scenario-close-the-day-proposed.md) | A proposed, unbuilt flow and the decisions blocking it |
+| [Documents versus code](10-documents-versus-code.md) | Where old scenario statements disagree with the code |
+| [Migration record](11-migration-record.md) | Which old documents fed this package, and which were skipped |
+| [Open questions and handoffs](12-open-questions-and-handoffs.md) | Decisions for the owner and proposals for other stages |
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## How claims are labeled
 
-Maintain the system model and illustrated use cases. Cite observations separately when describing implemented behavior.
+- **Built**: the behavior is in the code at the baseline commit, read directly.
+- **Proposed**: only documents describe it. Proposed items are drawn dashed in every diagram.
+- **Recorded as passing**: quoted from a September 2026 test record and not re-run here.
+- **Old sources** are cited by path at commit `5737a9b`, so the citations survive the planned removal of the old `docs/` folders. The only live links into them are four screenshots written by the e2e tests, which stay in place.
+
+The setting, vocabulary and data rules come from Context's [package](../01-context-and-domain-analysis/README.md). The pre-ASFG scenario files were in `docs/08-low-level-design/acceptance/` at commit `5737a9b`; Detailed Design keeps its own migrated versions in [its acceptance pages](../08-low-level-design/03-acceptance-scenarios.md).

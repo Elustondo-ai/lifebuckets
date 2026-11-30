@@ -1,0 +1,51 @@
+' LifeBuckets overall use-case model (UML).
+' Editable source for use-case-model.svg. PlantUML was not installed when this
+' was written, so the SVG was drawn by hand to match this model element for element.
+' Regenerate with: plantuml -tsvg use-case-model.puml (then compare with the SVG).
+@startuml use-case-model
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #e8f0fe
+  BorderColor #1f3b73
+  BackgroundColor<<proposed>> #ffffff
+  BorderColor<<proposed>> #8a5a00
+  BorderStyle<<proposed>> dashed
+}
+
+actor "Owner\n(the one user)" as Owner
+actor "Cloud Firestore" as Store <<system>>
+actor "Firebase\nAuthentication" as Auth <<system>>
+actor "OpenAI\n(GPT and transcription)" as AI <<system>>
+
+rectangle "LifeBuckets\nweb app and chat service" {
+  ' Built today, as the code shows
+  usecase "Sign in" as UC1
+  usecase "Review the life map" as UC2
+  usecase "Record a color locally" as UC3
+  usecase "Sign out and\nclear this device" as UC4
+  usecase "Chat with the Assistant" as UC5
+  usecase "Dictate a message" as UC6
+  ' Proposed, documented but not built
+  usecase "Choose the first open day" as UC7 <<proposed>>
+  usecase "Close the day" as UC8 <<proposed>>
+  usecase "Send local changes\nto the server" as UC9 <<proposed>>
+}
+
+Owner -- UC1
+Owner -- UC2
+Owner -- UC4
+Owner -- UC5
+Owner .. UC7
+Owner .. UC8
+Owner .. UC9
+
+UC3 .> UC2 : <<extend>>
+UC6 .> UC5 : <<extend>>
+
+UC2 -- Store
+UC1 -- Auth
+UC5 -- Auth
+UC5 -- AI
+UC6 -- AI
+@enduml

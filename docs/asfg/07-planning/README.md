@@ -1,18 +1,53 @@
-# Planning
+# Planning: where LifeBuckets work stands
 
-Select a manageable piece of work and explain why it matters and how completion will be demonstrated.
+LifeBuckets is a personal, phone-friendly life map: seven categories holding 49 "luckets", each showing a condition color and a daily action color, and readable offline.
+This folder holds its integrated plan: what five sprints delivered, what the roadmap and backlog still propose, and which decisions block which work.
+The content was migrated on 30 November 2026 from the old `docs/07-planning/` folder. That folder is due to be deleted; these pages stand on their own without it.
 
 ```mermaid
 flowchart LR
-    A["Outcome"] --> B["Selected scope"] --> C["Completion evidence"]
+    done["Delivered, Sept 2026<br/>Sprints 001 to 005<br/>map, colors, matrix,<br/>Assistant, dictation"]
+    gaps["Left open<br/>no independent review<br/>Sprint 005 mic check<br/>merge of 005 unknown"]
+    cand["Backlog candidates<br/>006 Google Drive access<br/>007 Sheets sync"]
+    road["Roadmap remainder<br/>server-saved editing<br/>day closing"]
+    purpose["Purpose decision<br/>sync and AI were<br/>excluded by intent"]
+    od["Open decisions<br/>OD-01, OD-03 to OD-05"]
+    done --> gaps
+    gaps --> cand
+    gaps --> road
+    purpose -. blocks .-> cand
+    od -. blocks .-> road
+    od -. blocks .-> cand
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#1f2937
+    classDef warn fill:#fef3c7,stroke:#b45309,color:#1f2937
+    classDef block fill:#fee2e2,stroke:#b91c1c,color:#1f2937
+    class done ok
+    class gaps,cand,road warn
+    class purpose,od block
 ```
 
-## What belongs here
+*Figure: Work already delivered (green), work left open or only proposed (amber), and the decisions that block the next step (red). No sprint is selected.*
 
-Connect release objectives and sprint tasks to dependencies, exclusions and acceptance criteria. Proposals do not authorize implementation.
+## Where the plan stands on 30 November 2026
 
-## Project details
+- **Intended.** No approved ASFG Purpose exists yet. The old intent (`docs/02-intent/intent.md`) is marked "proposed for repository review" and excludes AI automation and automatic source synchronization.
+- **Actual.** Code for all five sprints is in this repository's baseline commit of 3 November 2026. Records from 11 to 13 September report each release, but nothing was checked live for this migration.
+- **Planned.** The ASFG sprint state is inactive and no next sprint is selected. Two backlog candidates and two roadmap increments remain, all waiting on decisions.
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## Pages
 
-Integrate work items, progress, gaps, dependencies and priorities. Reference the specialist-owned artifacts and the current sprint decision.
+1. [Sprint history](01-sprint-history.md): goals of Sprints 001 to 005 and what the evidence shows.
+2. [Delivery gaps](02-delivery-gaps.md): reviews, acceptance checks and merges the sprints left open.
+3. [Roadmap progress](03-roadmap-progress.md): the six first-screen increments and how far each got.
+4. [Product Backlog candidates](04-product-backlog.md): Sprints 006 and 007, with a proposed order.
+5. [Open decisions](05-open-decisions.md): the twelve September questions and what each blocks.
+6. [Migration record](06-migration-record.md): every old source and what happened to it.
+7. [Handoffs and questions](07-handoffs-and-questions.md): material for other stages and questions for Pablo.
+
+## How to read these pages
+
+Text in quotation marks or quote blocks is copied word for word from the cited source; Planning does not reword plan content.
+Status statements cite the build, review or operations record they come from.
+Old sources are cited by path as they stood at commit `5737a9b`, the baseline this migration was checked against. Read one with `git show 5737a9b:<path>`.
+Old approvals, "approved" labels and commit hashes do not carry over: none of the cited commits exists in this repository.
+A candidate or proposed order here is a proposal for Pablo's decision. It authorizes no sprint and no implementation.
