@@ -12,9 +12,21 @@ import registry
 from roster import roster
 
 
+# What team setup depends on in a checkout: the methodology, the bootstrap files and this skill.
+LOADED = ("asdg", "AGENTS.md", "CLAUDE.md", ".claude/skills/asdg-create-team-new")
+
+
 def git(root, *args, check=True):
     command = ["git", "-C", str(root), *args]
     return subprocess.run(command, check=check, capture_output=True, text=True)
+
+
+def current_branch(worktree, name):
+    current = git(worktree, "branch", "--show-current").stdout.strip()
+    if not current:
+        raise ValueError(f"Team {name} has no current branch (detached HEAD) at {worktree}. "
+                         "Check out a branch there, then run again.")
+    return current
 
 
 def next_id(root, records, nickname=None):
@@ -41,24 +53,33 @@ def team(root, common, name, nickname, pending_commit):
     branch_exists = git(root, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}",
                         check=False).returncode == 0
 
-    if branch_exists or not pending_commit:
+    created = bool(pending_commit) and not (worktree.exists() or worktree.is_symlink())
+
+    if created:
+        if worktree.parent.is_symlink():
+            raise ValueError(f"Worktree path unavailable: {worktree}")
+        if not branch_exists:
+            git(root, "worktree", "add", "-b", branch, str(worktree), pending_commit)
+        elif git(root, "rev-parse", f"refs/heads/{branch}").stdout.strip() != pending_commit:
+            raise ValueError(f"Cannot finish creating {name}: {branch} has left its reserved commit.")
+        else:  # An interrupted attempt left the branch without its worktree.
+            git(root, "worktree", "add", str(worktree), branch)
+    elif pending_commit and not branch_exists:
+        raise ValueError(f"Worktree path unavailable: {worktree}")
+    else:
         if not branch_exists or not worktree.is_dir():
             raise ValueError(f"Cannot resume {name}: expected {branch} at {worktree}")
         actual_root = git(worktree, "rev-parse", "--show-toplevel").stdout.strip()
-        actual_branch = git(worktree, "branch", "--show-current").stdout.strip()
         team_common = git(worktree, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
-        if (Path(actual_root).resolve() != worktree or actual_branch != branch
-                or common != Path(team_common).resolve()):
-            raise ValueError(f"Cannot resume {name}: worktree, branch or repository differs.")
+        if Path(actual_root).resolve() != worktree or common != Path(team_common).resolve():
+            raise ValueError(f"Cannot resume {name}: worktree or repository differs.")
         saved = git(root, "config", "--local", "--get", key, check=False).stdout.strip()
         if nickname and saved and nickname != saved:
             raise ValueError(f"Nickname differs for {branch}")
         nickname = saved or nickname
-    else:
-        if worktree.parent.is_symlink() or worktree.exists() or worktree.is_symlink():
-            raise ValueError(f"Worktree path unavailable: {worktree}")
-        git(root, "worktree", "add", "-b", branch, str(worktree), pending_commit)
 
+    # The checkout may have moved off the team branch, for example to a sprint branch.
+    current = current_branch(worktree, name)
     if nickname and pending_commit:
         git(root, "config", "--local", key, nickname)
     try:
@@ -68,13 +89,13 @@ def team(root, common, name, nickname, pending_commit):
     for row in rows:
         row["prompt"] = (
             f"Before loading the role, confirm your Git root is {str(worktree)!r} "
-            f"and your current branch is {branch!r}. "
+            f"and your current branch is {current!r}. "
             "If either differs, report the actual root and branch and wait. "
             + row["prompt"]
         )
     title = f"{root.name} ASDG · {nickname or f'Team {name}'}"
-    return dict(team_id=name, nickname=nickname or None, title=title, branch=branch, worktree=str(worktree),
-                created=not branch_exists, specialists=rows)
+    return dict(team_id=name, nickname=nickname or None, title=title, branch=branch,
+                current_branch=current, worktree=str(worktree), created=created, specialists=rows)
 
 
 def dispatch(args, root, common):
@@ -114,6 +135,7 @@ def dispatch(args, root, common):
                 raise ValueError(f"Conflicting child for {role}: {prior}")
             record["sessions"][role] = child
         else:
+            current_branch(target, name)  # A team is not ready while its checkout is detached.
             record["status"] = "ready"
         registry.save(path, data)
         return record
@@ -125,8 +147,10 @@ def dispatch(args, root, common):
             raise ValueError(f"Nickname already in use: {nickname}")
         if target.exists() or target.is_symlink() or target.parent.is_symlink():
             raise ValueError(f"Worktree path unavailable: {target}")
-        if git(root, "status", "--porcelain", "--", "asdg").stdout.strip():
-            raise ValueError("ASDG files have uncommitted changes.")
+        dirty = [line[3:] for line in git(root, "status", "--porcelain", "--", *LOADED).stdout.splitlines()]
+        if dirty:
+            raise ValueError("A team starts from committed HEAD. Commit or discard first: "
+                             + ", ".join(dirty[:5]) + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else ""))
         roster(root)
     if not record:
         record = dict(team_id=name, nickname=nickname, branch=branch, worktree=str(target),

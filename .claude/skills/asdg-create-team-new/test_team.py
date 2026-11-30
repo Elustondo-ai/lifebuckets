@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,8 @@ class TeamTest(unittest.TestCase):
         self.children = {}
         self.parent = SimpleNamespace(id="parent-A", section=None, history=[])
         self.interrupt = None
+        self.hidden = set()   # Roles an incomplete inventory fails to list.
+        self.suffix = ""      # Distinguishes a replacement child from the one it replaces.
 
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
@@ -60,19 +63,21 @@ class TeamTest(unittest.TestCase):
         def start(parent, worktree, title, prompt):
             role = title[:2]
             self.assertNotIn(role, self.children)
-            child = SimpleNamespace(id="child-" + role, parent=parent, worktree=worktree,
-                                    title=title, prompt=prompt)
+            # A host keeps the launch brief; only the role ID is read back from it.
+            child = SimpleNamespace(id="child-" + role + self.suffix, parent=parent, worktree=worktree,
+                                    title=title, prompt=prompt,
+                                    role_id=re.search(r"You are (ASDG-\d\d)\.", prompt)[1])
             self.children[role] = child
             if self.interrupt == role:
                 raise InterruptedError("host created child before returning its ID")
             return child
 
-        def match(children, prior, row, worktree):
-            child = children.get(row["title"][:2])
-            if child:
-                self.assertEqual((child.parent, child.worktree, child.prompt),
-                                 (self.parent.id, worktree, row["prompt"]))
-            return child
+        def matching(children, row, worktree):
+            # Identity is the stable parent ID, role ID and worktree. The launch prompt is not compared:
+            # it names whichever branch was checked out when the child started. Every match is returned,
+            # so the flow can refuse a role that has two.
+            return [child for child in children.values()
+                    if (child.parent, child.role_id, child.worktree) == (self.parent.id, row["role_id"], worktree)]
 
         def verify(parent, members, team):
             self.assertEqual(len(members), 12)
@@ -82,9 +87,19 @@ class TeamTest(unittest.TestCase):
                                  (parent, row["title"], members[row["role_id"]]))
             return SimpleNamespace(all_twelve_ready_and_correctly_titled=True)
 
-        scope = dict(current_session=lambda: self.parent, list_direct_children=lambda _: self.children.copy(),
+        def absent(parent, session):
+            return all(child.id != session for child in self.children.values())
+
+        def stop(*why):
+            raise RuntimeError(" ".join(str(part) for part in why))
+
+        def listed(_):
+            return {role: child for role, child in self.children.items() if role not in self.hidden}
+
+        scope = dict(current_session=lambda: self.parent, list_direct_children=listed,
+                     confirm_absent=absent, stop=stop,
                      helper=self.call, resolve_team=resolve, ask_name=lambda _: "Orion",
-                     rename_session=lambda *args: None, match_direct_child=match,
+                     rename_session=lambda *args: None, matching_children=matching,
                      start_direct_child=start, verify_children=verify, report=lambda *args: None)
         exec(FLOW, scope)
         return scope["created"]
@@ -133,7 +148,94 @@ class TeamTest(unittest.TestCase):
         record = self.call("--finish", "001", parent=owners[0])
         self.assertEqual(len(set(record["sessions"].values())), 12)
 
-    def test_interrupted_git_reservation(self):
+    def test_replacement_needs_confirmed_absence(self):
+        self.run_flow()
+        self.hidden = {"05"}  # The saved session is alive but missing from the inventory.
+        with self.assertRaisesRegex(RuntimeError, "ASDG-05"):
+            self.run_flow()
+        self.assertEqual(len(self.children), 12)
+        self.assertEqual(self.call("--lookup", parent=self.parent.id)["sessions"]["ASDG-05"], "child-05")
+        self.hidden = set()
+        del self.children["05"]  # Now it is really gone.
+        self.suffix = "-b"
+        self.assertEqual(self.run_flow(), 1)
+        self.assertEqual(self.call("--lookup", parent=self.parent.id)["sessions"]["ASDG-05"], "child-05-b")
+        with self.assertRaisesRegex(ValueError, "Conflicting child"):
+            self.call("--checkpoint", "001", parent=self.parent.id, member=("ASDG-05", "other"))
+
+    def test_resume_follows_a_branch_switch(self):
+        team = self.call("--create", "001", parent="p")
+        self.assertEqual(team["current_branch"], "asdg/team/001")
+        subprocess.check_call(["git", "-C", team["worktree"], "checkout", "-q", "-b", "codex/sprint-001-demo"])
+        again = self.call("--resume", "001", parent="p")
+        self.assertEqual((again["branch"], again["current_branch"]), ("asdg/team/001", "codex/sprint-001-demo"))
+        self.assertIn("'codex/sprint-001-demo'", again["specialists"][0]["prompt"])
+
+    def test_branch_switch_keeps_all_twelve_children(self):
+        self.assertEqual(self.run_flow(), 12)
+        before = self.call("--lookup", parent=self.parent.id)
+        subprocess.check_call(["git", "-C", before["worktree"], "checkout", "-q", "-b", "codex/sprint-001-demo"])
+        self.assertEqual(self.run_flow(), 0)  # Same parent, roles and worktree: nothing new is started.
+        after = self.call("--lookup", parent=self.parent.id)
+        self.assertEqual((after["status"], len(after["sessions"])), ("ready", 12))
+        self.assertEqual(after["sessions"], before["sessions"])
+        self.assertEqual({child.id for child in self.children.values()}, set(before["sessions"].values()))
+        fresh = self.call("--resume", "001", parent=self.parent.id)["specialists"][4]["prompt"]
+        self.assertNotEqual(fresh, self.children["05"].prompt)  # The launch brief no longer matches word for word.
+
+    def test_duplicate_role_stops_the_rerun(self):
+        self.assertEqual(self.run_flow(), 12)
+        before = self.call("--lookup", parent=self.parent.id)
+        self.assertEqual((before["status"], before["sessions"]["ASDG-05"]), ("ready", self.children["05"].id))
+        # A second direct child with the same parent, role and worktree; the first still has the saved ID.
+        self.children["05-again"] = SimpleNamespace(**{**vars(self.children["05"]), "id": "child-05-again"})
+        self.assertEqual(len(self.children), 13)  # Thirteen children covering twelve roles.
+        with self.assertRaisesRegex(RuntimeError, r"duplicate specialists \['ASDG-05'\]"):
+            self.run_flow()
+        self.assertEqual(len(self.children), 13)  # Nothing was launched.
+        after = self.call("--lookup", parent=self.parent.id)
+        self.assertEqual((after["status"], after["sessions"]), ("creating", before["sessions"]))  # Not marked ready.
+        del self.children["02"]  # A role missing ahead of the duplicate must not be relaunched either.
+        with self.assertRaisesRegex(RuntimeError, "duplicate specialists"):
+            self.run_flow()
+        self.assertNotIn("02", self.children)
+        self.assertEqual(self.call("--lookup", parent=self.parent.id)["status"], "creating")
+
+    def test_detached_head_stops_before_any_start(self):
+        self.assertEqual(self.run_flow(), 12)
+        before = self.call("--lookup", parent=self.parent.id)
+        subprocess.check_call(["git", "-C", before["worktree"], "checkout", "-q", "--detach"])
+        del self.children["05"]  # A missing specialist would otherwise be relaunched.
+        with self.assertRaisesRegex(ValueError, "detached HEAD"):
+            self.run_flow()
+        self.assertNotIn("05", self.children)
+        self.assertEqual(self.call("--lookup", parent=self.parent.id), before)
+        with self.assertRaisesRegex(ValueError, "detached HEAD"):
+            self.call("--finish", "001", parent=self.parent.id)
+
+    def test_uncommitted_setup_files_block_creation(self):
+        for rel in ("AGENTS.md", ".claude/skills/asdg-create-team-new/team.py"):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("draft\n")
+            with self.assertRaisesRegex(ValueError, "committed HEAD.*" + rel.split("/")[0]):
+                self.call("--create", "001", parent="p")
+            path.unlink()
+        self.assertIsNone(self.call("--lookup", parent="p"))  # Nothing was reserved.
+
+    def test_unrelated_skill_edit_allows_creation(self):
+        tracked = self.root / ".claude/skills/other/SKILL.md"
+        tracked.parent.mkdir(parents=True)
+        tracked.write_text("committed\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "another skill")
+        tracked.write_text("edited, not committed\n")
+        untracked = self.root / ".claude/skills/draft/SKILL.md"
+        untracked.parent.mkdir(parents=True)
+        untracked.write_text("new, not committed\n")
+        self.assertTrue(self.call("--create", "001", parent="p")["created"])
+
+    def interrupted_create(self):
         real_git = implementation.git
         def interrupted(root, *args, **kwargs):
             if args[:2] == ("worktree", "add"):
@@ -144,6 +246,24 @@ class TeamTest(unittest.TestCase):
                                  lookup=False, suggest=False, parent="p", nickname="Atlas", section=None)
         with patch.object(implementation, "git", interrupted), self.assertRaises(InterruptedError):
             implementation.dispatch(create, self.root, self.root / ".git")
+
+    def test_orphan_branch_is_attached(self):
+        self.interrupted_create()
+        reserved = self.git("rev-parse", "HEAD")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "commit", "-q", "--allow-empty", "-m", "later work")
+        self.git("branch", "asdg/team/001")  # A failed attempt left only the branch, here at the wrong commit.
+        with self.assertRaisesRegex(ValueError, "reserved commit"):
+            self.call("--resume", "001", parent="p")
+        self.git("branch", "-f", "asdg/team/001", reserved)
+        retry = self.call("--resume", "001", parent="p")
+        self.assertTrue(retry["created"])
+        self.assertEqual(subprocess.check_output(["git", "-C", retry["worktree"], "rev-parse", "HEAD"], text=True).strip(),
+                         reserved)
+        self.assertNotIn("pending_commit", self.call("--lookup", parent="p"))
+
+    def test_interrupted_git_reservation(self):
+        self.interrupted_create()
         self.assertEqual(self.call("--suggest")["team_id"], "002")
         reservation = self.call("--lookup", parent="p")
         self.assertEqual(reservation["pending_commit"], self.git("rev-parse", "HEAD"))
