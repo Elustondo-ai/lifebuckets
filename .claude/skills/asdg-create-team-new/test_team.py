@@ -57,7 +57,7 @@ class TeamTest(unittest.TestCase):
             raise ValueError(proc.stderr.strip())
         return json.loads(proc.stdout)
 
-    def run_flow(self):
+    def run_flow(self, loading_checks=0):
         def resolve(saved, history, children):
             return saved["team_id"] if saved else next(iter(history), None)
 
@@ -86,7 +86,15 @@ class TeamTest(unittest.TestCase):
                 child = self.children[row["title"][:2]]
                 self.assertEqual((child.parent, child.title, child.id),
                                  (parent, row["title"], members[row["role_id"]]))
-            return SimpleNamespace(all_twelve_ready_and_correctly_titled=True)
+            return SimpleNamespace(awaiting_activation=loading_checks > 0,
+                                   all_twelve_ready_and_correctly_titled=loading_checks == 0)
+
+        def wait_for_update(members):
+            nonlocal loading_checks
+            self.assertEqual(set(members.values()), {child.id for child in self.children.values()})
+            self.assertGreater(loading_checks, 0)
+            self.assertEqual(self.call("--lookup", parent=self.parent.id)["status"], "creating")
+            loading_checks -= 1
 
         def absent(parent, session):
             return all(child.id != session for child in self.children.values())
@@ -107,12 +115,21 @@ class TeamTest(unittest.TestCase):
                      confirm_absent=absent, stop=stop,
                      helper=self.call, resolve_team=resolve, ask_name=lambda _: "Orion",
                      rename_session=lambda *args: None, matching_children=matching,
-                     start_direct_child=start, verify_children=verify, change_directory=change_directory,
+                     start_direct_child=start, verify_children=verify, wait_for_update=wait_for_update,
+                     change_directory=change_directory,
                      report=lambda *args: None)
         exec(FLOW, scope)
         if hasattr(scope["checks"], "lead_move"):
             self.parent.cwd = self.move_requests[-1]  # Simulate the native end-of-turn move.
         return scope["created"]
+
+    def test_loading_children_finish_before_lead_leaves_previous_team_folder(self):
+        self.parent.cwd = str(self.root.parent / "previous-team")
+        self.assertEqual(self.run_flow(loading_checks=2), 12)
+        team = self.call("--lookup", parent=self.parent.id)
+        self.assertEqual(team["status"], "ready")
+        self.assertEqual(self.move_requests, [team["worktree"]])
+        self.assertEqual(self.parent.cwd, team["worktree"])
 
     def test_lead_move_on_create_and_existing_team_resume(self):
         self.assertEqual(self.run_flow(), 12)
