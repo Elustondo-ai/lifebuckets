@@ -46,8 +46,8 @@ flowchart LR
 
 | To | Proposal |
 | --- | --- |
-| 07 Planning | Hold the Drive and Sheets candidates until D2 is decided. Once the Purpose is accepted, quote its why in the epics. Planning's draft names Purpose as the owner of OD-01 (color meanings): agree whether Purpose sets the colors or only the states they must show. |
-| 03 Use Cases | Assistant and editing scenarios depend on D1 and D3. |
-| 04 Benchmarks | Map the acceptance questions to the evaluation of ordinary personal review. |
-| 05 Architecture | The proposed future agent services assume an AI purpose that D1 has not settled. |
+| 07 Planning | D2 is decided for Drive read only ([30 November 2026](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)): this is the answer [blocker B1](../07-planning/11-sprint-006-blockers.md) asked Purpose to record. Drive writes are not covered. Hold the Sheets candidate until it is decided with Sprint 007. Once the Purpose is accepted, quote its why in the epics. Planning's draft names Purpose as the owner of OD-01 (color meanings): agree whether Purpose sets the colors or only the states they must show. |
+| 03 Use Cases | Assistant and editing scenarios depend on D1 and D3. Drive read of approved resources is now in the purpose, so its scenario can be written. |
+| 04 Benchmarks | Map the acceptance questions, including the new question 8 on approved Drive resources, to the evaluation of ordinary personal review. |
+| 05 Architecture | The proposed future agent services assume an AI purpose that D1 has not settled. For Drive, the purpose covers reading approved resources only; nothing in it needs write access. |
 | 00 Governance | Exact-hash receipts were deferred by the owner and not written. |

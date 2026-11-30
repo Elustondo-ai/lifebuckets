@@ -43,6 +43,6 @@ flowchart LR
 
 ## What is unknown today
 
-Whether these resources still exist and are configured as recorded. Also unknown: billing status, which Hosting release and Cloud Run revision are serving, and whether rules or data changed after 13 September 2026. Answering these needs a read-only inspection that Pablo authorizes.
+Whether these resources are configured as recorded. On 30 November 2026 the owner reported that the web app and Google sign-in still work (see the [two deployment limits](README.md#two-deployment-limits)); nobody has inspected the project. Also unknown: billing status, which Hosting release and Cloud Run revision are serving, and whether rules or data changed after 13 September 2026. Answering these needs a read-only inspection that Pablo authorizes.
 
 Sources at commit `5737a9b`: `docs/11-operational-reality/production-environment.md` (declaration), `deployment-preflight-2026-09-11.md`, `production-deployment-2026-09-11.md` (R1) and `sprint-004-hosted-deployment.md` (R3) in the same folder. See also the [system context](../01-context-and-domain-analysis/02-system-context.md). The deployment structure is in [05 Architecture](../05-high-level-design-and-architecture/04-deployment-and-environments.md).

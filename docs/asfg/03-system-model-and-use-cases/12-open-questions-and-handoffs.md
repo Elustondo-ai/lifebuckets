@@ -30,7 +30,7 @@ flowchart LR
 | --- | --- |
 | 02 Purpose | UC-05 and UC-06 are modeled because the code has them. Please decide whether the Assistant belongs in the purpose; the intent still excludes AI automation. |
 | 04 EvalStrategy | The observable outcomes in SC-01 to SC-06 can serve as the basis for acceptance checks. The old `04/use-cases` folder is yours to assess. |
-| 07 Planning | UC-07, UC-08 and UC-09 are blocked by OD-03, OD-04, OD-05 and OD-08. The backlog's Google Drive connection (Sprint 006) has no use case yet; tell me if it should get one. |
+| 07 Planning | UC-07, UC-08 and UC-09 are blocked by OD-03, OD-04, OD-05 and OD-08. The Google Drive connection now has a use case, UC-10, with scenarios [SC-08](14-scenario-connect-google-drive.md) and [SC-09](15-scenario-disconnect-or-revoke-drive.md); see the [SPRINT-006 review](13-sprint-006-alignment-review.md). |
 | 08 Detailed Design | Update LB-004 and the LB-003 to LB-005 scenario to the coded row order. Decide whether LB-007 should mention the Assistant link, and what LB-011 means while nothing is sent. Detailed Design has migrated the same feature files into [its acceptance pages](../08-low-level-design/03-acceptance-scenarios.md). Since this stage owns scenario wording and outcomes, those pages and SC-01 to SC-07 should be reconciled so they do not drift apart. |
 | 09 Build and Test | The Playwright specs cite neither LB nor SC numbers. Detailed Design's acceptance map links feature files to tests. Extending that map to the SC pages would let them cite current results instead of September ones. |
 | 00 Governance | No exact-hash receipts were written to `.asfg/document-reviews.json`; the owner deferred them. The old `03` README still links to a file that does not exist. |

@@ -26,7 +26,7 @@ quadrantChart
 ## Intended, actual and planned
 
 - **Intended.** No approved ASFG operations baseline exists. The September declaration describes a personal production for one owner, with releases only on Pablo's request ([environment](01-production-environment.md)).
-- **Actual.** Four releases are recorded, the last on 13 September 2026. The current live state is unknown, and the ASFG status tool reports no recorded release.
+- **Actual.** Four releases are recorded, the last on 13 September 2026. On 30 November 2026 the owner reported that the web app and Google sign-in still work; the serving release, backend, rules and billing are unknown. The ASFG status tool reports no recorded release.
 - **Planned.** No current Stage 07 work item covers operations. The sprint registry still lists only Sprint 001. Planned work is therefore unknown.
 
 ## Risks

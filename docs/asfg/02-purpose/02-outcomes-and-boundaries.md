@@ -10,10 +10,11 @@ flowchart TB
         a2["Tell condition<br/>from the day's action"]
         a3["Know the day<br/>under review"]
         a4["Reopen the map offline"]
+        a5["Read Drive resources<br/>the User approves"]:::dec
     end
     subgraph open["Undecided: needs a Purpose decision"]
         u1["AI Assistant"]
-        u2["Syncing Drive, Sheets<br/>or Reminders"]
+        u2["Sheets, Reminders<br/>and Drive writes"]
         u3["Saving edits and<br/>closing a day"]
     end
     subgraph outside["Outside the purpose (September intent)"]
@@ -23,6 +24,7 @@ flowchart TB
     end
     inside ~~~ open ~~~ outside
     classDef in fill:#dcfce7,stroke:#15803d,color:#1f2937
+    classDef dec fill:#dcfce7,stroke:#15803d,stroke-dasharray:6 4,color:#1f2937
     classDef und fill:#fef3c7,stroke:#b45309,color:#1f2937
     classDef out fill:#f3f4f6,stroke:#6b7280,color:#1f2937
     class a1,a2,a3,a4 in
@@ -30,7 +32,7 @@ flowchart TB
     class o1,o2,o3 out
 ```
 
-*Figure: Green outcomes are documented and match the code. Amber items were excluded or deferred by the intent but have since been built, planned or partly built; [acceptance questions](03-acceptance-questions.md) asks how to settle them.*
+*Figure: Solid green outcomes are documented and match the code. The dashed green item was decided by the User on 30 November 2026 (D2) and is the subject of Sprint 006; it is not built yet. Amber items were excluded or deferred by the intent but have since been built, planned or partly built; [acceptance questions](03-acceptance-questions.md) asks how to settle them.*
 
 ## Outcomes for the User
 
@@ -48,9 +50,10 @@ The intent also lists "a manageable opportunity for hands-on contemporary React 
 - **Personal.** One User's life map is theirs alone. Sharing is a future possibility at most.
 - **Same names.** The existing category and lucket codes, names and order are kept; see the [taxonomy](../../08-low-level-design/taxonomy.json).
 - **Nothing by inference.** Editing and day closing wait for explicit decisions on [color meanings, history and conflicts](../07-planning/05-open-decisions.md).
+- **Only what the User approves.** Reading Google Drive is in the purpose, limited to resources the User has approved ([decision D2](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)). Nothing was decided about writing to Drive.
 
 ## Non-goals and assumptions
 
 The intent excludes other views, automatic synchronization with existing tools, AI automation, native packaging and broader collaboration.
-Two of those exclusions are now contested by the code or the backlog; see [the old intent versus the code](04-old-intent-versus-code.md).
+Decision D2 narrows the synchronization exclusion: it no longer covers reading Drive resources the User approves. For Sheets, Reminders and writing to Drive the exclusion is still the latest statement of intent, which the Sheets sync candidate for Sprint 007 contests, just as the Assistant contests the AI exclusion; see [the old intent versus the code](04-old-intent-versus-code.md).
 Assumed: there is one real User, and the September documents are the latest statements of intent.

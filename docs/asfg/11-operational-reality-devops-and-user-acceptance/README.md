@@ -7,7 +7,7 @@ This folder covers how LifeBuckets runs outside a developer's computer. It descr
 
 ## Two deployment limits
 
-- **What is running today has not been verified.** Four historical deployments are documented, R1 to R4, the last on 13 September 2026. Nobody has inspected the live project since then. The release, configuration and data in production today are unknown; the records describe the past only.
+- **What is running today has not been verified.** Four historical deployments are documented, R1 to R4, the last on 13 September 2026. **Owner reports:** at 17:50 local time on 30 November 2026, Pablo's phone screenshots of `lifebuckets-bd43d.web.app` showed the Google sign-in screen, then the owner's life map signed in, with an "Assistant ↗" link. So personal production is still in use, Google sign-in works, and the served web app has the Assistant link, which first shipped in R3 (**inferred**: R3 or a later release is serving). Nobody has inspected the project itself, so the build and Hosting release, the chat backend, rules, billing and whether R4 is serving remain unknown.
 - **The backend release script still requires the old Sprint 004 branch.** [`scripts/chatkit/deploy.py`](../../../scripts/chatkit/deploy.py) (line 71) refuses its provision, backend and hosting steps unless the current branch is `codex/sprint-004-chatkit-poc`. Only the read-only preflight runs on other branches. So the documented backend release cannot be followed from any current branch without a code change, and how R4's backend was released is unexplained.
 
 ```mermaid
@@ -48,6 +48,7 @@ flowchart LR
 
 - **Records report**: stated in the September 2026 records and not re-checked. Every cloud fact falls here.
 - **Code shows**: read directly in the source at the baseline commit.
+- **Owner reports**: seen by Pablo and shared with the team, not inspected by Operations, such as the screenshots of 30 November 2026.
 - **Inferred**: reasoned from the above, and said so where it appears.
 - **Unknown**: no evidence available, including what is live today.
 

@@ -35,11 +35,15 @@ flowchart TB
 | [Agent collaboration principles](07-agent-collaboration-principles.md) | How future agents should exchange tasks and events safely |
 | [Documented versus built](08-documented-versus-built.md) | Which claims in the older architecture documents still hold |
 | [Migration record](09-migration-record.md) | What came from the old folder, what was skipped, handoffs and open questions |
+| [Sprint 006 alignment review](10-sprint-006-alignment-review.md) | First pass on the Google Drive design; pages 11 to 14 hold the design, flow, trace and scope check |
+| [Sprint 006 correction round](15-sprint-006-correction-round.md) | The design revised for Pablo's choices, and the current verdict; not built |
+| [Sprint 006 sign-in token option](16-sprint-006-sign-in-token-option.md) | Pablo's Firebase sign-in idea, compared with the stored-token design; considered and not chosen |
 
 ## Decisions
 
 - [Assistant chat server runtime](decisions/Assistant%20chat%20server%20runtime/README.md): Python ChatKit server, selected as the Sprint 004 records report.
 - [Messaging between future agents](decisions/Messaging%20between%20future%20agents/README.md): Pub/Sub or Kafka, undecided.
+- [Google Drive access for the server](decisions/Google%20Drive%20access%20for%20the%20server/README.md): Picker with `drive.file` and a stored refresh token, selected by Pablo for Sprint 006.
 
 ## How claims are labeled
 

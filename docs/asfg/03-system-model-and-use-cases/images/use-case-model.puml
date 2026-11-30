@@ -17,6 +17,7 @@ actor "Owner\n(the one user)" as Owner
 actor "Cloud Firestore" as Store <<system>>
 actor "Firebase\nAuthentication" as Auth <<system>>
 actor "OpenAI\n(GPT and transcription)" as AI <<system>>
+actor "Google\n(consent, Picker, Drive API)" as Google <<system>>
 
 rectangle "LifeBuckets\nweb app and chat service" {
   ' Built today, as the code shows
@@ -30,6 +31,7 @@ rectangle "LifeBuckets\nweb app and chat service" {
   usecase "Choose the first open day" as UC7 <<proposed>>
   usecase "Close the day" as UC8 <<proposed>>
   usecase "Send local changes\nto the server" as UC9 <<proposed>>
+  usecase "Connect Google Drive\nand read approved files" as UC10 <<proposed>>
 }
 
 Owner -- UC1
@@ -39,6 +41,7 @@ Owner -- UC5
 Owner .. UC7
 Owner .. UC8
 Owner .. UC9
+Owner .. UC10
 
 UC3 .> UC2 : <<extend>>
 UC6 .> UC5 : <<extend>>
@@ -48,4 +51,5 @@ UC1 -- Auth
 UC5 -- Auth
 UC5 -- AI
 UC6 -- AI
+UC10 .. Google
 @enduml

@@ -15,13 +15,13 @@ flowchart LR
     subgraph now["Actual or planned today"]
         c1["Life map, Assistant and<br/>personal production use"]
         c2["Chat with GPT, with dictation;<br/>no access to the map"]
-        c3["Planned: Drive access and<br/>UI-to-Sheets sync"]
+        c3["Drive read: decided,<br/>Sprint 006 active.<br/>Sheets sync: a candidate"]
         c4["Color editing saved<br/>on one device only"]
         c5["Same"]
     end
     i1 -->|"grew"| c1
     i2 -->|"contested"| c2
-    i3 -->|"contradicted by plan"| c3
+    i3 -->|"narrowed by D2"| c3
     i4 -->|"partly overtaken"| c4
     i5 -->|"matches"| c5
     classDef drift fill:#fef3c7,stroke:#b45309,color:#1f2937
@@ -30,13 +30,13 @@ flowchart LR
     class i5,c5 ok
 ```
 
-*Figure: Amber pairs disagree and green pairs match. Planned items are backlog candidates, not approved sprints.*
+*Figure: Amber pairs disagree, at least in part, and green pairs match. Sprint 006 is active; Sheets sync is a backlog candidate, not an approved sprint.*
 
 ## What each gap means for the purpose
 
 - **Scope grew beyond a first screen.** The intent describes one screen. Operations records report personal production use since 11 September 2026 (not checked here). This draft therefore states the purpose of LifeBuckets as a whole and keeps the first-screen outcomes inside it.
 - **The Assistant is outside the documented purpose.** Sprints 004 and 005 built a chat with GPT and voice dictation; it was requested as a proof of concept. Strictly, it automates nothing: its instructions in [`server/provider.py`](../../../server/provider.py) say it has no access to the life map. Still, no purpose document says why it exists. This is decision D1.
-- **Synchronization is planned against the intent.** The backlog proposes Google Drive access (candidate Sprint 006) and syncing UI changes to a Google Sheet (candidate Sprint 007). The intent excludes automatic synchronization. This is decision D2.
+- **Drive reading is now in the purpose; Sheets sync is still planned against the intent.** The intent excludes automatic synchronization with existing tools. On 30 November 2026 the User decided that reading Google Drive resources they approve is part of the purpose (decision D2), and the ASFG sprint state shows Sprint 006, which builds it, as active. Syncing UI changes to a Google Sheet (candidate Sprint 007) still conflicts with the exclusion and is decided with Sprint 007. Writing to Drive and Reminders were not decided.
 - **Editing arrived as a local step.** Sprint 002 added color editing at the User's explicit request, so it was not enabled by inference. Changes never reach the server, and the decisions on color meaning, history and conflicts are still open. This is decision D3.
 - **What still matches:** a phone-friendly map, offline reopening, an explicit open day that never advances by itself, the original names and owner-only data.
 

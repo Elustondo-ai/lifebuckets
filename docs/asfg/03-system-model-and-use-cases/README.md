@@ -1,12 +1,12 @@
 # LifeBuckets use cases
 
 LifeBuckets is a personal web application for looking after one's whole life as a map of categories and "luckets", with a separate GPT Assistant. Its one user is the owner, on a phone or a desktop browser.
-This folder describes who interacts with LifeBuckets, what they are trying to do, and what they should see happen. It has one overall UML use-case model and seven illustrated scenarios.
+This folder describes who interacts with LifeBuckets, what they are trying to do, and what they should see happen. It has one overall UML use-case model and nine illustrated scenarios.
 
 **Baseline.** Code and documents read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run or tested for this package.
 **Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
-The main picture is the [use-case diagram](01-system-model.md). Six use cases are built; three are proposed in documents only.
+The main picture is the [use-case diagram](01-system-model.md). Six use cases are built; four are proposed in documents only, one of them (Google Drive) in the active SPRINT-006.
 
 ## Reading order
 
@@ -24,6 +24,9 @@ The main picture is the [use-case diagram](01-system-model.md). Six use cases ar
 | [Documents versus code](10-documents-versus-code.md) | Where old scenario statements disagree with the code |
 | [Migration record](11-migration-record.md) | Which old documents fed this package, and which were skipped |
 | [Open questions and handoffs](12-open-questions-and-handoffs.md) | Decisions for the owner and proposals for other stages |
+| [SPRINT-006 alignment review](13-sprint-006-alignment-review.md) | Whether the Google Drive sprint's scenarios hold together, and the verdict |
+| [SC-08 Connect Google Drive once and read a picked file](14-scenario-connect-google-drive.md) | Connecting once, picking files in Google's Picker, reading one, a refused read, a later visit |
+| [SC-09 Stop Google Drive access](15-scenario-disconnect-or-revoke-drive.md) | Disconnecting, and access removed at Google |
 
 ## How claims are labeled
 

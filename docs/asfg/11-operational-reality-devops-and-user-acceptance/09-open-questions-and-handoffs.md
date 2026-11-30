@@ -4,7 +4,7 @@ Migrating the operations records raised questions that only Pablo can answer, an
 
 ## Two deployment limits
 
-- **What is running today has not been verified.** Four historical deployments are documented, R1 to R4, the last on 13 September 2026. Nobody has inspected the live project since then. The release, configuration and data in production today are unknown; the records describe the past only.
+- **What is running today has not been verified.** Four historical deployments are documented, R1 to R4, the last on 13 September 2026. **Owner reports:** at 17:50 local time on 30 November 2026, Pablo's phone screenshots of `lifebuckets-bd43d.web.app` showed the Google sign-in screen, then the owner's life map signed in, with an "Assistant ↗" link. So personal production is still in use, Google sign-in works, and the served web app has the Assistant link, which first shipped in R3 (**inferred**: R3 or a later release is serving). Nobody has inspected the project itself, so the build and Hosting release, the chat backend, rules, billing and whether R4 is serving remain unknown.
 - **The backend release script still requires the old Sprint 004 branch.** [`scripts/chatkit/deploy.py`](../../../scripts/chatkit/deploy.py) (line 71) refuses its provision, backend and hosting steps unless the current branch is `codex/sprint-004-chatkit-poc`. Only the read-only preflight runs on other branches. So the documented backend release cannot be followed from any current branch without a code change, and how R4's backend was released is unexplained.
 
 ```mermaid
@@ -34,7 +34,7 @@ flowchart LR
 2. Where are the release commits `f8c2a48`, `5799be0`, `0d4ccfa` and `a4026bb`? Another repository or branch?
 3. Did you complete the hosted microphone check for Sprint 005 (R4)? If so, what did you observe?
 4. Who authorized R4, and how was its backend released, given that `deploy.py` accepts only the Sprint 004 branch?
-5. Is personal production still in use? If it is, should ASFG record R4 as the current release?
+5. Your screenshots of 30 November show personal production still in use. Should ASFG record R4 as the current release now, or wait until an inspection (question 1) confirms what is serving?
 
 ## Handoffs
 
