@@ -10,3 +10,38 @@ describe('business dates and hierarchy',()=>{
  it('rejects missing levels and missing categories',()=>{expect(()=>makeView('a',{},[{id:'x',data:{...child,subSubBucket:'orphan'}}])).toThrow('intermediate');expect(()=>makeView('a',{},[{id:'x',data:child}])).toThrow('category')});
  it('rejects owner mismatch and malformed date',()=>{expect(()=>makeView('b',{},[{id:'c',data:base}])).toThrow('Owner');expect(()=>makeView('a',{openDay:'yesterday'},[])).toThrow('date')});
 });
+import {parseTracker,makeMapView,localDay,type TrackerRow} from './model';
+const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBucket='',extra:Partial<TrackerRow>={}):TrackerRow=>
+ ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status:'white',actionStatusDay:'white',currentFocus:'',...extra});
+const answer=(rows:TrackerRow[],openDay:string|null='2026-12-01')=>({openDay,rows,readAt:'2026-12-01T12:00:00Z'});
+const rows=[r('A','category','Life'),r('A1','bucket','Life','Mind','',{status:'blue',actionStatusDay:'green',currentFocus:'Read'}),
+ r('A1a','sub-bucket','Life','Mind','Pages',{status:'unknown'}),r('B','category','Things'),r('B1','bucket','Things','Home'),r('A2','bucket','Life','Body')];
+describe('tracker answers and the nested map',()=>{
+ it('nests categories, buckets and sub-buckets in sheet order',()=>{
+  const v=makeMapView(parseTracker(answer(rows)));
+  expect(v.groups.map(g=>g.category.itemId)).toEqual(['A','B']);
+  expect(v.groups[0].buckets.map(b=>b.itemId)).toEqual(['A1','A2']);
+  expect(v.groups[0].buckets[0].subBuckets.map(s=>s.name)).toEqual(['Pages']);
+  expect(v.groups[0].buckets[0]).toMatchObject({status:'blue',actionStatus:'green',actionAvailable:true,currentFocus:'Read'});
+  expect(v.groups[0].buckets[0].subBuckets[0].status).toBe('unknown');
+ });
+ it('makes every square belong to the open day',()=>{
+  const v=makeMapView(parseTracker(answer(rows,null)));
+  expect(v.openDay).toBe(null);
+  expect(v.groups.flatMap(g=>g.buckets).every(b=>!b.actionAvailable)).toBe(true);
+ });
+ it('refuses answers that cannot be shown safely',()=>{
+  for(const bad of [answer([{...rows[0],status:'purple' as any}]),answer([{...rows[0],level:'row' as any}]),answer(rows,'tomorrow'),
+   {...answer(rows),readAt:'later'},{...answer(rows),rows:'none'},null])expect(()=>parseTracker(bad)).toThrow();
+  expect(()=>makeMapView(answer([r('A1','bucket','Nowhere','Lost')]))).toThrow('parent');
+  expect(()=>makeMapView(answer([rows[0],rows[0]]))).toThrow('Duplicate');
+ });
+ it('opens the device’s own local date, not the UTC date',()=>{
+  const previous=process.env.TZ;
+  try{
+   const instant=new Date('2026-12-01T03:00:00Z');
+   process.env.TZ='America/Toronto';expect(localDay(instant)).toBe('2026-11-30');
+   process.env.TZ='Pacific/Kiritimati';expect(localDay(instant)).toBe('2026-12-01');
+  }finally{process.env.TZ=previous}
+ });
+});

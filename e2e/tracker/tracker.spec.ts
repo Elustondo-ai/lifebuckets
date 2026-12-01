@@ -1,0 +1,137 @@
+import {test,expect,chromium,type Page,type BrowserContext} from '@playwright/test';
+import {resetTracker,resetLinks,report,setTabs,setOwner,trackerTabs,sheetLink,sheetId,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../../scripts/fixtures/seed.mjs';
+
+async function login(page:Page,owner:string,trusted=false){
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ if(trusted)await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+}
+const linkField=(page:Page)=>page.getByLabel("Paste your tracker's link");
+async function link(page:Page,url:string){await linkField(page).fill(url);await page.getByRole('button',{name:'Link',exact:true}).click()}
+async function ready(page:Page){await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible()}
+const sheetCalls=async(name:string)=>(await report()).calls.filter((c:any)=>c.sheet===sheetId(name)&&!c.op.startsWith('drive.'));
+test.beforeEach(async()=>{await resetTracker();await resetLinks()});
+
+test('a user with no tracker sees how to link one, and linking adds the LifeBuckets tab',async({page},info)=>{
+ await login(page,'fresh');
+ await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
+ await expect(page.locator('.share-with')).toHaveText('lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com');
+ await expect(page.getByText('Sharing gives LifeBuckets edit access to that spreadsheet.')).toBeVisible();
+ await page.screenshot({path:info.outputPath('link-form.png'),fullPage:true});
+ await link(page,sheetLink('notab'));
+ await ready(page);
+ const writes=(await report()).writes.filter((w:any)=>w.sheet===sheetId('notab'));
+ expect(writes[0]).toEqual({op:'addSheet',sheet:sheetId('notab'),title:'LifeBuckets',A1:'Open day'});
+ expect(writes.slice(1).map((w:any)=>w.range)).toEqual(['LifeBuckets!B1']);
+});
+test('refused links say why, and nothing is stored or created',async({page})=>{
+ await login(page,'fresh');
+ await link(page,'https://example.com/not-a-sheet');
+ await expect(page.getByRole('alert')).toHaveText('Paste the link of a Google Sheets spreadsheet.');
+ // Five attempts in all: the server allows five link attempts in ten minutes.
+ for(const name of ['owner','unshared','shareddrive','hidden-private']){
+  await link(page,sheetLink(name));
+  await expect(page.getByRole('alert')).toHaveText('LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com.');
+ }
+ await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
+ expect((await report()).writes).toEqual([]);
+ expect(await sheetCalls('owner')).toEqual([]);
+});
+test('a sign-in without a verified email cannot use a tracker',async({page})=>{
+ await login(page,'unverified');
+ await expect(page.getByText('Sign in with your Google account to use a tracker.')).toBeVisible();
+ await expect(page.locator('.lucket-row')).toHaveCount(0);
+ expect((await report()).calls).toEqual([]);
+});
+test('two users see only their own trackers, and linking the other one’s is refused',async({browser})=>{
+ const tabs:any=await trackerTabs();
+ tabs.Daily.find((r:any[])=>r[0]==='A1')[8]='Only in the other tracker';
+ await setTabs('other',tabs);
+ const owner=await browser.newContext(),other=await browser.newContext();
+ try{
+  const a=await owner.newPage(),b=await other.newPage();
+  await login(a,'owner');await ready(a);await login(b,'other',true);await ready(b);
+  await a.getByRole('button',{name:'Life',exact:true}).click();await b.getByRole('button',{name:'Life',exact:true}).click();
+  await expect(a.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
+  await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
+  const before=(await sheetCalls('owner')).length;
+  await b.getByRole('button',{name:'Account',exact:true}).click();
+  await b.getByRole('button',{name:'Link a different tracker'}).click();
+  await link(b,sheetLink('owner'));
+  await expect(b.getByRole('alert')).toContainText('LifeBuckets could not link that spreadsheet.');
+  await b.reload();await ready(b);await b.getByRole('button',{name:'Life',exact:true}).click();
+  await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
+  expect((await sheetCalls('owner')).length).toBe(before);
+  expect((await report()).writes.filter((w:any)=>w.sheet===sheetId('owner')).every((w:any)=>w.range==='LifeBuckets!B1')).toBe(true);
+ }finally{await owner.close();await other.close()}
+});
+test('the device’s local date opens, stays open on later days and devices, and a stale square is refused',async({browser})=>{
+ // Kiritimati is UTC+14: at 12:00 UTC its local date is already the next day.
+ const now=new Date(),noon=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),12));
+ const local=new Date(noon.getTime()+14*3600_000).toISOString().slice(0,10),utc=noon.toISOString().slice(0,10);
+ expect(local).not.toBe(utc);
+ const first=await browser.newContext({timezoneId:'Pacific/Kiritimati'});
+ const second=await browser.newContext({timezoneId:'America/Toronto'});
+ try{
+  const page=await first.newPage();await page.clock.setFixedTime(noon);
+  await login(page,'owner',true);await ready(page);
+  await expect(page.locator('time')).toHaveAttribute('datetime',local);
+  expect((await report()).sheets[sheetId('owner')].tabs.LifeBuckets[0][1]).toBe(local);
+  await page.clock.setFixedTime(new Date(noon.getTime()+2*86400_000));await page.reload();await ready(page);
+  await expect(page.locator('time')).toHaveAttribute('datetime',local);
+  const other=await second.newPage();await login(other,'owner');await ready(other);
+  await expect(other.locator('time')).toHaveAttribute('datetime',local);
+  await other.getByRole('button',{name:'Account',exact:true}).click();
+  other.once('dialog',d=>void d.accept());
+  await other.getByRole('button',{name:'Close day'}).click();
+  await expect(other.getByText('No day is open. A new day opens on your next visit.')).toBeVisible();
+  const writes=(await report()).writes.length;
+  await page.getByRole('button',{name:'Life',exact:true}).click();
+  await page.locator('[data-code="A1"]').getByRole('button',{name:/Edit action/}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Blue',exact:true}).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Your tracker changed.');
+  expect((await report()).writes.length).toBe(writes);
+ }finally{await first.close();await second.close()}
+});
+test('a tracker no longer shared with LifeBuckets ends the link and shows no rows',async({page})=>{
+ await login(page,'owner',true);await ready(page);
+ await setOwner('owner',null);
+ await page.reload();
+ await expect(page.getByText('Your tracker is no longer shared with LifeBuckets, or has a new owner, so it was unlinked. Link it again.')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
+ await expect(page.locator('.lucket-row')).toHaveCount(0);
+});
+for(const [problem,change,message] of [
+ ['a changed Daily header',(t:any)=>{t.Daily[0][4]='State'},'Your tracker’s layout has changed. Check the Daily headings and the LifeBuckets tab.'],
+ ['a lost Daily tab',(t:any)=>{delete t.Daily},'Your tracker needs a tab named Daily.'],
+ ['an unreadable open day',(t:any)=>{t.LifeBuckets=[['Open day','next week']]},'Your tracker’s open day, cell B1 of the LifeBuckets tab, is not a date. Fix or clear it.'],
+] as const){
+ test(problem+' is named, with no rows and no write',async({page})=>{
+  const tabs:any=await trackerTabs();change(tabs);await setTabs('owner',tabs);
+  await login(page,'owner');
+  await expect(page.getByText(message.replace(/’/g,"'"))).toBeVisible();
+  await expect(page.locator('.lucket-row')).toHaveCount(0);
+  expect((await report()).writes).toEqual([]);
+ });
+}
+test('a lost LifeBuckets tab asks for the link again, which restores it',async({page})=>{
+ const tabs:any=await trackerTabs();delete tabs.LifeBuckets;await setTabs('owner',tabs);
+ await login(page,'owner');
+ await expect(page.getByText("Your tracker's LifeBuckets tab is missing. Paste its link again to restore it.")).toBeVisible();
+ await link(page,sheetLink('owner'));await ready(page);
+ expect((await report()).writes[0]).toMatchObject({op:'addSheet',sheet:sheetId('owner')});
+});
+test('no Google token reaches the browser, and the canary row stays out of storage on an untrusted device',async({page,context})=>{
+ const bodies:string[]=[];
+ page.on('response',async r=>{if(new URL(r.url()).pathname.startsWith('/api/')&&!r.url().includes('/simulated'))bodies.push(await r.text().catch(()=>''))});
+ await login(page,'owner');await ready(page);
+ await page.getByRole('button',{name:'Life',exact:true}).click();await page.getByRole('button',{name:'Mind',exact:true}).click();
+ await expect(page.getByText(CANARY_ROW)).toBeVisible();
+ expect(bodies.length).toBeGreaterThan(0);
+ expect(bodies.join('\n')).not.toContain(CANARY_TOKEN);
+ const stored=await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})+document.cookie);
+ expect(stored).not.toContain(CANARY_ROW);expect(stored).not.toContain(CANARY_TOKEN);
+ expect(JSON.stringify(await context.cookies())).not.toContain(CANARY_TOKEN);
+});

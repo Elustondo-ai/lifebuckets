@@ -24,8 +24,14 @@ class FirebaseVerifier:
         self.app = firebase_admin.initialize_app(options={"projectId": project}, name="chat-" + uuid.uuid4().hex)
 
     async def verify(self, token: str) -> str:
+        return (await self.claims(token))["uid"]
+
+    async def claims(self, token: str) -> dict:
+        """The uid plus the email claims the tracker's ownership check needs. Never returns the token."""
         try:
             claims = await asyncio.to_thread(auth.verify_id_token, token, app=self.app)
-            return claims["uid"]
+            return {"uid": claims["uid"], "email": claims.get("email"),
+                    "email_verified": claims.get("email_verified") is True,
+                    "provider": (claims.get("firebase") or {}).get("sign_in_provider")}
         except Exception:
-            raise AuthenticationError("Sign in again to use Assistant.") from None
+            raise AuthenticationError("Sign in again.") from None

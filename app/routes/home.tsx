@@ -2,16 +2,18 @@ import {useEffect,useState,useSyncExternalStore} from 'react';
 import {Link} from 'react-router';
 import '../features/assistant/assistant.css';
 import OfflineShell from '../shell/OfflineShell';
-import LifeMap from '../features/life-map/LifeMap';
+import LifeMap,{LinkTracker,loadedAt} from '../features/life-map/LifeMap';
 import type {State} from '../data/client';
 type Client=typeof import('../data/client');
 const initial:State={phase:'loading',trusted:false};
 function Connected({client}:{client:Client}) {
  const state=useSyncExternalStore(client.subscribe,client.snapshot,()=>initial);
- const [error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [online,setOnline]=useState(true);
- useEffect(()=>{const update=()=>setOnline(navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
- async function signOut(){if((state.pending||state.localError)&&!window.confirm('Sign out and discard local color changes? They have not been sent to the server.'))return;setError('');try{await client.logout()}catch{setError('Device cleanup could not finish. Close other LifeBuckets tabs, then retry.')}}
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false),[relink,setRelink]=useState(false);
+ const [shareWith,setShareWith]=useState<string|undefined>();
+ useEffect(()=>{if(state.shareWith)setShareWith(state.shareWith)},[state.shareWith]);
+ useEffect(()=>{if(state.phase!=='error')setRelink(false)},[state.phase]);
+ async function signOut(){setError('');try{await client.logout()}catch{setError('Device cleanup could not finish. Close other LifeBuckets tabs, then retry.')}}
+ async function retry(){setError('');try{await client.reload()}catch(e){setError(e instanceof Error?e.message:'Try again.')}}
  async function submit(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setError('');
   const values=new FormData(event.currentTarget);
@@ -19,6 +21,7 @@ function Connected({client}:{client:Client}) {
   catch(e){setError(e instanceof Error&&e.message.startsWith('Persistence')?e.message:(client.hosted?'Sign-in failed. Please check your account and try again.':'Sign-in failed. Check your details and the local services, then try again.'))}
   finally{setBusy(false)}
  }
+ const signedIn=!!state.uid&&['ready','link','error'].includes(state.phase);
  return <main className="app-frame">
   {state.phase==='ready'&&<nav className="assistant-entry"><Link to="/assistant">Assistant ↗</Link></nav>}
   {state.phase==='signed-out'?<section className="signin">
@@ -29,17 +32,23 @@ function Connected({client}:{client:Client}) {
    <label className="trust"><input type="checkbox" name="trusted"/>Remember data on this trusted device</label>
    <button className="primary" disabled={busy}>{busy?'Signing in…':client.signInMethod==='google'?'Sign in with Google':'Sign in'}</button></form>
    {!client.hosted&&<p className="fine">Local review · synthetic accounts only</p>}
-  </section>:state.phase==='ready'&&state.view?<LifeMap key={state.uid} view={state.view} onSignOut={signOut} onEdit={client.setLocalColor} editingDisabled={!!state.localError}/>:
-  <section className="state-panel"><h1>LifeBuckets</h1><p role="status">{state.message||(state.phase==='loading'?'Loading your life map…':'Unable to load your map.')}</p>{state.phase==='error'&&<button className="plain-button" onClick={signOut}>Sign out and retry</button>}{state.phase==='cleanup'&&<button className="plain-button" onClick={signOut}>Retry device cleanup</button>}</section>}
+  </section>:state.phase==='ready'&&state.view?<LifeMap key={state.uid} view={state.view} offline={state.offline} notice={state.notice}
+    shareWith={shareWith} onSignOut={signOut} onEdit={client.setColor} onCloseDay={client.closeDay} onLink={client.linkTracker}/>:
+  state.phase==='link'?<section className="state-panel"><h1>LifeBuckets</h1>
+   <LinkTracker key={state.code} shareWith={state.shareWith} message={state.message} onLink={client.linkTracker}/>
+   <button className="plain-button" onClick={signOut}>Sign out and clear this device</button></section>:
+  <section className="state-panel"><h1>LifeBuckets</h1><p role="status">{state.message||(state.phase==='loading'?'Loading your life map…':'Unable to load your map.')}</p>
+   {state.phase==='error'&&state.uid&&<div className="account-panel"><button className="plain-button" onClick={()=>void retry()}>Try again</button>
+    {state.code!=='offline'&&<button className="plain-button" onClick={()=>setRelink(true)}>Link a different tracker</button>}</div>}
+   {relink&&<LinkTracker shareWith={state.shareWith||shareWith} onLink={client.linkTracker} onCancel={()=>setRelink(false)}/>}
+   {state.phase==='error'&&<button className="plain-button" onClick={signOut}>Sign out and retry</button>}
+   {state.phase==='cleanup'&&<button className="plain-button" onClick={signOut}>Retry device cleanup</button>}</section>}
   <OfflineShell/>
-  {state.localError&&<p role="alert" className="notice error">{state.localError}</p>}
   {error&&<p className="notice error" role="alert">{error}</p>}
-  {state.uid&&state.phase==='ready'&&<footer className="connection-note" aria-live="polite">
-    <span>{online?(state.cached?'Cached data · waiting for server':'Server data received'):'Offline · previously loaded data'}</span>
-    <span>{state.trusted?'Remembered on this trusted device':'Session only · offline restart unavailable'}</span>
-    <span>{state.pending?`${state.pending} local color change${state.pending===1?'':'s'} · not sent to server`:'Color changes save locally · server sync is not connected'}</span>
-    {!state.trusted&&<span>Local changes last only for this session</span>}
-    {state.view?.fixture&&<span>Sample data · color meanings are not assigned</span>}
+  {signedIn&&state.phase==='ready'&&<footer className="connection-note" aria-live="polite">
+    <span>{state.offline?'Offline · loaded '+loadedAt(state.offline)+' · read-only':'Tracker loaded '+(state.view?loadedAt(state.view.readAt):'')}</span>
+    <span>{state.trusted?'Remembered on this trusted device':'Session only · nothing kept on this device'}</span>
+    <span>Colors and the open day are saved in your tracker spreadsheet</span>
   </footer>}
  </main>;
 }

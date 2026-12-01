@@ -27,6 +27,8 @@ flowchart TB
 | [Sprint 001 review handoff](03-sprint-001-review-handoff.md) | The independent review that is still pending, and what it must check |
 | [Sprint 003 release record](04-sprint-003-release-record.md) | A release made after the owner's visual review, without independent review |
 | [Sprint 004 review record](05-sprint-004-review-record.md) | Owner acceptance for dev integration, with the implementing agent as reviewer |
+| [Sprint 006 review](sprint-006-review.md) | The tracker-sheet implementation reviewed before commit: verdict and findings |
+| [Sprint 006 review evidence](sprint-006-review-evidence.md) | The suite re-runs, security checks and limits behind that review |
 | [Review and disposition records](06-review-and-disposition-records.md) | What a review record and an owner's disposition record contain |
 | [Migration notes](07-migration-notes.md) | Where each old record went, and what was skipped and why |
 | [Handoffs and open questions](08-handoffs-and-open-questions.md) | Findings for other stages, and decisions only the owner can make |

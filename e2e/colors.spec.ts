@@ -1,88 +1,102 @@
-import {test,expect,chromium,type Page} from '@playwright/test';
-import {mkdir} from 'node:fs/promises';
-const prefix='lifebuckets.local-colors.v1.';
-async function login(page:Page,trusted=true,owner='owner'){
+import {test,expect,type Page} from '@playwright/test';
+import {resetTracker,resetLinks,report,setTabs,setFailure,PASSWORD} from '../scripts/fixtures/seed.mjs';
+const SHEET='sim-owner-tracker-sheet';
+// Trusted, so that a reload keeps the session; a session-only sign-in rightly ends at reload.
+async function login(page:Page,owner='owner'){
  await page.goto('/');await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
- await page.getByLabel('Password',{exact:true}).fill('review-only-123');
- if(trusted)await page.getByLabel('Remember data').check();
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);await page.getByLabel('Remember data').check();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();await ready(page);
 }
-async function ready(page:Page){await expect(page.getByRole('button',{name:'Work',exact:true})).toBeVisible()}
-async function expand(page:Page){await page.getByRole('button',{name:'Work',exact:true}).click()}
-function row(page:Page){return page.locator('[data-code="C1"]')}
-async function pick(page:Page,kind:string,color:string){
- await row(page).getByRole('button',{name:new RegExp('Edit '+kind)}).click();
+async function ready(page:Page){await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();await expect(page.locator('time')).toBeVisible()}
+async function expand(page:Page,name='Life'){await page.getByRole('button',{name,exact:true}).click()}
+const row=(page:Page,code='A1')=>page.locator('[data-code="'+code+'"]');
+async function pick(page:Page,kind:string,color:string,code='A1'){
+ await row(page,code).getByRole('button',{name:new RegExp('Edit '+kind)}).click();
  await page.getByRole('dialog').getByRole('button',{name:color,exact:true}).click();
- await expect(page.getByRole('dialog')).toHaveCount(0);
 }
-async function pending(page:Page){return page.evaluate(p=>JSON.parse(localStorage.getItem(p+'owner')||'{"pending":[]}').pending,prefix)}
-test('five colors, independent saves, current choice, cancel, and narrow-screen palette',async({page})=>{
- const writes:string[]=[];page.on('request',r=>{if(/firestore.*(?:Write|Commit)|\/documents:commit/i.test(r.url()))writes.push(r.url())});
+const sheet=async()=>(await report()).sheets[SHEET].tabs;
+const dailyWrites=async()=>(await report()).writes.filter((w:any)=>w.range?.startsWith('Daily!')||w.op==='batchClear');
+test.beforeEach(async()=>{await resetTracker();await resetLinks()});
+
+test('a color writes its number into its own cell, and the palette offers all five',async({page},info)=>{
  await login(page);await expand(page);await page.setViewportSize({width:320,height:700});
- await pick(page,'condition','White');await pick(page,'action','Blue');
- await expect(row(page).getByRole('img',{name:'Condition: white',exact:true})).toBeVisible();
+ await expect(row(page).getByRole('img',{name:'Status: green',exact:true})).toBeVisible();
+ await pick(page,'status','White');await expect(page.getByRole('dialog')).toHaveCount(0);
+ await pick(page,'action','Blue');await expect(page.getByRole('dialog')).toHaveCount(0);
+ await expect(row(page).getByRole('img',{name:'Status: white',exact:true})).toBeVisible();
  await expect(row(page).getByRole('img',{name:'Action: blue',exact:true})).toBeVisible();
- expect(await pending(page)).toEqual(expect.arrayContaining([expect.objectContaining({field:'status',value:'white',actionDay:null}),expect.objectContaining({field:'actionStatusDay',value:'blue',actionDay:'2026-09-09'})]));
- const trigger=row(page).getByRole('button',{name:/Edit condition/});await trigger.focus();await page.keyboard.press('Enter');
+ expect(await dailyWrites()).toEqual([{op:'update',sheet:SHEET,range:'Daily!E4',value:0},{op:'update',sheet:SHEET,range:'Daily!F4',value:2}]);
+ const trigger=row(page).getByRole('button',{name:/Edit status/});await trigger.focus();await page.keyboard.press('Enter');
  const palette=page.getByRole('dialog');
  expect(await palette.locator('.color-choices button').allTextContents()).toEqual(['Blue','Green','White✓','Yellow','Red']);
- await expect(palette.getByRole('button',{name:'White',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(palette.getByRole('button',{name:'White',exact:true})).toBeFocused();
  const bounds=await palette.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(320);
- await mkdir('docs/09-build-and-test/sprint-003-evidence',{recursive:true});
- await page.screenshot({path:'docs/09-build-and-test/sprint-003-evidence/palette-320.png',fullPage:true});
+ await page.screenshot({path:info.outputPath('palette-320.png'),fullPage:true});
  await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
  await trigger.click();await page.mouse.click(2,2);await expect(palette).toHaveCount(0);
- await trigger.click();await palette.getByRole('button',{name:'Green',exact:true}).focus();await page.keyboard.press('Enter');
- await expect(row(page).getByRole('img',{name:'Condition: green',exact:true})).toBeVisible();expect(writes).toEqual([]);
+ expect(await dailyWrites()).toHaveLength(2);
 });
-test('persistent edits survive real browser restart offline and server refresh',async({},info)=>{
- let context=await chromium.launchPersistentContext(info.outputPath('colors-profile'),{headless:true,baseURL:'http://127.0.0.1:4173'});
- try{
-  let page=await context.newPage();await login(page);await expand(page);await pick(page,'condition','Red');await pick(page,'action','Green');
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready});await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
-  await context.close();context=await chromium.launchPersistentContext(info.outputPath('colors-profile'),{headless:true,baseURL:'http://127.0.0.1:4173',offline:true});
-  page=await context.newPage();await page.goto('/');await ready(page);await expand(page);
-  await expect(row(page).getByRole('img',{name:'Condition: red',exact:true})).toBeVisible();await expect(row(page).getByRole('img',{name:'Action: green',exact:true})).toBeVisible();
-  await expect(page.locator('[data-lucket="C1"] .circle')).toHaveClass(/red/);
-  await expect(page.locator('[data-lucket="C1"] .square')).toHaveClass(/green/);
-  await expect(page.locator('time')).toHaveAttribute('datetime','2026-09-09');
-  await pick(page,'action','Yellow');await expect(page.locator('[data-lucket="C1"] .square')).toHaveClass(/yellow/);await context.setOffline(false);await expect(page.getByText('Server data received',{exact:true})).toBeVisible();
-  await expect(row(page).getByRole('img',{name:'Action: yellow',exact:true})).toBeVisible();
-  await page.reload();await ready(page);await expand(page);await expect(row(page).getByRole('img',{name:'Action: yellow',exact:true})).toBeVisible();
- }finally{await context.close()}
+test('a cell that changed in the sheet answers 409, writes nothing and shows the sheet value',async({page})=>{
+ await login(page);await expand(page);
+ const tabs=await sheet();tabs.Daily[3][4]=-2;await setTabs('owner',tabs);
+ await pick(page,'status','Blue');
+ await expect(page.getByRole('alert')).toHaveText('Your tracker changed. The map now shows its current value. The tracker shows red.');
+ await expect(row(page).getByRole('img',{name:'Status: red',exact:true})).toBeVisible();
+ expect(await dailyWrites()).toEqual([]);
 });
-test('concurrent tabs retain both fields and cleanup clears every tab',async({page,context})=>{
- await login(page);await expand(page);const second=await context.newPage();await second.goto('/');await ready(second);await expand(second);
- await Promise.all([pick(page,'condition','Red'),pick(second,'action','Blue')]);
- await expect(row(page).getByRole('img',{name:'Action: blue',exact:true})).toBeVisible();await expect(row(second).getByRole('img',{name:'Condition: red',exact:true})).toBeVisible();
- expect(await pending(page)).toHaveLength(2);
+for(const [name,failure,message] of [
+ ['a Google failure','google','Google Sheets is unavailable right now. Try again. The tracker shows green.'],
+ ['a lost connection','abort','Your change was not saved. The tracker shows green.']] as const){
+ test(name+' says the change was not saved and is never retried',async({page})=>{
+  await login(page);await expand(page);
+  await page.route('**/api/tracker/status',route=>failure==='abort'?route.abort():route.fulfill({status:502,contentType:'application/json',
+   body:JSON.stringify({error:'Google Sheets is unavailable right now. Try again.',code:'google_unavailable',shareWith:'x'})}));
+  await pick(page,'status','Red');
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveText(message);
+  await expect(row(page).getByRole('img',{name:'Status: green',exact:true})).toBeVisible();
+  await page.unroute('**/api/tracker/status');
+  await page.reload();await ready(page);await expand(page);
+  await expect(row(page).getByRole('img',{name:'Status: green',exact:true})).toBeVisible();
+  expect(await dailyWrites()).toEqual([]);
+ });
+}
+test('an unknown value offers no palette',async({page})=>{
+ await login(page);await expand(page,'Things');
+ const trigger=row(page,'B9').getByRole('button',{name:/Edit status/});
+ await expect(trigger).toBeDisabled();await expect(trigger).toHaveAttribute('title','Change this value in the tracker.');
+ await expect(row(page,'B9').getByRole('img',{name:'Status: unknown value'})).toBeVisible();
+});
+test('Close day blanks the Day column, then ends the day; the next visit opens a new day',async({page})=>{
+ await login(page);
+ const day=await page.locator('time').getAttribute('datetime');
+ const before=await sheet();
  await page.getByRole('button',{name:'Account',exact:true}).click();
- page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Sign out and clear this device'}).click();await ready(page);
- page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Sign out and clear this device'}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();await expect(second.locator('.lucket-row')).toHaveCount(0);
- expect(await pending(page)).toEqual([]);
- await login(page,true,'other');await expand(page);await expect(row(page).getByRole('img',{name:'Condition: not recorded',exact:true})).toBeVisible();
+ const asked=new Promise<string>(resolve=>page.once('dialog',d=>{resolve(d.message());void d.accept()}));
+ await page.getByRole('button',{name:'Close day'}).click();
+ expect(await asked).toMatch(/^Close \w+day, \w{3} \d{1,2}\? This erases today's action colors, the Day column in your tracker, and they are not saved\. A new day opens on your next visit\.$/);
+ await expect(page.getByText('No day is open. A new day opens on your next visit.')).toBeVisible();
+ await expect(page.locator('time')).toHaveCount(0);
+ await expand(page);
+ await expect(row(page).getByRole('button',{name:/Edit action/})).toBeDisabled();
+ const writes=(await report()).writes;
+ expect(writes.slice(-2)).toEqual([{op:'batchClear',sheet:SHEET,ranges:['Daily!F2:F1000']},{op:'clear',sheet:SHEET,range:'LifeBuckets!B1'}]);
+ const after=await sheet();
+ expect(after.Daily.slice(1).every((r:any[])=>r.length<6||r[5]===null)).toBe(true);
+ const strip=(rows:any[][])=>rows.map(r=>[...r.slice(0,5),...r.slice(6)]);
+ expect(strip(after.Daily)).toEqual(strip(before.Daily));
+ await page.reload();await ready(page);
+ await expect(page.locator('time')).toHaveAttribute('datetime',day!);
+ await expand(page);
+ expect(await page.locator('.lucket-row .square').evaluateAll(n=>n.every(e=>e.classList.contains('white')))).toBe(true);
 });
-test('session-only edits never persist and disappear on reload',async({page})=>{
- await login(page,false);await expand(page);await pick(page,'condition','Blue');
- expect(await pending(page)).toEqual([]);await expect(page.getByText('1 local color change · not sent to server')).toBeVisible();
- await page.reload();await login(page,false);await expand(page);await expect(row(page).getByRole('img',{name:'Condition: not recorded',exact:true})).toBeVisible();
-});
-test('quota failure leaves previous save intact and keeps the palette open',async({page})=>{
- await login(page);await expand(page);await pick(page,'condition','Green');
- await page.evaluate(p=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith(p))throw new DOMException('Quota','QuotaExceededError');original.call(this,k,v)}},prefix);
- await row(page).getByRole('button',{name:/Edit condition/}).click();await page.getByRole('dialog').getByRole('button',{name:'Red',exact:true}).click();
- await expect(page.getByRole('alert')).toContainText('Could not save');expect((await pending(page))[0].value).toBe('green');
- await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(row(page).getByRole('img',{name:'Condition: green',exact:true})).toBeVisible();
-});
-test('missing open day disables only action editing',async({page})=>{
- await login(page,true,'missing');await expand(page);
- await expect(row(page).getByRole('button',{name:/Edit action/})).toBeDisabled();await pick(page,'condition','Yellow');
- await expect(row(page).getByRole('img',{name:'Condition: yellow',exact:true})).toBeVisible();
-});
-test('corrupt storage remains intact and disables editing without hiding server rows',async({page})=>{
- await login(page);await page.evaluate(p=>localStorage.setItem(p+'owner','broken'),prefix);await page.reload();await ready(page);await expand(page);
- await expect(page.getByRole('alert')).toContainText('Local changes could not be read');await expect(row(page).getByRole('button',{name:/Edit condition/})).toBeDisabled();
- expect(await page.evaluate(p=>localStorage.getItem(p+'owner'),prefix)).toBe('broken');
+test('a Close day that fails partway leaves the day open and says so',async({page})=>{
+ await login(page);
+ await setFailure('close_partway');
+ try{
+  await page.getByRole('button',{name:'Account',exact:true}).click();
+  page.once('dialog',d=>void d.accept());
+  await page.getByRole('button',{name:'Close day'}).click();
+  await expect(page.getByRole('alert').first()).toHaveText('Close day did not finish, so the day is still open. Some action colors may already be cleared. Try again.');
+  await expect(page.locator('time')).toBeVisible();
+ }finally{await setFailure(null)}
 });

@@ -3,6 +3,19 @@ import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 
+// Synthetic accounts only. `unverified` keeps an unverified email for the email_unverified check.
+export const ACCOUNTS=['owner','other','fresh','unverified','matrix'];
+export const LINKED=['owner','other','matrix'];
+export const PASSWORD='review-only-123';
+export const TAXONOMY='docs/08-low-level-design/taxonomy.json';
+export const TRACKER='http://127.0.0.1:8001/api/tracker/simulated';
+export const CANARY_ROW='Canary-Row-7f3a';
+export const CANARY_TOKEN='ya29.LIFEBUCKETS-CANARY-TOKEN';
+export const HEADER=['Item ID','Category','Bucket','Sub-bucket','Status','Action Status - Day','Description','Friction',
+  'Current Focus','Effort Points','Main Link','Action Status - Week','Action Status - Month'];
+export const sheetId=name=>`sim-${name}-tracker-sheet`;
+export const sheetLink=name=>`https://docs.google.com/spreadsheets/d/${sheetId(name)}/edit#gid=0`;
+
 export function assertLocal(env=process.env) {
   if(env.GCLOUD_PROJECT !== 'demo-lifebuckets' ||
      env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080' ||
@@ -10,44 +23,75 @@ export function assertLocal(env=process.env) {
     throw Error('Fixture provisioning requires demo-lifebuckets and exact loopback emulators.');
   }
 }
+/** A Daily tab built from the taxonomy: categories, their buckets, two sub-buckets, a blank row and one unknown value. */
+export async function trackerTabs() {
+  const taxonomy=JSON.parse(await readFile(TAXONOMY,'utf8'));
+  const row=(item,category,bucket='',sub='',status=null,day=null,focus='')=>
+    [item,category,bucket,sub,status,day,'Description is not read','',focus,1,'',null,null];
+  const daily=[[...HEADER]];
+  let index=0;
+  for(const category of taxonomy.categories) {
+    daily.push(row(category.code,category.name));
+    for(const lucket of category.luckets) {
+      const status=lucket.code==='B9'?'maybe':[2,1,0,-1,-2,null][index%6];
+      const focus=lucket.code==='C8'?'Sample context: space for a longer reflection, without hiding the code or the two indicators.':
+        lucket.code==='A1'?'Read before bed':'';
+      daily.push(row(lucket.code,category.name,lucket.name,'',status,[1,null,-1,2,0,-2][index++%6],focus));
+      if(lucket.code==='A1')daily.push(row('A1a',category.name,lucket.name,'Morning pages',-1),row('A1b',category.name,lucket.name,CANARY_ROW,0));
+    }
+    if(category.code==='D')daily.push([]);
+  }
+  return {Daily:daily,LifeBuckets:[['Open day']]};
+}
+async function post(body) {
+  const response=await fetch(TRACKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!response.ok)throw Error('The simulated tracker refused a fixture: '+response.status);
+  return response.json();
+}
+/** Restores the simulated Google: every synthetic sheet, with the taxonomy tracker for the linked accounts. */
+export async function resetTracker() {
+  await post({reset:true});
+  const tabs=await trackerTabs();
+  for(const name of ['owner','other'])await post({sheet:sheetId(name),tabs});
+}
+export const setTabs=(name,tabs)=>post({sheet:sheetId(name),tabs});
+export const setOwner=(name,owner)=>post({sheet:sheetId(name),owner});
+export const setFailure=fail=>post({fail});
+export async function report() {
+  const response=await fetch(TRACKER);
+  if(!response.ok)throw Error('The simulated tracker is unavailable');
+  return response.json();
+}
+/** Links owner, other and matrix to their own sheets in the emulator's lifebuckets-links database, and nobody else. */
+export async function resetLinks() {
+  assertLocal();
+  const app=initializeApp({projectId:'demo-lifebuckets'},'links-'+Math.random().toString(36).slice(2));
+  try {
+    const db=getFirestore(app,'lifebuckets-links');
+    for(const collection of ['links','sheets']) {
+      const old=await db.collection(collection).get();
+      await Promise.all(old.docs.map(doc=>doc.ref.delete()));
+    }
+    for(const name of LINKED) {
+      await db.doc('links/'+name).set({sheetId:sheetId(name),email:name+'@example.test',linkedAt:'2026-12-01T00:00:00Z'});
+      await db.doc('sheets/'+sheetId(name)).set({uid:name});
+    }
+  } finally {await deleteApp(app)}
+}
 export async function seed() {
   assertLocal();
+  // The taxonomy file moved to docs/08-low-level-design/; reading it here fails early if it moves again.
+  const taxonomy=JSON.parse(await readFile(TAXONOMY,'utf8'));
+  if(taxonomy.categories.length!==7||taxonomy.categories.flatMap(c=>c.luckets).length!==49)throw Error('Unexpected taxonomy');
   const app=initializeApp({projectId:'demo-lifebuckets'},'fixtures');
-  const db=getFirestore(app), auth=getAuth(app);
-  const taxonomy=JSON.parse(await readFile('docs/08-specifications-as-code/taxonomy.json','utf8'));
-  const cases=['owner','other','empty','missing','malformed','mismatch','colors'];
+  const auth=getAuth(app);
   try {
-    for(const uid of cases) {
-      try {await auth.getUser(uid)} catch {await auth.createUser({uid,email:uid+'@example.test',password:'review-only-123'})}
-      const old=await db.collection('luckets').where('ownerId','==',uid).get();
-      const batch=db.batch();
-      old.docs.forEach(doc=>batch.delete(doc.ref));
-      batch.set(db.doc('users/'+uid),uid==='missing'?{fixture:true}:{openDay:'2026-09-09',fixture:true});
-      if(uid!=='empty') {
-        let order=0;
-        for(const category of taxonomy.categories) {
-          const path=category.code+' — '+category.name;
-          const make=(code,name,kind,bucket)=>({
-            ownerId:uid,itemId:code,category:path,bucket,subBucket:'',subSubBucket:'',
-            name,kind,sortOrder:order++,status:null,actionDay:'2026-09-09',actionStatusDay:null,
-            description:'',currentFocus:'',schemaVersion:1,updatedAt:new Date('2026-09-09T12:00:00Z')
-          });
-          batch.set(db.doc('luckets/'+uid+'-'+category.code),make(category.code,category.name,'category',''));
-          for(const row of category.luckets) {
-            const record=make(row.code,row.name,'lucket',row.code+' '+row.name);
-            if(uid==='colors'){record.status=['yellow','red','blue','green'][order%4];record.actionStatusDay=['green','blue','red','yellow'][order%4]}
-            if(uid==='mismatch')record.actionDay='2026-09-08';
-            if(uid==='malformed' && row.code==='A0')record.subSubBucket='Missing intermediate level';
-            if(row.code==='C8')record.description='Sample context: space for a longer reflection, without hiding the code or the two indicators.';
-            batch.set(db.doc('luckets/'+uid+'-'+row.code),record);
-          }
-        }
-      }
-      await batch.commit();
-      const count=(await db.collection('luckets').where('ownerId','==',uid).get()).size;
-      if(count!==(uid==='empty'?0:56))throw Error('Fixture count mismatch: '+uid);
+    for(const uid of ACCOUNTS) {
+      const profile={email:uid+'@example.test',password:PASSWORD,emailVerified:uid!=='unverified'};
+      try {await auth.getUser(uid);await auth.updateUser(uid,profile)} catch {await auth.createUser({uid,...profile})}
     }
-    console.log('Fixtures verified: 7 synthetic owners, 56 rows per nonempty owner, explicit 2026-09-09.');
+    await resetLinks();
+    console.log('Fixtures verified: '+ACCOUNTS.length+' synthetic accounts; '+LINKED.join(', ')+' linked to their simulated trackers.');
   } finally {await deleteApp(app)}
 }
 if(process.argv[1]?.endsWith('/seed.mjs'))seed().catch(e=>{console.error(e.message);process.exitCode=1});
