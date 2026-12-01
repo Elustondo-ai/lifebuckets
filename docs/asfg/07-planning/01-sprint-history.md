@@ -1,4 +1,4 @@
-# Sprint history: Sprints 001 to 005
+# Sprint history: Sprints 001 to 006
 
 Between 10 and 13 September 2026 LifeBuckets ran five sprints, from a read-only life map to voice dictation in a GPT Assistant.
 The old sprint registry (`docs/07-planning/sprints/README.md`) still lists only Sprint 001, as "IMPLEMENTED; REVIEW PENDING".
@@ -31,6 +31,7 @@ flowchart LR
 | 003 Category status matrix | "Give a truthful, immediate view of every lucket's condition and action within its category." | 19 browser tests passed locally; deployed after Pablo asked for deployment and closure. |
 | 004 ChatKit greeting proof of concept | "Prove one authenticated conversation from LifeBuckets through ChatKit to GPT and back." | Local proof, then a hosted chat server. Pablo confirmed real GPT replies and asked for the merge into `dev`. |
 | 005 Assistant voice dictation | "Let the signed-in user dictate text into the existing Assistant composer." | Built and validated with a real transcription provider; deployed, with the hosted microphone check pending. |
+| 006 Google Drive access, now rescoped | "The signed-in LifeBuckets owner connects Google Drive explicitly, and the server reads only the resources the owner approves." | Pablo closed it unfinished on 1 December 2026, with all 13 criteria unverified and the closeout receipt preserved. A rescope, in which each user's life map reads and writes their own tracker spreadsheet, is proposed on [page 23](23-sprint-006-rescope.md), not started. |
 
 Sprints 001 and 002 reached users together: the production record of 11 September describes the app "with the Sprint 002 local color editor".
 Sprint 003 started from `dev` "at merged `main`" and built on Sprint 002's local colors; Sprint 004's baseline branches "include the Sprint 003 merge"; Sprint 005's plan says "Sprint 004 is in remote dev".

@@ -14,7 +14,8 @@ Start with [Why LifeBuckets exists](01-purpose.md); its illustration shows the i
 | [Acceptance questions](03-acceptance-questions.md) | How the User can tell it works, and the Purpose decisions, open and decided |
 | [The old intent versus the code](04-old-intent-versus-code.md) | Where the September intent and today's application disagree |
 | [Migration record](05-migration-sources-and-handoffs.md) | Sources migrated, material skipped and handoffs to other stages |
-| [Sprint 006 alignment review](06-sprint-006-alignment-review.md) | Purpose's first-pass review of SPRINT-006, Google Drive access |
+| [Sprint 006 alignment review](06-sprint-006-alignment-review.md) | Superseded by page 07: Purpose's review of the Drive-read SPRINT-006, which Pablo closed as unfinished |
+| [Sprint 006 rescope](07-sprint-006-rescope.md) | Whether the owner's tracker sheet may be the map's source, with color edits written back |
 
 ## Related stages
 

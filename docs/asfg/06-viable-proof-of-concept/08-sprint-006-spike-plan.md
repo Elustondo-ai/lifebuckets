@@ -1,6 +1,8 @@
 # Sprint 006 spike: method, thresholds and stop rules
 
-This is the plan for the spike decided on [page 07](07-sprint-006-poc-decision.md). It tests that page's hypothesis once, on Pablo's computer, against the real Google. ASFG-06 proposes it; nothing has run.
+> **Superseded on 30 November 2026.** This Drive spike never ran. The rescoped Sprint 006 reads and writes each user's own tracker sheet through the server's service account; see [page 11](11-sprint-006-rescope-proof.md).
+
+This is the plan for the spike decided on [page 07](07-sprint-006-poc-decision.md). It tests that page's hypothesis once, on Pablo's computer, against the real Google. Pablo approved it on 30 November 2026, and nothing has run yet. The [run guide](10-sprint-006-spike-run-guide.md) has the steps.
 
 ```mermaid
 sequenceDiagram
@@ -23,10 +25,10 @@ sequenceDiagram
 
 ## Permitted paths and data
 
-- **Code:** one Python script of about 100 lines using only the standard library, plus its page, in a folder outside the repository. It is deleted once the result is recorded. No package is installed, and no repository file changes except pages in this folder.
+- **Code:** one Python script of about 160 lines using only the standard library, with its page built in (about 50 more), in `/Users/pabloelustondo/lifebuckets-drive-spike-006/`, outside the repository. It is deleted once the result is recorded. No package is installed, and no repository file changes except pages in this folder.
 - **Google:** only the items on [page 09](09-sprint-006-spike-setup.md), and only the calls in the figure. There is no write, download or export, and `files.get` asks only for `id,name,mimeType,modifiedTime`.
 - **Drive data:** a test folder holding two dummy files and one subfolder, in a Google account Pablo chooses. Nothing else is opened.
-- **Secrets:** the client secret reaches the script only through an environment variable that Pablo sets in his own terminal. Tokens stay in the script's memory. The script prints each call's purpose and HTTP status, and whether the two tokens differ, but never a value.
+- **Secrets:** the client secret reaches the script only through an environment variable that Pablo sets in his own terminal. Tokens stay in the script's memory. The script prints each call's purpose and HTTP status, the granted scope and whether the two tokens differ, but never a token or the secret.
 
 ## Thresholds
 

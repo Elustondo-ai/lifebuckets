@@ -38,6 +38,7 @@ flowchart TB
 | [Sprint 006 alignment review](10-sprint-006-alignment-review.md) | First pass on the Google Drive design; pages 11 to 14 hold the design, flow, trace and scope check |
 | [Sprint 006 correction round](15-sprint-006-correction-round.md) | The design revised for Pablo's choices, and the current verdict; not built |
 | [Sprint 006 sign-in token option](16-sprint-006-sign-in-token-option.md) | Pablo's Firebase sign-in idea, compared with the stored-token design; considered and not chosen |
+| [Sprint 006 tracker sheet design](17-sprint-006-tracker-sheet-design.md) | Rescope: each user links their own tracker sheet, which the chat service reads and writes as the map's source; supersedes pages 10 to 16 and the Drive access decision; not built |
 
 ## Decisions
 

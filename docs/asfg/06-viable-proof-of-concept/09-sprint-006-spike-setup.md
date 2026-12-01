@@ -1,7 +1,8 @@
 # Sprint 006 spike: Google setup, approvals and evidence
 
+> **Superseded on 30 November 2026.** Pablo approved these changes, and the [run guide](10-sprint-006-spike-run-guide.md) lists them, but this Drive spike never ran. The rescoped Sprint 006 reads and writes each user's own tracker sheet through the server's service account; see [page 11](11-sprint-006-rescope-proof.md).
+
 The [spike](08-sprint-006-spike-plan.md) needs a few changes in Google Cloud. They go in the production project, `lifebuckets-bd43d` in `scripts/chatkit/deploy.py`, because the Picker's app ID is that project's number; a result from another project might not carry over (*inferred*). Most are also needed for AC10.
-Pablo approves every change and makes it himself. Nothing has been opened or changed.
 
 ```mermaid
 flowchart LR

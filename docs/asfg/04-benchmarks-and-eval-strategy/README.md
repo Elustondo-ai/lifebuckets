@@ -23,11 +23,11 @@ flowchart TB
     chat --> cover
     cover --> valid
     cover --> later
-    drive["Sprint 006 Drive<br/>review, criteria, methods"]
-    approach --> drive
+    drive["Sprint 006 tracker<br/>criteria"]
+    map --> drive
 ```
 
-*Figure: The approach defines the criteria; coverage compares them with the actual tests; the last two pages say what the evidence cannot yet show.*
+*Figure: The approach defines the criteria; coverage compares them with the actual tests; the last two pages say what the evidence cannot yet show. Sprint 006's criteria build on the map criteria.*
 
 ## Reading order
 
@@ -42,10 +42,8 @@ flowchart TB
 | [Deferred evaluations](07-deferred-evaluations.md) | Evaluations to design once open decisions are made |
 | [Migration record](08-migration-record.md) | What came from which old document, and what was left behind and why |
 | [Handoffs and open questions](09-handoffs-and-open-questions.md) | Findings for other stages, and questions for the owner |
-| [Sprint 006 alignment review](10-sprint-006-alignment-review.md) | How each Google Drive commitment is shown to hold, and 04's verdict |
-| [Sprint 006 criteria](11-sprint-006-drive-criteria.md) | The final Drive criteria for Pablo to approve, marked stays, changed or added |
-| [Sprint 006 evidence methods](12-sprint-006-evidence-methods.md) | The simulated Google tests, the credential leak scan and the hosted record |
-| [Sprint 006 sign-in design criteria](13-sprint-006-sign-in-design-criteria.md) | Considered and not chosen: the wording if Drive had been requested at Google sign-in |
+| Superseded: pages [10](10-sprint-006-alignment-review.md), [11](11-sprint-006-drive-criteria.md), [12](12-sprint-006-evidence-methods.md) and [13](13-sprint-006-sign-in-design-criteria.md) | The Drive-read criteria, kept as history after Pablo closed that sprint unfinished on 1 December 2026 |
+| [Sprint 006 tracker criteria](14-sprint-006-tracker-criteria.md) | The rescoped sprint's criteria: each user's own tracker spreadsheet as the life map's source, read and write |
 
 ## How claims are labeled
 

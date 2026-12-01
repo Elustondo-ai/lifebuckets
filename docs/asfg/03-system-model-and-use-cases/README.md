@@ -6,7 +6,8 @@ This folder describes who interacts with LifeBuckets, what they are trying to do
 **Baseline.** Code and documents read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run or tested for this package.
 **Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
-The main picture is the [use-case diagram](01-system-model.md). Six use cases are built; four are proposed in documents only, one of them (Google Drive) in the active SPRINT-006.
+The main picture is the [use-case diagram](01-system-model.md). Six use cases are built and four are proposed in documents only.
+**Superseded:** UC-10 Connect Google Drive, SC-08 and SC-09 describe a sprint Pablo closed unfinished on 1 December 2026; the rescoped Sprint 006 is [UC-11, the tracker sheet as the life map](16-tracker-sheet-life-map.md).
 
 ## Reading order
 
@@ -27,6 +28,7 @@ The main picture is the [use-case diagram](01-system-model.md). Six use cases ar
 | [SPRINT-006 alignment review](13-sprint-006-alignment-review.md) | Whether the Google Drive sprint's scenarios hold together, and the verdict |
 | [SC-08 Connect Google Drive once and read a picked file](14-scenario-connect-google-drive.md) | Connecting once, picking files in Google's Picker, reading one, a refused read, a later visit |
 | [SC-09 Stop Google Drive access](15-scenario-disconnect-or-revoke-drive.md) | Disconnecting, and access removed at Google |
+| [UC-11 The life map comes from the tracker sheet](16-tracker-sheet-life-map.md) | Linking your own tracker, reading and writing it, conflicts, the open day and Close day, offline use, and 03's verdict |
 
 ## How claims are labeled
 

@@ -2,7 +2,7 @@
 
 A proof of concept settles one important uncertainty with a small, bounded experiment before the project commits to a solution. A successful proof supports a decision; it does not make code ready for production.
 LifeBuckets has run one: the **ChatKit Assistant proof** in Sprint 004 (September 2026). It tested whether a GPT chat page could join the static React app with a small Python server, the existing Firebase sign-in and a key kept on the server. It worked, and its code then went on to become the production Assistant.
-For Sprint 006, one short **Google Drive spike** is proposed and not yet authorized (pages 07 to 09).
+For Sprint 006, Pablo approved one short **Google Drive spike** (pages 07 to 10). It never ran and is superseded: the rescoped sprint reads and writes each user's own tracker sheet through the server, and its proof is the hosted walk-through (page 11).
 
 ```mermaid
 flowchart TB
@@ -26,7 +26,9 @@ flowchart TB
 | [Handoffs and open questions](06-handoffs.md) | Findings for other stages |
 | [Sprint 006: is a proof needed?](07-sprint-006-poc-decision.md) | The decision, the hypothesis, and why the spike sits outside the sprint's code |
 | [Sprint 006 spike: method](08-sprint-006-spike-plan.md) | Permitted paths and data, the session, pass thresholds, stop rules |
-| [Sprint 006 spike: Google setup](09-sprint-006-spike-setup.md) | Cloud changes for Pablo to approve, who does what, expected evidence |
+| [Sprint 006 spike: Google setup](09-sprint-006-spike-setup.md) | Cloud changes Pablo approved, who does what, expected evidence |
+| [Sprint 006 spike: run guide](10-sprint-006-spike-run-guide.md) | Console checklist in order, terminal commands, what each check should show |
+| [Sprint 006 rescope: the proof](11-sprint-006-rescope-proof.md) | No separate spike; what the hosted walk-through must show, and when the design goes back to 05 |
 
 ## How claims are labeled
 
@@ -36,4 +38,4 @@ Old documents are cited by path at commit `5737a9b`, because the old folders are
 ## Status
 
 Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
-No experiment is running. The Sprint 006 spike has a named uncertainty and a bounded scope; it still needs Pablo's authorization.
+No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through.

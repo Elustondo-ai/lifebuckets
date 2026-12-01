@@ -43,6 +43,8 @@ flowchart LR
 | [Operational risks](07-operational-risks.md) | What could go wrong now, and proposed responses |
 | [Migration record](08-migration-record.md) | What came from the old folders and what was left |
 | [Open questions and handoffs](09-open-questions-and-handoffs.md) | Questions for Pablo and proposals for other stages |
+| [Sprint 006 deployment checklist](10-sprint-006-deployment-checklist.md) | Superseded on 1 December 2026 by page 16, when Pablo closed the Drive sprint unfinished. Pages 10 to 15 stay as history |
+| [Sprint 006 tracker release](16-sprint-006-tracker-release.md) | Google steps, the read-only look, release, rollback and the AC15 record for the tracker spreadsheet. Proposed; nothing run |
 
 ## How to read the claims
 

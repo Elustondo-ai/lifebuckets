@@ -30,8 +30,25 @@ flowchart TB
 9. [Assistant errors and configuration](09-assistant-errors-and-configuration.md): owner-facing errors, the OpenAI boundary and start-up rules.
 10. [Migration record](10-migration-record.md): sources, what was left behind, handoffs and open questions.
 
+## Sprint 006 specifications: the tracker as the map's source
+
+- [Endpoints and errors](23-sprint-006-tracker-specs.md): the routes, their check order and every error with its message.
+- [Browser changes and tasks](24-sprint-006-tracker-browser-and-tasks.md): the link form, nested buckets, the open day, the offline copy, the taxonomy fix and six tasks for 09.
+- [Reading and writing](25-sprint-006-tracker-data-and-storage.md): the cells used, row rules, colors, single-cell writes, Close day, Google calls and the simulated tracker.
+- [Linking and ownership](26-sprint-006-tracker-linking-and-ownership.md): the ownership check on every request, creating the LifeBuckets tab, and the separate link database.
+
+## Sprint 006 specifications: Google Drive access
+
+**Superseded on 1 December 2026:** Pablo closed the Drive sprint as unfinished, so pages 11 to 22 are kept only as history.
+
+- [Overview](11-sprint-006-drive-specs.md): baseline, sources, what changes if the spike fails, review questions.
+- Endpoint contracts: [shared rules](12-drive-endpoint-rules.md), [status, connect and callback](13-drive-endpoints-connect.md), [Picker token, picked, read and disconnect](14-drive-endpoints-files.md).
+- Behavior: [connect and Picker flow](15-drive-connect-and-picker-flow.md), [grant states and storage](16-drive-grant-states-and-storage.md), [simulated Google and settings](17-drive-simulated-google-and-settings.md), [Drive page states](18-drive-page-states.md).
+- Outside Drive: [taxonomy path fix and release script](19-sprint-006-taxonomy-and-release.md).
+- Checks and work: [scenarios for AC01 to AC06](20-sprint-006-scenarios-ac01-ac06.md) and [AC07 to AC13](21-sprint-006-scenarios-ac07-ac13.md), [implementation tasks](22-sprint-006-tasks.md).
+
 ## Related evidence
 
 - Domain words and the drift between documents and code: [01 Context](../01-context-and-domain-analysis/README.md).
 - Open decisions are cited by ID; 07 Planning keeps them in [open decisions](../07-planning/05-open-decisions.md). Each page also states what the decision is about. Those used here: OD-01 color meanings, OD-02 editing interaction, OD-05 date-keyed history and conflicts, OD-06 authentication provider, OD-08 open-day onboarding, OD-09 trusted-device caching and clean-up, OD-11 tracker mapping and deeper levels, OD-12 approved component boundaries.
-- Tasks that split approved stories belong here when a sprint needs them; none is open now.
+- Tasks that split approved stories belong here. The rescoped Sprint 006's are on [page 24](24-sprint-006-tracker-browser-and-tasks.md); 07 Planning copies them into its plan.

@@ -8,14 +8,14 @@ The content was migrated on 30 November 2026 from the old `docs/07-planning/` fo
 flowchart LR
     done["Delivered, Sept 2026<br/>Sprints 001 to 005<br/>map, colors, matrix,<br/>Assistant, dictation"]
     gaps["Left open<br/>no independent review<br/>Sprint 005 mic check<br/>merge of 005 unknown"]
-    cand["Backlog candidates<br/>006 Google Drive access<br/>007 Sheets sync"]
+    cand["Sprint 006 Drive access:<br/>closed, rescoped:<br/>map reads tracker sheet<br/>007 Sheets sync: candidate"]
     road["Roadmap remainder<br/>server-saved editing<br/>day closing"]
-    purpose["Purpose decision<br/>sync and AI were<br/>excluded by intent"]
+    purpose["Purpose decision<br/>D2 allows Drive read;<br/>Sheets waits for 007"]
     od["Open decisions<br/>OD-01, OD-03 to OD-05"]
     done --> gaps
     gaps --> cand
     gaps --> road
-    purpose -. blocks .-> cand
+    purpose -. bounds .-> cand
     od -. blocks .-> road
     od -. blocks .-> cand
     classDef ok fill:#dcfce7,stroke:#15803d,color:#1f2937
@@ -26,13 +26,13 @@ flowchart LR
     class purpose,od block
 ```
 
-*Figure: Work already delivered (green), work left open or only proposed (amber), and the decisions that block the next step (red). No sprint is selected.*
+*Figure: Work already delivered (green), work in progress or only proposed (amber), and the decisions that block the next step (red). The Sprint 006 rescope waits for Pablo's decision.*
 
 ## Where the plan stands on 30 November 2026
 
 - **Intended.** No approved ASFG Purpose exists yet. The old intent (`docs/02-intent/intent.md`) is marked "proposed for repository review" and excludes AI automation and automatic source synchronization.
 - **Actual.** Code for all five sprints is in this repository's baseline commit of 3 November 2026. Records from 11 to 13 September report each release, but nothing was checked live for this migration.
-- **Planned.** The ASFG sprint state is inactive and no next sprint is selected. Two backlog candidates and two roadmap increments remain, all waiting on decisions.
+- **Planned.** SPRINT-006, Google Drive access, closed unfinished on 1 December 2026; a rescope in which each user's life map reads and writes their own tracker spreadsheet is proposed (page 10). Candidate 007 and two roadmap increments still wait on decisions.
 
 ## Pages
 
@@ -44,6 +44,8 @@ flowchart LR
 6. [Migration record](06-migration-record.md): every old source and what happened to it.
 7. [Handoffs and questions](07-handoffs-and-questions.md): material for other stages and questions for Pablo.
 8. [Sprint 006 proposal](08-sprint-006-proposal.md), for Pablo's decision, with its [scope](09-sprint-006-scope.md), [acceptance](10-sprint-006-acceptance.md), [blockers](11-sprint-006-blockers.md) and [alignment](12-sprint-006-alignment.md) pages, and the [alignment brief](13-sprint-006-alignment-brief.md) sent to 02, 03, 04 and 05.
+9. [Sprint 006 plan](15-sprint-006-plan.md), with its [work breakdown](16-sprint-006-work-breakdown.md), [sequence and gates](17-sprint-006-sequence-and-gates.md) and 08's [tasks](22-sprint-006-tasks.md), and the [alignment and readiness report](18-sprint-006-alignment-report.md), whose result is still open.
+10. [Sprint 006 rescope](23-sprint-006-rescope.md): each user's life map reads and writes their own tracker spreadsheet, for Pablo's decision. Items 8 and 9 above, pages 08 to 22, are superseded history of the Drive-read sprint Pablo closed unfinished on 1 December 2026.
 
 ## How to read these pages
 
