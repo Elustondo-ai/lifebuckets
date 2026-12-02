@@ -36,6 +36,7 @@ flowchart TB
 - [Browser changes and tasks](24-sprint-006-tracker-browser-and-tasks.md): the link form, nested buckets, the open day, the offline copy, the taxonomy fix and six tasks for 09.
 - [Reading and writing](25-sprint-006-tracker-data-and-storage.md): the cells used, row rules, colors, single-cell writes, Close day, Google calls and the simulated tracker.
 - [Linking and ownership](26-sprint-006-tracker-linking-and-ownership.md): the ownership check on every request, creating the LifeBuckets tab, and the separate link database.
+- [Screen fixes](27-sprint-006-screen-fixes.md): numbered link steps, the address shown once with Copy, the user's own initial, the Assistant link only for the owner online, updates without closing every tab, and the release branch.
 - [Mockups at phone width](images/sprint-006-mockups/README.md): seven screens rendered from the code 09 built, with sample rows.
 
 ## Sprint 006 specifications: Google Drive access
