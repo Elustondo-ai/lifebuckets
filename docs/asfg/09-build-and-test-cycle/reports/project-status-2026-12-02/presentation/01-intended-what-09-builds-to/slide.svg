@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <title>Intended: 09 builds to the active Sprint 006 contract</title>
+  <desc>Three sources (04's criteria, 08's specs, Pablo's relayed decisions) feed the active sprint state, which bounds 09's build. None of the sources has a recorded human approval.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#f5f5f5"/>
+
+  <!-- Header -->
+  <rect width="1280" height="56" fill="#1f2937"/>
+  <rect x="48" y="23" width="10" height="10" fill="#316cda"/>
+  <rect x="62" y="23" width="10" height="10" fill="#53992c"/>
+  <rect x="76" y="23" width="10" height="10" fill="#e8ba0a"/>
+  <rect x="90" y="23" width="10" height="10" fill="#d94643"/>
+  <text x="112" y="35" font-size="18" font-weight="700" fill="#ffffff">LifeBuckets</text>
+  <text x="232" y="35" font-size="17" fill="#d1d5db">Stage 09 · Build and Test</text>
+  <text x="1232" y="35" font-size="15" fill="#d1d5db" text-anchor="end">Project status · 2 Dec 2026 · 1 of 3</text>
+
+  <!-- Kind and question -->
+  <rect x="48" y="78" width="120" height="30" rx="15" fill="#316cda"/>
+  <text x="108" y="98" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.5">INTENDED</text>
+  <text x="184" y="99" font-size="16" fill="#4b5563">What has been approved for 09 to build?</text>
+
+  <!-- Headline -->
+  <text x="48" y="152" font-size="34" font-weight="700" fill="#1f2937">09 builds to the active Sprint 006 contract.</text>
+  <text x="48" y="194" font-size="34" font-weight="700" fill="#1f2937">Its criteria and specs have no recorded approval.</text>
+
+  <!-- Sources -->
+  <text x="48" y="234" font-size="14" font-weight="700" fill="#4b5563">WHERE THE CONTRACT COMES FROM</text>
+  <g>
+    <rect x="48" y="246" width="380" height="80" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="48" y="246" width="6" height="80" rx="3" fill="#e8ba0a"/>
+    <text x="70" y="272" font-size="16" font-weight="700" fill="#1f2937">04 · Criteria, page 14</text>
+    <text x="70" y="294" font-size="15" fill="#4b5563">S006-AC01 to AC19, final wording</text>
+    <text x="70" y="315" font-size="14" font-weight="600" fill="#92400e">Draft · not approved by Pablo</text>
+  </g>
+  <g>
+    <rect x="48" y="336" width="380" height="80" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="48" y="336" width="6" height="80" rx="3" fill="#e8ba0a"/>
+    <text x="70" y="362" font-size="16" font-weight="700" fill="#1f2937">08 · Specs, pages 23, 24 and 27</text>
+    <text x="70" y="384" font-size="15" fill="#4b5563">Tracker specs, T1–T6, six screen fixes</text>
+    <text x="70" y="405" font-size="14" font-weight="600" fill="#92400e">READY_FOR_09 · page 27 not reviewed</text>
+  </g>
+  <g>
+    <rect x="48" y="426" width="380" height="80" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="48" y="426" width="6" height="80" rx="3" fill="#e8ba0a"/>
+    <text x="70" y="452" font-size="16" font-weight="700" fill="#1f2937">Pablo, as relayed by 00</text>
+    <text x="70" y="474" font-size="15" fill="#4b5563">Start the fixes; add fix 5 and the avatar</text>
+    <text x="70" y="495" font-size="14" font-weight="600" fill="#92400e">In chat only · not in the ledger</text>
+  </g>
+
+  <!-- Arrows into the sprint state -->
+  <path d="M428 286 C 474 286, 474 350, 516 360" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M428 376 L 516 376" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M428 466 C 474 466, 474 402, 516 392" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Sprint state -->
+  <text x="670" y="272" font-size="14" font-weight="700" fill="#15803d" text-anchor="middle">THE BASELINE 09 WORKS TO</text>
+  <rect x="520" y="284" width="300" height="184" rx="12" fill="#ffffff" stroke="#53992c" stroke-width="2.5"/>
+  <text x="670" y="320" font-size="21" font-weight="700" fill="#1f2937" text-anchor="middle">Sprint state</text>
+  <text x="670" y="346" font-size="15" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">.asfg/sprint.json</text>
+  <text x="670" y="382" font-size="17" fill="#1f2937" text-anchor="middle">SPRINT-006 · active</text>
+  <text x="670" y="408" font-size="17" fill="#1f2937" text-anchor="middle">60 scope paths · 19 criteria</text>
+  <text x="670" y="440" font-size="15" fill="#4b5563" text-anchor="middle">restarted at 212aefa</text>
+
+  <!-- Arrow to 09 -->
+  <path d="M820 376 L 888 376" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 09's build -->
+  <rect x="892" y="284" width="340" height="184" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="892" y="284" width="6" height="184" rx="3" fill="#316cda"/>
+  <text x="916" y="320" font-size="21" font-weight="700" fill="#1f2937">09's build</text>
+  <text x="916" y="352" font-size="15" fill="#4b5563">Writes only those 60 paths,</text>
+  <text x="916" y="374" font-size="15" fill="#4b5563">each checked first with</text>
+  <text x="916" y="396" font-size="14" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">sprint check-implementation</text>
+  <text x="916" y="428" font-size="15" fill="#4b5563">Tasks: T1–T6 and</text>
+  <text x="916" y="450" font-size="15" fill="#4b5563">the six screen fixes</text>
+
+  <!-- Points -->
+  <rect x="48" y="548" width="12" height="12" fill="#316cda"/>
+  <text x="74" y="560" font-size="20" fill="#1f2937">The binding contract is the sprint state: SPRINT-006, active, 60 paths and 19 criteria.</text>
+  <rect x="48" y="586" width="12" height="12" fill="#316cda"/>
+  <text x="74" y="598" font-size="20" fill="#1f2937">04's criteria and 08's specs are drafts; READY_FOR_09 is 08's verdict, not an approval.</text>
+  <rect x="48" y="624" width="12" height="12" fill="#316cda"/>
+  <text x="74" y="636" font-size="20" fill="#1f2937">The review ledger holds 178 events and no human approval, so the approved baseline is unknown.</text>
+
+  <!-- Sources -->
+  <line x1="48" y1="672" x2="1232" y2="672" stroke="#e5e7eb"/>
+  <text x="48" y="698" font-size="13" fill="#6b7280">Sources: .asfg/sprint.json · 04 page 14 · 08 pages 23, 24 and 27 · .asfg/document-reviews.json · snapshot 7a92fb4, 2 Dec 2026</text>
+</svg>

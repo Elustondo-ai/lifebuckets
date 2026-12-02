@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title">
+<title id="title">Planned: the steps to finish Sprint 006, Pablo's open decision, and what comes after</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker></defs>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="64" fill="#1f2937"/>
+<circle cx="40" cy="32" r="9" fill="#316cda" stroke="#111" stroke-width="1"/>
+<circle cx="66" cy="32" r="9" fill="#53992c" stroke="#111" stroke-width="1"/>
+<circle cx="92" cy="32" r="9" fill="#ffffff" stroke="#111" stroke-width="1"/>
+<circle cx="118" cy="32" r="9" fill="#e8ba0a" stroke="#111" stroke-width="1"/>
+<circle cx="144" cy="32" r="9" fill="#d94643" stroke="#111" stroke-width="1"/>
+<text x="176" y="39" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" font-weight="bold" text-anchor="start"><tspan x="176" dy="0">LifeBuckets · Stage 07 Planning</tspan></text>
+<text x="1240" y="39" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d1d5db" font-weight="normal" text-anchor="end"><tspan x="1240" dy="0">Project status · 2 December 2026 · commit 7a92fb4</tspan></text>
+<rect x="40" y="86" width="125" height="32" rx="16" fill="#b45309"/>
+<text x="57" y="108" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="start"><tspan x="57" dy="0">PLANNED</tspan></text>
+<text x="40" y="160" font-family="Helvetica, Arial, sans-serif" font-size="31" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="40" dy="0">Planned: release the screen fixes, finish Pablo's hosted checks, then</tspan><tspan x="40" dy="40">merge and close Sprint 006</tspan></text>
+<polygon points="135,230 230,300 135,370 40,300" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="135" y="286" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle"><tspan x="135" dy="0">Pablo decides:</tspan></text>
+<text x="135" y="308" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="middle"><tspan x="135" dy="0">release first,</tspan></text>
+<text x="135" y="328" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="middle"><tspan x="135" dy="0">or close now?</tspan></text>
+<rect x="262" y="240" width="180" height="124" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="274" y="268" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="274" dy="0">1 · Screen-fix release</tspan></text>
+<text x="274" y="296" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="274" dy="0">Pablo approves each</tspan></text>
+<text x="274" y="318" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="274" dy="0">step; 11 runs it</tspan></text>
+<text x="274" y="340" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="274" dy="0">(11's page 17)</tspan></text>
+<line x1="232" y1="300" x2="260" y2="300" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="460" y="240" width="180" height="124" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="472" y="268" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="472" dy="0">2 · Hosted checks</tspan></text>
+<text x="472" y="296" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="472" dy="0">Pablo, two accounts:</tspan></text>
+<text x="472" y="318" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="472" dy="0">AC15 to AC18;</tspan></text>
+<text x="472" y="340" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="472" dy="0">11 keeps the record</tspan></text>
+<line x1="444" y1="300" x2="458" y2="300" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="658" y="240" width="180" height="124" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="670" y="268" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="670" dy="0">3 · Merge into main</tspan></text>
+<text x="670" y="296" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="670" dy="0">only after AC15</tspan></text>
+<text x="670" y="318" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="670" dy="0">passes (AC14)</tspan></text>
+<line x1="642" y1="300" x2="656" y2="300" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="856" y="240" width="180" height="124" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="868" y="268" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="868" dy="0">4 · The next release</tspan></text>
+<text x="868" y="296" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="868" dy="0">AC19: one reload</tspan></text>
+<text x="868" y="318" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="868" dy="0">shows it</tspan></text>
+<line x1="840" y1="300" x2="854" y2="300" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="1054" y="240" width="180" height="124" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="1066" y="268" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="1066" dy="0">5 · Close as completed</tspan></text>
+<text x="1066" y="296" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="1066" dy="0">00 with Pablo,</tspan></text>
+<text x="1066" y="318" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="1066" dy="0">with a receipt</tspan></text>
+<line x1="1038" y1="300" x2="1052" y2="300" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="135" y1="372" x2="135" y2="410" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<rect x="40" y="412" width="380" height="112" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="58" y="440" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="58" dy="0">Or close now as unfinished:</tspan></text>
+<text x="58" y="466" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="58" dy="0">AC14 to AC19 and the merge carry</tspan></text>
+<text x="58" y="488" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="58" dy="0">forward to a later sprint.</tspan></text>
+<rect x="440" y="412" width="800" height="112" rx="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<text x="460" y="440" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="460" dy="0">After Sprint 006: no next sprint is selected</tspan></text>
+<text x="460" y="466" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="460" dy="0">Deferred on page 23: the History tab and snapshot, background refresh, and removing</tspan></text>
+<text x="460" y="488" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="460" dy="0">the frozen Firestore copy and the spike's OAuth client. Backlog candidate 007 predates the</tspan></text>
+<text x="460" y="510" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="460" dy="0">rescope and needs re-planning.</tspan></text>
+<rect x="40" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="58" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#b45309">1</text>
+<text x="84" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="84" dy="0">Proposed on 2 Dec in 07's review</tspan><tspan x="84" dy="22">report: release first, then Pablo's</tspan><tspan x="84" dy="22">checks. Not yet decided.</tspan></text>
+<rect x="447" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="465" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#b45309">2</text>
+<text x="491" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="491" dy="0">Done when AC15 to AC19 pass on the</tspan><tspan x="491" dy="22">hosted app, the merge follows AC15</tspan><tspan x="491" dy="22">(AC14), and a completed closeout</tspan><tspan x="491" dy="22">exists.</tspan></text>
+<rect x="854" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="872" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#b45309">3</text>
+<text x="898" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="898" dy="0">Depends on renaming the release state</tspan><tspan x="898" dy="22">file and keeping the old OpenAI key</tspan><tspan x="898" dy="22">version (11, page 17).</tspan></text>
+<text x="40" y="706" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="start"><tspan x="40" dy="0">Sources: 07 sprint-006-review-report.md; 07 page 23 (deferred items); 07 page 04 (backlog); 11 page 17; 04 page 14 (AC14, AC19).</tspan></text>
+</svg>

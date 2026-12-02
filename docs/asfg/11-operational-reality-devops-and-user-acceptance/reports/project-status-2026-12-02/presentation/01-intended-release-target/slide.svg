@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+  <title>Intended: Pablo set the release target on 2 December; 11's release pages are still proposals</title>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e3a8a"/>
+  <text x="48" y="40" font-size="20" font-weight="bold" fill="#ffffff">LifeBuckets</text>
+  <text x="178" y="40" font-size="20" fill="#dbeafe">11 Operations and User Acceptance</text>
+  <text x="1232" y="40" font-size="18" fill="#dbeafe" text-anchor="end">Project status · 2 December 2026</text>
+  <rect x="48" y="88" width="132" height="32" rx="16" fill="#dcfce7" stroke="#15803d"/>
+  <text x="114" y="110" font-size="16" font-weight="bold" fill="#15803d" text-anchor="middle">INTENDED</text>
+  <text x="48" y="168" font-size="32" font-weight="bold" fill="#1f2937">Pablo set the release target on 2 December;</text>
+  <text x="48" y="208" font-size="32" font-weight="bold" fill="#1f2937">11's release pages are still proposals</text>
+
+  <g font-size="20" fill="#1f2937">
+    <text x="48" y="282"><tspan font-weight="bold" fill="#1d4ed8">1</tspan><tspan x="76">AC14: release only from the screen-fix</tspan><tspan x="76" dy="28">branch, and merge into main only after</tspan><tspan x="76" dy="28">AC15 passes.</tspan></text>
+    <text x="48" y="398"><tspan font-weight="bold" fill="#1d4ed8">2</tspan><tspan x="76">AC15: Pablo's own hosted walk-through,</tspan><tspan x="76" dy="28">recorded with commit, revision, Hosting</tspan><tspan x="76" dy="28">release, date and device.</tspan></text>
+    <text x="48" y="514"><tspan font-weight="bold" fill="#1d4ed8">3</tspan><tspan x="76">11's release pages 16 and 17 are</tspan><tspan x="76" dy="28">proposals: no review receipt, because</tspan><tspan x="76" dy="28">Pablo deferred receipts.</tspan></text>
+  </g>
+
+  <rect x="620" y="240" width="612" height="222" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="644" y="274" font-size="19" font-weight="bold" fill="#15803d">Decided by Pablo · sprint record, 2 December 2026</text>
+  <g font-size="17" fill="#1f2937">
+    <text x="644" y="312">✓  Sprint 006 restarted with 19 acceptance criteria</text>
+    <text x="644" y="345">✓  AC14: release from codex/sprint-006-screen-fixes only</text>
+    <text x="644" y="378">✓  AC14: merge into main only after AC15 passes</text>
+    <text x="644" y="411">✓  AC15: his hosted walk-through, every step recorded</text>
+    <text x="644" y="444">✓  AC11: one grant, limited to the links database; no keys</text>
+  </g>
+
+  <rect x="620" y="482" width="612" height="112" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="644" y="514" font-size="19" font-weight="bold" fill="#b45309">Proposed by 11 · not reviewed</text>
+  <g font-size="17" fill="#1f2937">
+    <text x="644" y="548">Page 16: release 1 record, steps, rollback, AC15 record</text>
+    <text x="644" y="578">Page 17: rename the state file, then the four steps</text>
+  </g>
+
+  <text x="48" y="684" font-size="15" fill="#6b7280">Baseline: 7a92fb4 on codex/sprint-006-screen-fixes · .asfg/sprint.json · sources in the speaker notes</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+  <title>Intended: Pablo chose the tracker design's key parts; page 17 itself is not formally approved</title>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e3a8a"/>
+  <text x="48" y="40" font-size="20" font-weight="bold" fill="#ffffff">LifeBuckets</text>
+  <text x="178" y="40" font-size="20" fill="#dbeafe">05 High-Level Design and Architecture</text>
+  <text x="1232" y="40" font-size="18" fill="#dbeafe" text-anchor="end">Project status · 2 December 2026</text>
+  <rect x="48" y="88" width="132" height="32" rx="16" fill="#dcfce7" stroke="#15803d"/>
+  <text x="114" y="110" font-size="16" font-weight="bold" fill="#15803d" text-anchor="middle">INTENDED</text>
+  <text x="48" y="168" font-size="32" font-weight="bold" fill="#1f2937">Pablo chose the tracker design's key parts;</text>
+  <text x="48" y="208" font-size="32" font-weight="bold" fill="#1f2937">page 17 itself is not formally approved</text>
+
+  <g font-size="20" fill="#1f2937">
+    <text x="48" y="282"><tspan font-weight="bold" fill="#1d4ed8">1</tspan><tspan x="76">Page 17: the chat service's own Google</tspan><tspan x="76" dy="28">identity reads and writes each user's own</tspan><tspan x="76" dy="28">tracker. The sign-in picks the sheet, and</tspan><tspan x="76" dy="28">Drive confirms who owns it.</tspan></text>
+    <text x="48" y="426"><tspan font-weight="bold" fill="#1d4ed8">2</tspan><tspan x="76">Pablo chose its key parts on 1 December,</tspan><tspan x="76" dy="28">including the separate links database at</tspan><tspan x="76" dy="28">a small billed cost.</tspan></text>
+    <text x="48" y="542"><tspan font-weight="bold" fill="#1d4ed8">3</tspan><tspan x="76">No approval receipt exists, because Pablo</tspan><tspan x="76" dy="28">deferred receipts. Pages 10 to 16, the</tspan><tspan x="76" dy="28">Drive design, are superseded.</tspan></text>
+  </g>
+
+  <rect x="620" y="240" width="612" height="276" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="644" y="274" font-size="19" font-weight="bold" fill="#15803d">Chosen by Pablo · 1 December 2026</text>
+  <g font-size="17" fill="#1f2937">
+    <text x="644" y="312">✓  Each user links a tracker they own</text>
+    <text x="644" y="345">✓  The server's identity reads and writes it; no user OAuth</text>
+    <text x="644" y="378">✓  Links live in their own Firestore database</text>
+    <text x="644" y="411">✓  The open day lives in the user's LifeBuckets tab</text>
+    <text x="644" y="444">✓  The server may add that tab: its only structural change</text>
+    <text x="644" y="477">✓  Close day clears the Day column</text>
+  </g>
+  <rect x="620" y="532" width="612" height="62" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="644" y="560" font-size="17" font-weight="bold" fill="#b45309">Recorded, not formally approved</text>
+  <text x="644" y="583" font-size="16" fill="#1f2937">Page 17 as a whole, and the folder's other pages</text>
+  <rect x="620" y="608" width="612" height="40" rx="12" fill="#f3f4f6" stroke="#6b7280" stroke-dasharray="5 4"/>
+  <text x="644" y="634" font-size="16" fill="#4b5563">Superseded, kept as record: pages 10 to 16 and the Drive decision</text>
+
+  <line x1="48" y1="668" x2="1232" y2="668" stroke="#e5e7eb"/>
+  <text x="48" y="694" font-size="14" fill="#4b5563">Sources: 05 page 17 and README; Pablo's decisions relayed by the Team 001 lead; .asfg/document-reviews.json</text>
+  <text x="1232" y="694" font-size="14" fill="#4b5563" text-anchor="end">Snapshot 7a92fb4</text>
+</svg>

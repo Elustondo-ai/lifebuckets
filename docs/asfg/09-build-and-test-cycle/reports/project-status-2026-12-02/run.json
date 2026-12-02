@@ -1,0 +1,106 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07's sprint-006-review-report.md and README, 00's sprint review page and README",
+  "client": "claude",
+  "owner": "ASFG-09",
+  "as_of": "2026-12-02",
+  "mode": "direct specialist report, relayed from 00 Governance at Pablo's request",
+  "coverage_limitations": [
+    "Single role: ASFG-09 only; no assembled deck.",
+    "PowerPoint export BLOCKED: the asfg-presentation builder (build.py) is not installed in this checkout or the primary one.",
+    "Hosted evidence is release 1 (c272413); the screen fixes are unreleased."
+  ],
+  "outcomes": {
+    "ASFG-09": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07's sprint-006-review-report.md and README, 00's sprint review page and README",
+        "role_id": "ASFG-09",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/skills/asfg-focus/session-policy.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/00-governance/types/agent-catalog.json",
+          "asfg/09-build-and-test-cycle/AGENTS.md",
+          "asfg/09-build-and-test-cycle/types/contract.md",
+          "asfg/09-build-and-test-cycle/skills/review-build-task/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/00-governance/docs/write-controls.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "09 builds to the active Sprint 006 contract. Its criteria and specs have no recorded approval.",
+            "points": [
+              "The binding contract is the sprint state: SPRINT-006, active, 60 paths and 19 criteria.",
+              "04's criteria and 08's specs are drafts; READY_FOR_09 is 08's verdict, not an approval.",
+              "The review ledger holds 178 events and no human approval, so the approved baseline is unknown."
+            ],
+            "visual_brief": "Flow diagram: three amber-marked draft sources (04 page 14 criteria; 08 pages 23, 24 and 27 specs; Pablo's decisions relayed by 00) feed the green-bordered sprint state (.asfg/sprint.json, SPRINT-006, active, 60 paths, 19 criteria), which bounds 09's build (only those paths, each checked with sprint check-implementation).",
+            "sources": [
+              ".asfg/sprint.json",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#sprint-006-sprint-review-13-pass-6-unverified",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (Status line)",
+              "docs/asfg/08-low-level-design/27-sprint-006-screen-fixes.md (Status line; Verdict: READY_FOR_09)",
+              "docs/asfg/07-planning/23-sprint-006-rescope.md (line 23: 09 implements all six tasks)",
+              ".asfg/document-reviews.json (178 events, no human_approval)"
+            ],
+            "notes": "This slide answers one question: what has been approved for Build and Test to build right now?\n\nThe one thing that binds 09 is the sprint state. Sprint 006 is active. It restarted at 212aefa after its first closeout, with 60 scope paths and 19 criteria, S006-AC01 to AC19. Before writing any file, 09 checks it against those 60 paths.\n\nThe content comes from two other stages. 04 wrote the criteria on its page 14. 08 wrote the tracker specs and tasks on pages 23 and 24, and the six screen fixes on page 27, with the verdict READY_FOR_09.\n\nNow the caution. None of those pages has a recorded approval. Page 14 says Pablo has not approved it. Page 27 says Pablo approved starting the fixes and then added fix 5 and the avatar, as 00 relayed it, but the page itself says nobody reviewed it. The review ledger has 178 events and none of them records a human approval.\n\nSo 09 works to the sprint state, and the approved document baseline is unknown. READY_FOR_09 is 08's verdict that the specs are ready to build. It is not an approval.",
+            "visual": "presentation/01-intended-what-09-builds-to/slide.svg",
+            "speaker_notes": "presentation/01-intended-what-09-builds-to/speaker-notes.md"
+          },
+          {
+            "kind": "status",
+            "headline": "All suites pass at 7a92fb4. The hosted app still runs release 1, without the fixes.",
+            "points": [
+              "Every suite passes at 7a92fb4, and its files match the 37 that 10 reviewed.",
+              "Hosted, release 1 works: Pablo linked the tracker, and the map matched its Daily tab.",
+              "Unknown: the fixes on the hosted app. The hosted-only test was skipped."
+            ],
+            "visual_brief": "Evidence ladder: two rows (tracker sheet release 1 at c272413; six screen fixes at 7a92fb4) across five steps (built, suites pass, committed, released, Pablo checked hosted), green for done, half amber for partly, dashed grey for not yet; below it, seven suite tiles with their counts on Node 24.23.0.",
+            "sources": [
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md (suite table)",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md#verdict-ready-to-commit",
+              "docs/asfg/10-document-review-and-release/evidence/sprint-006-screen-fixes-reviewed-files-sha256.txt vs git show 7a92fb4 (37 of 37 match, checked 2026-12-02)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md",
+              "docs/asfg/09-build-and-test-cycle/README.md (baseline 5737a9b, stale)"
+            ],
+            "notes": "This slide is about what demonstrably works, and how far each piece of work has got.\n\nOn 2 December, 09 ran every suite on Node 24 against the six screen fixes, and 10 then re-ran them on its own. Typecheck and build pass. Unit tests pass 35 of 35, the Python server 198 of 198, the Firestore rules 4 of 4, and the production configuration 3 of 3. The browser suite passes 32, with one test skipped because it needs the hosted app.\n\nThose files became commit 7a92fb4. For this report, 09 compared the commit with the hashes 10 recorded during its review: all 37 files match. So the commit is exactly what was tested and reviewed.\n\nHosted is a different story. The app runs release 1, commit c272413. On it, Pablo linked the tracker, the server created its LifeBuckets tab, and the map matched the Daily tab. That comes from 00's review, not from 09.\n\nWhat we can't say yet: whether the screen fixes work on the hosted app. They aren't released, so nobody has seen them there. AC19, one reload for a new release, only counts at the release after the one that ships it. One more gap: 09's own folder still describes the 30 November baseline. The repository record of these runs is 10's evidence page.",
+            "visual": "presentation/02-actual-what-the-suites-show/slide.svg",
+            "speaker_notes": "presentation/02-actual-what-the-suites-show/speaker-notes.md"
+          },
+          {
+            "kind": "plan",
+            "headline": "Next: release the screen fixes, on Pablo's approval. No new build task is selected for 09.",
+            "points": [
+              "07 and 00 recommend releasing first; Pablo has not chosen between that and closing now.",
+              "Closing as completed needs the release, Pablo's checks, AC19 at one more release and the merge.",
+              "No 09 build task is selected; the four carry-forwards have no sprint, owner decision or date."
+            ],
+            "visual_brief": "Five step cards from 07's draft report (release the fixes, hosted checks, merge into main, one reload for AC19, close Sprint 006) with owner and decision chips, above four dashed, unscheduled carry-forward tiles that touch 09's code (L1, L4, L5, taxonomy path).",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you (draft, uncommitted at snapshot)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md (proposed)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#recommendation-and-limits",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md#findings (L1)",
+              "docs/asfg/10-document-review-and-release/sprint-006-review.md (L4, L5)",
+              "docs/asfg/09-build-and-test-cycle/15-follow-up-taxonomy-path.md",
+              "docs/asfg/07-planning/02-delivery-gaps.md",
+              "scripts/production/initialize-owner.mjs:12"
+            ],
+            "notes": "This slide covers what Planning proposes next, and where 09 fits in.\n\n07's review report of 2 December proposes releasing the screen fixes before closing the sprint. 11 has the release plan on its page 17. It runs step by step, with Pablo approving each step. After the release, Pablo checks AC16 to AC18 with both accounts and finishes the AC15 walk-through.\n\nClosing the sprint as completed needs two more things. AC19 only counts at the release after that one. The merge into main waits until AC15 passes, which is what AC14 says. Two of Pablo's decisions are still open: close now as unfinished or release first, and confirming the merge rule. 00 and 07 both recommend releasing first.\n\nFor 09 itself, no new build task is selected. Four carry-forwards touch code 09 would build. L1 is a test 10 suggested, where an old tab needs a file the new release dropped. L4 is a stale sheet record after an ownership transfer. L5 is rows past row 1000, which 08 has to decide. The last is the taxonomy path that the production owner setup still reads from a folder that no longer exists.\n\nNone of them has a sprint, an owner decision or a date, so they're candidates, not plans. Any of them needs a sprint whose scope includes the file.",
+            "visual": "presentation/03-planned-what-comes-next/slide.svg",
+            "speaker_notes": "presentation/03-planned-what-comes-next/speaker-notes.md"
+          }
+        ]
+      }
+    }
+  }
+}

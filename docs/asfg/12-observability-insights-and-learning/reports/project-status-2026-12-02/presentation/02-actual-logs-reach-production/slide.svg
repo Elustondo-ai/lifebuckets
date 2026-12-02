@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Actual: logs reach production; usage and spend are unmeasured</title>
+  <desc id="d">Five signals at the snapshot. Server log lines: seen on release 1, as reported. Failure names on screen: suites only. Pablo's hosted walk-through: half done. Unsent-edits count: retired in Sprint 006. Latency, errors, usage and spend: not measured.</desc>
+  <rect width="1280" height="720" fill="#f5f5f5"/>
+
+  <!-- Header -->
+  <text x="64" y="56" font-size="15" fill="#6b7280" letter-spacing="1.5">LIFEBUCKETS · 12 OBSERVABILITY, INSIGHTS AND LEARNING</text>
+  <text x="1216" y="56" font-size="15" fill="#6b7280" text-anchor="end">Snapshot 2 Dec 2026 · commit 7a92fb4 · hosted release 1</text>
+  <rect x="64" y="80" width="140" height="32" rx="16" fill="#e1b0a2"/>
+  <text x="134" y="102" font-size="15" font-weight="700" fill="#1f2937" text-anchor="middle" letter-spacing="1.5">ACTUAL</text>
+  <text x="64" y="168" font-size="38" font-weight="700" fill="#1f2937" letter-spacing="-0.5">Logs reach production; usage and spend unmeasured</text>
+  <text x="64" y="206" font-size="19" fill="#4b5563">Code at 7a92fb4; hosted release 1 runs c272413. ASFG-12 inspected nothing live.</text>
+  <line x1="64" y1="236" x2="1216" y2="236" stroke="#e5e7eb" stroke-width="2"/>
+
+  <!-- Points -->
+  <g font-size="21" fill="#1f2937">
+    <circle cx="84" cy="290" r="18" fill="#1f2937"/>
+    <text x="84" y="297" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="118" y="297">Sprint 006 set the server's loggers to</text>
+    <text x="118" y="327">INFO. Release 1's record cites logs of</text>
+    <text x="118" y="357">7 single-cell sheet writes.</text>
+
+    <circle cx="84" cy="420" r="18" fill="#1f2937"/>
+    <text x="84" y="427" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="118" y="427">Failures are named on screen in the</text>
+    <text x="118" y="457">test suites (AC12 passes). No hosted</text>
+    <text x="118" y="487">failure has been observed.</text>
+
+    <circle cx="84" cy="550" r="18" fill="#1f2937"/>
+    <text x="84" y="557" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="118" y="557">No latency, error-rate, usage or</text>
+    <text x="118" y="587">billing figures exist, and no budget</text>
+    <text x="118" y="617">alert is set.</text>
+  </g>
+
+  <!-- Visual: signals at the snapshot -->
+  <rect x="640" y="262" width="576" height="384" rx="16" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+  <text x="664" y="298" font-size="16" fill="#6b7280">Signals at the snapshot</text>
+
+  <g>
+    <line x1="664" y1="316" x2="1192" y2="316" stroke="#f3f4f6" stroke-width="2"/>
+    <text x="664" y="340" font-size="17" font-weight="700" fill="#1f2937">Server log lines</text>
+    <text x="664" y="361" font-size="13" fill="#6b7280">tracker writes, chat duration, to Cloud Logging</text>
+    <rect x="1010" y="328" width="182" height="30" rx="15" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="1101" y="348" font-size="14" font-weight="700" fill="#14532d" text-anchor="middle">Seen on release 1*</text>
+
+    <line x1="664" y1="378" x2="1192" y2="378" stroke="#f3f4f6" stroke-width="2"/>
+    <text x="664" y="402" font-size="17" font-weight="700" fill="#1f2937">Failure names on screen</text>
+    <text x="664" y="423" font-size="13" fill="#6b7280">S006-AC12, one named message per failure</text>
+    <rect x="1010" y="390" width="182" height="30" rx="15" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="1101" y="410" font-size="14" font-weight="700" fill="#78350f" text-anchor="middle">Suites only</text>
+
+    <line x1="664" y1="440" x2="1192" y2="440" stroke="#f3f4f6" stroke-width="2"/>
+    <text x="664" y="464" font-size="17" font-weight="700" fill="#1f2937">Pablo's hosted walk-through</text>
+    <text x="664" y="485" font-size="13" fill="#6b7280">S006-AC15, the owner's feedback</text>
+    <rect x="1010" y="452" width="182" height="30" rx="15" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="1101" y="472" font-size="14" font-weight="700" fill="#78350f" text-anchor="middle">Half done</text>
+
+    <line x1="664" y1="502" x2="1192" y2="502" stroke="#f3f4f6" stroke-width="2"/>
+    <text x="664" y="526" font-size="17" font-weight="700" fill="#1f2937">Unsent-edits count</text>
+    <text x="664" y="547" font-size="13" fill="#6b7280">colors now saved in the tracker sheet</text>
+    <rect x="1010" y="514" width="182" height="30" rx="15" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="1101" y="534" font-size="14" font-weight="700" fill="#374151" text-anchor="middle">Retired in Sprint 006</text>
+
+    <line x1="664" y1="564" x2="1192" y2="564" stroke="#f3f4f6" stroke-width="2"/>
+    <text x="664" y="588" font-size="17" font-weight="700" fill="#1f2937">Latency, errors, usage, spend</text>
+    <text x="664" y="609" font-size="13" fill="#6b7280">no figures and no budget alert</text>
+    <rect x="1010" y="576" width="182" height="30" rx="15" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+    <text x="1101" y="596" font-size="14" font-weight="700" fill="#7f1d1d" text-anchor="middle">Not measured</text>
+    <text x="664" y="634" font-size="12" fill="#6b7280">* reported by 00 on 11's page 16; neither 11 nor 12 read Cloud Logging</text>
+  </g>
+
+  <text x="64" y="664" font-size="14" fill="#92400e">Stage 12 pages 01–04 describe the 5737a9b baseline and are stale on logging and unsent edits.</text>
+
+  <!-- Footer -->
+  <text x="64" y="694" font-size="13" fill="#6b7280">Sources: server/app.py 35–44 · 10 sprint-006-review L3 · 11 pages 07, 09, 16 · 00 Sprint 006 review · app/routes/home.tsx 61–64</text>
+  <text x="1216" y="694" font-size="13" fill="#6b7280" text-anchor="end">2 / 3</text>
+</svg>

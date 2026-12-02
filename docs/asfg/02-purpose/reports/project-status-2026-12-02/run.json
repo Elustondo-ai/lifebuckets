@@ -1,0 +1,93 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "LifeBuckets (lifebuckets-teams/001)",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md and README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md and README.md",
+  "client": "claude",
+  "owner": "ASFG-02",
+  "requested_by": "Pablo, relayed by 00 Governance (Team 001 lead), 2 December 2026",
+  "coverage": "Stage 02 Purpose only; direct specialist report; PowerPoint export blocked: asfg-presentation build.py not installed",
+  "outcomes": {
+    "ASFG-02": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "LifeBuckets (lifebuckets-teams/001)",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md and README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md and README.md",
+        "role_id": "ASFG-02",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/02-purpose/AGENTS.md",
+          "asfg/02-purpose/skills/elicit-purpose/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "limitations": [
+          "Purpose observed no hosted behavior or test run itself",
+          "00's review and 07's report were uncommitted at the snapshot",
+          "no approved Purpose baseline exists, so Intended is unknown"
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "No approved Purpose yet: a draft, extended by Pablo's decisions",
+            "points": [
+              "The draft (pages 01 to 07) defines one life map: each area's condition and the open day's action, on a phone, readable offline.",
+              "Pablo decided Drive read on 30 Nov, then each user's own tracker as the map's source on 1 Dec (page 07).",
+              "D1, whether the Assistant belongs, is still open and blocks acceptance."
+            ],
+            "visual_brief": "Draft purpose box with four outcomes, fed by a box of Pablo's decisions (three decided, D1 open); a dashed arrow 'not accepted' to an empty approved-baseline box.",
+            "notes": "This slide answers one question: what has been approved as LifeBuckets' purpose? The honest answer is nothing yet. Purpose has a draft, seven pages written on 30 November and 1 December, but no one has accepted it. So there is no approved baseline to measure the product against.\n\nThe draft says LifeBuckets exists so the User can see their whole life in one place. Today they keep Drive folders, a Google Sheets tracker and Reminders consistent by hand. The map should show each area's condition and, separately, the action for the open day. It should work on a phone and reopen offline.\n\nPablo's decisions extend that draft. On 30 November Pablo put reading the Drive resources the User approves into the purpose. On 1 December, with the Sprint 006 rescope, each user's own tracker became the map's source, read and write. Five colors, an explicit open day, Close day and a read-only offline copy came with it. Purpose recorded all of this on page 07 and found the sprint aligned.\n\nOne decision is still open: whether the GPT Assistant belongs in the purpose. That is what keeps the draft from being ready for acceptance. The draft is also behind itself: pages 01 to 04 still describe a single User and the older decisions, and only page 07 has the new ones.",
+            "sources": [
+              "docs/asfg/02-purpose/README.md",
+              "docs/asfg/02-purpose/01-purpose.md",
+              "docs/asfg/02-purpose/02-outcomes-and-boundaries.md",
+              "docs/asfg/02-purpose/03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026",
+              "docs/asfg/02-purpose/07-sprint-006-rescope.md#pablos-decisions-1-december-2026-as-relayed-by-the-lead",
+              ".asfg/document-reviews.json (no Purpose acceptance)",
+              "docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/01-intended-purpose-draft/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "status",
+            "headline": "Release 1 shows the map from the User's own tracker",
+            "points": [
+              "Seen on release 1 (c272413): Pablo's tracker was linked, the map matched Daily, and color writes read back.",
+              "Close day, offline, overnight and a second account: tests only, or waiting for Pablo's checks (AC15).",
+              "Whether reviewing gets better for the User: no evidence yet."
+            ],
+            "visual_brief": "Seven purpose expectations against their evidence: two seen hosted (green), four tests or partial (amber), one with no evidence (gray).",
+            "notes": "This slide asks what demonstrably works, measured against the purpose. Purpose tested nothing itself. It reads 00's Sprint 006 review and 07's review report, both from 2 December.\n\nTwo things were seen on the hosted app, release 1. Pablo's own tracker was linked, the server added its LifeBuckets tab, and the map matched the Daily tab. Seven single-cell color writes were read back from the sheet. Those are exactly the two things page 07 allowed: the tracker as the map's source, and explicit color edits written back.\n\nThe rest is only partly seen. The open day of 1 December was stored, but nobody has checked it overnight yet. Close day has run only against a simulated tracker. Offline, read-only passes the browser suite and probes, but not on the hosted app. An anonymous request is refused, but no second account has tried to reach someone else's sheet. All of these are steps in Pablo's walk-through, AC15, which is half done.\n\nThe purpose's real test has no evidence at all: whether reviewing actually gets better for the User, and whether they keep coming back to it. Overall the sprint stands at 13 PASS and 6 UNVERIFIED, with none failing. The six screen fixes are built and reviewed but not released.",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results (uncommitted at snapshot)",
+              "docs/asfg/07-planning/sprint-006-review-report.md#stories (uncommitted at snapshot)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md (release 1 identifiers, as cited by 00)",
+              "docs/asfg/02-purpose/07-sprint-006-rescope.md",
+              ".asfg/sprint.json",
+              "docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/02-actual-evidence/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "plan",
+            "headline": "Next: release the fixes and finish Pablo's checks; no Purpose item",
+            "points": [
+              "07's review report (2 Dec, draft): release the fixes on Pablo's approval, then Pablo's checks AC15 to AC18.",
+              "Those checks supply Purpose's missing evidence: Close day, overnight, offline, second account.",
+              "Unplanned: deciding D1 and bringing pages 01 to 04 in line with page 07."
+            ],
+            "visual_brief": "Pablo's close-or-release decision, then a four-step flow (release, hosted checks highlighted as Purpose's evidence, merge, AC19), and a dashed box of unscheduled Purpose work.",
+            "notes": "What does Planning propose next? The current Stage 07 record is its Sprint 006 review report from 2 December, still a draft.\n\nFirst, Pablo decides whether to close Sprint 006 now as unfinished or release the screen fixes first. Planning and 00 recommend releasing first. Then comes the screen-fix release, which Pablo approves step by step following 11's release page, and after it Pablo's hosted checks, AC15 to AC18.\n\nThat step matters most to Purpose. It is where Close day, the overnight open day, offline on a trusted device and a second account get checked on the real app. The merge into main waits for AC15, and AC19 can only count at the release after that.\n\nWhat isn't planned matters too. No Stage 07 item schedules the Assistant decision, D1, even though Planning's 30 November handoff asked Purpose about it. Nothing plans bringing Purpose pages 01 to 04 in line with page 07. And accepting a Purpose baseline is Pablo's decision, with no date. So for Purpose, the evidence should come from AC15, while the definition work is unscheduled.",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you (draft, uncommitted at snapshot)",
+              "docs/asfg/07-planning/07-handoffs-and-questions.md#handoffs (row 02 Purpose)",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (AC14 to AC19, as cited by 07)",
+              "docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/03-planned-next/speaker-notes.md"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

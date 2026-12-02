@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Actual: release 1 supports U1, U2 and U4; nothing failed</title>
+<desc>Scorecard of the six proof checks against release 1: three supported, two half shown, one unknown, none failed.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect x="0" y="0" width="256" height="8" fill="#f87171"/>
+<rect x="256" y="0" width="256" height="8" fill="#facc15"/>
+<rect x="512" y="0" width="256" height="8" fill="#e5e7eb"/>
+<rect x="768" y="0" width="256" height="8" fill="#4ade80"/>
+<rect x="1024" y="0" width="256" height="8" fill="#60a5fa"/>
+<text x="64" y="54" font-size="18" fill="#4b5563">LifeBuckets · 06 Proof of concept · Project status, 2 December 2026</text>
+<rect x="1040" y="30" width="176" height="34" rx="17" fill="#111827"/>
+<text x="1128" y="53" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">ACTUAL</text>
+<text x="64" y="122" font-size="40" font-weight="700" fill="#111827">Release 1 supports U1, U2 and U4; nothing failed</text>
+<text x="64" y="162" font-size="24" fill="#4b5563">U5 and U6 are half shown; U3 was never measured</text>
+<line x1="64" y1="188" x2="1216" y2="188" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="74" cy="231" r="6" fill="#111827"/>
+<text x="94" y="238" font-size="21" fill="#111827">Supported, as 00 reports for 2 December:</text>
+<text x="94" y="268" font-size="21" fill="#111827">the service account read and wrote</text>
+<text x="94" y="298" font-size="21" fill="#111827">Pablo's sheet with its own scopes, and</text>
+<text x="94" y="328" font-size="21" fill="#111827">the map matched Daily.</text>
+<circle cx="74" cy="377" r="6" fill="#111827"/>
+<text x="94" y="384" font-size="21" fill="#111827">Half shown: Pablo's ownership passed and</text>
+<text x="94" y="414" font-size="21" fill="#111827">the link sits under one narrow grant. No</text>
+<text x="94" y="444" font-size="21" fill="#111827">second account has tried yet.</text>
+<circle cx="74" cy="493" r="6" fill="#111827"/>
+<text x="94" y="500" font-size="21" fill="#111827">Unknown: no timings were recorded. 06</text>
+<text x="94" y="530" font-size="21" fill="#111827">inspected nothing live and has written</text>
+<text x="94" y="560" font-size="21" fill="#111827">no result page.</text>
+<text x="600" y="224" font-size="17" font-weight="700" fill="#4b5563" text-anchor="start">Check and release 1 evidence</text>
+<text x="1152" y="224" font-size="17" font-weight="700" fill="#4b5563" text-anchor="middle">Result</text>
+<rect x="600" y="236" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="259" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U1 · Read and write a sheet</text>
+<text x="616" y="281" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Link stored; seven one-cell writes; version history not checked</text>
+<rect x="1100" y="249" width="104" height="30" rx="15" fill="#4ade80"/>
+<text x="1152" y="269" font-size="14" font-weight="700" fill="#14532d" text-anchor="middle">Supported</text>
+<rect x="600" y="300" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="323" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U2 · Runtime identity scopes</text>
+<text x="616" y="345" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">The link and the writes show the identity's Sheets and Drive scopes</text>
+<rect x="1100" y="313" width="104" height="30" rx="15" fill="#4ade80"/>
+<text x="1152" y="333" font-size="14" font-weight="700" fill="#14532d" text-anchor="middle">Supported</text>
+<rect x="600" y="364" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="387" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U3 · Quota and speed</text>
+<text x="616" y="409" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">No timings recorded; no quota error reported</text>
+<rect x="1100" y="377" width="104" height="30" rx="15" fill="#e5e7eb"/>
+<text x="1152" y="397" font-size="14" font-weight="700" fill="#374151" text-anchor="middle">Unknown</text>
+<rect x="600" y="428" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="451" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U4 · Daily tab parses</text>
+<text x="616" y="473" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">The map matched the Daily tab; unit and browser suites pass</text>
+<rect x="1100" y="441" width="104" height="30" rx="15" fill="#4ade80"/>
+<text x="1152" y="461" font-size="14" font-weight="700" fill="#14532d" text-anchor="middle">Supported</text>
+<rect x="600" y="492" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="515" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U5 · Owner check and refusal</text>
+<text x="616" y="537" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Pablo's link accepted; the second account is not yet tried</text>
+<rect x="1100" y="505" width="104" height="30" rx="15" fill="#facc15"/>
+<text x="1152" y="525" font-size="14" font-weight="700" fill="#713f12" text-anchor="middle">Half</text>
+<rect x="600" y="556" width="616" height="56" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+<text x="616" y="579" font-size="16" font-weight="700" fill="#111827" text-anchor="start">U6 · Link store, one grant</text>
+<text x="616" y="601" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">One grant on the links database, no keys; isolation untried</text>
+<rect x="1100" y="569" width="104" height="30" rx="15" fill="#facc15"/>
+<text x="1152" y="589" font-size="14" font-weight="700" fill="#713f12" text-anchor="middle">Half</text>
+<text x="64" y="676" font-size="14" fill="#6b7280">Release 1: commit c272413, Cloud Run lifebuckets-chat-00003-rx7, Hosting a8fcfb09f93974bc, as 00 and 11 report. The screen fixes at 7a92fb4 are not</text>
+<text x="64" y="696" font-size="14" fill="#6b7280">released.</text>
+</svg>

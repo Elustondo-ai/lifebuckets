@@ -1,0 +1,86 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02; 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted then: 07's sprint-006-review-report.md and README, 00's sprint review page and README; hosted: release 1 (c272413)",
+  "client": "claude",
+  "owner": "ASFG-06",
+  "named_delegation": false,
+  "outcomes": {
+    "ASFG-06": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02; 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted then: 07's sprint-006-review-report.md and README, 00's sprint review page and README; hosted: release 1 (c272413)",
+        "role_id": "ASFG-06",
+        "loaded": [
+          "asfg/06-viable-proof-of-concept/AGENTS.md",
+          "asfg/06-viable-proof-of-concept/skills/plan-experiment/SKILL.md",
+          "asfg/06-viable-proof-of-concept/types/contract.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md",
+          "asfg/00-governance/docs/stage-perspectives.md"
+        ],
+        "coverage_limitations": "Hosted facts are as 00 and 11 report; 06 inspected nothing live. Planned rests on 07's uncommitted review report. PowerPoint export blocked: provider builder not installed.",
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "The proof rides on the sprint's hosted check",
+            "points": [
+              "Approved: the active SPRINT-006 record. AC01, AC10, AC11 and AC15 carry the ownership, isolation, identity and walk-through checks.",
+              "Draft: 06's page 11, no separate spike, checks U1 to U6 and stop rules. No person has reviewed it.",
+              "Gap: U3's speed limits, 3 s warm and 10 s after idle, appear in no criterion."
+            ],
+            "visual_brief": "Two columns: 06's six draft checks U1 to U6 on the left, arrows to the accepted Sprint 006 criteria that carry each one on the right; U3 ends in an amber 'No criterion' box.",
+            "notes": "# Intended: the proof rides on the sprint's hosted check\n\nWhat has been approved for the proof of concept? Nothing in 06's own folder. The only accepted baseline 06 can point to is the sprint itself.\n\nThe active Sprint 006 record holds 19 criteria, and four of them carry what 06 wanted proven.\nAC01 stores a tracker link only when the user's verified Google email is among the file's Drive owners.\nAC10 refuses a tracker that someone else owns, even when it is shared with the server.\nAC11 says production calls Sheets and Drive only as the Cloud Run runtime identity, with links in a separate Firestore database behind one narrow grant.\nAC15 is Pablo's walk-through on the hosted app, and it includes a second Google account.\n\n06's own decision is page 11. There is no separate spike, because the hosted walk-through is the proof, as Pablo asked. The page names six checks, U1 to U6, and the results that send the design back to 05 Architecture.\nThat page is a draft. No person has reviewed it, and the review log records no human approval for any 06 page.\n\nOne check has no place in the criteria. U3 asks whether Google's quotas and speed are acceptable. Page 11 proposed 3 seconds for a warm load or a write, and 10 seconds after the server has been idle. No criterion carries those numbers, so speed is not part of acceptance.\n\nThe Drive spike planned for the first version of Sprint 006 never ran, and page 11 supersedes it.\n\n## Fine print\n\n- **Accepted baseline:** [`.asfg/sprint.json`](../../../../../../../.asfg/sprint.json), SPRINT-006, status active, 60 scope paths, 19 criteria; AC01, AC10, AC11 and AC15 read at the snapshot. 06 did not see the start decision itself; 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md) reports the restart at `212aefa`.\n- **Mapping on the slide:** U1 to AC01, AC05–AC07 and AC15; U2 to AC11; U4 to AC01, AC03, AC04 and AC15; U5 to AC01, AC10 and AC15; U6 to AC10 and AC11. The mapping is 06's reading of the criteria text, not a recorded decision.\n- **Draft:** [page 11](../../../../11-sprint-006-rescope-proof.md), \"Residual uncertainties\" and \"Stop at once if\", committed in `fa6c20e`; status line \"no person has reviewed it\".\n- **Approvals:** `.asfg/document-reviews.json` has one 06 event, AI-MODIFIED, and no human approval anywhere in the file.\n- **Superseded:** pages [07](../../../../07-sprint-006-poc-decision.md) to [10](../../../../10-sprint-006-spike-run-guide.md) carry a \"Superseded on 30 November 2026\" line.\n- Snapshot `7a92fb4` on `codex/sprint-006-screen-fixes`, 2 December 2026. Slide: [slide.svg](slide.svg).\n",
+            "sources": [
+              ".asfg/sprint.json (SPRINT-006, AC01, AC10, AC11, AC15)",
+              "docs/asfg/06-viable-proof-of-concept/11-sprint-006-rescope-proof.md (Residual uncertainties; status line)",
+              ".asfg/document-reviews.json (no human approval recorded)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (restart at 212aefa)",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/01-intended-proof-baseline/slide.svg",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/01-intended-proof-baseline/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "status",
+            "headline": "Release 1 supports U1, U2 and U4; nothing failed",
+            "points": [
+              "Supported, as 00 reports for 2 December: the service account read and wrote Pablo's sheet with its own scopes, and the map matched Daily.",
+              "Half shown: Pablo's ownership passed and the link sits under one narrow grant. No second account has tried yet.",
+              "Unknown: no timings were recorded. 06 inspected nothing live and has written no result page."
+            ],
+            "visual_brief": "A six-row scorecard of U1 to U6 against release 1, each with one line of evidence and a result pill: green Supported for U1, U2 and U4, amber Half for U5 and U6, grey Unknown for U3.",
+            "notes": "# Actual: release 1 supports U1, U2 and U4; nothing failed\n\nWhat demonstrably works? Release 1 went live on 2 December. Everything on this slide is as 00 and 11 report it; 06 did not inspect the live system.\n\nThree checks are supported.\nU1: Pablo shared his tracker as Editor with the service account, the link was stored, and the server added its LifeBuckets tab. Seven single-cell writes read back. The version-history check, that only that one cell changed, is still to do.\nU2: the stored link and those writes show that the runtime identity's token carries the Sheets and Drive scopes, which was 05's first condition.\nU4: Pablo saw the map match his Daily tab, and the unit and browser suites cover the rows and the colors.\n\nTwo are half shown.\nU5: Pablo's own link was accepted, so the ownership check works for an owner. We don't know which path proved it: the owner's email in Drive, or 05's fallback through the permission list. No second account has tried his tracker on the hosted app yet.\nU6: a read-back shows one grant, limited to the links database, and no service-account keys. The link survived a reload. Between accounts, isolation is shown only by the test suites so far.\n\nOne is unknown. U3: nobody recorded load or write times, so the speed limits from page 11 are untested. No quota error was reported, but that is not a measurement.\n\nNothing failed. Two limits remain: the six screen fixes are built but not released, and 06 has not yet written the result page that page 11 promised.\n\n## Fine print\n\n- **Release 1:** commit `c272413`, Cloud Run revision `lifebuckets-chat-00003-rx7`, Hosting version `a8fcfb09f93974bc`, 2 December 2026. Source: 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md), \"Release 1\" and \"AC15 hosted check record\" steps 1 and 2, which says 11 inspected nothing live.\n- **U1, U4, U6:** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), Results rows AC01–AC02, AC05–AC07 and AC09–AC12 (the gcloud read-back of the grant is 00's).\n- **U2:** page 16, \"What it shows: the stored link and the single-cell writes show the identity's token carries the Sheets and Drive scopes\".\n- **U5:** the fallback is in 05's [tracker design](../../../../../05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md), \"The link and the ownership check\". Which path ran is not recorded.\n- **Suites:** 10's runs at `7a92fb4`: unit 35/35, Python 198/198, browser 32 passed and 1 skipped. They use a simulated Google.\n- **Evidence strength:** reported, not observed by 06. The Drive spike's folder still exists on Pablo's computer, `~/lifebuckets-drive-spike-006`, checked by listing it. Slide: [slide.svg](slide.svg).\n",
+            "sources": [
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md (Release 1; AC15 hosted check record)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (Results: AC01-AC02, AC05-AC07, AC09-AC13)",
+              "docs/asfg/05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md (The link and the ownership check)",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/02-actual-release-1-evidence/slide.svg",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/02-actual-release-1-evidence/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "plan",
+            "headline": "Finishing AC15 settles U5 and U6",
+            "points": [
+              "07's next step: Pablo approves the screen-fix release, then finishes AC15. Pablo owns it; it waits on his Decide 1.",
+              "AC15's second account settles U5 and U6: it links its own copy, is refused on Pablo's and sees none of his values.",
+              "No 07 item covers U3 timings, 06's result page or the spike cleanup, which 00 lists to carry forward."
+            ],
+            "visual_brief": "A vertical flow of 07's next steps: Pablo's Decide 1, the screen-fix release, AC15's remaining steps, then the blue second-account step that settles U5 and U6; a dashed grey box shows 06's result page as not planned.",
+            "notes": "# Planned: finishing AC15 settles U5 and U6\n\nWhat does Planning propose next? 07's review report of 2 December, which was not yet committed at the snapshot, gives Pablo one sequence.\n\nFirst comes Decide 1: close Sprint 006 now as unfinished and carry AC14 to AC19 forward, or release the screen fixes and close after his hosted checks. 00 and Planning recommend releasing first, because AC15's remaining steps need the hosted app anyway.\nThen the screen-fix release, step by step as 11's page 17 lays it out, with Pablo approving each step.\nThen his checks: AC16 to AC18 with both accounts, and the rest of AC15. That means version history, leaving the day open overnight and closing it, offline on a trusted device, and the second account.\n\nThat second-account step is where the proof finishes. A second Google account links its own copy of the tracker and sees only that copy. Then it tries to link Pablo's tracker and is refused, and none of his values appear. That settles U5's refusal and U6's isolation on the hosted app. Pablo owns the step, and 11 records it.\n\nNo experiment is planned. Nothing in 07's plan covers three things 06 cares about: measuring U3's speed, 06's result page, and cleaning up after the Drive spike. That cleanup means the OAuth client, the Picker key and the Picker API, if they were created; 00's review lists it to carry forward.\nThose stay unknown until 07 picks them up. And a plan does not authorize anything: every cloud step still needs Pablo.\n\n## Fine print\n\n- **Plan:** 07's [review report](../../../../../07-planning/sprint-006-review-report.md), \"Do\", \"Do, after it\" and \"Decide 1\", dated 2 December 2026 and uncommitted at the snapshot (draft). Decision status: recommended, waiting on Pablo.\n- **Release steps:** 11's [page 17](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md).\n- **Success criterion:** AC15 in [`.asfg/sprint.json`](../../../../../../../.asfg/sprint.json): \"A second Google account links its own copy of the tracker and sees only that copy, then tries to link the tracker Pablo linked and is refused.\"\n- **Carry-forward:** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), \"Recommendation and limits\", lists the spike cleanup.\n- **06's result page:** promised in [page 11](../../../../11-sprint-006-rescope-proof.md), \"Evidence, authority and handoffs\"; 06's own proposal, with no 07 work item.\n- Snapshot `7a92fb4`, 2 December 2026. Slide: [slide.svg](slide.svg).\n",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md (Do; Do, after it; Decide 1; draft, uncommitted)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md",
+              ".asfg/sprint.json (AC15)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (Recommendation and limits: carry forward)",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/03-planned-second-account-check/slide.svg",
+              "docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/03-planned-second-account-check/speaker-notes.md"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

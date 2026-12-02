@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+  <title>Actual: release 1 runs the tracker design hosted; the two-account check is still to do</title>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e3a8a"/>
+  <text x="48" y="40" font-size="20" font-weight="bold" fill="#ffffff">LifeBuckets</text>
+  <text x="178" y="40" font-size="20" fill="#dbeafe">05 High-Level Design and Architecture</text>
+  <text x="1232" y="40" font-size="18" fill="#dbeafe" text-anchor="end">Project status · 2 December 2026</text>
+  <rect x="48" y="88" width="112" height="32" rx="16" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="104" y="110" font-size="16" font-weight="bold" fill="#1d4ed8" text-anchor="middle">ACTUAL</text>
+  <text x="48" y="168" font-size="32" font-weight="bold" fill="#1f2937">Release 1 runs the design hosted;</text>
+  <text x="48" y="208" font-size="32" font-weight="bold" fill="#1f2937">the two-account check is still to do</text>
+
+  <g font-size="20" fill="#1f2937">
+    <text x="48" y="282"><tspan font-weight="bold" fill="#1d4ed8">1</tspan><tspan x="76">On release 1, Pablo linked his tracker,</tspan><tspan x="76" dy="28">the server added its tab, and seven</tspan><tspan x="76" dy="28">one-cell writes read back.</tspan></text>
+    <text x="48" y="398"><tspan font-weight="bold" fill="#1d4ed8">2</tspan><tspan x="76">Anonymous calls get 401, and the identity's</tspan><tspan x="76" dy="28">only grant is limited to the links</tspan><tspan x="76" dy="28">database, with no keys.</tspan></text>
+    <text x="48" y="514"><tspan font-weight="bold" fill="#1d4ed8">3</tspan><tspan x="76">Not seen hosted: the second-account</tspan><tspan x="76" dy="28">refusal and Close day. Every suite passes</tspan><tspan x="76" dy="28">at 7a92fb4.</tspan></text>
+  </g>
+
+  <g font-size="16" fill="#1f2937">
+    <rect x="600" y="240" width="200" height="408" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+    <text x="616" y="270" font-size="17" font-weight="bold" fill="#15803d">Seen hosted</text>
+    <text x="616" y="291" font-size="14" fill="#15803d">release 1 · c272413</text>
+    <text x="616" y="330">Anonymous call:</text><text x="616" y="350">401, no Google call</text>
+    <text x="616" y="392">One grant, links</text><text x="616" y="412">database only</text>
+    <text x="616" y="454">Pablo's tracker</text><text x="616" y="474">linked, tab added</text>
+    <text x="616" y="516">7 one-cell writes</text><text x="616" y="536">read back</text>
+    <text x="616" y="578">Sheets and Drive</text><text x="616" y="598">token scopes work</text>
+
+    <rect x="816" y="240" width="200" height="408" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="832" y="270" font-size="17" font-weight="bold" fill="#1d4ed8">Suites only</text>
+    <text x="832" y="291" font-size="14" fill="#1d4ed8">7a92fb4 · simulated</text>
+    <text x="832" y="330">A sheet you don't</text><text x="832" y="350">own is refused</text>
+    <text x="832" y="392">Close day clears</text><text x="832" y="412">the Day column</text>
+    <text x="832" y="454">Offline map,</text><text x="832" y="474">read-only</text>
+    <text x="832" y="516">Production refuses</text><text x="832" y="536">simulated parts</text>
+
+    <rect x="1032" y="240" width="200" height="408" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="1048" y="270" font-size="17" font-weight="bold" fill="#b45309">Not yet seen</text>
+    <text x="1048" y="291" font-size="14" fill="#b45309">hosted · unknown</text>
+    <text x="1048" y="330">Second account</text><text x="1048" y="350">links its own copy</text>
+    <text x="1048" y="392">…and is refused</text><text x="1048" y="412">Pablo's tracker</text>
+    <text x="1048" y="454">Close day on</text><text x="1048" y="474">a real sheet</text>
+    <text x="1048" y="516">Six screen fixes:</text><text x="1048" y="536">not released</text>
+  </g>
+
+  <line x1="48" y1="668" x2="1232" y2="668" stroke="#e5e7eb"/>
+  <text x="48" y="694" font-size="14" fill="#4b5563">Sources: 00's Sprint 006 review (draft); 11 page 16; 10's suite runs at 7a92fb4</text>
+  <text x="1232" y="694" font-size="14" fill="#4b5563" text-anchor="end">Hosted: release 1, revision lifebuckets-chat-00003-rx7</text>
+</svg>

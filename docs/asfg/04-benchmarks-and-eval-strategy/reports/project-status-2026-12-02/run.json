@@ -1,0 +1,95 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted at that point: 07 sprint-006-review-report.md and README, 00 sprint review page and README",
+  "client": "claude",
+  "owner": "ASFG-04",
+  "as_of": "2026-12-02",
+  "outcomes": {
+    "ASFG-04": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted at that point: 07 sprint-006-review-report.md and README, 00 sprint review page and README",
+        "role_id": "ASFG-04",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/04-benchmarks-and-eval-strategy/AGENTS.md",
+          "asfg/04-benchmarks-and-eval-strategy/types/contract.md",
+          "asfg/04-benchmarks-and-eval-strategy/skills/evaluate-alternatives/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "coverage_limitations": [
+          "ASFG-04 re-ran no suite and made no hosted observation; Actual reuses 00's review and 10's runs.",
+          "00's review and 07's report were uncommitted at the snapshot.",
+          "PowerPoint export blocked: asfg-presentation build.py is not installed in this checkout."
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "Sprint 006 is judged by 19 observable criteria that Pablo approved on 2 December",
+            "points": [
+              "Pablo's \"Approve restart\" put S006-AC01 to AC19 into the sprint record; all 19 match 04's page 14 word for word.",
+              "AC01 to AC15 make each user's own tracker the map's source, read and write; AC16 to AC19 cover the screen fixes.",
+              "04's other pages are proposals nobody has reviewed, so they are not part of this approved baseline."
+            ],
+            "visual_brief": "Seven groups of criteria as chips, blue for AC01-AC15 and green for AC16-AC19 added on 2 December, above a three-box approval chain: 04's page 14, Pablo's Approve restart recorded in closeout 0809b0be, and the sprint record with 19 criteria (ca6158f3).",
+            "notes": "# Intended: the 19 criteria Sprint 006 is judged by\n\nThis is what has been approved for Stage 04, Benchmarks and evaluation strategy. Sprint 006 is judged by 19 criteria, S006-AC01 to AC19. Each one says what a check must observe and how that evidence is gathered.\n\nPablo approved them on 2 December by choosing \"Approve restart\". That reopened Sprint 006 on the branch codex/sprint-006-screen-fixes with these 19 criteria in the sprint record, and AC14 restated to name that branch. I compared the stored criteria with 04's page 14, and all 19 match word for word.\n\nThe first fifteen make each user's own tracker spreadsheet the source of the life map, read and write. They cover linking, the map, colors, the open day, Close day, offline use, safety, the suites, the release and Pablo's hosted walk-through.\n\nThe last four were added on 2 December for the screen fixes: numbered link steps with the share address shown once, the user's own initial in the avatar, the Assistant link only for the owner and only online, and a new release that shows after one reload.\n\nWhat is not approved is the rest of 04's folder. Pages 01 to 09, the evaluation approach and the older life map, offline and Assistant criteria, were migrated as proposals, and nobody has reviewed them. Pages 10 to 13 are history from the Drive sprint Pablo closed unfinished. So this approved baseline covers Sprint 006 only.\n\n## Fine print\n\n- **Approved baseline (current):** `.asfg/sprint.json`, SPRINT-006, `acceptance_criteria`, 19 entries; SHA-256 `ca6158f3…6df2` at the snapshot.\n- **Approval (current):** `.asfg/sprint-closeouts/0809b0be-4942-4b70-be53-9c70905d789e.json`, field `human_decision`: Pablo, 2 December 2026, \"Approve restart\", which included the 19 criteria and the restated AC14.\n- **Wording:** 04's [page 14](../../../../14-sprint-006-tracker-criteria.md), last changed in commit `ad63224`. ASFG-04 compared it with the sprint record at `7a92fb4` on 2 December 2026, and found no differences.\n- **Not approved (checked):** `.asfg/document-reviews.json` has no entry for any page in `docs/asfg/04-benchmarks-and-eval-strategy/`. Pages 10 to 13 are marked superseded in that folder's README.\n- **Visual:** the seven groups follow the stories in 07's [review report](../../../../../07-planning/sprint-006-review-report.md). The approval chain links the page, the decision and the record.\n- **Limits:** an approved criterion is a target, not evidence that the behavior exists; that is the next slide.\n",
+            "sources": [
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (commit ad63224)",
+              ".asfg/sprint.json acceptance_criteria, SHA-256 ca6158f3...6df2",
+              ".asfg/sprint-closeouts/0809b0be-4942-4b70-be53-9c70905d789e.json human_decision",
+              ".asfg/document-reviews.json (no entry for 04 pages; checked)"
+            ],
+            "slide_source": "presentation/01-intended-sprint-006-criteria/slide.svg"
+          },
+          {
+            "kind": "status",
+            "headline": "13 criteria pass and none fails; 6 wait for the screen-fix release and Pablo's hosted checks",
+            "points": [
+              "AC01 to AC13 pass on 10's suite runs at 7a92fb4 (unit 35/35, Python 198/198, browser 32 passed) and release 1 checks.",
+              "AC16 to AC19 pass their tests but are not released; AC15 is half done; AC14 waits for a real release and the merge.",
+              "Limits: 04 re-ran nothing, and the hosted evidence is from release 1 (c272413), not from the reviewed screen-fix commit."
+            ],
+            "visual_brief": "Nineteen squares in the app's own colors, 13 green PASS and 6 yellow UNVERIFIED, a legend with FAIL 0, and a box listing what each unverified criterion still needs.",
+            "notes": "# Actual: 13 criteria pass, 6 are unverified, none fails\n\nThis is what can be shown today. Of the 19 criteria, 13 pass, 6 are unverified, and none fails. The results come from 00's sprint review of 2 December. I checked its sources against the criteria, but I ran nothing myself.\n\nAC01 to AC13 pass. The main evidence is 10's suite runs on commit 7a92fb4: unit 35 of 35, Python 198 of 198, rules 4 of 4, production configuration 3 of 3, and browser 32 passed with 1 skipped, because that one needs the hosted app.\n\nOn release 1, 00 saw an anonymous call to the tracker refused with 401, and one database grant limited to the link store, with no keys. Pablo linked the tracker, saw the map match the Daily tab, saw a color change land in the sheet, and saw a sheet edit after a reload.\n\nThe six unverified criteria are waiting, not failing. AC16 to AC19, the screen fixes, pass their tests but are not released. AC15, Pablo's walk-through, is about half done: version history, overnight, Close day, offline and the second account remain. AC14 needs a real release from the new branch, and the merge after AC15. AC19 can only count at the release after the one that ships it, because that first release still loads through the old offline worker.\n\nTwo limits matter. The suites were run by 10, an AI reviewer that did not build the change, and 00 did not re-run them. The hosted evidence is from release 1, commit c272413, not from the reviewed screen-fix commit. Pablo and 10 still have to decide whether the walk-through steps done on release 1 count.\n\n## Fine print\n\n- **Results (draft: uncommitted at the snapshot):** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), table \"Results\" and \"Recommendation and limits\", 2 December 2026.\n- **Suite counts (current, reported):** 10's [screen-fix review evidence](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md), commit `7a92fb4`, Node 24.23.0. ASFG-04 did not re-run any suite.\n- **Hosted:** release 1, commit `c272413`, Cloud Run revision `lifebuckets-chat-00003-rx7`, Hosting version `a8fcfb09f93974bc`, recorded on 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md).\n- **AC19 timing (inferred, not tested hosted):** page 14, AC19 evidence method; 00's review agrees.\n- **Open question:** whether release 1 steps count for AC15. See 07's [review report](../../../../../07-planning/sprint-006-review-report.md), \"What I need from you\".\n- **Visual:** one square per criterion, in the app's own colors: green for PASS, yellow for UNVERIFIED; no square is red.\n",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md, Results (draft, uncommitted at snapshot)",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md (commit 7a92fb4)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md (release 1)",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md, AC19 evidence method"
+            ],
+            "slide_source": "presentation/02-actual-criteria-results/slide.svg"
+          },
+          {
+            "kind": "plan",
+            "headline": "Next, 07 proposes releasing the screen fixes; Pablo's hosted checks then decide AC14 to AC19",
+            "points": [
+              "07 and 00 recommend releasing the fixes before closing; Pablo has not decided.",
+              "Then Pablo checks AC15 to AC18 on the hosted app; the merge waits for AC15, and AC19 for one more release.",
+              "For 04: reword AC17 so it forbids only the user's email, not the share address (10's N1), once Pablo decides."
+            ],
+            "visual_brief": "A proposed sequence in amber: screen-fix release, Pablo's hosted checks, merge into main; a branch to one more release for AC19; a dashed box of decisions waiting for Pablo; and a note that every step is a proposal.",
+            "notes": "# Planned: release the screen fixes, then Pablo's checks\n\nThis is what Stage 07 proposes next, from its review report of 2 December. None of it is approved yet.\n\nFirst comes the screen-fix release. 07 and 00 recommend releasing before closing the sprint, because the fixes are reviewed and AC15's remaining steps need the hosted app anyway. Pablo approves the release step by step, following 11's page 17, and release 1 stays available as the rollback target.\n\nThen come Pablo's hosted checks. With two accounts, Pablo checks AC16 to AC18: numbered steps with the address once, each user's own initial, and the Assistant link only for the owner. Pablo also finishes AC15: version history, Close day, the next visit, offline on a trusted device, and a second account that links its own copy and is refused Pablo's. 11 records each step, with no email address.\n\nThe merge into main comes only after AC15 passes, as AC14 says, and 07 asks Pablo to confirm that. AC19 needs one more release after the screen-fix release: one reload must show it while other tabs stay open. So even when everything else passes, closing the sprint as completed waits for that release and the merge.\n\nOne item belongs to 04. 10's note N1 points out that AC17's \"No email address appears\" would also forbid the share address that AC16 requires, which is the service account's address. The tests check only the users' addresses, so the fix is wording: AC17 should forbid the user's email address. Stored criteria change only by Pablo's decision, so this waits for one.\n\n## Fine print\n\n- **Plan (draft: uncommitted at the snapshot):** 07's [review report](../../../../../07-planning/sprint-006-review-report.md), its figure and \"What I need from you\" (Do, Decide 1, Decide 3), 2 December 2026. ASFG-07 owns the plan; Pablo decides; 11 runs the release steps and keeps the records.\n- **Release procedure:** 11's [page 17](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md).\n- **Success criteria:** S006-AC14 to AC19 on 04's [page 14](../../../../14-sprint-006-tracker-criteria.md). Closing as completed needs every one; see 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), \"Recommendation and limits\".\n- **Dependencies:** release, then checks, then merge; AC19 also needs one more release.\n- **N1 (current):** 10's [screen-fix review](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review.md), finding N1, cited by 07. It is not a planned item and has no decision.\n- **Status:** every step is proposed. No approval is recorded for the release, the merge or the close.\n",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md, What I need from you (draft, uncommitted at snapshot)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md, finding N1",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md, Recommendation and limits"
+            ],
+            "slide_source": "presentation/03-planned-release-and-checks/slide.svg"
+          }
+        ]
+      }
+    }
+  },
+  "export": {
+    "status": "BLOCKED",
+    "reason": "asfg-presentation build.py not installed in this checkout or the primary one"
+  }
+}
