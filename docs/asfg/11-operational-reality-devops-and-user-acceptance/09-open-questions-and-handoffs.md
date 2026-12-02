@@ -1,6 +1,6 @@
 # Open questions and handoffs
 
-Migrating the operations records raised questions that only Pablo can answer, and findings that belong to other stages. Each handoff is a proposal to that stage's owner. Nothing outside this folder was changed, and the coordinator decides the actual routing. Sprint 006's release is on [page 16](16-sprint-006-tracker-release.md); the Drive checklist in pages 10 to 15 is superseded.
+Migrating the operations records raised questions that only Pablo can answer, and findings that belong to other stages. Each handoff is a proposal to that stage's owner. Nothing outside this folder was changed, and the coordinator decides the actual routing. Sprint 006's releases are on [page 16](16-sprint-006-tracker-release.md) and [page 17](17-sprint-006-screen-fix-release.md); the Drive checklist in pages 10 to 15 is superseded.
 
 ## Two deployment limits
 

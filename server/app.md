@@ -1,6 +1,6 @@
 # Chat and tracker server
 
-[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit` and every signed-in user's tracker at `/api/tracker`. Specifications: 08's page 23.
+[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit` and every signed-in user's tracker at `/api/tracker`. Specifications: 08's pages 23 and 27.
 
 ```mermaid
 flowchart TB
@@ -26,10 +26,11 @@ flowchart TB
 | `create_app(verifier, provider, store, allowed_owner, tracker=None, accept_password=False, limiter=None)` | Builds the app. Without `tracker`, every tracker route answers 503. |
 | `configured_app()` | Reads the environment. Production needs `LIFEBUCKETS_TRACKER=google` and a service-account `LIFEBUCKETS_TRACKER_SHARE_WITH`, and uses `GoogleSheets` with `FirestoreLinkStore`. Other runs need `simulated` (the default), refuse `google`, and keep links in the emulator's `lifebuckets-links` database when `FIRESTORE_EMULATOR_HOST` is `127.0.0.1:8080`, or else in memory. |
 | `verified_email(claims, accept_password)` | The email only if `email_verified` is true and the provider is `google.com`, or `password` when accepted. |
+| `may_use_assistant(uid, allowed_owner)` | The one owner rule: true when no owner is configured (local runs) or the UID is `CHATKIT_OWNER_UID`. The chat route's 403 and the tracker's `assistant` flag both use it, so they cannot disagree. |
 
 ## Routes
 
-`GET /api/tracker`, `POST /api/tracker/link {link}`, `POST /api/tracker/status {itemId, field, expected, color, openDay?}`, `POST /api/tracker/day/open {date}` and `POST /api/tracker/day/close {openDay}`. Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
+`GET /api/tracker` (page 23's answer plus `"assistant": true|false` for the caller, never the owner's UID), `POST /api/tracker/link {link}`, `POST /api/tracker/status {itemId, field, expected, color, openDay?}`, `POST /api/tracker/day/open {date}` and `POST /api/tracker/day/close {openDay}`. Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
 
 The Assistant route is unchanged: it still answers 403 for any account other than `CHATKIT_OWNER_UID` in production.
 

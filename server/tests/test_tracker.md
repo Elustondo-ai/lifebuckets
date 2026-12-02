@@ -30,6 +30,8 @@ flowchart LR
 | AC06, AC07 | Opening keeps the first date; wrong dates; stale squares; Close day clears F then B1 and nothing else; a partway failure leaves the day open. |
 | AC09 to AC12 | 401 before Google on every route; extra fields and query strings refused; 4 KB cap; limits; two users; canary token and row absent from answers and logs; each named problem with no write; ended links; Google and store failures. |
 
+Page 27: `not_linked` and `link_refused` leave the address out while `shareWith` carries it, and `not_editor` keeps it (AC16); the `assistant` flag is true for the owner and false for anyone else, whose answer never holds the owner's UID, and true for everyone with no owner set, matching the chat route's 403 (AC18).
+
 10's review fixes: a timed-out write keeps the sheet locked until its thread ends and answers `unconfirmed` (M1); a throttled 403 from `permissions.list` keeps the link and only the error reason is read (L1); the `lifebuckets` lines reach stderr while the root logger stays at WARNING (L3); concurrent requests log their own Google status (N1).
 
 Run with `npm run test:chat`, or `server/.venv/bin/python -m pytest server/tests -q`. Passing simulated tests is not hosted acceptance (AC15).

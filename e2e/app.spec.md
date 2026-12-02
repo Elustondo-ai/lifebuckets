@@ -11,6 +11,7 @@
 | An unreachable server with no saved copy says so and shows no rows | AC12 |
 | Sign-out clears every tab and another account can sign in | AC08 |
 | An old tab blocking the old cache clear: the saved tracker is already gone, and retry finishes | AC08 |
+| A new release: two trusted tabs on one build, no notice at first install; a second build with a visible marker; one reload shows it, the other tab shows "A new version of LifeBuckets is ready." with Reload and still opens a category; no text asks to close tabs; offline, a reload shows the offline view with the marker. `index.html` and `sw.js` are restored afterwards | AC19, AC08 |
 | A browser without IndexedDB gets an actionable trusted-device error | |
 
 ```mermaid

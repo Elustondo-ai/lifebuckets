@@ -19,9 +19,11 @@ stateDiagram-v2
 | Phase | Screen |
 | --- | --- |
 | `signed-out` | The sign-in form, with "Remember data on this trusted device". |
-| `link` | The server's message and the [link form](../features/life-map/LifeMap.md), naming the address to share with. |
-| `ready` | The life map, with the Assistant link and a footer: when the tracker was loaded (or "Offline · loaded … · read-only"), and whether data is kept on this device. |
+| `link` | The server's message and the [link form](../features/life-map/LifeMap.md), which names the address to share with once, in step 1. |
+| `ready` | The life map, with the user's initial in the avatar, and a footer: when the tracker was loaded (or "Offline · loaded … · read-only"), and whether data is kept on this device. |
 | `error` | The server's named message and no rows, with Try again, Link a different tracker (not when offline) and Sign out. |
 | `loading`, `cleanup` | A status line, and for cleanup a retry button. |
+
+"Assistant ↗" shows only when the phase is `ready`, the server answered `assistant: true`, the map is not the offline copy and `navigator.onLine` is true; `useOnline()` follows the `online` and `offline` events (page 27, fix 4). The route also renders [OfflineShell](../shell/OfflineShell.md).
 
 It remembers the last `shareWith` address the server gave, so "Link a different tracker" can name it later. Edits, linking and Close day call `client.setColor`, `client.linkTracker` and `client.closeDay`.

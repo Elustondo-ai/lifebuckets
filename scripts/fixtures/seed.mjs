@@ -6,6 +6,8 @@ import { getFirestore } from 'firebase-admin/firestore';
 // Synthetic accounts only. `unverified` keeps an unverified email for the email_unverified check.
 export const ACCOUNTS=['owner','other','fresh','unverified','matrix'];
 export const LINKED=['owner','other','matrix'];
+// Display names for the avatar initial: `other` shows Z from this name, the rest fall back to their email.
+export const DISPLAY_NAMES={other:'Zoë Example'};
 export const PASSWORD='review-only-123';
 export const TAXONOMY='docs/08-low-level-design/taxonomy.json';
 export const TRACKER='http://127.0.0.1:8001/api/tracker/simulated';
@@ -87,8 +89,9 @@ export async function seed() {
   const auth=getAuth(app);
   try {
     for(const uid of ACCOUNTS) {
-      const profile={email:uid+'@example.test',password:PASSWORD,emailVerified:uid!=='unverified'};
-      try {await auth.getUser(uid);await auth.updateUser(uid,profile)} catch {await auth.createUser({uid,...profile})}
+      const name=DISPLAY_NAMES[uid];
+      const profile={email:uid+'@example.test',password:PASSWORD,emailVerified:uid!=='unverified',...(name?{displayName:name}:{})};
+      try {await auth.getUser(uid);await auth.updateUser(uid,{...profile,displayName:name??null})} catch {await auth.createUser({uid,...profile})}
     }
     await resetLinks();
     console.log('Fixtures verified: '+ACCOUNTS.length+' synthetic accounts; '+LINKED.join(', ')+' linked to their simulated trackers.');

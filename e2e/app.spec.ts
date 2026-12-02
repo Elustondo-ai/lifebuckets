@@ -1,5 +1,6 @@
 import {test,expect,chromium,type Page,type BrowserContext} from '@playwright/test';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 import {resetTracker,resetLinks,report,setTabs,trackerTabs,TAXONOMY,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../scripts/fixtures/seed.mjs';
 
 async function login(page:Page,owner='owner',trusted=false){
@@ -124,6 +125,41 @@ test('a trusted device opens the last tracker offline, read-only, with its load 
   await expect(offline.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   await expect(offline.locator('.lucket-row')).toHaveCount(0);
  }finally{await context.close()}
+});
+test('a new release shows after one reload while another tab stays open',async({},info)=>{
+ // Page 27, fix 5: serve one build to two tabs, swap in a second build with a visible marker, and reload one tab once.
+ const root='build/client',files=['index.html','sw.js'];
+ const backup=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(root+'/'+f,'utf8')] as const)));
+ const NOTICE='A new version of LifeBuckets is ready.';
+ const asksToCloseTabs=/close (all|other) LifeBuckets tabs/i;
+ const context=await chromium.launchPersistentContext(info.outputPath('release'),{headless:true,baseURL:'http://127.0.0.1:4173'});
+ try{
+  const first=await context.newPage();await login(first,'owner',true);await ready(first);await shell(first);
+  const second=await context.newPage();await second.goto('/');await ready(second);
+  // The first install is not an update.
+  for(const page of [first,second])await expect(page.getByText(NOTICE)).toHaveCount(0);
+  await writeFile(root+'/index.html',backup['index.html'].replace('<body>','<body><p id="release-marker">Release two</p>'));
+  execFileSync(process.execPath,['e2e/build-shell.mjs'],{stdio:'ignore'});
+  await first.reload();
+  await expect(first.locator('#release-marker')).toHaveText('Release two');
+  await ready(first);
+  await expect(second.getByText(NOTICE)).toBeVisible({timeout:15000});
+  await expect(second.getByRole('button',{name:'Reload',exact:true})).toBeVisible();
+  await second.getByRole('button',{name:'Life',exact:true}).click();
+  await expect(second.locator('[data-code="A1"]')).toBeVisible();
+  await expect(first.getByText(NOTICE)).toHaveCount(0);
+  for(const page of [first,second])expect(await page.locator('body').innerText()).not.toMatch(asksToCloseTabs);
+  await second.screenshot({path:info.outputPath('release-notice.png'),fullPage:true});
+  // With the network cut, a reload shows AC08's offline view of the new release.
+  await context.setOffline(true);
+  await first.reload();
+  await expect(first.locator('#release-marker')).toHaveText('Release two');
+  await expect(first.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
+  await expect(first.getByRole('button',{name:'Life',exact:true})).toBeVisible();
+ }finally{
+  await context.close();
+  for(const f of files)await writeFile(root+'/'+f,backup[f]);
+ }
 });
 test('an unreachable server without a saved copy says so and shows no rows',async({},info)=>{
  const context=await chromium.launchPersistentContext(info.outputPath('unsaved'),{headless:true,baseURL:'http://127.0.0.1:4173'});

@@ -29,6 +29,8 @@ flowchart TB
 | [Sprint 004 review record](05-sprint-004-review-record.md) | Owner acceptance for dev integration, with the implementing agent as reviewer |
 | [Sprint 006 review](sprint-006-review.md) | The tracker-sheet implementation reviewed before commit: verdict and findings |
 | [Sprint 006 review evidence](sprint-006-review-evidence.md) | The suite re-runs, security checks and limits behind that review |
+| [Sprint 006 screen fixes review](sprint-006-screen-fixes-review.md) | The six screen fixes reviewed before commit: verdict, findings and 00's five concerns |
+| [Screen fixes review evidence](sprint-006-screen-fixes-review-evidence.md) | The suite runs, service-worker probes and limits behind that review |
 | [Review and disposition records](06-review-and-disposition-records.md) | What a review record and an owner's disposition record contain |
 | [Migration notes](07-migration-notes.md) | Where each old record went, and what was skipped and why |
 | [Handoffs and open questions](08-handoffs-and-open-questions.md) | Findings for other stages, and decisions only the owner can make |

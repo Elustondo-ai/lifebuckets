@@ -34,6 +34,13 @@ export function localDay(now = new Date()): string {
   const pad=(n:number)=>String(n).padStart(2,'0');
   return now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
 }
+/** The avatar's letter (page 27): the first letter or digit of the display name, else of the email before "@",
+ *  in upper case; '' when neither has one. Only this letter is kept, never the name or the email. */
+export function initialOf(displayName?: string | null, email?: string | null): string {
+  const first=(value?: string | null)=>(value ?? '').normalize('NFC').trim().match(/[\p{L}\p{N}]/u)?.[0];
+  const found=first(displayName) ?? first((email ?? '').split('@')[0]);
+  return found ? Array.from(found.toUpperCase())[0] : '';
+}
 const levels: Level[] = ['category','bucket','sub-bucket'];
 function cellColor(value: unknown): CellColor {
   if(value==='unknown' || colors.includes(value as Color))return value as CellColor;

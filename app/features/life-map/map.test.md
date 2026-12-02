@@ -11,7 +11,8 @@
 | Squares disabled with no open day | AC06 |
 | Every control disabled offline, with the load time | AC08 |
 | The matrix counts buckets only, up to 10 | Page 24 |
-| The link form names the address and what sharing grants | AC01 |
+| The link form names the address once, in numbered steps, and what sharing grants | AC01, AC16 |
+| The avatar shows the given initial, or a plain circle without one | AC17 |
 
 ```mermaid
 flowchart LR

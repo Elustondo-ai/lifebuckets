@@ -44,7 +44,8 @@ flowchart LR
 | [Migration record](08-migration-record.md) | What came from the old folders and what was left |
 | [Open questions and handoffs](09-open-questions-and-handoffs.md) | Questions for Pablo and proposals for other stages |
 | [Sprint 006 deployment checklist](10-sprint-006-deployment-checklist.md) | Superseded on 1 December 2026 by page 16, when Pablo closed the Drive sprint unfinished. Pages 10 to 15 stay as history |
-| [Sprint 006 tracker release](16-sprint-006-tracker-release.md) | Google steps, the read-only look, release, rollback and the AC15 record for the tracker spreadsheet. Proposed; nothing run |
+| [Sprint 006 tracker release](16-sprint-006-tracker-release.md) | Release 1 of 2 December 2026 as 00 reports it, the release steps, rollback, and the AC15 record so far |
+| [Sprint 006 screen-fix release](17-sprint-006-screen-fix-release.md) | The release-state decision, rollback to release 1, and the hosted checks for AC16 to AC19. Proposed; not run |
 
 ## How to read the claims
 

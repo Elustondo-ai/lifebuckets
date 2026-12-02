@@ -11,14 +11,22 @@ async function login(page:Page,owner:string,trusted=false){
 const linkField=(page:Page)=>page.getByLabel("Paste your tracker's link");
 async function link(page:Page,url:string){await linkField(page).fill(url);await page.getByRole('button',{name:'Link',exact:true}).click()}
 async function ready(page:Page){await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible()}
+const ADDRESS='lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com';
+/** How many times the page's visible text names the share address. */
+const addressCount=async(page:Page)=>(await page.locator('body').innerText()).split(ADDRESS).length-1;
 const sheetCalls=async(name:string)=>(await report()).calls.filter((c:any)=>c.sheet===sheetId(name)&&!c.op.startsWith('drive.'));
 test.beforeEach(async()=>{await resetTracker();await resetLinks()});
 
 test('a user with no tracker sees how to link one, and linking adds the LifeBuckets tab',async({page},info)=>{
  await login(page,'fresh');
  await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
- await expect(page.locator('.share-with')).toHaveText('lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com');
+ await expect(page.getByText('No tracker is linked to this account yet.')).toBeVisible();
+ await expect(page.locator('.share-with')).toHaveText(ADDRESS);
  await expect(page.getByText('Sharing gives LifeBuckets edit access to that spreadsheet.')).toBeVisible();
+ // Page 27, fixes 1 and 2: numbered steps, and the address named once.
+ await expect(page.locator('.link-tracker ol')).toHaveCSS('list-style-type','decimal');
+ await expect(page.locator('.link-tracker ol > li')).toHaveCount(2);
+ expect(await addressCount(page)).toBe(1);
  await page.screenshot({path:info.outputPath('link-form.png'),fullPage:true});
  await link(page,sheetLink('notab'));
  await ready(page);
@@ -33,11 +41,63 @@ test('refused links say why, and nothing is stored or created',async({page})=>{
  // Five attempts in all: the server allows five link attempts in ten minutes.
  for(const name of ['owner','unshared','shareddrive','hidden-private']){
   await link(page,sheetLink(name));
-  await expect(page.getByRole('alert')).toHaveText('LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com.');
+  await expect(page.getByRole('alert')).toHaveText('LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with the address above.');
+  expect(await addressCount(page)).toBe(1);
  }
  await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
  expect((await report()).writes).toEqual([]);
  expect(await sheetCalls('owner')).toEqual([]);
+});
+test('Copy puts the share address on the clipboard',async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await login(page,'fresh');
+ const copy=page.getByRole('button',{name:'Copy',exact:true});
+ await expect(copy).toBeVisible();
+ expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+ await expect(copy).toHaveCSS('font-size','14px');
+ await copy.click();
+ await expect(page.getByRole('button',{name:'Copied',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(ADDRESS);
+ await expect(page.getByRole('button',{name:'Copy',exact:true})).toBeVisible({timeout:5000});
+ expect(await addressCount(page)).toBe(1);
+});
+test('the avatar shows each user’s own initial and never the email',async({browser})=>{
+ for(const [name,letter] of [['owner','O'],['other','Z']]){
+  const context=await browser.newContext();
+  try{
+   const page=await context.newPage();await login(page,name);await ready(page);
+   const avatar=page.getByRole('button',{name:'Account',exact:true});
+   await expect(avatar).toHaveText(letter);
+   await avatar.click();await expect(page.getByRole('button',{name:'Sign out and clear this device'})).toBeVisible();
+   const html=await page.content();
+   for(const email of ['owner@example.test','other@example.test'])expect(html).not.toContain(email);
+  }finally{await context.close()}
+ }
+});
+test('the Assistant link shows only to an allowed user, and only online',async({page,context})=>{
+ const entry=page.getByRole('link',{name:'Assistant ↗'});
+ // Local runs set no owner, so the server answers yes for owner.
+ await login(page,'owner',true);await ready(page);
+ await expect(entry).toBeVisible();
+ // The server answers no.
+ await context.route('**/api/tracker',async route=>{const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),assistant:false}})});
+ await page.reload();await ready(page);
+ await expect(entry).toHaveCount(0);
+ await context.unroute('**/api/tracker');
+ // The server cannot be reached: the trusted offline copy shows without the link, though the browser is online.
+ await context.route('**/api/tracker',route=>route.abort());
+ await page.reload();
+ await expect(page.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
+ expect(await page.evaluate(()=>navigator.onLine)).toBe(true);
+ await expect(entry).toHaveCount(0);
+ await context.unroute('**/api/tracker');
+ await page.reload();await ready(page);
+ await expect(entry).toBeVisible();
+ // The connection drops, then returns.
+ await context.setOffline(true);
+ await expect(entry).toHaveCount(0);
+ await context.setOffline(false);
+ await expect(entry).toBeVisible();
 });
 test('a sign-in without a verified email cannot use a tracker',async({page})=>{
  await login(page,'unverified');

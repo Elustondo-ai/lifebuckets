@@ -31,17 +31,18 @@ RATE_LIMIT_REASONS = {"userRateLimitExceeded", "rateLimitExceeded", "dailyLimitE
 # The HTTP status of the latest Google call in this request, for the log line. Kept per request, never shared.
 GOOGLE_STATUS = contextvars.ContextVar("lifebuckets_google_status", default=None)
 
-# Page 23's answers. <shareWith> is replaced with the address users share their tracker with.
+# Page 23's answers, with page 27's not_linked and link_refused, which leave the address to the link screen's step 1.
+# <shareWith> is replaced with the address users share their tracker with.
 ERRORS = {
     "invalid_request": (400, "Something went wrong. Reload and try again."),
     "invalid_link": (400, "Paste the link of a Google Sheets spreadsheet."),
     "invalid_date": (400, "Your device's date looks wrong. Check its date and time."),
     "signed_out": (401, "Sign in again to use your tracker."),
     "email_unverified": (403, "Sign in with your Google account to use a tracker."),
-    "not_linked": (409, "Share your tracker as Editor with <shareWith>, then paste its link here."),
+    "not_linked": (409, "No tracker is linked to this account yet."),
     "link_ended": (409, "Your tracker is no longer shared with LifeBuckets, or has a new owner, so it was unlinked. Link it again."),
     "changed": (409, "Your tracker changed. The map now shows its current value."),
-    "link_refused": (422, "LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with <shareWith>."),
+    "link_refused": (422, "LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with the address above."),
     "setup_needed": (422, "Your tracker needs a tab named Daily."),
     "tab_missing": (422, "Your tracker's LifeBuckets tab is missing. Paste its link again to restore it."),
     "layout_changed": (422, "Your tracker's layout has changed. Check the Daily headings and the LifeBuckets tab."),

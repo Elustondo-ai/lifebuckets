@@ -1,67 +1,61 @@
 # Sprint 006 tracker release
 
-This page covers the Google changes, release, rollback and hosted check for the rescoped Sprint 006. Any signed-in Google user links their own tracker spreadsheet, which becomes their life map's source, with an open and close day. The user shares the tracker with the server's runtime identity and pastes its link; the server checks ownership through the Drive API and stores the link in a separate Firestore database. It replaces the Drive checklist in pages 10 to 15.
+This page covers the release, rollback and hosted check for Sprint 006's tracker spreadsheet. Any signed-in Google user links their own tracker, which becomes their life map's source, with an open and close day. The server checks ownership through the Drive API, stores the link in a separate Firestore database, and reads and writes the sheet as its runtime identity. It records release 1, of 2 December 2026, and Pablo's hosted check so far; the screen-fix release that follows is on [page 17](17-sprint-006-screen-fix-release.md).
 
-**Baseline.** Pablo's decisions as relayed by 00 on 1 December 2026, with 05's [design](../05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md), 04's [criteria](../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md), and `scripts/chatkit/deploy.py` and `firebase.json` read at `c64efe1`. No tracker code exists yet.
-**Status.** ASFG-11 proposes this page; nothing has been reviewed or run. Pablo runs or approves every cloud step.
+**Baseline.** 00's report of release 1 on 2 December 2026, 04's criteria in the sprint record, and `scripts/chatkit/deploy.py`, `firebase.json` and `firestore.links.rules` read over `212aefa`. 11 inspected nothing live.
+**Status.** ASFG-11 proposes this page; nobody has reviewed it. Pablo runs or approves every cloud step.
 
 ```mermaid
 flowchart TB
-    look["Read-only look"] --> google["Pablo: Sheets API on,<br/>Drive API kept,<br/>links database and grant"]
-    google --> pre["preflight, read-only"] --> prov["provision,<br/>only while the script needs it"]
-    prov --> back["backend: new revision"] --> host["hosting: /api/tracker rewrites"]
-    host --> ac15["AC15 hosted check,<br/>two calendar days"] --> merge["Merge into main"]
-    back & host & ac15 -. "stop condition" .-> rb["Rollback"]
+    r1["Release 1, 2 December:<br/>provision, backend, hosting"] --> part["AC15 part done:<br/>link, read, writes both ways"]
+    part --> r2["Screen-fix release, page 17"] --> rest["AC15's other steps,<br/>AC16 to AC18"]
+    rest --> merge["Merge into main<br/>once AC15 passes"]
+    r1 & r2 -. "stop condition" .-> rb["Rollback"]
+    classDef done fill:#dcfce7,stroke:#15803d,color:#1f2937
+    class r1,part done
 ```
 
-*Figure: The release in order. Every step after the look needs Pablo's approval at the time.*
+*Figure: Where the tracker release stands. Green steps are done, as 00 reports.*
 
-## Google changes, one approval each
+## Release 1, 2 December 2026
 
-1. **Turn on the Sheets API:** Google Cloud console, project `lifebuckets-bd43d`: APIs & Services, Library, "Google Sheets API", Enable. 08's T6 would have `provision` do it instead.
-2. **Keep the Drive API on:** the server checks a pasted tracker's owner through it. 00 reports the spike turned it on; the read-only look confirms.
-3. **Create the links database:** Firestore, Create database, ID `lifebuckets-links`, never the default database, in `northamerica-northeast1` beside Cloud Run (proposed; the location is permanent), with rules that refuse all browser access. It is billed; Pablo approved the small cost.
-4. **Grant Firestore write on that database alone:** IAM & Admin, IAM, Grant access, principal `lifebuckets-chat@lifebuckets-bd43d.iam.gserviceaccount.com`, role Cloud Datastore User (`roles/datastore.user`), with the IAM condition `resource.name == "projects/lifebuckets-bd43d/databases/lifebuckets-links"`. If 08's T6 keeps the grant in `provision`, it carries the same condition.
-
-Nothing else: no OAuth client, consent screen change, secret, Picker or sheet-ID setting. **Not verified on this project:** the console labels; the condition's exact form, and that it keeps the grant to that one database; that the identity's token carries the Sheets scope and `drive.metadata.readonly`, which the first hosted link shows (05's condition 1; its fallback, Token Creator on the identity itself, would be one more approval); and that Drive shows the identity a shared file's owner. **Code shows** `firebase.json` names one rules file, for the default database, so the new database's rules need their own entry or the console.
-
-## Read-only look, first
-
-00 looks in the browser pane if Pablo signs in there, and records names and states only, never values:
-- **Cloud Run**, `lifebuckets-chat` in `northamerica-northeast1`: the serving revision and its traffic; on that revision, the environment variable names and the secret reference.
-- **Runtime identity:** the revision's service account (the code expects `lifebuckets-chat@…`, line 18), its project roles in IAM, including any Firestore access, and who may act as it.
-- **APIs & Services and Firestore:** whether the Sheets, Drive and Picker APIs are on, and which Firestore databases exist. The closeout saw no successful spike.
-- **Firebase console, Hosting:** release history, the current release and whether R4's `d369e00b6623fead` remains.
+**00 reports** it, and 11 has not inspected it. Each step ran with Pablo's OK:
+- **Commit** `c27241397d3c6e32e93b8904d46671ed59bae02d` on `codex/sprint-006-tracker-sheet`, also on `origin`. The release state file `.env.chatkit-release.json` is bound to it.
+- **Cloud Run** `lifebuckets-chat-00003-rx7` serves 100%, with `previousTraffic` `lifebuckets-chat-00002-t8b`. **Hosting** version `a8fcfb09f93974bc`, with `previousHostingRelease` `d369e00b6623fead` (R4's).
+- **Google changes, by `provision`** (lines 88 to 129): the Sheets, Drive and Firestore APIs on; `lifebuckets-links` in `northamerica-northeast1`, which `firestore.links.rules` closes to every browser; and the runtime identity's only project grant, `roles/datastore.user` conditioned on that database, with no user-managed keys. No OAuth client, consent change, secret or Picker.
+- **What it shows:** the stored link and the single-cell writes show the identity's token carries the Sheets and Drive scopes, 05's condition 1.
 
 ## Release steps
 
 | Step | What happens | Pablo approves |
 | --- | --- | --- |
-| Before | Branch `codex/sprint-006-tracker-sheet`, which `deploy.py` must accept instead of Sprint 004's (line 71, AC14); 10's reviewed commit, pushed; Node 24 | The exact commit |
+| Before | The branch in `RELEASE_BRANCH` (line 19), now `codex/sprint-006-screen-fixes` (AC14); 10's reviewed commit, pushed; Node 24 | The exact commit |
 | `preflight` | Read-only project, billing and owner checks | Running it |
-| `provision` | No new secret. **Code shows** `backend` refuses to run without `provision` (line 112), and with a fresh release state `provision` adds a new OpenAI key version from `.env.local` (line 96). 08 may let `backend` reuse the current version instead | Running it, or the change that skips it |
-| `backend` | One new revision, with no sheet-ID setting. 08's `LIFEBUCKETS_TRACKER=google` and `LIFEBUCKETS_TRACKER_SHARE_WITH` join the same env map, because `--set-env-vars` replaces every variable (line 130). Checks: health and anonymous chat 401 today, anonymous `/api/tracker` 401 proposed. Then confirm the Assistant still works | Running it |
-| `hosting` | Builds and publishes with `/api/tracker` and `/api/tracker/**` rewrites, placed before the `**` catch-all. **Code shows** it needs a backend from the same commit (line 162) | Running it |
-| After AC15 | Merge `codex/sprint-006-tracker-sheet` into `main`, only once AC15 passes | The merge |
+| `provision` | No new secret. **Code shows** `backend` refuses to run without `provision` (line 132). With a fresh release state, `provision` adds an OpenAI key version from `.env.local` (line 101), and it always reapplies the links database, its grant and its rules (line 117) | Running it |
+| `backend` | One new revision. The env map carries `LIFEBUCKETS_TRACKER=google` and `LIFEBUCKETS_TRACKER_SHARE_WITH` (line 150), because `--set-env-vars` replaces every variable. `verify_endpoint` expects 401 from anonymous chat and `/api/tracker` (line 172). Then Pablo checks the Assistant answers | Running it |
+| `hosting` | Builds and publishes; `firebase.json` sends `/api/tracker` and `/api/tracker/**` to the service before the `**` catch-all. **Code shows** it needs a backend in the same state (line 184) | Running it |
+| After AC15 | Merge the release branch into `main`, only once AC15 passes (AC14) | The merge |
+
+**Read-only look, before each release:** Cloud Run's serving revision, traffic, env names and secret reference; the runtime identity's project roles and keys; enabled APIs and Firestore databases; and Hosting's release history. Record names and states only.
 
 ## Rollback
 
 1. **Stop tracker access at once:** turn off the Sheets API, which stops every user's tracker reads and writes (**inferred**; how fast is unverified). For one tracker, its owner removes the identity from the Share list.
-2. **Hosting and Cloud Run:** roll Hosting back to the release saved as `previousHostingRelease` (Firebase console, Hosting, release history), and send all Cloud Run traffic to the revision saved in `previousTraffic`. Then remove the Firestore grant.
-3. **Data:** owners restore cells, a cleared Day column included, from File, Version history, and may delete the "LifeBuckets" tab. `lifebuckets-links` holds only links; keep or delete it with Pablo's approval. The default database and its 11 September map copy are untouched. No secret needs revoking.
+2. **Hosting and Cloud Run:** roll back to the state's `previousHostingRelease` and `previousTraffic`. For release 1 these are `d369e00b6623fead` and `lifebuckets-chat-00002-t8b`, which bring back R4's Firestore map without the tracker. Then remove the Firestore grant.
+3. **Data:** owners restore cells, a cleared Day column included, from File, Version history, and may delete the "LifeBuckets" tab. `lifebuckets-links` holds only links; keep or delete it with Pablo's approval. The default database is untouched. No secret needs revoking.
 
 ## AC15 hosted check record
 
-Record the commit, Cloud Run revision, Hosting release, dates, device, browser and which account (owner or second), with one screenshot per step cropped to the cells used, and no email address or token:
-1. **Pablo links and reads:** he shares his tracker as Editor with the runtime identity, unchecks "Notify people", and in Share settings stops editors from changing permissions. He pastes the link; the server adds the "LifeBuckets" tab, and the map matches the Daily tab.
-2. **Edits both ways:** change one color; the cell takes its number (2 blue, 1 green, 0 white, -1 yellow, -2 red), and version history shows only that cell changed. Edit one sheet cell; after a reload the map shows it.
-3. **The day, over two calendar days:** with no day open, today opens. Left open overnight, it is still open the next day. "Close day" blanks every Day cell, and version history shows nothing else changed. The next visit opens the new date, with every action square white.
-4. **Offline:** on a trusted device with the network off, the last tracker shows read-only, with its load time.
-5. **Second account links its own copy:** it shares and links its own copy, and sees only that copy's values.
-6. **Second account tries Pablo's tracker:** linking it is refused, and none of Pablo's values appear.
+Record, for each step, the commit, Cloud Run revision and Hosting release it ran on, with the date, device, browser and account (owner or second), one screenshot cropped to the cells used, and no email address or token. Progress as 00 reports on 2 December:
+1. **Pablo links and reads. Done on release 1:** he shared the tracker as Editor, the link was stored, the server added the "LifeBuckets" tab with open day 2026-12-01, and the map matched the Daily tab.
+2. **Edits both ways. Writes done on release 1; the version-history check is still to do:** a color change wrote one cell (logs show 7 single-cell status writes), and a sheet edit showed after a reload. Still to do: version history shows only that cell changed.
+3. **The day, over two calendar days. To do:** the day opened on 2026-12-01 is still open the next day; "Close day" blanks every Day cell and version history shows nothing else changed; the next visit opens the new date, every action square white.
+4. **Offline. To do:** on a trusted device with the network off, the last tracker shows read-only, with its load time.
+5. **Second account links its own copy. To do:** it links its own copy and sees only that copy's values.
+6. **Second account tries Pablo's tracker. To do:** linking it is refused, and none of Pablo's values appear.
 
 ## Cleanup candidates
 
-The spike's OAuth client and Picker key, if the spike created them, and the Picker API if it turned it on; the Drive API stays. Each deletion needs Pablo's approval, and the read-only look shows which exist.
+The spike's OAuth client and Picker key, if the spike created them, and the Picker API if it turned it on; the Drive API stays. Each deletion needs Pablo's approval.
 
-Sources: [`deploy.py`](../../../scripts/chatkit/deploy.py), [`firebase.json`](../../../firebase.json), 05's [tracker design](../05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md), 04's [criteria](../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md), 08's [tasks](../08-low-level-design/24-sprint-006-tracker-browser-and-tasks.md) and [storage](../08-low-level-design/25-sprint-006-tracker-data-and-storage.md), 06's [spike setup](../06-viable-proof-of-concept/09-sprint-006-spike-setup.md).
+Sources: [`deploy.py`](../../../scripts/chatkit/deploy.py), [`firebase.json`](../../../firebase.json), [`firestore.links.rules`](../../../firestore.links.rules), 05's [tracker design](../05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md), 04's [criteria](../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md), 08's [storage](../08-low-level-design/25-sprint-006-tracker-data-and-storage.md).

@@ -57,10 +57,18 @@ describe('the life map',()=>{
   expect(render({view:view('2026-12-01',many)})).toContain('More than 10 buckets');
   expect((render().match(/class="matrix-column"/g)||[]).length).toBe(2);
  });
- it('explains how to link a tracker',()=>{
-  const html=renderToStaticMarkup(createElement(LinkTracker,{shareWith:'lifebuckets-chat@demo.iam.gserviceaccount.com',onLink:none}));
-  expect(html).toContain('<strong>Editor</strong> with <code class="share-with">lifebuckets-chat@demo.iam.gserviceaccount.com</code>');
+ it('explains how to link a tracker, in numbered steps that name the address once',()=>{
+  const address='lifebuckets-chat@demo.iam.gserviceaccount.com';
+  const html=renderToStaticMarkup(createElement(LinkTracker,{shareWith:address,message:'No tracker is linked to this account yet.',onLink:none}));
+  expect(html).toContain('<strong>Editor</strong> with <code class="share-with">'+address+'</code>');
+  expect(html.split(address).length-1).toBe(1);
+  expect(html).toMatch(/<ol><li>In Google Sheets[^]*<\/li><li>Paste the spreadsheet[^]*<\/li><\/ol>/);
   expect(html).toContain('Sharing gives LifeBuckets edit access to that spreadsheet.');
   expect(html).toContain('Paste your tracker&#x27;s link');
+ });
+ it('shows the user’s own initial in the avatar, and a plain circle without one',()=>{
+  expect(render({initial:'Z'})).toContain('<button class="avatar" aria-label="Account" aria-expanded="false" aria-controls="account-panel">Z</button>');
+  expect(render()).toContain('<button class="avatar" aria-label="Account" aria-expanded="false" aria-controls="account-panel"></button>');
+  expect(render({initial:''})).not.toMatch(/class="avatar"[^>]*>P</);
  });
 });

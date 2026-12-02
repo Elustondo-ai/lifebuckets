@@ -1,17 +1,19 @@
 import {initializeApp,deleteApp,type FirebaseApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,browserLocalPersistence,connectAuthEmulator,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,browserPopupRedirectResolver,onAuthStateChanged,signOut,type Auth,type User} from 'firebase/auth';
 import {getFirestore,clearIndexedDbPersistence,terminate} from 'firebase/firestore';
-import {makeMapView,parseTracker,localDay,type MapView,type ColorEdit} from './model';
+import {makeMapView,parseTracker,localDay,initialOf,type MapView,type ColorEdit} from './model';
 import {config} from './config';
 import {clearLocalColors} from './local-colors';
 import {saveTracker,loadTracker,clearTrackers} from './tracker-cache';
 export const hosted=config.hosted;
 export const signInMethod=config.signIn;
 
-/** link: the server says there is no usable link yet; offline: the time of the saved copy being shown, read-only. */
+/** link: the server says there is no usable link yet; offline: the time of the saved copy being shown, read-only.
+ *  initial: the avatar's letter only, never the name or email. assistant: the server's yes or no, from its latest answer. */
 export interface State {
  phase:'signed-out'|'loading'|'link'|'ready'|'error'|'cleanup';
  view?:MapView;uid?:string;message?:string;code?:string;shareWith?:string;notice?:string;offline?:string;trusted:boolean;
+ initial?:string;assistant?:boolean;
 }
 const TRUST='lifebuckets.trusted',CLEANUP='lifebuckets.cleanup',EPOCH='lifebuckets.epoch';
 const UNREACHABLE='LifeBuckets cannot reach the server. Check your connection and try again.';
@@ -33,6 +35,7 @@ async function exclusive<T>(fn:()=>Promise<T>):Promise<T>{
 function live(r:Runtime,user:User,token:number){
  return runtime===r&&generation===token&&r.auth.currentUser===user&&!blocked()&&r.epoch===localStorage.getItem(EPOCH);
 }
+const initialFor=(user:User)=>initialOf(user.displayName,user.email);
 type Answer={ok:boolean;status:number;body:Record<string,any>}|'offline';
 /** One call to the tracker routes with a fresh ID token. A network failure, or an answer that is not the server's, is 'offline'. */
 async function api(user:User,path:string,body?:unknown):Promise<Answer>{
@@ -56,9 +59,9 @@ async function read(r:Runtime,user:User,token:number,notice?:string):Promise<voi
  const current=()=>live(r,user,token)&&r.reads===sequence;
  const answer=await api(user,'/api/tracker');
  if(!current())return;
- const base={uid:user.uid,trusted:r.trusted};
+ const base={uid:user.uid,trusted:r.trusted,initial:initialFor(user)};
  if(answer==='offline'){
-  // Only an unreachable server falls back to the saved copy; a server answer never does.
+  // Only an unreachable server falls back to the saved copy; a server answer never does. The copy holds no assistant flag.
   const saved=r.trusted?loadTracker(localStorage,user.uid):null;
   if(saved){try{emit({...base,phase:'ready',view:makeMapView(saved.data),offline:saved.savedAt});return}catch{}}
   emit({...base,phase:'error',code:'offline',message:UNREACHABLE});return;
@@ -79,7 +82,7 @@ async function read(r:Runtime,user:User,token:number,notice?:string):Promise<voi
   }
  }catch{emit({...base,phase:'error',code:'invalid_answer',message:'Something went wrong. Reload and try again.'});return}
  r.opened=true;
- emit({...base,phase:'ready',view,notice});
+ emit({...base,phase:'ready',view,notice,assistant:answer.body.assistant===true});
 }
 function session(){
  const r=runtime,user=r?.auth.currentUser;
@@ -102,7 +105,7 @@ async function createRuntime(trusted:boolean){
   r.stops.splice(1).forEach(fn=>fn());const token=++generation;r.opened=false;
   if(!user){emit({phase:'signed-out',trusted:r.trusted});return}
   if(blocked()||r.epoch!==localStorage.getItem(EPOCH)){void dispose();return}
-  emit({phase:'loading',uid:user.uid,trusted:r.trusted});
+  emit({phase:'loading',uid:user.uid,trusted:r.trusted,initial:initialFor(user)});
   void read(r,user,token);
   const online=()=>{if(live(r,user,token))void read(r,user,token)};
   window.addEventListener('online',online);
