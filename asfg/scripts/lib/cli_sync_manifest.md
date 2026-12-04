@@ -11,7 +11,7 @@ An adopted snapshot supplies ancestry without treating the target's local change
 | Descriptor, file list, manifest | Provider/version identity, explicit distribution scope and historical content hashes. |
 | Project binding | Read-only identity and initial adoption information from `.asfg/project.json`. |
 | [Synchronizer](cli_sync.md) | Consumes bytes/hashes and persists a new adoption record only after explicit apply. |
-| [Project inspection](cli_project.md) | Recognizes an adopted version without editing the original project binding. |
+| [Project inspection](cli_project.md) | Recognizes an adopted catalogue without editing the original project binding. |
 
 ## Interfaces
 
@@ -27,7 +27,7 @@ An adopted snapshot supplies ancestry without treating the target's local change
 | `former_names(item)` | Earlier names of the canonical repository, read from its own descriptor's `former_repositories`; empty for a client. |
 | `baseline(source, target)` | Uses a recorded adoption, including one made under a former name of the canonical repository, then the installed commit, otherwise an exact shared current manifest or one unambiguous shared archive; absent/ambiguous ancestry makes differing existing files conflict. |
 | `installed_baseline(client, canonical)` | For a never-synchronized client, reads the commit named by its `metadata/build.json` (or the binding's `installation_source.commit`) from the canonical history and uses it only when the [package snapshot](build_identity.md) equals the recorded one. |
-| `adopted_binding(root, raw, version, catalog_hash)` | True only for an upgrade receipt matching this repository (by `repository_identity`), original binding hash, adopted version and catalogue hash. |
+| `adopted_binding(root, raw, catalog_hash)` | True only for an upgrade receipt matching this repository (by `repository_identity`), original binding hash and catalogue hash. |
 
 An explicit package list may describe uncommitted candidate files. A legacy pilot without a list selects only Git-tracked ASFG paths.
 Missing explicit members, symlinks, unsafe paths, malformed state and unverifiable identity/version raise `Conflict` or a caught JSON/filesystem error.

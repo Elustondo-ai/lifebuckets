@@ -1,0 +1,5 @@
+{
+  "base_commit": "bdae1b49306bd5e3afca7abc676992ef21989d9a",
+  "promotion_candidate": true,
+  "reason": "Report the adopted ASFG commit and distinguish local overrides from promotion candidates."
+}

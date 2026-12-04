@@ -504,15 +504,13 @@ class SyncTests(unittest.TestCase):
             self.commit(root)
         before = {p: b for p, b in tree(self.pilot).items() if not p.startswith('asfg/')}
         descriptor = self.canonical / 'asfg' / DESCRIPTOR
-        value = json.loads(descriptor.read_text()); old_version = value['version']; value['version'] = '1.1.0-test'
+        value = dict(json.loads(descriptor.read_text()), version='1.1.0-test')
         descriptor.write_bytes(encoded(value))
-        model = self.canonical / 'asfg/scripts/lib/cli_model.py'
-        model.write_text(model.read_text().replace("VERSION = '" + old_version + "'", "VERSION = '1.1.0-test'"))
         self.refresh(self.canonical)
         self.apply('upgrade')
         verification = run('verify')
         self.assertTrue(verification['structure_ok'])
-        self.assertEqual(verification['distribution_version'], '1.1.0-test')
+        self.assertEqual(verification['build']['base_commit'], git(self.canonical, 'rev-parse', 'HEAD').strip())
         self.assertEqual(before, {p: b for p, b in tree(self.pilot).items() if not p.startswith('asfg/')})
         self.assertEqual(self.apply('upgrade')['written_files'], [])
 

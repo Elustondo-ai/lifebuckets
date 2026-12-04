@@ -139,15 +139,28 @@ def label(record: dict) -> str:
     return f"ASFG build {record['committed_at']} · {record['commit_short']}"
 
 
-def installed_build(core: Path, entries: dict, release: str, legacy_commit: str | None = None) -> dict:
-    """Describe the recorded build of an installed distribution; never consults its Git history."""
-    try:
-        record = read_record(core)
-    except Conflict as exc:
-        return {'state': 'INVALID', 'display': 'ASFG build record invalid', 'release': release, 'problem': str(exc)}
-    if record is None:
-        return {'state': 'NOT_RECORDED', 'release': release, 'commit': legacy_commit,
-                'display': 'ASFG build not recorded' + (f' · {legacy_commit[:SHORT]}' if legacy_commit else '')}
-    matches = record['snapshot_sha256'] == snapshot_sha256(entries)
-    return dict(record, state='RECORDED' if matches else 'LOCAL_CHANGES',
-                display=label(record) + ('' if matches else ' (local methodology changes)'))
+def installed_build(core: Path, entries: dict, source: dict, upgrade: dict | None) -> dict:
+    """The base belongs to ASFG. Compare client package bytes against the adopted snapshot."""
+    record = read_record(core)
+    if record:
+        commit = record['commit']
+        changed = record['snapshot_sha256'] != snapshot_sha256(entries)
+        details = {key: val for key, val in record.items() if key != 'release'}
+        display = label(record)
+    elif upgrade:
+        commit = upgrade['source_commit']
+        changed = {name: sha(data) for name, data in entries.items()} != upgrade['files']
+        display, details = 'ASFG base ' + commit[:SHORT], {}
+    else:
+        commit = source.get('commit') or (source.get('build') or {}).get('commit')
+        if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit):
+            return {'state': 'NOT_RECORDED', 'base_commit': None, 'commit': None,
+                    'local_changes': None, 'display': 'ASFG build not recorded'}
+        expected = source.get('snapshot_sha256')
+        changed = expected != snapshot_sha256(entries) if expected else None
+        display, details = 'ASFG base ' + commit[:SHORT], {}
+    state = 'RECORDED' if record else 'BASE_RECORDED'
+    if changed:
+        state = 'LOCAL_CHANGES'
+    return dict(details, commit=commit, base_commit=commit, local_changes=changed, state=state,
+                display=display + (' (local methodology changes)' if changed else ''))

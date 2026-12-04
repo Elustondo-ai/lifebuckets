@@ -7,7 +7,7 @@ from pathlib import Path
 from cli_clients import (CLIENTS, INTEGRATIONS, claude_bridge, claude_bridge_problems, claude_files,
                          integrations_bytes, read_integrations, resolve_clients)
 from cli_files import Conflict, plan, read_bytes, safe_path
-from cli_model import ARTIFACTS, BINDING, PROVIDER, REPO, VERSION, catalogue, distribution_core, json_bytes, now, sha
+from cli_model import ARTIFACTS, BINDING, PROVIDER, REPO, catalogue, distribution_core, json_bytes, now, sha
 from cli_sprint import INACTIVE, SPRINT, read_state
 from documentation import nonblank_source_lines, review_record, PROJECT_REVIEWS
 
@@ -82,7 +82,7 @@ LEGACY_BRIDGES = (_LEGACY_BRIDGE_V1,
 def distribution(repo):
     value = json.loads(read_bytes(safe_path(distribution_core(repo), 'metadata/distribution.json')) or b'{}')
     if (value.get('schema_version') != 1 or value.get('provider') != PROVIDER
-            or value.get('version') != VERSION or value.get('installation_mode') != 'embedded-distribution'):
+            or not isinstance(value.get('version'), str) or value.get('installation_mode') != 'embedded-distribution'):
         raise Conflict('Unsupported or missing embedded distribution metadata.')
     return value
 
@@ -156,9 +156,9 @@ def binding(root, catalog_hash):
         raise Conflict('Foreign or unsupported .asfg/project.json; nothing overwritten.')
     if value.get('installation_mode') != 'embedded-distribution':
         raise Conflict('Existing linked installation needs explicit migration; state was preserved.')
-    if value.get('catalog_sha256') != catalog_hash or value.get('distribution_version') != VERSION:
+    if value.get('catalog_sha256') != catalog_hash:
         from cli_sync_manifest import adopted_binding
-        if not adopted_binding(root, raw, VERSION, catalog_hash):
+        if not adopted_binding(root, raw, catalog_hash):
             raise Conflict('Distribution or catalogue changed; review an upgrade before reinitializing.')
     if value.get('artifacts_root') != ARTIFACTS.as_posix() or value.get('distribution_root') != 'asfg':
         raise Conflict('Unsupported embedded layout; nothing overwritten.')
@@ -260,19 +260,43 @@ def preflight_package(repo):
     return agents, digest
 
 
-def build_report(repo, value):
-    """Installed build identity from the client's own record; legacy installs fall back to the binding."""
+def build_report(repo, value, root=None):
+    """Report the adopted upstream commit and client-owned promotion decision."""
     from build_identity import installed_build
     from distribution_files import package_files
+    from cli_sync_manifest import read_state as read_sync_state, repository_id
+    root = repo if root is None else root
     core = distribution_core(repo)
     try:
         entries = {p.relative_to(core).as_posix(): p.read_bytes() for p in package_files(core)}
-    except (OSError, ValueError) as exc:
-        return {'state': 'INVALID', 'display': 'ASFG build unknown', 'release': VERSION, 'problem': str(exc)}
-    source = (value or {}).get('installation_source') or {}
-    # After any synchronization the init-time commit no longer describes the installed bytes.
-    legacy = None if (core / 'metadata/sync-state.json').exists() else source.get('commit')
-    return installed_build(core, entries, VERSION, legacy)
+        sync = read_sync_state(core)
+        upstreams = sync['upstreams']
+        base = None
+        if upstreams:
+            descriptor = distribution(repo)
+            key = sync.get('base_repository') or repository_id(descriptor['canonical_repository'])
+            base = upstreams.get(key)
+            if base is None and 'base_repository' not in sync:
+                former = [upstreams[repo_id] for url in descriptor.get('former_repositories', [])
+                          if (repo_id := repository_id(url)) in upstreams and upstreams[repo_id]['operation'] == 'upgrade']
+                if len(former) == 1:
+                    base = former[0]
+            if base and base['operation'] != 'upgrade':
+                base = None
+        source = (value or {}).get('installation_source') or {}
+        build = installed_build(core, entries, source if not upstreams else {}, base)
+        flag = json.loads(read_bytes(safe_path(root, '.asfg/promotion.json')) or b'{}')
+        if not isinstance(flag, dict) or (flag and (
+                type(flag.get('promotion_candidate')) is not bool or not isinstance(flag.get('base_commit'), str)
+                or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', flag['base_commit']))):
+            raise Conflict('Invalid .asfg/promotion.json')
+        build['promotion_candidate'] = bool(build.get('local_changes') and flag.get('promotion_candidate')
+                                            and flag.get('base_commit') == build.get('base_commit'))
+        if build['promotion_candidate']:
+            build['display'] += ' (flagged for promotion)'
+        return build
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {'state': 'INVALID', 'display': 'ASFG build unknown', 'problem': str(exc)}
 
 
 def plan_initialization(root, repo=REPO, project_state=None, client=None, timestamp=None, source=None):
@@ -289,11 +313,14 @@ def plan_initialization(root, repo=REPO, project_state=None, client=None, timest
     stage_names = [Path(a['folder']).name for a in agents]
     changes = []
     if existing is None:
-        value = {'schema_version': 1, 'provider': PROVIDER, 'cli_version': VERSION,
+        provenance = {k: v for k, v in (source or {}).items() if k not in ('path', 'version')}
+        if provenance.get('build'):
+            provenance['build'] = {k: v for k, v in provenance['build'].items() if k != 'release'}
+        value = {'schema_version': 1, 'provider': PROVIDER,
                  'project_id': root.name, 'artifacts_root': ARTIFACTS.as_posix(),
                  'catalog_sha256': digest, 'methodology_revision_at_init': (source or {}).get('commit'),
-                 'installation_source': {key: value for key, value in (source or {}).items() if key != 'path'},
-                 'distribution_root': 'asfg', 'distribution_version': VERSION,
+                 'installation_source': provenance,
+                 'distribution_root': 'asfg',
                  'installation_mode': 'embedded-distribution', 'initialized_at': timestamp, 'stages': stage_names}
         changes.append(plan(root, BINDING, json_bytes(value)))
     elif existing.get('stages') != stage_names:
@@ -416,14 +443,15 @@ def inspect(root, repo=REPO):
                 missing.append(str(relative))
     if value is not None and value.get('stages') != [Path(a['folder']).name for a in agents]:
         missing.append('.asfg/project.json: stage mapping')
-    return {'provider': PROVIDER, 'cli_version': VERSION, 'project_root': str(root),
+    build = build_report(repo, value, root)
+    return {'provider': PROVIDER, 'project_root': str(root),
             'initialized': value is not None, 'structure_ok': not missing, 'missing': missing,
             'semantic_compliance': 'NOT_ASSESSED', 'sprint_state': sprint, 'integrations': integrations,
             'openspec_skills': openspec, 'openspec_project': (root / 'openspec/config.yaml').is_file(),
             'implementation_enforcement': 'HOOK_TRUST_NOT_ASSESSED' if codex else 'NO_ASFG_GUARD_INSTALLED',
             'methodology_root': str(repo / 'asfg'), 'catalog_sha256': digest,
-            'methodology_revision_now': None, 'methodology_revision_at_init': (value or {}).get('methodology_revision_at_init'),
-            'distribution_version': VERSION, 'build': build_report(repo, value),
+            'methodology_revision_now': build.get('base_commit'), 'methodology_revision_at_init': (value or {}).get('methodology_revision_at_init'),
+            'build': build,
             'installation_mode': 'embedded-distribution',
             'runtime_contract': str(repo / 'asfg/00-governance/docs/runtime-contract.md'),
             'coordinator_entry': str(repo / 'asfg/00-governance/AGENTS.md'),

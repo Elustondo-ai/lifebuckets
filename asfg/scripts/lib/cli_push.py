@@ -217,6 +217,7 @@ def preview(source_path, target_path, *, strategy='replace'):
               'version': descriptor['version'], 'snapshot_sha256': digest(encoded(hashes)),
               'files': hashes, 'source_snapshot_kind': 'MANIFEST_MATCHED_DISTRIBUTION',
               'human_approval_status': 'NOT_ESTABLISHED'}
+    state['base_repository'] = source['identity']['repository']
     state['upstreams'][source['identity']['repository']] = record
     desired[SYNC] = encoded(state)
     build = None

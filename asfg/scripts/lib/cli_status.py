@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from cli_files import Conflict, read_bytes, safe_path
-from cli_model import ARTIFACTS, PROVIDER, REPO, VERSION, catalogue, distribution_core, now, sha
+from cli_model import ARTIFACTS, PROVIDER, REPO, catalogue, distribution_core, now, sha
 from cli_policy import implementation_permission
 from cli_project import inspect, STAGE_NOTE
 from cli_session import governance_bootstrap
@@ -168,7 +168,7 @@ def project_status(root: Path, repo: Path = REPO, requested_paths: list[str] | N
         report = inspect(root, repo)
         errors.extend(report['missing'])
     except (OSError, ValueError, TypeError, KeyError) as exc:
-        report = {'project_root': str(root), 'provider': PROVIDER, 'cli_version': VERSION,
+        report = {'project_root': str(root), 'provider': PROVIDER,
                   'structure_ok': False, 'missing': [str(exc)], 'sprint_state': None}
         errors.append(str(exc))
     try:
