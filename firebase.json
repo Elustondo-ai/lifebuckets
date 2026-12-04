@@ -36,13 +36,34 @@
         }
       },
       {
+        "source": "/api/tracker",
+        "run": {
+          "serviceId": "lifebuckets-chat",
+          "region": "northamerica-northeast1"
+        }
+      },
+      {
+        "source": "/api/tracker/**",
+        "run": {
+          "serviceId": "lifebuckets-chat",
+          "region": "northamerica-northeast1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
     ]
   },
-  "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
-  }
+  "firestore": [
+    {
+      "database": "(default)",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    },
+    {
+      "database": "lifebuckets-links",
+      "rules": "firestore.links.rules"
+    }
+  ]
 }

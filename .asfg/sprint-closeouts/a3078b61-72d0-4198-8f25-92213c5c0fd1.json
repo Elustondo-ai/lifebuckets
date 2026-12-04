@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-01T00:37:20.103404+00:00",
+  "sprint_sha256": "75639fa2dafe189d63d6ef178ed0d0630c5eb619e73a1ad65d7ef8796c49055b",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-006",
+    "objective": "The signed-in LifeBuckets owner connects Google Drive explicitly, and the server reads only the resources the owner approves. Google Sheets synchronization is planned separately for Sprint 007.",
+    "scope": [
+      "server/app.py",
+      "server/app.md",
+      "server/auth.py",
+      "server/auth.md",
+      "server/drive/",
+      "server/pyproject.toml",
+      "server/requirements.lock",
+      "server/Dockerfile",
+      ".dockerignore",
+      ".gcloudignore",
+      "server/tests/",
+      "app/features/drive/",
+      "app/routes/drive.tsx",
+      "app/routes/drive.md",
+      "app/routes.ts",
+      "app/routes.md",
+      "app/routes/home.tsx",
+      "app/routes/home.md",
+      "app/data/client.ts",
+      "app/data/client.md",
+      "vite.config.ts",
+      "vite.config.md",
+      "e2e/serve.mjs",
+      "e2e/serve.md",
+      "e2e/drive/",
+      "scripts/chatkit/run.py",
+      "scripts/chatkit/run.md",
+      "firebase.json",
+      "scripts/chatkit/deploy.py",
+      "scripts/chatkit/deploy.md",
+      "e2e/app.spec.ts",
+      "e2e/app.spec.md",
+      "scripts/fixtures/seed.mjs",
+      "scripts/fixtures/seed.md",
+      "scripts/production/initialize-owner.mjs",
+      "scripts/production/initialize-owner.md"
+    ],
+    "acceptance_criteria": [
+      "S006-AC01: Drive access starts only when the signed-in owner chooses to connect and completes Google's consent screen; sign-in, page load and the Assistant never trigger a Drive consent or request.",
+      "S006-AC02: Every consent LifeBuckets asks Google for requests drive.file and nothing else; a request for any broader or additional scope fails the check, and the server stores nothing if the grant includes any scope beyond drive.file and Google's sign-in scopes (openid, email, profile).",
+      "S006-AC03: The owner approves individual files only, by choosing them in Google's Picker. A read returns an approved file's name, type and modified time, never its contents; any other file, including one pasted by link, is refused before the server calls Drive.",
+      "S006-AC04: Every Drive endpoint the browser calls, including the Picker token handoff, answers 401 without a valid sign-in and 403 for any account other than the owner, before any Google call. If Google returns to the server after consent, the server accepts the return only with a single-use, unexpired state value issued to the owner's own connect request; otherwise it stores nothing.",
+      "S006-AC05: When the owner disconnects, the server asks Google to revoke the grant, deletes the stored token and every approval, shows \"not connected\", and refuses reads, including by link, until a new explicit connect. If Google does not confirm the revocation, the token and approvals are still deleted, and the page says Google did not confirm and asks the owner to check their Google account.",
+      "S006-AC06: If Google ends access, because the owner removed it in their Google account or the grant expired, the first read or Picker request that Google refuses shows no file details. The server deletes the stored token and approvals, and the page says access was removed, offers to connect again and shows nothing read earlier.",
+      "S006-AC07: The OAuth client secret and the refresh token never leave the server. The only Google token the browser receives is a short-lived drive.file access token, in one no-store response, which the page passes only to Google's Picker; it never appears in browser storage, cookies, LifeBuckets addresses, any other response or any log. Production reads the client secret from Secret Manager; local and test runs use a simulated Google and no real secret.",
+      "S006-AC08: Neither the server nor the browser makes a Drive or Sheets write or any Sheets call; life map data and local colors are unchanged.",
+      "S006-AC09: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass; the taxonomy test and both scripts read the taxonomy from its current path; the map and Assistant browser journeys run, and any skipped test is listed with its reason.",
+      "S006-AC10: On the hosted app, Pablo connects (Google's screen asks only for drive.file), approves one file in the Picker and sees its name, type and modified time, and pastes the link of an unapproved file and sees it refused. At least an hour later Pablo reads the file again without a new consent. Pablo then disconnects, sees reads stop and LifeBuckets gone from the Google account, reconnects, removes access in the Google account and sees the reconnect state, noting how long that took. The record names the commit, Cloud Run revision, Hosting release, date, device and browser, with a screenshot of each step.",
+      "S006-AC11: The release script accepts the release branch Pablo names for Sprint 006 and still refuses any other branch, an uncommitted tree or an unreviewed commit, without running a cloud command.",
+      "S006-AC12: Drive file details go only to the signed-in owner's Drive page: they are not saved on the device, and none reaches the Assistant or its model provider.",
+      "S006-AC13: In production the refresh token is stored only in its own Secret Manager secret, and in local and test runs only in server memory; no browser can read it, and it is never logged or returned. With it, the connection and approvals survive an expired access token and, in production, a server restart without a new consent."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-01T00:37:20.103537+00:00",
+    "revision": "c64efe1b94987e742e758ed7adcc6436111fa876",
+    "working_tree": "Sprint state and planning/design/operations documents modified or untracked. No scoped application changes in the working tree.",
+    "criteria": [
+      {
+        "criterion": "S006-AC01: Drive access starts only when the signed-in owner chooses to connect and completes Google's consent screen; sign-in, page load and the Assistant never trigger a Drive consent or request.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC02: Every consent LifeBuckets asks Google for requests drive.file and nothing else; a request for any broader or additional scope fails the check, and the server stores nothing if the grant includes any scope beyond drive.file and Google's sign-in scopes (openid, email, profile).",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC03: The owner approves individual files only, by choosing them in Google's Picker. A read returns an approved file's name, type and modified time, never its contents; any other file, including one pasted by link, is refused before the server calls Drive.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC04: Every Drive endpoint the browser calls, including the Picker token handoff, answers 401 without a valid sign-in and 403 for any account other than the owner, before any Google call. If Google returns to the server after consent, the server accepts the return only with a single-use, unexpired state value issued to the owner's own connect request; otherwise it stores nothing.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC05: When the owner disconnects, the server asks Google to revoke the grant, deletes the stored token and every approval, shows \"not connected\", and refuses reads, including by link, until a new explicit connect. If Google does not confirm the revocation, the token and approvals are still deleted, and the page says Google did not confirm and asks the owner to check their Google account.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC06: If Google ends access, because the owner removed it in their Google account or the grant expired, the first read or Picker request that Google refuses shows no file details. The server deletes the stored token and approvals, and the page says access was removed, offers to connect again and shows nothing read earlier.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC07: The OAuth client secret and the refresh token never leave the server. The only Google token the browser receives is a short-lived drive.file access token, in one no-store response, which the page passes only to Google's Picker; it never appears in browser storage, cookies, LifeBuckets addresses, any other response or any log. Production reads the client secret from Secret Manager; local and test runs use a simulated Google and no real secret.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC08: Neither the server nor the browser makes a Drive or Sheets write or any Sheets call; life map data and local colors are unchanged.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC09: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass; the taxonomy test and both scripts read the taxonomy from its current path; the map and Assistant browser journeys run, and any skipped test is listed with its reason.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC10: On the hosted app, Pablo connects (Google's screen asks only for drive.file), approves one file in the Picker and sees its name, type and modified time, and pastes the link of an unapproved file and sees it refused. At least an hour later Pablo reads the file again without a new consent. Pablo then disconnects, sees reads stop and LifeBuckets gone from the Google account, reconnects, removes access in the Google account and sees the reconnect state, noting how long that took. The record names the commit, Cloud Run revision, Hosting release, date, device and browser, with a screenshot of each step.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/13-sprint-006-hosted-check-record.md"
+        ],
+        "gap": "No hosted acceptance record."
+      },
+      {
+        "criterion": "S006-AC11: The release script accepts the release branch Pablo names for Sprint 006 and still refuses any other branch, an uncommitted tree or an unreviewed commit, without running a cloud command.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC12: Drive file details go only to the signed-in owner's Drive page: they are not saved on the device, and none reaches the Assistant or its model provider.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/18-sprint-006-alignment-report.md"
+        ],
+        "gap": "No observed implementation acceptance evidence."
+      },
+      {
+        "criterion": "S006-AC13: In production the refresh token is stored only in its own Secret Manager secret, and in local and test runs only in server memory; no browser can read it, and it is never logged or returned. With it, the connection and approvals survive an expired access token and, in production, a server restart without a new consent.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/13-sprint-006-hosted-check-record.md"
+        ],
+        "gap": "No hosted acceptance record."
+      }
+    ],
+    "limitations": [
+      "The Cloud OAuth client and Picker key were configured. No successful live spike or hosted acceptance was observed."
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "Hosted LifeBuckets users sign in with Google, click Connect Google Drive, consent for their own account, and access their own authorized files. Verify isolation with two accounts."
+  ],
+  "human_decision": "I wanty to clsoe this dumb sprint and have a mechanism by which the life bucklet applciation hosted in google cloude  and the user logged in his google qcfount click consent and the appica cwn afcess his drive.",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-01T00:37:20.502210+00:00",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}

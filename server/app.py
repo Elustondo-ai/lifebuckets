@@ -3,7 +3,9 @@ import asyncio
 import base64
 import binascii
 import logging
+import json
 import os
+import re
 import time
 import uuid
 from collections import deque
@@ -23,8 +25,26 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
 from server.auth import FirebaseVerifier, AuthenticationError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
+from server.tracker import (COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, SIMULATED_SHARE_WITH, FirestoreLinkStore,
+    GoogleSheets, MemoryLinkStore, RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
 
 LOG = logging.getLogger("lifebuckets.chat")
+TRACKER_LOG = logging.getLogger("lifebuckets.tracker")
+
+
+def configure_logging():
+    """uvicorn leaves the root logger at WARNING, which would drop the chat and `tracker op=` lines that 11 needs
+    from Cloud Run. The lifebuckets loggers log at INFO to stderr, message only; they never carry user data."""
+    logger = logging.getLogger("lifebuckets")
+    logger.setLevel(logging.INFO)
+    if not any(getattr(handler, "lifebuckets", False) for handler in logger.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        handler.lifebuckets = True
+        logger.addHandler(handler)
+
+
+configure_logging()
 HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
 GENERATE = {"threads.create", "threads.add_user_message"}
 TRANSCRIBE = "input.transcribe"
@@ -32,6 +52,7 @@ ALLOWED = GENERATE | {TRANSCRIBE, "threads.get_by_id", "threads.list", "items.li
 SUPPORTED_AUDIO = {"audio/webm", "audio/ogg", "audio/mp4"}
 MAX_AUDIO_BYTES = 1_000_000
 MAX_REQUEST_BYTES = 1_400_000
+MAX_TRACKER_BYTES = 4096
 
 
 class AssistantServer(ChatKitServer[str]):
@@ -80,7 +101,139 @@ class AssistantServer(ChatKitServer[str]):
         yield ThreadItemDoneEvent(item=item)
 
 
-def create_app(verifier=None, provider=None, store=None, allowed_owner=None):
+def verified_email(claims, accept_password=False):
+    """Page 26: a verified email from Google sign-in; local runs also accept emulator password accounts."""
+    email, provider = claims.get("email"), claims.get("provider")
+    if claims.get("email_verified") is not True or not isinstance(email, str) or not email.strip():
+        return None
+    return email if provider == "google.com" or (accept_password and provider == "password") else None
+
+
+def tracker_body(raw, required, optional=()):
+    """A JSON object with exactly the listed fields, or None. Any other field, such as a sheet ID or a range, fails."""
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(body, dict) or not set(required) <= set(body) <= set(required) | set(optional):
+        return None
+    return body
+
+
+def valid_status(body):
+    item, field = body.get("itemId"), body.get("field")
+    if not isinstance(item, str) or not 0 < len(item) <= 1000 or field not in FIELD_COLUMNS:
+        return False
+    if body.get("expected") not in COLOR_NUMBERS or body.get("color") not in COLOR_NUMBERS:
+        return False
+    return field != "actionStatusDay" or real_day(body.get("openDay")) is not None
+
+
+def add_tracker_routes(app, verifier, tracker, limiter, accept_password):
+    def answer(op, status, body):
+        TRACKER_LOG.info("tracker op=%s code=%s google=%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-")
+        return JSONResponse(body, status_code=status, headers=HEADERS)
+
+    def fail(op, code, rows=()):
+        return answer(op, *TrackerError(code, rows).body(tracker.share_with if tracker else ""))
+
+    async def call(request, op, work, required=None, optional=(), linking=False):
+        # Check order (page 23): setup, sign-in, verified email, limit, body; no Google call before all pass.
+        if tracker is None or verifier is None:
+            return fail(op, "not_configured")
+        GOOGLE_STATUS.set(None)
+        authorization = request.headers.get("authorization", "")
+        if not authorization.startswith("Bearer ") or len(authorization) > 8192:
+            return fail(op, "signed_out")
+        try:
+            claims = await verifier.claims(authorization[7:])
+        except AuthenticationError:
+            return fail(op, "signed_out")
+        email = verified_email(claims, accept_password)
+        if not email:
+            return fail(op, "email_unverified")
+        if not limiter.allow(claims["uid"], linking):
+            return fail(op, "rate_limited")
+        body = None
+        if request.query_params:
+            return fail(op, "invalid_request")
+        if required is not None:
+            raw = bytearray()
+            async for chunk in request.stream():
+                raw.extend(chunk)
+                if len(raw) > MAX_TRACKER_BYTES:
+                    return fail(op, "invalid_request")
+            body = tracker_body(bytes(raw), required, optional)
+            if body is None:
+                return fail(op, "invalid_request")
+        try:
+            return answer(op, 200, await work(claims["uid"], email, body))
+        except TrackerError as error:
+            return fail(op, error.code, error.rows)
+        except Exception:
+            return fail(op, "google_unavailable")
+
+    @app.get("/api/tracker")
+    async def tracker_read(request: Request):
+        return await call(request, "read", lambda uid, email, body: tracker.load(uid, email))
+
+    @app.post("/api/tracker/link")
+    async def tracker_link(request: Request):
+        async def work(uid, email, body):
+            if not isinstance(body["link"], str) or len(body["link"]) > 2048:
+                raise TrackerError("invalid_link")
+            return await tracker.link(uid, email, body["link"])
+        return await call(request, "link", work, {"link"}, linking=True)
+
+    @app.post("/api/tracker/status")
+    async def tracker_status(request: Request):
+        async def work(uid, email, body):
+            if not valid_status(body):
+                raise TrackerError("invalid_request")
+            return await tracker.set_color(uid, email, body["itemId"], body["field"], body["expected"], body["color"],
+                                           body.get("openDay"))
+        return await call(request, "status", work, {"itemId", "field", "expected", "color"}, {"openDay"})
+
+    @app.post("/api/tracker/day/open")
+    async def tracker_open(request: Request):
+        async def work(uid, email, body):
+            if not isinstance(body["date"], str) or len(body["date"]) > 10:
+                raise TrackerError("invalid_request")
+            return await tracker.open_day(uid, email, body["date"])
+        return await call(request, "day.open", work, {"date"})
+
+    @app.post("/api/tracker/day/close")
+    async def tracker_close(request: Request):
+        async def work(uid, email, body):
+            if real_day(body["openDay"]) is None:
+                raise TrackerError("invalid_request")
+            return await tracker.close_day(uid, email, body["openDay"])
+        return await call(request, "day.close", work, {"openDay"})
+
+    if tracker is not None and isinstance(tracker.google, SimulatedTracker):
+        # Test-only routes: they exist only with the simulated tracker, which production refuses.
+        @app.get("/api/tracker/simulated")
+        async def simulated_report():
+            return JSONResponse(tracker.google.report(), headers=HEADERS)
+
+        @app.post("/api/tracker/simulated")
+        async def simulated_control(request: Request):
+            try:
+                body = await request.json()
+                if not isinstance(body, dict):
+                    raise TrackerError("invalid_request")
+                answer = tracker.google.control(body)
+                if body == {"reset": True}:
+                    # A fresh simulated world also starts the in-memory limits again, so a test suite can run.
+                    limiter.requests.clear()
+                    limiter.links.clear()
+                return JSONResponse(answer, headers=HEADERS)
+            except (TrackerError, ValueError):
+                return fail("simulated", "invalid_request")
+
+
+def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tracker=None, accept_password=False,
+               limiter=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     store = store or MemoryStore()
     server = AssistantServer(store, provider or SimulatedProvider())
@@ -194,6 +347,8 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None):
             LOG.info("chat request=%s error=internal", request_id)
             return error(503, "Assistant is unavailable. Please try again.")
 
+    app.state.tracker = tracker
+    add_tracker_routes(app, verifier, tracker, limiter or RateLimiter(), accept_password)
     return app
 
 
@@ -212,6 +367,16 @@ def configured_app():
             raise ValueError("Production requires the approved provider and model")
         if not owner or len(owner) > 128 or not os.environ.get("OPENAI_API_KEY", "").strip():
             raise ValueError("Production requires owner UID and server credential")
+    tracker_mode = os.environ.get("LIFEBUCKETS_TRACKER", "").strip() or ("" if production else "simulated")
+    share_with = os.environ.get("LIFEBUCKETS_TRACKER_SHARE_WITH", "").strip()
+    if production:
+        # Production calls Sheets and Drive only as the runtime identity; it refuses every simulation.
+        if tracker_mode != "google":
+            raise ValueError("Production requires the Google tracker")
+        if not re.fullmatch(r"[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com", share_with):
+            raise ValueError("Production requires the runtime identity's address")
+    elif tracker_mode != "simulated":
+        raise ValueError("Only production may call real Google")
     if not project:
         return create_app()  # Fails closed until launched with an explicit environment.
     mode = os.environ.get("CHATKIT_PROVIDER", "simulated")
@@ -219,7 +384,15 @@ def configured_app():
         raise ValueError("Unknown provider")
     provider = SimulatedProvider() if mode == "simulated" else OpenAIProvider(
         os.environ.get("OPENAI_API_KEY", ""), os.environ.get("CHATKIT_MODEL", ""))
-    return create_app(FirebaseVerifier(project), provider, allowed_owner=owner if production else None)
+    if production:
+        tracker = Tracker(GoogleSheets(), FirestoreLinkStore(project), share_with)
+    else:
+        # Local runs keep links in the Firestore emulator's database of the same name, or in memory without it.
+        links = FirestoreLinkStore(project) if os.environ.get("FIRESTORE_EMULATOR_HOST") == "127.0.0.1:8080" \
+            else MemoryLinkStore()
+        tracker = Tracker(SimulatedTracker(share_with or SIMULATED_SHARE_WITH), links, share_with or SIMULATED_SHARE_WITH)
+    return create_app(FirebaseVerifier(project), provider, allowed_owner=owner if production else None,
+                      tracker=tracker, accept_password=not production)
 
 
 app = configured_app()

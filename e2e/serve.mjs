@@ -6,9 +6,11 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=http.createServer(async(req,res)=>{
  try {
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- if(pathname==='/api/chatkit'||pathname.startsWith('/api/chatkit/')){
+ const service=['/api/chatkit','/api/tracker'].find(base=>pathname===base||pathname.startsWith(base+'/'));
+ if(service){
+  // Both the Assistant and the tracker are served by the local Python process; this proxy adds nothing.
   const upstream=http.request({hostname:'127.0.0.1',port:8001,path:req.url,method:req.method,headers:{...req.headers,host:'127.0.0.1:8001'}},reply=>{res.writeHead(reply.statusCode||502,{...reply.headers,'cache-control':'no-store'});reply.pipe(res)});
-  upstream.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:'Assistant is unavailable. Start the local chat server.'}))});
+  upstream.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:service==='/api/chatkit'?'Assistant is unavailable. Start the local chat server.':'The local tracker server is not running.'}))});
   res.on('close',()=>upstream.destroy());req.pipe(upstream);return;
  }
  const file=resolve(root,'.'+(pathname==='/'||pathname==='/assistant'?'/index.html':pathname));

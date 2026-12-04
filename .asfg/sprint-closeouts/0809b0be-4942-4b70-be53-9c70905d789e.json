@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-02T03:55:53.660472+00:00",
+  "sprint_sha256": "9fafdb288a72cbec6a20cc23262f979bc7a38295953400c4dd1b08bece12962a",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-006",
+    "objective": "On the hosted app, any signed-in Google user links a tracker spreadsheet they own, and their life map shows its Daily tab for the open day and writes color changes, the open day and Close day back to it, through the server's runtime identity.",
+    "scope": [
+      "server/app.py",
+      "server/app.md",
+      "server/auth.py",
+      "server/auth.md",
+      "server/tracker.py",
+      "server/tracker.md",
+      "server/tests/test_tracker.py",
+      "server/tests/test_tracker.md",
+      "server/tests/test_hosted.py",
+      "server/tests/test_hosted.md",
+      "app/data/client.ts",
+      "app/data/client.md",
+      "app/data/model.ts",
+      "app/data/model.md",
+      "app/data/model.test.ts",
+      "app/data/model.test.md",
+      "app/data/tracker-cache.ts",
+      "app/data/tracker-cache.md",
+      "app/data/tracker-cache.test.ts",
+      "app/data/tracker-cache.test.md",
+      "app/features/life-map/LifeMap.tsx",
+      "app/features/life-map/LifeMap.md",
+      "app/features/life-map/ColorPicker.tsx",
+      "app/features/life-map/ColorPicker.md",
+      "app/features/life-map/map.css",
+      "app/features/life-map/map.test.ts",
+      "app/features/life-map/map.test.md",
+      "app/routes/home.tsx",
+      "app/routes/home.md",
+      "vite.config.ts",
+      "vite.config.md",
+      "e2e/serve.mjs",
+      "e2e/serve.md",
+      "e2e/inside.mjs",
+      "e2e/inside.md",
+      "scripts/fixtures/seed.mjs",
+      "scripts/fixtures/seed.md",
+      "e2e/app.spec.ts",
+      "e2e/app.spec.md",
+      "e2e/colors.spec.ts",
+      "e2e/colors.spec.md",
+      "e2e/matrix.spec.ts",
+      "e2e/matrix.spec.md",
+      "e2e/tracker/tracker.spec.ts",
+      "e2e/tracker/tracker.spec.md",
+      "e2e/chatkit/assistant.spec.ts",
+      "e2e/chatkit/assistant.spec.md",
+      "tests/rules/ownership.test.mjs",
+      "tests/rules/ownership.test.md",
+      "firestore.links.rules",
+      "firestore.links.md",
+      "firebase.json",
+      "scripts/chatkit/deploy.py",
+      "scripts/chatkit/deploy.md"
+    ],
+    "acceptance_criteria": [
+      "S006-AC01: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header; if the tracker has no LifeBuckets tab, the server then creates it with Open day in cell A1. Otherwise it refuses, says why, and stores and creates nothing. Creating that tab is the only change the server ever makes to the structure of a tracker.",
+      "S006-AC02: The map shows every data row of the Daily tab of the linked tracker, in sheet order, as categories, buckets and sub-buckets with their Status and Action Status - Day colors. Firestore is not used for the map or the open day, and loading the map writes nothing to the Daily tab. A change made in the sheet appears after a reload.",
+      "S006-AC03: Each row shows, in this order, a circle for Status, a square for Action Status - Day, its code (Item ID), its name and its Current Focus. Only the two colors can be changed in the app; Current Focus is read-only. Each bucket collapses and expands its sub-buckets.",
+      "S006-AC04: Numbers show as colors: 2 blue, 1 green, 0 white, -1 yellow, -2 red, and a blank cell shows white. Any other value shows as unknown and cannot be changed in the app. The palette offers all five colors.",
+      "S006-AC05: Choosing a color writes its number, as a number, into the Status or Action Status - Day cell of the row with that Item ID, even if rows have moved, and nothing else in the spreadsheet changes. Picking white writes 0, and a blank cell stays blank until a color is chosen. If that cell no longer holds the value the app loaded, the server writes nothing, answers 409, and the app shows the value now in the sheet.",
+      "S006-AC06: When no day is open, the app opens the current local date on the device, and the server stores it in the LifeBuckets tab of the linked tracker. The header shows the open day, and the Action Status - Day colors belong to it. The day stays open across reloads, devices and later dates until the user presses Close day, and a change to Action Status - Day is refused if the day shown is no longer the open day.",
+      "S006-AC07: Close day first makes every Action Status - Day cell below the Daily header blank, then ends the open day. Apart from those cells and the LifeBuckets tab, nothing in the spreadsheet changes; the old values are not saved, and no snapshot is taken. If clearing fails, the day stays open and the page says Close day did not finish. The next visit opens the current local date with every action square white.",
+      "S006-AC08: On a device marked trusted at sign-in, the last tracker loaded opens offline, read-only, with the time it was loaded. Changing a color, opening a day and Close day need a connection. Signing out removes the tracker from the device, and nothing from it is kept on a device not marked trusted.",
+      "S006-AC09: Every /api/tracker call answers 401 without a valid sign-in, before any Google call. Except for the link pasted when linking, the server opens only the tracker stored for the caller and ignores or refuses any spreadsheet, tab, range or column sent by the browser. It writes colors only as the whole numbers -2 to 2 and never into a cell holding an unknown value, refuses a missing or duplicated Item ID, and accepts a date only to open a day when none is open. The Assistant still answers 403 for any account other than the owner.",
+      "S006-AC10: A user cannot link, read or write a tracker owned by another user: linking it is refused even when it is shared with the server, and no request from that user reaches it. Each user sees only the tracker they linked and its open day.",
+      "S006-AC11: No OAuth consent, OAuth client, client secret, refresh token or service-account key is created or used for the tracker. Production calls Sheets and Drive only as the Cloud Run runtime identity, and local and test runs use a simulated Google. User links are kept in a separate Firestore database, which that identity reaches only through a grant limited to that database. No Google token appears in a response, browser storage, a cookie, a log or an Assistant request, and no tracker row is sent to the Assistant.",
+      "S006-AC12: If the linked sheet is no longer shared with the server, cannot be found, has lost its Daily or LifeBuckets tab, has a changed Daily header row or holds an unreadable open day in its LifeBuckets tab, the page names that problem, shows no tracker rows and writes nothing. If the server cannot be reached, the page says so and shows at most the offline view of S006-AC08. If a write fails, the app says the change was not saved, shows the value in the sheet and never retries it later on its own.",
+      "S006-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and no live Google call. The map and Assistant browser journeys run, and any skipped test is listed with its reason.",
+      "S006-AC14: The release script accepts the branch codex/sprint-006-tracker-sheet and still refuses any other branch, an uncommitted tree or an unreviewed commit, without running a cloud command. The branch is merged into main only after the hosted check in S006-AC15 passes.",
+      "S006-AC15: On the hosted app, Pablo links the tracker, sees the map match its Daily tab, changes one color and sees in the sheet version history that only that cell changed, and edits a cell in the sheet and sees it after a reload. With no day open, today opens; Pablo leaves it open overnight, sees it still open the next day, presses Close day, sees every Day cell blank in the sheet and nothing else changed in its version history, and sees the next visit open the new date with every action square white. On a trusted device with the network off, the last tracker shows read-only with its load time. A second Google account links its own copy of the tracker and sees only that copy, then tries to link the tracker Pablo linked and is refused. The record names the commit, Cloud Run revision, Hosting release, date, device and browser, with a screenshot of each step and no email address or token."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-02T03:55:53.660870+00:00",
+    "revision": "ad6322446d20567535841aac8aa46ae0abb46748",
+    "working_tree": "clean. The released code at c27241397d3c6e32e93b8904d46671ed59bae02d matches 10's 54 reviewed file hashes.",
+    "criteria": [
+      {
+        "criterion": "S006-AC01: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header; if the tracker has no LifeBuckets tab, the server then creates it with Open day in cell A1. Otherwise it refuses, says why, and stores and creates nothing. Creating that tab is the only change the server ever makes to the structure of a tracker.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md",
+          "Hosted, 2 Dec 2026 UTC: release of commit c27241397d3c6e32e93b8904d46671ed59bae02d, Cloud Run revision lifebuckets-chat-00003-rx7, Hosting version a8fcfb09f93974bc; Cloud Run log lines tracker op=link/read/day.open/status code=ok google=200; Pablo's link at 03:35:42Z stored the link and added the LifeBuckets tab (Open day 2026-12-01, read back through Drive)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC02: The map shows every data row of the Daily tab of the linked tracker, in sheet order, as categories, buckets and sub-buckets with their Status and Action Status - Day colors. Firestore is not used for the map or the open day, and loading the map writes nothing to the Daily tab. A change made in the sheet appears after a reload.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md",
+          "Hosted, 2 Dec 2026 UTC: release of commit c27241397d3c6e32e93b8904d46671ed59bae02d, Cloud Run revision lifebuckets-chat-00003-rx7, Hosting version a8fcfb09f93974bc; Cloud Run log lines tracker op=link/read/day.open/status code=ok google=200; Pablo saw the map match the Daily tab, and a Status edit in the sheet showed after a reload (his report in chat)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC03: Each row shows, in this order, a circle for Status, a square for Action Status - Day, its code (Item ID), its name and its Current Focus. Only the two colors can be changed in the app; Current Focus is read-only. Each bucket collapses and expands its sub-buckets.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (browser suite 28 passed, 1 skipped)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC04: Numbers show as colors: 2 blue, 1 green, 0 white, -1 yellow, -2 red, and a blank cell shows white. Any other value shows as unknown and cannot be changed in the app. The palette offers all five colors.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (unit and browser suites)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC05: Choosing a color writes its number, as a number, into the Status or Action Status - Day cell of the row with that Item ID, even if rows have moved, and nothing else in the spreadsheet changes. Picking white writes 0, and a blank cell stays blank until a color is chosen. If that cell no longer holds the value the app loaded, the server writes nothing, answers 409, and the app shows the value now in the sheet.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md",
+          "Hosted, 2 Dec 2026 UTC: release of commit c27241397d3c6e32e93b8904d46671ed59bae02d, Cloud Run revision lifebuckets-chat-00003-rx7, Hosting version a8fcfb09f93974bc; Cloud Run log lines tracker op=link/read/day.open/status code=ok google=200; 7 single-cell status writes, Daily F for A0-A7 read back as -1"
+        ],
+        "gap": "Sheet version-history check by Pablo is part of S006-AC15, not yet done."
+      },
+      {
+        "criterion": "S006-AC06: When no day is open, the app opens the current local date on the device, and the server stores it in the LifeBuckets tab of the linked tracker. The header shows the open day, and the Action Status - Day colors belong to it. The day stays open across reloads, devices and later dates until the user presses Close day, and a change to Action Status - Day is refused if the day shown is no longer the open day.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md",
+          "Hosted, 2 Dec 2026 UTC: release of commit c27241397d3c6e32e93b8904d46671ed59bae02d, Cloud Run revision lifebuckets-chat-00003-rx7, Hosting version a8fcfb09f93974bc; Cloud Run log lines tracker op=link/read/day.open/status code=ok google=200; day.open stored 2026-12-01 (Pablo's local date) in the LifeBuckets tab"
+        ],
+        "gap": "Overnight persistence on the hosted app is part of S006-AC15, not yet done."
+      },
+      {
+        "criterion": "S006-AC07: Close day first makes every Action Status - Day cell below the Daily header blank, then ends the open day. Apart from those cells and the LifeBuckets tab, nothing in the spreadsheet changes; the old values are not saved, and no snapshot is taken. If clearing fails, the day stays open and the page says Close day did not finish. The next visit opens the current local date with every action square white.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (simulated tracker)"
+        ],
+        "gap": "Hosted Close day is part of S006-AC15, not yet done."
+      },
+      {
+        "criterion": "S006-AC08: On a device marked trusted at sign-in, the last tracker loaded opens offline, read-only, with the time it was loaded. Changing a color, opening a day and Close day need a connection. Signing out removes the tracker from the device, and nothing from it is kept on a device not marked trusted.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (browser suite)"
+        ],
+        "gap": "Hosted offline check is part of S006-AC15, not yet done."
+      },
+      {
+        "criterion": "S006-AC09: Every /api/tracker call answers 401 without a valid sign-in, before any Google call. Except for the link pasted when linking, the server opens only the tracker stored for the caller and ignores or refuses any spreadsheet, tab, range or column sent by the browser. It writes colors only as the whole numbers -2 to 2 and never into a cell holding an unknown value, refuses a missing or duplicated Item ID, and accepts a date only to open a day when none is open. The Assistant still answers 403 for any account other than the owner.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (Python suite; ownership and confused-deputy probes)",
+          "Hosted anonymous GET /api/tracker answered 401 (deploy.py verify_endpoint and curl, 2 Dec 2026)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC10: A user cannot link, read or write a tracker owned by another user: linking it is refused even when it is shared with the server, and no request from that user reaches it. Each user sees only the tracker they linked and its open day.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (Python and browser suites, two simulated users)"
+        ],
+        "gap": "Hosted second-account checks are part of S006-AC15, not yet done."
+      },
+      {
+        "criterion": "S006-AC11: No OAuth consent, OAuth client, client secret, refresh token or service-account key is created or used for the tracker. Production calls Sheets and Drive only as the Cloud Run runtime identity, and local and test runs use a simulated Google. User links are kept in a separate Firestore database, which that identity reaches only through a grant limited to that database. No Google token appears in a response, browser storage, a cookie, a log or an Assistant request, and no tracker row is sent to the Assistant.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md",
+          "gcloud readback 2 Dec 2026: runtime identity's only project grant is roles/datastore.user conditioned on databases/lifebuckets-links; 0 user-managed keys; lifebuckets-links database exists in northamerica-northeast1"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC12: If the linked sheet is no longer shared with the server, cannot be found, has lost its Daily or LifeBuckets tab, has a changed Daily header row or holds an unreadable open day in its LifeBuckets tab, the page names that problem, shows no tracker rows and writes nothing. If the server cannot be reached, the page says so and shows at most the offline view of S006-AC08. If a write fails, the app says the change was not saved, shows the value in the sheet and never retries it later on its own.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (simulated failure cases)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and no live Google call. The map and Assistant browser journeys run, and any skipped test is listed with its reason.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (both passes, Node 22.23.5, simulated Google)",
+          "docs/asfg/10-document-review-and-release/sprint-006-review.md (ACCEPT WITH CONDITIONS)"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S006-AC14: The release script accepts the branch codex/sprint-006-tracker-sheet and still refuses any other branch, an uncommitted tree or an unreviewed commit, without running a cloud command. The branch is merged into main only after the hosted check in S006-AC15 passes.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md (deployment tests)",
+          "deploy.py accepted codex/sprint-006-tracker-sheet at c272413 and released it, 2 Dec 2026"
+        ],
+        "gap": "Not merged into main; that waits on S006-AC15, as the criterion requires."
+      },
+      {
+        "criterion": "S006-AC15: On the hosted app, Pablo links the tracker, sees the map match its Daily tab, changes one color and sees in the sheet version history that only that cell changed, and edits a cell in the sheet and sees it after a reload. With no day open, today opens; Pablo leaves it open overnight, sees it still open the next day, presses Close day, sees every Day cell blank in the sheet and nothing else changed in its version history, and sees the next visit open the new date with every action square white. On a trusted device with the network off, the last tracker shows read-only with its load time. A second Google account links its own copy of the tracker and sees only that copy, then tries to link the tracker Pablo linked and is refused. The record names the commit, Cloud Run revision, Hosting release, date, device and browser, with a screenshot of each step and no email address or token.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Hosted, 2 Dec 2026 UTC: release of commit c27241397d3c6e32e93b8904d46671ed59bae02d, Cloud Run revision lifebuckets-chat-00003-rx7, Hosting version a8fcfb09f93974bc; Cloud Run log lines tracker op=link/read/day.open/status code=ok google=200",
+          "Pablo's walk-through 2 Dec 2026: link, map matches Daily, app-to-sheet color write, sheet-to-app after reload"
+        ],
+        "gap": "Remaining: version-history check, overnight open day and Close day, offline view, second account links its own copy, second account refused on Pablo's tracker."
+      }
+    ],
+    "limitations": [
+      "AC01-AC14 rest on ASFG-10's re-run suites and code reading (an AI reviewer that did not build the change) plus 00's own read-only checks of the hosted release; 00 did not re-run the suites for this closeout.",
+      "Hosted observations come from Cloud Run request logs, a Drive read of the tracker and Pablo's reports in chat; S006-AC15 counts only Pablo's walk-through."
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "S006-AC15 remaining steps (overnight open day and Close day, offline view, second-account link and refusal, version-history check), then the merge into main.",
+    "Screen fixes in docs/asfg/08-low-level-design/27-sprint-006-screen-fixes.md with criteria S006-AC16 to AC19 in docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md; carried into the restarted SPRINT-006.",
+    "Release state .env.chatkit-release.json is bound to commit c27241397d3c6e32e93b8904d46671ed59bae02d; 11 decides how the next release handles it.",
+    "10's open Low findings L4 (stale record after an ownership transfer) and L5 (rows after row 1000).",
+    "Spike cleanup candidates (OAuth client, Picker key, Picker API) and scripts/production/initialize-owner.mjs taxonomy path."
+  ],
+  "human_decision": "Pablo, 2 Dec 2026, in the 00 Governance chat: chose \"Add to this sprint\" for the fix that lets a new release show without closing every tab, after being told that adding its files means closing and restarting Sprint 006; then \"Approve restart\", which approved committing 08's and 04's documents, closing Sprint 006 as unfinished with a receipt, creating codex/sprint-006-screen-fixes, restarting with 6 more paths and 19 criteria, and restating S006-AC14 to name the new branch.",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-02T03:56:00.117298+00:00",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}

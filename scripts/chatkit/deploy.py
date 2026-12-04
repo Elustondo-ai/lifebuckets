@@ -16,6 +16,10 @@ SERVICE = "lifebuckets-chat"
 REPOSITORY = "lifebuckets-chat"
 SECRET = "lifebuckets-chat-openai"
 IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
+RELEASE_BRANCH = "codex/sprint-006-tracker-sheet"
+LINKS_DATABASE = "lifebuckets-links"
+LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
+                   f'title=lifebuckets-links-only,description=Tracker links database only')
 HOST = f"https://{PROJECT}.web.app"
 STATE = ROOT / ".env.chatkit-release.json"
 
@@ -68,8 +72,8 @@ def committed_candidate(expected):
         raise RuntimeError("Supply --commit with the exact reviewed full commit SHA")
     if run(["git", "status", "--porcelain"]):
         raise RuntimeError("Commit the reviewed release changes before cloud mutation")
-    if run(["git", "branch", "--show-current"]) != "codex/sprint-004-chatkit-poc":
-        raise RuntimeError("Use the approved Sprint 004 branch")
+    if run(["git", "branch", "--show-current"]) != RELEASE_BRANCH:
+        raise RuntimeError("Use the approved Sprint 006 branch")
     return head
 
 
@@ -83,7 +87,8 @@ def save(state):
 
 def provision(state):
     cloud("services", "enable", "run.googleapis.com", "cloudbuild.googleapis.com",
-          "artifactregistry.googleapis.com", "secretmanager.googleapis.com")
+          "artifactregistry.googleapis.com", "secretmanager.googleapis.com",
+          "sheets.googleapis.com", "drive.googleapis.com", "firestore.googleapis.com")
     repositories = cloud("artifacts", "repositories", "list", f"--location={REGION}", structured=True)
     if not any(r["name"].endswith("/" + REPOSITORY) for r in repositories):
         cloud("artifacts", "repositories", "create", REPOSITORY, "--repository-format=docker", f"--location={REGION}")
@@ -103,9 +108,24 @@ def provision(state):
         save(state)
     cloud("secrets", "add-iam-policy-binding", SECRET,
           f"--member=serviceAccount:{IDENTITY}", "--role=roles/secretmanager.secretAccessor")
+    links(state)
     state["provisioned"] = True
     save(state)
     print("Declared cloud resources and secret binding prepared.")
+
+
+def links(state):
+    """The tracker links' own database: created once, reached only through a grant limited to it, browsers denied."""
+    databases = cloud("firestore", "databases", "list", structured=True)
+    if not any(d.get("name", "").endswith("/databases/" + LINKS_DATABASE) for d in databases):
+        cloud("firestore", "databases", "create", f"--database={LINKS_DATABASE}", f"--location={REGION}",
+              "--type=firestore-native")
+    cloud("projects", "add-iam-policy-binding", PROJECT, f"--member=serviceAccount:{IDENTITY}",
+          "--role=roles/datastore.user", f"--condition={LINKS_CONDITION}")
+    run(["node", "node_modules/firebase-tools/lib/bin/firebase.js", "deploy", "--only", f"firestore:{LINKS_DATABASE}",
+         "--project", PROJECT, "--non-interactive"])
+    state["linksDatabase"] = LINKS_DATABASE
+    save(state)
 
 
 def backend(state):
@@ -128,7 +148,8 @@ def backend(state):
         state["previousTraffic"] = previous.get("status", {}).get("traffic", []) if previous else []
     save(state)
     env = {"CHATKIT_ENV": "production", "CHATKIT_FIREBASE_PROJECT": PROJECT, "CHATKIT_PROVIDER": "openai",
-           "CHATKIT_MODEL": "gpt-4.1-mini", "CHATKIT_OWNER_UID": state["ownerUid"]}
+           "CHATKIT_MODEL": "gpt-4.1-mini", "CHATKIT_OWNER_UID": state["ownerUid"],
+           "LIFEBUCKETS_TRACKER": "google", "LIFEBUCKETS_TRACKER_SHARE_WITH": IDENTITY}
     cloud("run", "deploy", SERVICE, f"--image={image}", f"--region={REGION}",
           f"--service-account={IDENTITY}", "--allow-unauthenticated", "--ingress=all",
           "--min=0", "--max=1", "--min-instances=0", "--max-instances=1", "--concurrency=8",
@@ -140,7 +161,7 @@ def backend(state):
     state["url"] = service["status"]["url"]
     save(state)
     verify_endpoint(state["url"])
-    print("Backend ready; anonymous chat rejected. Hosting has not been published.")
+    print("Backend ready; anonymous chat and tracker requests rejected. Hosting has not been published.")
 
 
 def verify_endpoint(base):
@@ -148,14 +169,15 @@ def verify_endpoint(base):
     with urllib.request.urlopen(base + "/api/chatkit/health", timeout=60) as response:
         if json.load(response) != {"provider": "openai", "history": "temporary"}:
             raise RuntimeError("Unexpected backend health")
-    request = urllib.request.Request(base + "/api/chatkit", data=b"{}", headers={"Content-Type": "application/json"})
-    try:
-        urllib.request.urlopen(request, timeout=60)
-    except urllib.error.HTTPError as error:
-        if error.code == 401:
-            return
-        raise RuntimeError("Unexpected anonymous response") from None
-    raise RuntimeError("Anonymous chat was not rejected")
+    for request in (urllib.request.Request(base + "/api/chatkit", data=b"{}", headers={"Content-Type": "application/json"}),
+                    urllib.request.Request(base + "/api/tracker")):
+        try:
+            urllib.request.urlopen(request, timeout=60)
+        except urllib.error.HTTPError as error:
+            if error.code == 401:
+                continue
+            raise RuntimeError("Unexpected anonymous response") from None
+        raise RuntimeError("An anonymous request was not rejected")
 
 
 def hosting(state):

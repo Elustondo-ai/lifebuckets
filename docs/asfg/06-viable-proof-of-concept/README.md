@@ -1,18 +1,41 @@
-# POC
+# LifeBuckets proofs of concept
 
-Resolve an important uncertainty with a small, bounded experiment.
+A proof of concept settles one important uncertainty with a small, bounded experiment before the project commits to a solution. A successful proof supports a decision; it does not make code ready for production.
+LifeBuckets has run one: the **ChatKit Assistant proof** in Sprint 004 (September 2026). It tested whether a GPT chat page could join the static React app with a small Python server, the existing Firebase sign-in and a key kept on the server. It worked, and its code then went on to become the production Assistant.
+For Sprint 006, Pablo approved one short **Google Drive spike** (pages 07 to 10). It never ran and is superseded: the rescoped sprint reads and writes each user's own tracker sheet through the server, and its proof is the hosted walk-through (page 11).
 
 ```mermaid
-flowchart LR
-    A["Uncertainty"] --> B["Experiment"] --> C["Finding"]
+flowchart TB
+    q["Uncertainty: can GPT chat join a static Firebase app safely?"] --> x["Experiment: local ChatKit server, simulated and live GPT"]
+    x --> f["Finding: 5 hypotheses supported, 2 checks never made"]
+    f --> d["What followed: hardened, released, dictation added"]
+    d --> r["Still open: 6 risks, 2 experiment candidates"]
 ```
 
-## What belongs here
+*Figure: The one proof LifeBuckets has run, from question to what remains open. Each box has its own page below.*
 
-Document the question, setup, observations and limitations. A successful experiment supports a decision; it does not establish production readiness.
+## Reading order
 
-## Project details
+| Page | What it answers |
+| --- | --- |
+| [The ChatKit Assistant proof](01-chatkit-assistant-proof.md) | Why it was run, the five hypotheses, and how the experiment was set up |
+| [What the proof showed](02-chatkit-proof-results.md) | Evidence for each hypothesis, what the run uncovered, what was never checked |
+| [The proof versus the code today](03-proof-versus-code-today.md) | How the proof became production, and where old records disagree with the code |
+| [Risks the proof left open](04-open-risks.md) | Six open risks and two experiments worth running only if a decision needs them |
+| [Where this material came from](05-migration-record.md) | Old sources migrated and skipped, with reasons |
+| [Handoffs and open questions](06-handoffs.md) | Findings for other stages |
+| [Sprint 006: is a proof needed?](07-sprint-006-poc-decision.md) | The decision, the hypothesis, and why the spike sits outside the sprint's code |
+| [Sprint 006 spike: method](08-sprint-006-spike-plan.md) | Permitted paths and data, the session, pass thresholds, stop rules |
+| [Sprint 006 spike: Google setup](09-sprint-006-spike-setup.md) | Cloud changes Pablo approved, who does what, expected evidence |
+| [Sprint 006 spike: run guide](10-sprint-006-spike-run-guide.md) | Console checklist in order, terminal commands, what each check should show |
+| [Sprint 006 rescope: the proof](11-sprint-006-rescope-proof.md) | No separate spike; what the hosted walk-through must show, and when the design goes back to 05 |
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## How claims are labeled
 
-Record the feasibility question, experiment, observations and limitations.
+These pages follow the [Context package](../01-context-and-domain-analysis/README.md). **Code shows** means read in the source at commit `5737a9b` (30 November 2026). **Documents report** means stated in the Sprint 004 records and not re-checked, which covers every test result and every cloud fact. **Inferred** and **unknown** are said where they apply.
+Old documents are cited by path at commit `5737a9b`, because the old folders are due to be deleted. The old, pre-ASFG POC folder, `docs/06-proof-of-concept/`, holds only a generic README; the proof's own records were in the old Planning and Engineering folders.
+
+## Status
+
+Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
+No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through.

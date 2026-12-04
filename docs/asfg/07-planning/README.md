@@ -1,18 +1,56 @@
-# Planning
+# Planning: where LifeBuckets work stands
 
-Select a manageable piece of work and explain why it matters and how completion will be demonstrated.
+LifeBuckets is a personal, phone-friendly life map: seven categories holding 49 "luckets", each showing a condition color and a daily action color, and readable offline.
+This folder holds its integrated plan: what five sprints delivered, what the roadmap and backlog still propose, and which decisions block which work.
+The content was migrated on 30 November 2026 from the old `docs/07-planning/` folder. That folder is due to be deleted; these pages stand on their own without it.
 
 ```mermaid
 flowchart LR
-    A["Outcome"] --> B["Selected scope"] --> C["Completion evidence"]
+    done["Delivered, Sept 2026<br/>Sprints 001 to 005<br/>map, colors, matrix,<br/>Assistant, dictation"]
+    gaps["Left open<br/>no independent review<br/>Sprint 005 mic check<br/>merge of 005 unknown"]
+    cand["Sprint 006 Drive access:<br/>closed, rescoped:<br/>map reads tracker sheet<br/>007 Sheets sync: candidate"]
+    road["Roadmap remainder<br/>server-saved editing<br/>day closing"]
+    purpose["Purpose decision<br/>D2 allows Drive read;<br/>Sheets waits for 007"]
+    od["Open decisions<br/>OD-01, OD-03 to OD-05"]
+    done --> gaps
+    gaps --> cand
+    gaps --> road
+    purpose -. bounds .-> cand
+    od -. blocks .-> road
+    od -. blocks .-> cand
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#1f2937
+    classDef warn fill:#fef3c7,stroke:#b45309,color:#1f2937
+    classDef block fill:#fee2e2,stroke:#b91c1c,color:#1f2937
+    class done ok
+    class gaps,cand,road warn
+    class purpose,od block
 ```
 
-## What belongs here
+*Figure: Work already delivered (green), work in progress or only proposed (amber), and the decisions that block the next step (red). The Sprint 006 rescope waits for Pablo's decision.*
 
-Connect release objectives and sprint tasks to dependencies, exclusions and acceptance criteria. Proposals do not authorize implementation.
+## Where the plan stands on 30 November 2026
 
-## Project details
+- **Intended.** No approved ASFG Purpose exists yet. The old intent (`docs/02-intent/intent.md`) is marked "proposed for repository review" and excludes AI automation and automatic source synchronization.
+- **Actual.** Code for all five sprints is in this repository's baseline commit of 3 November 2026. Records from 11 to 13 September report each release, but nothing was checked live for this migration.
+- **Planned.** SPRINT-006, Google Drive access, closed unfinished on 1 December 2026; a rescope in which each user's life map reads and writes their own tracker spreadsheet is proposed (page 10). Candidate 007 and two roadmap increments still wait on decisions.
 
-Project-specific details are not supplied by initialization. Existing evidence may be documented elsewhere; this introduction makes no claim about its presence or approval.
+## Pages
 
-Integrate work items, progress, gaps, dependencies and priorities. Reference the specialist-owned artifacts and the current sprint decision.
+1. [Sprint history](01-sprint-history.md): goals of Sprints 001 to 005 and what the evidence shows.
+2. [Delivery gaps](02-delivery-gaps.md): reviews, acceptance checks and merges the sprints left open.
+3. [Roadmap progress](03-roadmap-progress.md): the six first-screen increments and how far each got.
+4. [Product Backlog candidates](04-product-backlog.md): Sprints 006 and 007, with a proposed order.
+5. [Open decisions](05-open-decisions.md): the twelve September questions and what each blocks.
+6. [Migration record](06-migration-record.md): every old source and what happened to it.
+7. [Handoffs and questions](07-handoffs-and-questions.md): material for other stages and questions for Pablo.
+8. [Sprint 006 proposal](08-sprint-006-proposal.md), for Pablo's decision, with its [scope](09-sprint-006-scope.md), [acceptance](10-sprint-006-acceptance.md), [blockers](11-sprint-006-blockers.md) and [alignment](12-sprint-006-alignment.md) pages, and the [alignment brief](13-sprint-006-alignment-brief.md) sent to 02, 03, 04 and 05.
+9. [Sprint 006 plan](15-sprint-006-plan.md), with its [work breakdown](16-sprint-006-work-breakdown.md), [sequence and gates](17-sprint-006-sequence-and-gates.md) and 08's [tasks](22-sprint-006-tasks.md), and the [alignment and readiness report](18-sprint-006-alignment-report.md), whose result is still open.
+10. [Sprint 006 rescope](23-sprint-006-rescope.md): each user's life map reads and writes their own tracker spreadsheet, for Pablo's decision. Items 8 and 9 above, pages 08 to 22, are superseded history of the Drive-read sprint Pablo closed unfinished on 1 December 2026.
+
+## How to read these pages
+
+Text in quotation marks or quote blocks is copied word for word from the cited source; Planning does not reword plan content.
+Status statements cite the build, review or operations record they come from.
+Old sources are cited by path as they stood at commit `5737a9b`, the baseline this migration was checked against. Read one with `git show 5737a9b:<path>`.
+Old approvals, "approved" labels and commit hashes do not carry over: none of the cited commits exists in this repository.
+A candidate or proposed order here is a proposal for Pablo's decision. It authorizes no sprint and no implementation.

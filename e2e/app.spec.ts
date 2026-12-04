@@ -1,16 +1,17 @@
-import {test,expect,chromium,type Page} from '@playwright/test';
-import {mkdir,readFile} from 'node:fs/promises';
+import {test,expect,chromium,type Page,type BrowserContext} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import {resetTracker,resetLinks,report,setTabs,trackerTabs,TAXONOMY,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../scripts/fixtures/seed.mjs';
 
 async function login(page:Page,owner='owner',trusted=false){
  await page.goto('/');
  await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
- await page.getByLabel('Password',{exact:true}).fill('review-only-123');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  if(trusted)await page.getByLabel('Remember data').check();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
 }
 async function ready(page:Page){
- await expect(page.getByRole('button',{name:'Work',exact:true})).toBeVisible();
- await expect(page.getByText('Server data received',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();
+ await expect(page.getByText(/^Tracker loaded /)).toBeVisible();
 }
 async function shell(page:Page){
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
@@ -21,118 +22,144 @@ async function signout(page:Page){
  await page.getByRole('button',{name:'Sign out and clear this device'}).click();
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
 }
-test('map layout, exact taxonomy, keyboard and independent categories',async({page})=>{
- await login(page,'colors');await ready(page);
- await mkdir('docs/09-build-and-test/sprint-003-evidence',{recursive:true});
+/** Everything a page keeps on the device: local and session storage, IndexedDB contents and cookies. */
+async function deviceText(page:Page,context:BrowserContext){
+ const stored=await page.evaluate(async()=>{
+  const out=[JSON.stringify({...localStorage}),JSON.stringify({...sessionStorage})];
+  for(const info of await indexedDB.databases()){
+   if(!info.name)continue;
+   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(info.name!);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+   for(const name of Array.from(db.objectStoreNames)){
+    const all=await new Promise<unknown[]>((resolve,reject)=>{const r=db.transaction(name).objectStore(name).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+    out.push(JSON.stringify(all));
+   }
+   db.close();
+  }
+  return out.join('\n');
+ });
+ return stored+JSON.stringify(await context.cookies());
+}
+test.beforeEach(async()=>{await resetTracker();await resetLinks()});
+
+test('the map is the Daily tab in sheet order, five parts per row, with collapsible buckets',async({page},info)=>{
+ const firestore:string[]=[];page.on('request',r=>{if(/firestore|:8080/.test(r.url()))firestore.push(r.url())});
+ await login(page,'owner');await ready(page);
  await page.setViewportSize({width:420,height:920});
- await page.screenshot({path:'docs/09-build-and-test/sprint-003-evidence/collapsed-420.png',fullPage:true});
- await page.getByRole('button',{name:'Work',exact:true}).focus();
- await page.keyboard.press('Enter');
- await page.getByRole('button',{name:'Life',exact:true}).click();
- await expect(page.getByRole('button',{name:'Work',exact:true})).toHaveAttribute('aria-expanded','true');
- await expect(page.getByRole('button',{name:'Life',exact:true})).toHaveAttribute('aria-expanded','true');
- await expect(page.locator('.category-row')).toHaveCount(7);
- await expect(page.locator('.lucket-row')).toHaveCount(49);
- const taxonomy=JSON.parse(await readFile('docs/08-specifications-as-code/taxonomy.json','utf8'));
- expect(await page.locator('.lucket-row .row-name').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name)));
- expect(await page.locator('.lucket-row .row-code').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.code)));
+ await page.screenshot({path:info.outputPath('collapsed-420.png'),fullPage:true});
+ const taxonomy=JSON.parse(await readFile(TAXONOMY,'utf8'));
  expect(await page.locator('.category-row').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')))).toEqual(taxonomy.categories.map((c:any)=>c.name));
- await expect(page.locator('time')).toHaveAttribute('datetime','2026-09-09');
- const row=page.locator('[data-code="C1"]');
- await expect(row.getByRole('img',{name:/Condition:/})).toBeVisible();
- await expect(row.getByRole('img',{name:/Action:/})).toBeVisible();
+ for(const name of taxonomy.categories.map((c:any)=>c.name))await page.getByRole('button',{name,exact:true}).click();
+ const buckets=page.locator('.lucket-row[data-level="bucket"]');
+ await expect(buckets).toHaveCount(49);
+ expect(await buckets.locator('.row-code').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.code)));
+ expect(await buckets.locator('.row-name').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name+(r.code==='A1'?' ▸':''))));
+ // Each row: circle, square, code, name, Current Focus, and no control but the two colors (and a bucket's own toggle).
+ const parts=await page.locator('[data-code="A1"]').evaluate(row=>Array.from(row.children).map(c=>c.className.split(' ')[0]+(c.querySelector('.indicator')?':'+c.querySelector('.indicator')!.className.split(' ')[1]:'')));
+ expect(parts).toEqual(['color-trigger:circle','color-trigger:square','row-code','row-name','row-focus']);
+ await expect(page.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
+ expect(await page.locator('.life-map input, .life-map textarea, .life-map [contenteditable]').count()).toBe(0);
+ const subRows=page.locator('[data-level="sub-bucket"]');
+ await expect(subRows.first()).toBeHidden();
+ const mind=page.getByRole('button',{name:'Mind',exact:true});
+ await mind.click();await expect(mind).toHaveAttribute('aria-expanded','true');
+ await expect(subRows).toHaveText([/Morning pages/,new RegExp(CANARY_ROW)]);
+ await mind.click();await expect(subRows.first()).toBeHidden();
+ await expect(page.locator('time')).toHaveAttribute('datetime',/^\d{4}-\d{2}-\d{2}$/);
  for(const width of [320,1440]){
   await page.setViewportSize({width,height:1000});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await expect(page.locator('[data-code="C8"]')).toBeVisible();
-  await page.screenshot({path:'docs/09-build-and-test/sprint-003-evidence/expanded-'+width+'.png',fullPage:true});
+  await page.screenshot({path:info.outputPath('expanded-'+width+'.png'),fullPage:true});
  }
- await page.getByRole('button',{name:'Work',exact:true}).click();
- await expect(page.getByRole('button',{name:'Life',exact:true})).toHaveAttribute('aria-expanded','true');
- expect(await page.locator('.compact-header').innerText()).not.toMatch(/Open day|Sample|Status|Sign out/);
+ expect(firestore).toEqual([]);
+ // Loading wrote nothing to the Daily tab; the only write opened the day.
+ expect((await report()).writes.map((w:any)=>w.range)).toEqual(['LifeBuckets!B1']);
 });
-for(const [owner,message] of [['empty','Your life map has no rows yet.'],['missing','No open day has been set.'],['malformed','Hierarchy is missing an intermediate level.']]){
- test('explicit '+owner+' state',async({page})=>{
-  await login(page,owner);
-  await expect(page.getByText(message,{exact:owner!=='missing'})).toBeVisible();
- });
-}
-test('mismatched action date and null condition labels',async({page})=>{
- await login(page,'mismatch');await ready(page);
- await page.getByRole('button',{name:'Work',exact:true}).click();
- const row=page.locator('[data-code="C1"]');
- await expect(row.getByRole('img',{name:'Action: not recorded for this day',exact:true})).toBeVisible();
- await expect(row.getByRole('img',{name:'Condition: not recorded',exact:true})).toBeVisible();
+test('a change made in the sheet appears after a reload',async({page})=>{
+ await login(page,'owner',true);await ready(page);
+ await page.getByRole('button',{name:'Life',exact:true}).click();
+ await expect(page.locator('[data-code="A2"]').getByRole('img',{name:'Status: white'})).toBeVisible();
+ const tabs:any=await trackerTabs();
+ tabs.Daily.find((r:any[])=>r[0]==='A2')[4]=-2;
+ tabs.LifeBuckets=(await report()).sheets['sim-owner-tracker-sheet'].tabs.LifeBuckets;
+ await setTabs('owner',tabs);
+ await page.reload();await ready(page);
+ await page.getByRole('button',{name:'Life',exact:true}).click();
+ await expect(page.locator('[data-code="A2"]').getByRole('img',{name:'Status: red'})).toBeVisible();
 });
-test('session-only sign-in does not survive reload',async({page})=>{
+test('session-only sign-in does not survive reload and keeps nothing on the device',async({page,context})=>{
  await login(page);await ready(page);await shell(page);
+ expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
  await page.reload();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
 });
-test('trusted profile survives a real browser restart offline',async({},info)=>{
+test('a trusted device opens the last tracker offline, read-only, with its load time',async({},info)=>{
  const profile=info.outputPath('profile');
  let context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173'});
  try{
   const page=await context.newPage();await login(page,'owner',true);await ready(page);await shell(page);
+  expect(await deviceText(page,context)).toContain(CANARY_ROW);
   await context.close();
-  context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173',offline:true,timezoneId:'Pacific/Kiritimati'});
-  const resumed=await context.newPage();await resumed.goto('/');
-  await expect(resumed.getByRole('button',{name:'Work',exact:true})).toBeVisible();
-  await expect(resumed.locator('time')).toHaveAttribute('datetime','2026-09-09');
-  await expect(resumed.getByText('Offline · previously loaded data',{exact:true})).toBeVisible();
-  await resumed.getByRole('button',{name:'Work',exact:true}).click();
-  await resumed.screenshot({path:'docs/09-build-and-test/sprint-003-evidence/offline-restart.png',fullPage:true});
-  await resumed.clock.setFixedTime(new Date('2026-09-20T12:00:00Z'));await resumed.reload();
-  await expect(resumed.locator('time')).toHaveAttribute('datetime','2026-09-09');
+  const writes=(await report()).writes.length;
+  context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173',offline:true});
+  const offline=await context.newPage();await offline.goto('/');
+  await expect(offline.getByRole('button',{name:'Life',exact:true})).toBeVisible();
+  await expect(offline.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
+  await offline.getByRole('button',{name:'Life',exact:true}).click();
+  const triggers=offline.locator('.color-trigger');
+  expect(await triggers.count()).toBeGreaterThan(0);
+  expect(await triggers.evaluateAll(nodes=>nodes.every(n=>(n as HTMLButtonElement).disabled))).toBe(true);
+  await offline.getByRole('button',{name:'Account',exact:true}).click();
+  await expect(offline.getByRole('button',{name:'Close day'})).toBeDisabled();
+  await expect(offline.getByRole('button',{name:'Link a different tracker'})).toBeDisabled();
+  await offline.screenshot({path:info.outputPath('offline-restart.png'),fullPage:true});
   await context.setOffline(false);
-  await expect(resumed.getByText('Server data received',{exact:true})).toBeVisible();
-  await signout(resumed);
-  await context.setOffline(true);await resumed.reload();
-  await expect(resumed.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
-  await expect(resumed.locator('.lucket-row')).toHaveCount(0);
+  await expect(offline.getByText(/^Tracker loaded /)).toBeVisible();
+  expect((await report()).writes.length).toBe(writes);
+  await offline.getByRole('button',{name:'Sign out and clear this device'}).click();
+  await expect(offline.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  const text=await deviceText(offline,context);
+  expect(text).not.toContain(CANARY_ROW);expect(text).not.toContain(CANARY_TOKEN);
+  await context.setOffline(true);await offline.reload();
+  await expect(offline.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  await expect(offline.locator('.lucket-row')).toHaveCount(0);
  }finally{await context.close()}
 });
-test('sign-out clears all tabs and allows a different owner',async({context,page})=>{
+test('an unreachable server without a saved copy says so and shows no rows',async({},info)=>{
+ const context=await chromium.launchPersistentContext(info.outputPath('unsaved'),{headless:true,baseURL:'http://127.0.0.1:4173'});
+ try{
+  const page=await context.newPage();await login(page,'owner',true);await ready(page);await shell(page);
+  await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('lifebuckets.tracker-cache.'))localStorage.removeItem(k)});
+  await context.setOffline(true);await page.reload();
+  await expect(page.getByText('LifeBuckets cannot reach the server. Check your connection and try again.')).toBeVisible();
+  await expect(page.locator('.lucket-row')).toHaveCount(0);
+ }finally{await context.close()}
+});
+test('sign-out clears all tabs and allows a different account',async({context,page})=>{
  await login(page,'owner',true);await ready(page);
  const second=await context.newPage();await second.goto('/');await ready(second);
  await signout(page);
  await expect(second.locator('.category-row')).toHaveCount(0);
  await login(page,'other',true);await ready(page);
- await expect(page.locator('time')).toHaveAttribute('datetime','2026-09-09');
 });
-test('evicted data is unavailable rather than invented',async({},info)=>{
- const profile=info.outputPath('evicted');
- let context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173'});
- try{
-  const page=await context.newPage();await login(page,'owner',true);await ready(page);await shell(page);await context.close();
-  context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173'});
-  const blank=await context.newPage();
-  const cdp=await context.newCDPSession(blank);
-  await cdp.send('Storage.clearDataForOrigin',{origin:'http://127.0.0.1:4173',storageTypes:'indexeddb'});
-  await context.setOffline(true);await blank.goto('/');
-  await expect(blank.getByText('Account data is not available offline. Reconnect to load it.')).toBeVisible();
-  await expect(blank.locator('.lucket-row')).toHaveCount(0);
- }finally{await context.close()}
+test('a cleanup blocked by an old tab still removes the saved tracker first',async({context,page})=>{
+ const saved=(p:Page)=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('lifebuckets.tracker-cache.')));
+ await login(page,'owner',true);await ready(page);
+ expect(await saved(page)).toHaveLength(1);
+ // An old tab still holding the earlier Firestore cache open blocks its deletion.
+ const holder=await context.newPage();await holder.goto('/');await ready(holder);
+ await holder.evaluate(async()=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('firestore/lifebuckets/demo-lifebuckets/main');r.onerror=()=>reject(r.error);r.onsuccess=()=>{(window as any).held=r.result;r.result.onversionchange=()=>{};resolve()}})});
+ await page.getByRole('button',{name:'Account',exact:true}).click();
+ await page.getByRole('button',{name:'Sign out and clear this device'}).click();
+ await expect(page.getByText('Cleanup is blocked.',{exact:false})).toBeVisible({timeout:10000});
+ expect(await saved(page)).toEqual([]);
+ expect(await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}))).not.toContain(CANARY_ROW);
+ await holder.close();
+ await page.getByRole('button',{name:'Retry device cleanup'}).click();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
 });
 test('unsupported persistence gives an actionable error',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage unavailable')}}));
  await login(page,'owner',true);
  await expect(page.getByRole('alert')).toContainText('Persistence is unavailable');
-});
-test('blocked storage cleanup locks switching until the blocker closes',async({context,page})=>{
- await login(page,'owner',true);await ready(page);
- const holder=await context.newPage();await holder.goto('/');await ready(holder);
- await holder.evaluate(async()=>{
-  const databases=await indexedDB.databases();
-  const name=databases.find(d=>d.name?.includes('firestore'))?.name;
-  if(!name)throw Error('No Firestore database to hold');
-  await new Promise<void>((resolve,reject)=>{const request=indexedDB.open(name);request.onerror=()=>reject(request.error);request.onsuccess=()=>{(window as any).heldDatabase=request.result;request.result.onversionchange=()=>{};resolve()}});
- });
- await page.getByRole('button',{name:'Account',exact:true}).click();
- await page.getByRole('button',{name:'Sign out and clear this device'}).click();
- await expect(page.getByText('Cleanup is blocked.',{exact:false})).toBeVisible({timeout:10000});
- await expect(page.locator('.category-row')).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toHaveCount(0);
- await holder.close();
- await page.getByRole('button',{name:'Retry device cleanup'}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
 });

@@ -1,0 +1,10 @@
+rules_version = '2';
+// Tracker links: written and read only by the server, whose client library bypasses these rules.
+// No browser may read or write any document in this database.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
