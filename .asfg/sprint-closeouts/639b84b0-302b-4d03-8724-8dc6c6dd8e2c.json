@@ -305,6 +305,22 @@
         "acceptance_criteria": []
       },
       "result": "closed"
+    },
+    {
+      "observed_at": "2026-12-04T20:38:39.048601+00:00",
+      "command": null,
+      "exit_code": null,
+      "observed_state": null,
+      "result": "correction",
+      "note": "Additional carry-forward items from 00 Governance (Team 001), received after filing and checked against Git and the file system on 4 Dec 2026. The original carry_forward list is unchanged.",
+      "additional_carry_forward": [
+        "Pablo's commit 2b0f1c9 'Dec 4 bseline' (32 files: ASFG methodology, .asfg project records, README companions under app/ and e2e/) is on codex/sprint-006-screen-fixes but not in dev. Merge it (a trial merge conflicts only in .asfg/document-reviews.json) or drop it deliberately before retiring that branch.",
+        "main's scripts/chatkit/deploy.py still accepts only codex/sprint-006-tracker-sheet, which no longer exists. Production cannot release until a promotion from dev brings 'Release only from main' (a31d6a8).",
+        "Release 1 rollback record: the team worktree's .env.chatkit-release.c272413.json (gitignored) holds revision lifebuckets-chat-00003-rx7, Hosting a8fcfb09f93974bc and secret version 2. The next production release must record them as previousTraffic and previousHostingRelease. Keep secret lifebuckets-chat-openai version 2 enabled.",
+        "With Pablo's OK, .env.local is in the main checkout (gitignored, mode 600). A fresh production release state there makes provision add a new secret version.",
+        "Open Dependabot alerts on the repository (GitHub reported 67 vulnerabilities on main at push time on 4 Dec).",
+        "Decide whether checks on the new dev environment count for S006-AC16 to AC19, or only checks on production."
+      ]
     }
   ]
 }
