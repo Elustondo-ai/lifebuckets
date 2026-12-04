@@ -18,7 +18,7 @@ flowchart LR
 
 | Part | Behavior |
 | --- | --- |
-| `RELEASE_BRANCH` | `codex/sprint-006-screen-fixes` (page 27, fix 6; S006-AC14 restated). `committed_candidate` refuses any other branch, an uncommitted tree or another commit, before any cloud command. |
+| `RELEASE_BRANCH` | `main`, by Pablo's decision of 4 December 2026: `main` is production and `dev` is where he tests by hand, so code reaches `main` from `dev` and is released from there. This supersedes the earlier sprint branch names (page 27, fix 6) and S006-AC14 as written; AC14 is to be restated when Sprint 006 closes. `committed_candidate` refuses any other branch, `dev` included, an uncommitted tree or another commit, before any cloud command. |
 | `provision` | Also enables the Sheets, Drive and Firestore APIs, then `links`. |
 | `links(state)` | Creates the `lifebuckets-links` Firestore database if missing; grants the runtime identity `roles/datastore.user` with the condition `resource.name=="projects/lifebuckets-bd43d/databases/lifebuckets-links"`; deploys `firestore:lifebuckets-links` rules only. |
 | `backend` | Sets `LIFEBUCKETS_TRACKER=google` and `LIFEBUCKETS_TRACKER_SHARE_WITH` to the runtime identity's address. |

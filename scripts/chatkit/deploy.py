@@ -16,7 +16,7 @@ SERVICE = "lifebuckets-chat"
 REPOSITORY = "lifebuckets-chat"
 SECRET = "lifebuckets-chat-openai"
 IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
-RELEASE_BRANCH = "codex/sprint-006-screen-fixes"
+RELEASE_BRANCH = "main"
 LINKS_DATABASE = "lifebuckets-links"
 LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
                    f'title=lifebuckets-links-only,description=Tracker links database only')
@@ -73,7 +73,7 @@ def committed_candidate(expected):
     if run(["git", "status", "--porcelain"]):
         raise RuntimeError("Commit the reviewed release changes before cloud mutation")
     if run(["git", "branch", "--show-current"]) != RELEASE_BRANCH:
-        raise RuntimeError("Use the approved Sprint 006 branch")
+        raise RuntimeError("Release only from main; promote dev into main first")
     return head
 
 
