@@ -1,13 +1,11 @@
 {
   "schema_version": 1,
   "provider": "elustondo.ai/asfg",
-  "cli_version": "0.3.0-pilot.4",
   "project_id": "lifebuckets",
   "artifacts_root": "docs/asfg",
   "catalog_sha256": "c11e23913adae6a22b467e99d005880ba85de678bf11447e534d6e19034b73a8",
   "methodology_revision_at_init": "f2b8591a39ff7b65f820baaa2b54b572763363e2",
   "installation_source": {
-    "version": "0.3.0-pilot.4",
     "manifest_sha256": "f010f0c6fbe902ffaf25bb63299a0f7a55b20a65fa08918c07e12c78657f29f0",
     "snapshot_sha256": "a3e24bff675d4dc59fc72f977095b38c5a5ef998f898b92f4a5bb34210ce5663",
     "integrity": "MANIFEST_MATCHED",
@@ -21,13 +19,11 @@
       "commit": "f2b8591a39ff7b65f820baaa2b54b572763363e2",
       "commit_short": "f2b8591",
       "committed_at": "2026-11-14T03:29:30Z",
-      "release": "0.3.0-pilot.4",
       "snapshot_sha256": "a3e24bff675d4dc59fc72f977095b38c5a5ef998f898b92f4a5bb34210ce5663",
       "attribution": "PACKAGE_MATCHES_COMMIT"
     }
   },
   "distribution_root": "asfg",
-  "distribution_version": "0.3.0-pilot.4",
   "installation_mode": "embedded-distribution",
   "initialized_at": "2026-11-23T21:34:50Z",
   "stages": [

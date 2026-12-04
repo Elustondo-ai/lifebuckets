@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from cli_files import Conflict, safe_path
-from cli_model import COMMAND, REPO, SHORT_COMMAND, VERSION, agent_by_name, catalogue, project_root, require_python
-from cli_project import inspect
+from cli_files import Conflict, read_bytes, safe_path
+from cli_model import BINDING, REPO, SHORT_COMMAND, agent_by_name, catalogue, project_root, require_python
+from cli_project import build_report, inspect
 from cli_sprint import check_implementation, start, stop
 from cli_status import project_status, render_next, render_status
 
@@ -32,11 +32,24 @@ def evaluate_write(root, paths, context, *, provider_assignment=None):
     return allowed, reason
 
 
+class ShowVersion(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        try:
+            value = json.loads(read_bytes(safe_path(REPO, BINDING)) or b'{}')
+            build = build_report(REPO, value)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        if build['state'] == 'INVALID':
+            parser.error(build['problem'])
+        print(build['display'])
+        parser.exit()
+
+
 def main(argv: list[str] | None = None) -> int:
     if not require_python():
         return 1
     parser = argparse.ArgumentParser(prog=SHORT_COMMAND, description=__doc__)
-    parser.add_argument('--version', action='version', version=f'{COMMAND} {VERSION}')
+    parser.add_argument('--version', nargs=0, action=ShowVersion, help='Show the installed ASFG base commit')
     sub = parser.add_subparsers(dest='operation', required=True)
     plan_sync = sub.add_parser('project-plan-sync', help='Synchronize the local planning cache and GitHub Projects/Issues on request')
     plan_mode = plan_sync.add_mutually_exclusive_group(required=True)

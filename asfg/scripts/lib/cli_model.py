@@ -14,7 +14,6 @@ from cli_files import Conflict, safe_path
 PROVIDER = 'elustondo.ai/asfg'
 COMMAND = 'asfg'
 SHORT_COMMAND = 'asfg'
-VERSION = '0.3.0-pilot.4'
 CORE = Path(__file__).resolve().parents[2]
 REPO = CORE if (CORE / '.git').exists() else CORE.parent
 CATALOG = Path('asfg/00-governance/types/agent-catalog.json')

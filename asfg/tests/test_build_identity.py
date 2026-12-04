@@ -139,7 +139,8 @@ class BuildIdentityTests(unittest.TestCase):
         record = json.loads((client / 'asfg' / BUILD).read_text())
         self.assertEqual(record['commit'], self.head)
         binding = json.loads((client / '.asfg/project.json').read_text())
-        self.assertEqual(binding['installation_source']['build'], record)
+        self.assertEqual(binding['installation_source']['build'], {k: v for k, v in record.items() if k != 'release'})
+        self.assertNotIn(record['release'], json.dumps(binding))
         before = self.status_build(client)
         self.assertEqual((before['state'], before['display']), ('RECORDED', label(record)))
         git(client, 'add', '-A')
@@ -152,7 +153,8 @@ class BuildIdentityTests(unittest.TestCase):
         self.assertNotIn('Release label', text)
         self.assertNotIn(record['release'], text)
         status = json.loads(self.cli(client, 'status', '--json').stdout)
-        self.assertEqual((status['cli_version'], status['distribution_version']), (record['release'],) * 2)
+        self.assertNotIn(record['release'], json.dumps(status))
+        self.assertEqual(self.cli(client, '--version').stdout.strip(), before['display'])
         page = render_dashboard(status)
         self.assertIn(label(record), page)
         self.assertNotIn(record['release'], page)
@@ -165,7 +167,8 @@ class BuildIdentityTests(unittest.TestCase):
         client = self.client('zip client')
         self.zip_install(client, archive)
         source = json.loads((client / '.asfg/project.json').read_text())['installation_source']
-        self.assertEqual((source['kind'], source['build']), ('EXTRACTED_PACKAGE', record))
+        self.assertEqual(source['kind'], 'EXTRACTED_PACKAGE')
+        self.assertEqual(source['build']['commit'], record['commit'])
         self.assertEqual(self.status_build(client)['display'], label(record))
         foreign = self.client('foreign client')
         with zipfile.ZipFile(archive) as stream:
@@ -186,12 +189,11 @@ class BuildIdentityTests(unittest.TestCase):
         legacy = self.status_build(legacy_zip)
         self.assertEqual(legacy['state'], 'NOT_RECORDED')
         self.assertEqual(legacy['display'], 'ASFG build not recorded')
-        self.assertEqual(legacy['release'], json.loads((CORE / 'metadata/distribution.json').read_text())['version'])
-        self.assertNotIn(legacy['release'], self.cli(legacy_zip, 'status').stdout)
+        self.assertIsNone(legacy['base_commit'])
         legacy_clone = self.client('legacy clone client')
         self.clone_install(legacy_clone)
         (legacy_clone / 'asfg' / BUILD).unlink()  # As in an existing 0.3.0-pilot.4 clone installation.
-        self.assertEqual(self.status_build(legacy_clone)['display'], 'ASFG build not recorded · ' + self.head[:7])
+        self.assertEqual(self.status_build(legacy_clone)['display'], 'ASFG base ' + self.head[:7])
 
 
     def test_update_after_a_fresh_install_uses_the_installed_commit_as_baseline(self):
@@ -216,6 +218,17 @@ class BuildIdentityTests(unittest.TestCase):
                 after = self.status_build(client)
                 self.assertEqual((after['state'], after['commit']), ('RECORDED', self.head))
                 self.assertEqual(after['committed_at'], '2026-11-10T08:00:00Z')
+                (client / 'asfg' / BUILD).unlink()
+                adopted = self.status_build(client)
+                self.assertEqual(adopted['base_commit'], self.head)
+                self.assertFalse(adopted['local_changes'])
+                (client / 'asfg/README.md').write_text('Potential upstream improvement\n')
+                self.assertTrue(self.status_build(client)['local_changes'])
+                self.assertFalse(self.status_build(client)['promotion_candidate'])
+                marker = client / '.asfg/promotion.json'
+                for base, expected in ((self.head, True), (installed, False)):
+                    marker.write_text(json.dumps({'base_commit': base, 'promotion_candidate': True}))
+                    self.assertEqual(self.status_build(client)['promotion_candidate'], expected)
                 self.head = installed  # The next subtest installs the original commit again.
                 git(self.source, 'reset', '-q', '--hard', installed)
 

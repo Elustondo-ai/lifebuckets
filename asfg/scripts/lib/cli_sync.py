@@ -6,7 +6,7 @@ from pathlib import Path
 
 from build_identity import BUILD, commit_build, record_bytes
 from cli_files import Conflict, apply as apply_changes, plan, read_bytes, safe_path
-from cli_sync_manifest import (PROVIDER, STATE, MANIFEST, adopted_binding, baseline, digest,
+from cli_sync_manifest import (PROVIDER, STATE, MANIFEST, baseline, digest,
                                encoded, former_names, methodology_path, repository_id, snapshot)
 
 
@@ -31,10 +31,6 @@ def endpoints(operation: str, source: dict, target: dict) -> None:
             or binding.get('installation_mode') != 'embedded-distribution'
             or binding.get('distribution_root') != 'asfg' or binding.get('artifacts_root') != 'docs/asfg'):
         raise Conflict('Pilot project binding cannot be established.')
-    if binding.get('distribution_version') != pilot['info']['version']:
-        catalog_hash = pilot['hashes'].get('00-governance/types/agent-catalog.json')
-        if not adopted_binding(pilot['root'], pilot['binding_raw'], pilot['info']['version'], catalog_hash):
-            raise Conflict('Pilot version differs from its binding without an adopted upgrade.')
 
 
 def source_build(source: dict) -> dict | None:
@@ -123,6 +119,8 @@ def synchronize(operation: str, source_path, target_path, *, apply=False, expect
     if report.get('build'):
         record['build'] = report['build']
     state = target['state']
+    if operation == 'upgrade':
+        state['base_repository'] = source['info']['repository']
     state['upstreams'][source['info']['repository']] = record
     receipt_path = (target['core'] / STATE).relative_to(target['root']).as_posix()
     receipt = plan(target['root'], receipt_path, encoded(state), replace=True)

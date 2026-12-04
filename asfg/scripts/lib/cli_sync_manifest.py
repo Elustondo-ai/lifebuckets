@@ -283,7 +283,7 @@ def installed_baseline(client: dict, canonical: dict) -> tuple[dict, str] | None
     return {name: digest(data) for name, data in entries.items()}, 'installed commit ' + commit[:7]
 
 
-def adopted_binding(root: Path, raw: bytes, version: str, catalog_hash: str) -> bool:
+def adopted_binding(root: Path, raw: bytes, catalog_hash: str) -> bool:
     """Recognize an explicit upgrade without rewriting the original project binding."""
     entries = read_state(safe_path(root, 'asfg'))['upstreams']
     if not entries:
@@ -291,7 +291,7 @@ def adopted_binding(root: Path, raw: bytes, version: str, catalog_hash: str) -> 
     identity = repository_identity(root)
     for entry in entries.values():
         if (entry.get('operation') == 'upgrade' and entry.get('target_repository') == identity
-                and entry.get('target_binding_sha256') == digest(raw) and entry.get('version') == version
+                and entry.get('target_binding_sha256') == digest(raw)
                 and entry['files'].get('00-governance/types/agent-catalog.json') == catalog_hash):
             return True
     return False
