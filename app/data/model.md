@@ -20,6 +20,7 @@ flowchart LR
 | `makeMapView(data)` | `MapGroup = {category, buckets}`, each `Bucket` with its `subBuckets`, in sheet order. `actionAvailable` is true for every row while a day is open. Throws on duplicate Item IDs or a row without a parent. |
 | `ColorEdit` | `{itemId, field, expected, color}`: what `setColor` posts. |
 | `validDay`, `displayDay`, `localDay(now)` | Calendar checks, "Tuesday, Dec 1" display, and the device's own local date for opening a day. |
+| `initialOf(displayName, email)` | The avatar's letter: the first letter or digit (after NFC normalization) of the trimmed display name, else of the email before "@", in upper case, one character; `''` if neither has one. |
 
 ## Legacy part
 

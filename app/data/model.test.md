@@ -10,6 +10,7 @@
 | Open day | With no open day, no square is editable. | `makeMapView` |
 | Refusals | Bad colors, levels, dates, read times and rows, orphan rows and duplicates throw. | `parseTracker`, `makeMapView` |
 | Local date | At 03:00 UTC, Toronto opens the previous date and Kiritimati the same date. | `localDay` |
+| Avatar initial | A plain name, accented names (composed and decomposed), a name starting with punctuation, a digit, the email fallback, no letter or digit, and one character at most. | `initialOf` |
 
 ```mermaid
 flowchart LR

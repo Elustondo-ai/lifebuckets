@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Planned: finishing AC15 settles U5 and U6</title>
+<desc>07's next steps as a flow: Pablo's decision, the screen-fix release, AC15's remaining steps, and the second-account step that settles U5 and U6.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect x="0" y="0" width="256" height="8" fill="#f87171"/>
+<rect x="256" y="0" width="256" height="8" fill="#facc15"/>
+<rect x="512" y="0" width="256" height="8" fill="#e5e7eb"/>
+<rect x="768" y="0" width="256" height="8" fill="#4ade80"/>
+<rect x="1024" y="0" width="256" height="8" fill="#60a5fa"/>
+<text x="64" y="54" font-size="18" fill="#4b5563">LifeBuckets · 06 Proof of concept · Project status, 2 December 2026</text>
+<rect x="1040" y="30" width="176" height="34" rx="17" fill="#111827"/>
+<text x="1128" y="53" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">PLANNED</text>
+<text x="64" y="122" font-size="40" font-weight="700" fill="#111827">Finishing AC15 settles U5 and U6</text>
+<text x="64" y="162" font-size="24" fill="#4b5563">No experiment is planned; from 07's draft review report of 2 December</text>
+<line x1="64" y1="188" x2="1216" y2="188" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="74" cy="231" r="6" fill="#111827"/>
+<text x="94" y="238" font-size="21" fill="#111827">07's next step: Pablo approves the</text>
+<text x="94" y="268" font-size="21" fill="#111827">screen-fix release, then finishes AC15.</text>
+<text x="94" y="298" font-size="21" fill="#111827">Pablo owns it; it waits on his Decide 1.</text>
+<circle cx="74" cy="347" r="6" fill="#111827"/>
+<text x="94" y="354" font-size="21" fill="#111827">AC15's second account settles U5 and U6:</text>
+<text x="94" y="384" font-size="21" fill="#111827">it links its own copy, is refused on</text>
+<text x="94" y="414" font-size="21" fill="#111827">Pablo's and sees none of his values.</text>
+<circle cx="74" cy="463" r="6" fill="#111827"/>
+<text x="94" y="470" font-size="21" fill="#111827">No 07 item covers U3 timings, 06's</text>
+<text x="94" y="500" font-size="21" fill="#111827">result page or the spike cleanup, which</text>
+<text x="94" y="530" font-size="21" fill="#111827">00 lists to carry forward.</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<rect x="600" y="206" width="616" height="64" rx="10" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+<text x="618" y="233" font-size="17" font-weight="700" fill="#111827" text-anchor="start">1 · Pablo decides: release first, or close now</text>
+<text x="618" y="256" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">07 and 00 recommend releasing first (Decide 1)</text>
+<line x1="908" y1="272" x2="908" y2="290" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="600" y="294" width="616" height="64" rx="10" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+<text x="618" y="321" font-size="17" font-weight="700" fill="#111827" text-anchor="start">2 · Screen-fix release, step by step</text>
+<text x="618" y="344" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">11's page 17; Pablo approves each step</text>
+<line x1="908" y1="360" x2="908" y2="378" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="600" y="382" width="616" height="64" rx="10" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+<text x="618" y="409" font-size="17" font-weight="700" fill="#111827" text-anchor="start">3 · AC15's remaining steps</text>
+<text x="618" y="432" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Version history, Close day overnight, offline, two accounts</text>
+<line x1="908" y1="448" x2="908" y2="466" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="600" y="470" width="616" height="64" rx="10" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+<text x="618" y="497" font-size="17" font-weight="700" fill="#111827" text-anchor="start">4 · A second account links its own copy</text>
+<text x="618" y="520" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Refused on Pablo's tracker, none of his values: settles U5 and U6</text>
+<line x1="908" y1="536" x2="908" y2="554" stroke="#6b7280" stroke-width="2" marker-end="url(#a)" stroke-dasharray="4 4"/>
+<rect x="600" y="558" width="616" height="64" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="618" y="585" font-size="17" font-weight="700" fill="#111827" text-anchor="start">Not planned: 06's result page</text>
+<text x="618" y="608" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">06's own proposal; U3 timings and the spike cleanup have no 07 item</text>
+<text x="64" y="676" font-size="14" fill="#6b7280">Source: docs/asfg/07-planning/sprint-006-review-report.md, Do and Decide 1, uncommitted at the snapshot. A plan does not authorize execution.</text>
+</svg>

@@ -1,0 +1,90 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07's sprint-006-review-report.md and README, 00's sprint review page and README",
+  "client": "claude",
+  "owner": "ASFG-03",
+  "outcomes": {
+    "ASFG-03": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07's sprint-006-review-report.md and README, 00's sprint review page and README",
+        "role_id": "ASFG-03",
+        "loaded": [
+          "asfg/AGENTS.md",
+          "asfg/03-system-model-and-use-cases/AGENTS.md",
+          "asfg/03-system-model-and-use-cases/skills/model-use-cases/SKILL.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md",
+          "asfg/00-governance/types/agent-catalog.json"
+        ],
+        "coverage_limitations": "Stage 03 only. 03 re-ran no suite and opened no hosted page. 00's sprint review and 07's review report were uncommitted at the snapshot. PowerPoint export blocked: asfg-presentation build.py not installed.",
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "Intended: UC-11, your life map from a tracker you own, approved with the Sprint 006 rescope on 1 December",
+            "points": [
+              "Twelve scenarios, (a) to (l), say what each user sees: linking, the map, color writes, conflicts, the open day, Close day, offline.",
+              "Approval is recorded only in the message of commit fa6c20e: Pablo approved the rescoped pages, page 16 included. No receipt exists.",
+              "UC-10 Google Drive, SC-08 and SC-09 are superseded. Pages 01 to 13 are still proposals no human has reviewed."
+            ],
+            "visual_brief": "Five rows grouping UC-11's twelve scenarios (link, map, color, day, offline) beside three points on the 1 December approval and the superseded Drive use case.",
+            "notes": "# Intended: UC-11, your life map from a tracker you own\n\nStage 03 says who uses LifeBuckets and what each of them should see happen. For Sprint 006 that is one use case, UC-11: the life map comes from a Google Sheets tracker the user owns.\n\nPage 16 tells it in twelve short scenarios, (a) to (l). A user links a tracker they own, and someone else's tracker is refused. The map shows the Daily tab. A color change writes one cell, and a cell changed in the sheet since the map loaded is refused, not overwritten. One day stays open until Close day, which clears the Day column. On a trusted device, an offline copy reopens read-only.\n\nHow firm is this? Pablo approved the rescoped Sprint 006 pages on 1 December, and page 16 is one of them. That approval is recorded only in the message of commit `fa6c20e`; there is no exact-hash receipt, because Pablo deferred receipts. So I call it approved, with that caveat.\n\nThe Drive use case, UC-10, and its scenarios SC-08 and SC-09 are superseded. The September package, pages 01 to 13, is still a proposal that no human has reviewed.\n\n## Fine print\n\n- Use case: [16-tracker-sheet-life-map.md](../../../../16-tracker-sheet-life-map.md), committed in `fa6c20e` on 1 December 2026 and unchanged at snapshot `7a92fb4`. Its status line still reads \"proposed, not built\".\n- Approval: the message of commit `fa6c20e` says Pablo approved the rescoped Sprint 006 pages, naming \"03 use case\". `.asfg/document-reviews.json` has no human-approval receipt for any stage 03 page.\n- Superseded: the folder [README](../../../../README.md), \"Superseded\" line.\n- Criteria that test the scenarios: 04's [page 14](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md), S006-AC01 to AC19. Its status line says Pablo had not approved that page when it was written.\n- Evidence status: current for page 16. The approval evidence is a commit message, not a receipt.\n",
+            "sources": [
+              "docs/asfg/03-system-model-and-use-cases/16-tracker-sheet-life-map.md@fa6c20e",
+              "git commit fa6c20e message (Pablo's approval of the rescoped pages)",
+              "docs/asfg/03-system-model-and-use-cases/README.md",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md",
+              ".asfg/document-reviews.json (no stage 03 human-approval receipt)"
+            ],
+            "slide_source": "docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/01-intended-uc-11-tracker-life-map/slide.svg"
+          },
+          {
+            "kind": "status",
+            "headline": "Actual: five of twelve scenarios seen on the hosted app; the other seven pass only against a simulated tracker",
+            "points": [
+              "Seen on release 1 (commit c272413, 1 Dec) by Pablo and 00: link (k), map (a), color writes (b), sheet edit (c), open day (g).",
+              "The other seven pass only in 10's suites at 7a92fb4, against a simulated tracker. None fails. 03 ran nothing itself.",
+              "03's pages lag the code: page 16 still says \"not built\", the catalogue lacks UC-11, and the six screen fixes are not described."
+            ],
+            "visual_brief": "A 4 by 3 grid of the twelve scenarios: green for seen on hosted release 1, amber for simulated suites only, with a legend and 'none fails'.",
+            "notes": "# Actual: five of twelve scenarios seen hosted\n\nWhat demonstrably works? I sorted the twelve scenarios by the strongest evidence each one has.\n\nFive were seen on the hosted app, release 1, commit `c272413`, on 1 December. Pablo linked his tracker (k), and the server added its LifeBuckets tab. The map matched the Daily tab (a). Color changes landed in the sheet (b). A sheet edit showed after a reload (c). The open day, 1 December, was stored (g).\n\nThe other seven pass only in 10's test suites at `7a92fb4`, against a simulated tracker: the conflict refusal (d), a second account with its own tracker (e), an unusable sheet (f), a day left open overnight (h), Close day (i), a refused link (j) and the offline copy (l). Nothing fails. On the hosted app, these seven are unknown.\n\nOne gap is my own. Stage 03's pages lag the code. Page 16 still says \"proposed, not built\". The use-case catalogue and the model diagram don't list UC-11. Page 16 also predates the six screen fixes: the numbered link steps, the user's own initial in the avatar, and the Assistant link shown only to the owner.\n\n## Fine print\n\n- Hosted evidence: 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), rows AC01 to AC07 and AC15, and 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md) for release 1 (Cloud Run revision `lifebuckets-chat-00003-rx7`). \"Seven one-cell writes read back\" was 00's check; \"a color in the sheet\" was Pablo's.\n- Suite evidence: 10's [screen-fix review evidence](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md) at `7a92fb4`: unit 35/35, Python 198/198, browser 32 passed and 1 skipped (it needs the hosted app).\n- Scenario-to-criterion mapping is 03's reading of 04's [page 14](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md): (d) is in AC05, (e) and (j) in AC01 and AC10, (f) in AC12, (h) in AC06, (i) in AC07, (l) in AC08.\n- Draft status: 00's sprint review and 07's [review report](../../../../../07-planning/sprint-006-review-report.md) were uncommitted at the snapshot.\n- Limits: 03 re-ran no suite and opened no hosted page. The screen fixes in `7a92fb4` are not released.\n",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (uncommitted)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md@7a92fb4",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md",
+              "docs/asfg/07-planning/sprint-006-review-report.md (uncommitted)"
+            ],
+            "slide_source": "docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/02-actual-five-scenarios-seen-hosted/slide.svg"
+          },
+          {
+            "kind": "plan",
+            "headline": "Planned: release the screen fixes, then Pablo's hosted walk-through checks the scenarios not yet seen",
+            "points": [
+              "Next, on Pablo's approval: the screen-fix release (11's page 17), then his hosted checks of AC15 to AC18 with two accounts.",
+              "AC15's open steps cover five unseen scenarios: (e), (h), (i), (j) and (l). No hosted step is planned for (d) or (f).",
+              "Merge into main after AC15; AC19 at the release after. Pablo still decides: close now as unfinished, or release first."
+            ],
+            "visual_brief": "A vertical path from 07's review report: release 1 done, the screen-fix release next, Pablo's hosted checks AC15 to AC18, the merge after AC15, AC19 later, plus a dashed note that 03's own revision is unscheduled.",
+            "notes": "# Planned: the screen-fix release, then Pablo's hosted checks\n\nWhat comes next is from Planning's review report of 2 December. It is a draft and selects nothing on Pablo's behalf.\n\nThe next step is the screen-fix release. Pablo approves each step, and 11 runs them as its page 17 describes. Then Pablo checks AC15 to AC18 on the hosted app with two accounts. For stage 03 this is the step that matters. AC15's remaining items are Close day, a day left open overnight, offline use, and a second account that links its own copy and is refused Pablo's. Those cover five of the seven scenarios not yet seen hosted: (e), (h), (i), (j) and (l).\n\nTwo scenarios have no hosted step planned at all: the conflict refusal (d) and the unusable sheet (f). They will rest on the simulated suites unless someone adds a step.\n\nAfter AC15, the branch merges into `main`, as AC14 requires. AC19 counts only at the release after the one that ships it, so Sprint 006 can close as completed only then.\n\nPablo still has two open decisions. Close now as unfinished, or release first? 00 and Planning recommend releasing first. And should the merge wait for AC15? Planning recommends yes.\n\nBringing stage 03's own pages up to date is not in Planning's plan. That means marking UC-11 built, adding it to the catalogue and the model, and revising SC-02, SC-03, SC-04 and SC-07. Stage 03 proposed this work, and it is unscheduled.\n\n## Fine print\n\n- Plan: 07's [review report](../../../../../07-planning/sprint-006-review-report.md), \"What I need from you\" and the path figure. Prepared by ASFG-07 on 2 December 2026, uncommitted at snapshot `7a92fb4`, so draft.\n- Release steps: 11's [page 17](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md). Screen fixes: 08's [page 27](../../../../../08-low-level-design/27-sprint-006-screen-fixes.md).\n- Remaining AC15 items: 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), row AC15. Mapping them to scenarios is 03's reading.\n- Owners: Pablo decides and approves; 11 releases and records; Pablo and 10 decide whether the steps already done on release 1 count.\n- 03's own follow-up is proposed on [page 16](../../../../16-tracker-sheet-life-map.md), \"03's own follow-up\". No Stage 07 item schedules it.\n",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you (uncommitted, draft)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md",
+              "docs/asfg/08-low-level-design/27-sprint-006-screen-fixes.md",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results (AC15 row)",
+              "docs/asfg/03-system-model-and-use-cases/16-tracker-sheet-life-map.md (03's own follow-up)"
+            ],
+            "slide_source": "docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/03-planned-screen-fix-release-and-walk-through/slide.svg"
+          }
+        ]
+      }
+    }
+  },
+  "export": {
+    "status": "BLOCKED",
+    "reason": "asfg-presentation build.py is not installed in this checkout or the primary one"
+  }
+}

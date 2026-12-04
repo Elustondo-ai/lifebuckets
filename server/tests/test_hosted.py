@@ -173,10 +173,11 @@ def fake_git(commands, branch, status=''):
 
 
 @pytest.mark.parametrize('branch,status,commit,accepted', [
-    ('codex/sprint-006-tracker-sheet', '', 'a' * 40, True),
+    ('codex/sprint-006-screen-fixes', '', 'a' * 40, True),
+    ('codex/sprint-006-tracker-sheet', '', 'a' * 40, False),
     ('codex/sprint-004-chatkit-poc', '', 'a' * 40, False), ('main', '', 'a' * 40, False),
-    ('codex/sprint-006-tracker-sheet', ' M server/tracker.py', 'a' * 40, False),
-    ('codex/sprint-006-tracker-sheet', '', 'b' * 40, False), ('codex/sprint-006-tracker-sheet', '', None, False),
+    ('codex/sprint-006-screen-fixes', ' M server/tracker.py', 'a' * 40, False),
+    ('codex/sprint-006-screen-fixes', '', 'b' * 40, False), ('codex/sprint-006-screen-fixes', '', None, False),
 ])
 def test_release_accepts_only_the_reviewed_sprint_006_commit(monkeypatch, branch, status, commit, accepted):
     deployment, commands = deployment_module(), []

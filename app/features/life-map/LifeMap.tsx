@@ -1,4 +1,4 @@
-import {useId,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import {displayDay,type Bucket,type CellColor,type ColorEdit,type MapRow,type MapView} from '../../data/model';
 import './map.css';
 import ColorPicker,{meaningOf,type IndicatorKind} from './ColorPicker';
@@ -12,7 +12,20 @@ export function StatusIndicator({value,kind,available=true}:{value:CellColor;kin
 export function loadedAt(value:string){
  return new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 }
-/** How to link a tracker: share it as Editor with the server's address, then paste its link. */
+/** Copies the share address. Shown only where the browser has a clipboard; never reads the clipboard back. */
+export function CopyAddress({address}:{address:string}){
+ const [canCopy,setCanCopy]=useState(false),[label,setLabel]=useState('Copy');
+ const timer=useRef<ReturnType<typeof setTimeout>>(undefined);
+ useEffect(()=>{setCanCopy(typeof navigator!=='undefined'&&!!navigator.clipboard);return()=>clearTimeout(timer.current)},[]);
+ if(!canCopy)return null;
+ async function copy(){
+  clearTimeout(timer.current);
+  try{await navigator.clipboard.writeText(address);setLabel('Copied');timer.current=setTimeout(()=>setLabel('Copy'),2000)}
+  catch{setLabel('Select the address to copy it')}
+ }
+ return <button type="button" className="copy-address" aria-live="polite" onClick={()=>void copy()}>{label}</button>;
+}
+/** How to link a tracker: share it as Editor with the server's address, then paste its link. The address shows only in step 1. */
 export function LinkTracker({shareWith,message,onLink,onCancel}:{shareWith?:string;message?:string;onLink:(link:string)=>Promise<void>;onCancel?:()=>void}){
  const [link,setLink]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const id=useId();
@@ -24,7 +37,7 @@ export function LinkTracker({shareWith,message,onLink,onCancel}:{shareWith?:stri
   <h2 id={id}>Link your tracker</h2>
   {message&&<p role="status">{message}</p>}
   <ol>
-   <li>In Google Sheets, share your tracker as <strong>Editor</strong> with {shareWith?<code className="share-with">{shareWith}</code>:'the LifeBuckets address'}. Sharing gives LifeBuckets edit access to that spreadsheet.</li>
+   <li>In Google Sheets, share your tracker as <strong>Editor</strong> with {shareWith?<><code className="share-with">{shareWith}</code> <CopyAddress address={shareWith}/></>:'the LifeBuckets address'}. Sharing gives LifeBuckets edit access to that spreadsheet.</li>
    <li>Paste the spreadsheet's link below. It must have a tab named Daily; LifeBuckets adds a LifeBuckets tab for your open day if it is missing.</li>
   </ol>
   <label>Paste your tracker's link<input name="link" type="text" inputMode="url" autoComplete="off" required value={link} onChange={e=>setLink(e.target.value)}/></label>
@@ -51,8 +64,12 @@ function BucketItem({bucket,onEdit,readOnly}:{bucket:Bucket;onEdit:Edit;readOnly
  </li>;
 }
 function summary(row:MapRow){return row.itemId+' '+row.name+': status '+meaningOf(row.status)+'; action '+meaningOf(row.actionStatus,row.actionAvailable)+'.'}
-export default function LifeMap({view,offline,notice,shareWith,onSignOut,onEdit,onCloseDay,onLink}:{
- view:MapView;offline?:string;notice?:string;shareWith?:string;onSignOut:()=>void;onEdit:Edit;
+/** The account button: the user's own initial, or a plain circle when there is none. Always labelled "Account". */
+export function Avatar({initial,className,...props}:{initial?:string}&React.ButtonHTMLAttributes<HTMLButtonElement>){
+ return <button className={'avatar'+(className?' '+className:'')} aria-label="Account" {...props}>{initial||''}</button>;
+}
+export default function LifeMap({view,offline,notice,shareWith,initial,onSignOut,onEdit,onCloseDay,onLink}:{
+ view:MapView;offline?:string;notice?:string;shareWith?:string;initial?:string;onSignOut:()=>void;onEdit:Edit;
  onCloseDay:()=>Promise<void>;onLink:(link:string)=>Promise<void>;
 }) {
  const [expanded,setExpanded]=useState<Set<string>>(new Set());
@@ -67,7 +84,7 @@ export default function LifeMap({view,offline,notice,shareWith,onSignOut,onEdit,
  return <section className="life-map" aria-label="Life map">
   <header className="compact-header">
    <h1>LifeBuckets</h1>
-   <button className="avatar" aria-label="Account" aria-expanded={menu} aria-controls="account-panel" onClick={()=>setMenu(!menu)}>P</button>
+   <Avatar initial={initial} aria-expanded={menu} aria-controls="account-panel" onClick={()=>setMenu(!menu)}/>
    {view.openDay&&<time dateTime={view.openDay}>{displayDay(view.openDay)}</time>}
   </header>
   {menu&&<div className="account-panel" id="account-panel">

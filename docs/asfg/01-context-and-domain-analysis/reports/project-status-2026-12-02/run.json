@@ -1,0 +1,125 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md and README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md and README.md",
+  "client": "claude",
+  "owner": "ASFG-01",
+  "mode": "direct specialist report",
+  "requested_by": "Pablo, relayed by 00 Governance on 2026-12-02",
+  "outcomes": {
+    "ASFG-01": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02; commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md and README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md and README.md",
+        "role_id": "ASFG-01",
+        "stage": 1,
+        "as_of": "2026-12-02",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/01-context-and-domain-analysis/AGENTS.md",
+          "asfg/01-context-and-domain-analysis/skills/analyze-context/SKILL.md",
+          "asfg/00-governance/types/agent-catalog.json",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/00-governance/docs/stage-perspectives-map.md",
+          "asfg/00-governance/docs/write-controls.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "coverage_limitations": [
+          "01 ran no tests and did not open the hosted app; suite results are 10's runs as reported in 00's review.",
+          "Hosted evidence is from release 1 (c272413); the screen fixes at 7a92fb4 are not released.",
+          "The 00 review page and 07 review report were uncommitted at the snapshot."
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "No context document is approved yet; the only approved target is Sprint 006, restarted on 2 December",
+            "points": [
+              "01's context package (29 pages, read at 5737a9b) is a proposal: no human review is recorded for any page.",
+              "On 2 December Pablo approved the restart of Sprint 006, with its objective and 19 criteria.",
+              "Its target, any signed-in Google user with their own tracker sheet, lies outside the draft's single-owner view."
+            ],
+            "visual_brief": "A dashed gray box 'Approved 01 context baseline: none recorded, so Intended is unknown' above two boxes: an amber 'Draft context package' (proposed, 29 pages at 5737a9b, one owner, Firestore rows, no Sheets link) and a green 'Sprint 006 target' (restart approved 2 Dec, any signed-in Google user, own tracker sheet, server writes, hosted), joined by a bracket labelled 'The draft does not describe this target'.",
+            "notes": "For Context and Domain, Intended asks what has been approved about LifeBuckets' users, terms, services and constraints. The honest answer is that no context baseline is approved yet.\n\n01's context package exists. It has twenty-nine pages, written from the code at commit `5737a9b` on 30 November and committed that same day. Committing a page does not approve it, though. The review ledger records no human review of any of these pages, and the review receipts were deferred. So the package is a proposal, and the approved context baseline is unknown.\n\nThe nearest approved target is Sprint 006. On 2 December Pablo approved its restart, which kept the objective and set nineteen acceptance criteria. The objective says that any signed-in Google user links a tracker spreadsheet they own, and the server writes their changes back to it.\n\nThat target lies outside what the draft describes. The draft assumes one owner, life-map rows in Firestore and no link to Google Sheets. Approving the package as it stands would approve an out-of-date picture. The next slide shows how far apart they are.",
+            "sources": [
+              "docs/asfg/01-context-and-domain-analysis/README.md#baseline",
+              ".asfg/document-reviews.json (178 events, no human_approval)",
+              ".asfg/sprint-closeouts/0809b0be-4942-4b70-be53-9c70905d789e.json#human_decision",
+              ".asfg/sprint-closeouts/a3078b61-72d0-4198-8f25-92213c5c0fd1.json#human_decision",
+              ".asfg/sprint.json#objective",
+              "docs/asfg/01-context-and-domain-analysis/03-people-and-stakeholders.md",
+              "docs/asfg/01-context-and-domain-analysis/13-how-the-owner-works-today.md"
+            ],
+            "slide_source": "presentation/01-intended-no-approved-context-baseline/slide.svg",
+            "notes_source": "presentation/01-intended-no-approved-context-baseline/speaker-notes.md"
+          },
+          {
+            "kind": "status",
+            "headline": "The context record describes LifeBuckets before Sprint 006",
+            "points": [
+              "Release 1 (c272413) is hosted. 00's review at 7a92fb4: 13 criteria pass, 6 are unverified, none fail.",
+              "Five facts in the context package are now out of date: users, map data, writes, Google services and storage.",
+              "01 ran no test or app. This rests on code read at 7a92fb4 and on 00's and 10's records."
+            ],
+            "visual_brief": "A strip from 'Context read: 5737a9b, 30 Nov' to 'Code 7a92fb4, 2 Dec, hosted release 1 c272413', then five rows (Users, Map data, Writes, Google, Storage) each pairing an amber 'context package says' cell with a green 'code and release 1 show' cell, and a gray row 'Still true: the Assistant answers the owner only'.",
+            "notes": "Actual is what we can show today. Start with the product. Release 1, commit `c272413`, is the hosted app. On 2 December, 00 reviewed Sprint 006 at commit `7a92fb4`: thirteen criteria pass, six are unverified, and none fail. On release 1, Pablo linked a tracker, saw the map match its Daily tab, and saw a color change land in the sheet.\n\nNow the context. The package was read at commit `5737a9b`, before any Sprint 006 code, and five of its facts have changed since.\n- **Users.** It describes one owner. The code serves any signed-in Google user with a tracker of their own.\n- **Map data.** It describes 56 rows per owner in Firestore. The map now comes from the user's tracker spreadsheet, its Daily tab, through the server.\n- **Writes.** Color edits used to stay on the device. Now the server writes colors, the open day and Close day into the sheet.\n- **Google services.** There were none. Now the server calls Drive and Sheets as its own runtime identity, with no Google prompt for the user.\n- **Storage.** A second Firestore database, `lifebuckets-links`, records which sheet belongs to which account, and browsers cannot reach it.\n\nSome facts still hold. The Assistant still answers the owner only. One drift finding is half fixed: the seed script now reads the taxonomy from its real folder, but the owner initializer still points at the missing one. The old `docs/` folders are also still present at this commit.\n\nOne limit to keep in mind: 01 ran no tests and did not open the hosted app. These facts come from reading the code at `7a92fb4` and from 00's and 10's records. The hosted evidence is from release 1, and the screen fixes are not released.",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results (uncommitted at snapshot)",
+              "docs/asfg/07-planning/sprint-006-review-report.md (uncommitted at snapshot)",
+              ".asfg/sprint.json#objective",
+              "app/data/client.md",
+              "server/tracker.md",
+              "firestore.links.md",
+              "server/app.py:369",
+              "scripts/fixtures/seed.mjs:12",
+              "scripts/production/initialize-owner.mjs:12",
+              "docs/asfg/01-context-and-domain-analysis/02-system-context.md",
+              "docs/asfg/01-context-and-domain-analysis/04-domain-model.md",
+              "docs/asfg/01-context-and-domain-analysis/07-data-and-privacy-constraints.md"
+            ],
+            "slide_source": "presentation/02-actual-context-predates-sprint-006/slide.svg",
+            "notes_source": "presentation/02-actual-context-predates-sprint-006/speaker-notes.md"
+          },
+          {
+            "kind": "plan",
+            "headline": "Stage 07 has selected no context work; its current plan finishes Sprint 006, and each next step waits on Pablo",
+            "points": [
+              "07's record of 2 December: release the screen fixes, run Pablo's hosted checks, then merge into main.",
+              "No item selects context research, interviews or updates, and 07's handoff list has no row for 01.",
+              "01 proposes refreshing the context for Sprint 006. That is a proposal for 07, not a planned item."
+            ],
+            "visual_brief": "A vertical chain of amber boxes, 'Screen-fix release (waits for Pablo's approval)', then 'Pablo's hosted checks, AC15 to AC18', splitting into 'Merge into main, only after AC15 (AC14)' and 'AC19 counts at the release after'; below, a dashed purple box '01 Context: no item selected; proposed by 01, not planned: refresh the context'.",
+            "notes": "Planned comes from Stage 07's current records, dated 2 December, and they are all about finishing Sprint 006. First comes the screen-fix release, which Pablo approves step by step. Then Pablo's hosted checks for criteria AC15 to AC18, including a second account. AC19 can only count at the release after that. The branch merges into `main` only after AC15 passes, as AC14 says. 07 also asks Pablo for three decisions: close or release first, how to produce this status deck, and confirming that merge rule.\n\nNone of that is context work. No Stage 07 item selects context research, interviews or a context update, and 07's handoff list has no row for 01. So for this stage, Planned is \"nothing selected\". That is a fact about the plan, not a gap in the evidence.\n\n01 does have a proposal for 07 and Pablo to weigh: refresh the context package for Sprint 006, covering users, Google services, the link database, privacy and the owner's tools, and route the open questions on page 12. After the screen-fix release, a refresh could cite hosted evidence from that release rather than from release 1. It is a proposal, not a plan, and it authorizes nothing.",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you (uncommitted at snapshot)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#recommendation-and-limits",
+              "docs/asfg/07-planning/07-handoffs-and-questions.md#handoffs",
+              "docs/asfg/07-planning/04-product-backlog.md",
+              "docs/asfg/01-context-and-domain-analysis/12-uncertainties-and-handoffs.md"
+            ],
+            "slide_source": "presentation/03-planned-no-context-work-selected/slide.svg",
+            "notes_source": "presentation/03-planned-no-context-work-selected/speaker-notes.md"
+          }
+        ]
+      }
+    }
+  },
+  "presentation": "presentation/README.md",
+  "source_sha256": {
+    "presentation/01-intended-no-approved-context-baseline/slide.svg": "235d82d9783cdade1148fdff1c4261b1b3947b51461bb2d3071dca5deb34f18d",
+    "presentation/01-intended-no-approved-context-baseline/speaker-notes.md": "ea77c629dd9727740185228f81c1b52763eb9cc1134a1b3281d0aec344e7f05d",
+    "presentation/02-actual-context-predates-sprint-006/slide.svg": "c0a563be55a68ee091ed5a94aaab56c4d2cb0610734e72eb6afe6a59ba35f525",
+    "presentation/02-actual-context-predates-sprint-006/speaker-notes.md": "496a969b8c631aa0a034d2a902484d93dd153735c48606fa15149b2057f2d903",
+    "presentation/03-planned-no-context-work-selected/slide.svg": "0f2b2639b71a6a4a5c346a164ddabae2341c9990540c53c063c622db88ea7310",
+    "presentation/03-planned-no-context-work-selected/speaker-notes.md": "4f85526d3f69e559142454a3fdd08914222e17c7f9ce267e2036df84a7540c37",
+    "presentation/README.md": "1999f11f86e2366e8c8a2b3b7ee0ebaa6775988ecf56d29d3431ea2bac906e37"
+  },
+  "export": {
+    "status": "BLOCKED",
+    "reason": "provider builder asfg-presentation/src/build.py is not installed in this checkout"
+  }
+}

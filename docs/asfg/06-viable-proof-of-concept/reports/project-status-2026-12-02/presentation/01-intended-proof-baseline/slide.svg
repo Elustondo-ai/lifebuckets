@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Intended: the proof rides on the sprint's hosted check</title>
+<desc>06's six proof checks, U1 to U6, mapped onto the accepted Sprint 006 criteria; only U3 has no criterion.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect x="0" y="0" width="256" height="8" fill="#f87171"/>
+<rect x="256" y="0" width="256" height="8" fill="#facc15"/>
+<rect x="512" y="0" width="256" height="8" fill="#e5e7eb"/>
+<rect x="768" y="0" width="256" height="8" fill="#4ade80"/>
+<rect x="1024" y="0" width="256" height="8" fill="#60a5fa"/>
+<text x="64" y="54" font-size="18" fill="#4b5563">LifeBuckets · 06 Proof of concept · Project status, 2 December 2026</text>
+<rect x="1040" y="30" width="176" height="34" rx="17" fill="#111827"/>
+<text x="1128" y="53" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">INTENDED</text>
+<text x="64" y="122" font-size="40" font-weight="700" fill="#111827">The proof rides on the sprint's hosted check</text>
+<text x="64" y="162" font-size="24" fill="#4b5563">06's own proof page is still an unreviewed draft</text>
+<line x1="64" y1="188" x2="1216" y2="188" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="74" cy="231" r="6" fill="#111827"/>
+<text x="94" y="238" font-size="21" fill="#111827">Approved: the active SPRINT-006 record.</text>
+<text x="94" y="268" font-size="21" fill="#111827">AC01, AC10, AC11 and AC15 carry the</text>
+<text x="94" y="298" font-size="21" fill="#111827">ownership, isolation, identity and</text>
+<text x="94" y="328" font-size="21" fill="#111827">walk-through checks.</text>
+<circle cx="74" cy="377" r="6" fill="#111827"/>
+<text x="94" y="384" font-size="21" fill="#111827">Draft: 06's page 11, no separate spike,</text>
+<text x="94" y="414" font-size="21" fill="#111827">checks U1 to U6 and stop rules. No</text>
+<text x="94" y="444" font-size="21" fill="#111827">person has reviewed it.</text>
+<circle cx="74" cy="493" r="6" fill="#111827"/>
+<text x="94" y="500" font-size="21" fill="#111827">Gap: U3's speed limits, 3 s warm and</text>
+<text x="94" y="530" font-size="21" fill="#111827">10 s after idle, appear in no criterion.</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<text x="600" y="224" font-size="17" font-weight="700" fill="#4b5563" text-anchor="start">06's checks (draft page 11)</text>
+<text x="940" y="224" font-size="17" font-weight="700" fill="#4b5563" text-anchor="start">Accepted sprint criteria</text>
+<rect x="600" y="240" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="275" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U1 · Read and write a sheet</text>
+<line x1="904" y1="268" x2="934" y2="268" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="240" width="276" height="56" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="1078" y="275" font-size="17" font-weight="400" fill="#111827" text-anchor="middle">AC01, AC05–AC07, AC15</text>
+<rect x="600" y="306" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="341" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U2 · Runtime identity scopes</text>
+<line x1="904" y1="334" x2="934" y2="334" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="306" width="276" height="56" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="1078" y="341" font-size="17" font-weight="400" fill="#111827" text-anchor="middle">AC11</text>
+<rect x="600" y="372" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="407" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U3 · Quota and speed</text>
+<line x1="904" y1="400" x2="934" y2="400" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="372" width="276" height="56" rx="10" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+<text x="1078" y="407" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">No criterion</text>
+<rect x="600" y="438" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="473" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U4 · Daily tab parses</text>
+<line x1="904" y1="466" x2="934" y2="466" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="438" width="276" height="56" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="1078" y="473" font-size="17" font-weight="400" fill="#111827" text-anchor="middle">AC01, AC03, AC04, AC15</text>
+<rect x="600" y="504" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="539" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U5 · Owner check and refusal</text>
+<line x1="904" y1="532" x2="934" y2="532" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="504" width="276" height="56" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="1078" y="539" font-size="17" font-weight="400" fill="#111827" text-anchor="middle">AC01, AC10, AC15</text>
+<rect x="600" y="570" width="300" height="56" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+<text x="618" y="605" font-size="17" font-weight="400" fill="#111827" text-anchor="start">U6 · Link store, one grant</text>
+<line x1="904" y1="598" x2="934" y2="598" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="570" width="276" height="56" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="1078" y="605" font-size="17" font-weight="400" fill="#111827" text-anchor="middle">AC10, AC11</text>
+<text x="64" y="676" font-size="14" fill="#6b7280">Approved: .asfg/sprint.json, SPRINT-006, 19 criteria. Draft: docs/asfg/06-viable-proof-of-concept/11-sprint-006-rescope-proof.md. No human approval is</text>
+<text x="64" y="696" font-size="14" fill="#6b7280">recorded for any 06 page.</text>
+</svg>

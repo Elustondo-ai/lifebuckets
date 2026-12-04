@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+  <title>Planned: release the screen fixes, then Pablo's two-account check proves the design's containment hosted</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e3a8a"/>
+  <text x="48" y="40" font-size="20" font-weight="bold" fill="#ffffff">LifeBuckets</text>
+  <text x="178" y="40" font-size="20" fill="#dbeafe">05 High-Level Design and Architecture</text>
+  <text x="1232" y="40" font-size="18" fill="#dbeafe" text-anchor="end">Project status · 2 December 2026</text>
+  <rect x="48" y="88" width="124" height="32" rx="16" fill="#fef3c7" stroke="#b45309"/>
+  <text x="110" y="110" font-size="16" font-weight="bold" fill="#b45309" text-anchor="middle">PLANNED</text>
+  <text x="48" y="168" font-size="32" font-weight="bold" fill="#1f2937">Release the screen fixes, then Pablo's two-account</text>
+  <text x="48" y="208" font-size="32" font-weight="bold" fill="#1f2937">check proves the design's containment hosted</text>
+
+  <g font-size="20" fill="#1f2937">
+    <text x="48" y="282"><tspan font-weight="bold" fill="#1d4ed8">1</tspan><tspan x="76">Planning recommends releasing the six</tspan><tspan x="76" dy="28">screen fixes before closing the sprint.</tspan><tspan x="76" dy="28">Pablo decides.</tspan></text>
+    <text x="48" y="398"><tspan font-weight="bold" fill="#1d4ed8">2</tspan><tspan x="76">Then Pablo checks with a second account,</tspan><tspan x="76" dy="28">the hosted proof of page 17. The merge</tspan><tspan x="76" dy="28">into main waits for that check.</tspan></text>
+    <text x="48" y="514"><tspan font-weight="bold" fill="#1d4ed8">3</tspan><tspan x="76">No new architecture work is planned; the</tspan><tspan x="76" dy="28">Drive spike's OAuth client and Picker key</tspan><tspan x="76" dy="28">still need removing.</tspan></text>
+  </g>
+
+  <g font-size="16" fill="#1f2937">
+    <rect x="600" y="240" width="270" height="92" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+    <text x="616" y="270" font-size="17" font-weight="bold" fill="#15803d">Release 1 · live</text>
+    <text x="616" y="294">c272413, of 2 December</text>
+    <text x="616" y="316">AC01 to AC13 pass</text>
+    <line x1="735" y1="332" x2="735" y2="358" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="600" y="362" width="270" height="92" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="616" y="392" font-size="17" font-weight="bold" fill="#b45309">Screen-fix release</text>
+    <text x="616" y="416">Pablo approves; 11 runs it</text>
+    <text x="616" y="438">Rollback to release 1 ready</text>
+    <line x1="735" y1="454" x2="735" y2="480" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="600" y="484" width="270" height="110" rx="12" fill="#fffbeb" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="616" y="514" font-size="17" font-weight="bold" fill="#1d4ed8">Hosted checks, AC15–AC18</text>
+    <text x="616" y="538">Second account links its</text>
+    <text x="616" y="560">own copy and is refused</text>
+    <text x="616" y="582">Pablo's: 05's proof</text>
+    <line x1="870" y1="539" x2="938" y2="539" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="942" y="484" width="290" height="110" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="958" y="514" font-size="17" font-weight="bold" fill="#b45309">Merge into main</text>
+    <text x="958" y="538">after AC15 (Decide 3)</text>
+    <text x="958" y="560">AC19 counts at the</text>
+    <text x="958" y="582">release after</text>
+
+    <rect x="942" y="240" width="290" height="214" rx="12" fill="#f3f4f6" stroke="#6b7280" stroke-dasharray="5 4"/>
+    <text x="958" y="270" font-size="17" font-weight="bold" fill="#4b5563">Unscheduled</text>
+    <text x="958" y="300">Spike cleanup: OAuth client,</text>
+    <text x="958" y="322">Picker key, Picker API</text>
+    <text x="958" y="344">(carried forward if closed)</text>
+    <text x="958" y="380">No plan item for 05's revisit</text>
+    <text x="958" y="402">triggers: Assistant tools,</text>
+    <text x="958" y="424">the shared Sheets quota</text>
+  </g>
+
+  <line x1="48" y1="668" x2="1232" y2="668" stroke="#e5e7eb"/>
+  <text x="48" y="694" font-size="14" fill="#4b5563">Sources: 07's Sprint 006 review report (draft, 2 Dec 2026); 00's Sprint 006 review (draft); 11 page 17</text>
+  <text x="1232" y="694" font-size="14" fill="#4b5563" text-anchor="end">Decision pending: Pablo</text>
+</svg>

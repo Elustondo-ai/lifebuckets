@@ -6,10 +6,23 @@ import LifeMap,{LinkTracker,loadedAt} from '../features/life-map/LifeMap';
 import type {State} from '../data/client';
 type Client=typeof import('../data/client');
 const initial:State={phase:'loading',trusted:false};
+/** navigator.onLine, kept current by the online and offline events. */
+function useOnline(){
+ const [online,setOnline]=useState(()=>typeof navigator==='undefined'||navigator.onLine);
+ useEffect(()=>{
+  const update=()=>setOnline(navigator.onLine);update();
+  window.addEventListener('online',update);window.addEventListener('offline',update);
+  return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)};
+ },[]);
+ return online;
+}
 function Connected({client}:{client:Client}) {
  const state=useSyncExternalStore(client.subscribe,client.snapshot,()=>initial);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[relink,setRelink]=useState(false);
  const [shareWith,setShareWith]=useState<string|undefined>();
+ const online=useOnline();
+ // Page 27, fix 4: only the server's yes, on the live map, while the browser is online.
+ const assistant=state.phase==='ready'&&state.assistant===true&&!state.offline&&online;
  useEffect(()=>{if(state.shareWith)setShareWith(state.shareWith)},[state.shareWith]);
  useEffect(()=>{if(state.phase!=='error')setRelink(false)},[state.phase]);
  async function signOut(){setError('');try{await client.logout()}catch{setError('Device cleanup could not finish. Close other LifeBuckets tabs, then retry.')}}
@@ -23,7 +36,7 @@ function Connected({client}:{client:Client}) {
  }
  const signedIn=!!state.uid&&['ready','link','error'].includes(state.phase);
  return <main className="app-frame">
-  {state.phase==='ready'&&<nav className="assistant-entry"><Link to="/assistant">Assistant ↗</Link></nav>}
+  {assistant&&<nav className="assistant-entry"><Link to="/assistant">Assistant ↗</Link></nav>}
   {state.phase==='signed-out'?<section className="signin">
    <span className="eyebrow">A little space for your whole life</span><h1>LifeBuckets</h1>
    <p>Sign in to revisit your map, at your own pace.</p>
@@ -33,7 +46,7 @@ function Connected({client}:{client:Client}) {
    <button className="primary" disabled={busy}>{busy?'Signing in…':client.signInMethod==='google'?'Sign in with Google':'Sign in'}</button></form>
    {!client.hosted&&<p className="fine">Local review · synthetic accounts only</p>}
   </section>:state.phase==='ready'&&state.view?<LifeMap key={state.uid} view={state.view} offline={state.offline} notice={state.notice}
-    shareWith={shareWith} onSignOut={signOut} onEdit={client.setColor} onCloseDay={client.closeDay} onLink={client.linkTracker}/>:
+    shareWith={shareWith} initial={state.initial} onSignOut={signOut} onEdit={client.setColor} onCloseDay={client.closeDay} onLink={client.linkTracker}/>:
   state.phase==='link'?<section className="state-panel"><h1>LifeBuckets</h1>
    <LinkTracker key={state.code} shareWith={state.shareWith} message={state.message} onLink={client.linkTracker}/>
    <button className="plain-button" onClick={signOut}>Sign out and clear this device</button></section>:

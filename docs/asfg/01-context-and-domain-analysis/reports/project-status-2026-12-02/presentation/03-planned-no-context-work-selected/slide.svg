@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+<title>Planned: Stage 07 has selected no context work</title>
+<desc>Stage 07's current plan finishes Sprint 006: the screen-fix release, Pablo's hosted checks, then the merge and AC19. No item selects context work; 01's refresh is a proposal only.</desc>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker></defs>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="64" fill="#1f2937"/>
+<text x="48" y="41" font-size="21" fill="#ffffff" font-weight="bold" text-anchor="start">LifeBuckets</text>
+<text x="182" y="41" font-size="19" fill="#d1d5db" font-weight="normal" text-anchor="start">01 Context and Domain  ·  Project status, 2 December 2026</text>
+<rect x="1072" y="16" width="160" height="32" rx="16" fill="#ede9fe"/>
+<text x="1152" y="38" font-size="16" fill="#6d28d9" font-weight="bold" text-anchor="middle">PLANNED</text>
+<text x="48" y="124" font-size="36" fill="#1f2937" font-weight="bold" text-anchor="start">Stage 07 has selected no context work</text>
+<text x="48" y="166" font-size="24" fill="#4b5563" font-weight="normal" text-anchor="start">Its current plan finishes Sprint 006, and each next step waits on Pablo</text>
+<line x1="48" y1="194" x2="1232" y2="194" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="64" cy="239" r="15" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="64" y="245" font-size="16" fill="#6d28d9" font-weight="bold" text-anchor="middle">1</text>
+<text x="96" y="246" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">07's record of 2 December: release</text>
+<text x="96" y="276" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">the screen fixes, run Pablo's hosted</text>
+<text x="96" y="306" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">checks, then merge into main.</text>
+<circle cx="64" cy="363" r="15" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="64" y="369" font-size="16" fill="#6d28d9" font-weight="bold" text-anchor="middle">2</text>
+<text x="96" y="370" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">No item selects context research,</text>
+<text x="96" y="400" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">interviews or updates, and 07's</text>
+<text x="96" y="430" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">handoff list has no row for 01.</text>
+<circle cx="64" cy="487" r="15" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="64" y="493" font-size="16" fill="#6d28d9" font-weight="bold" text-anchor="middle">3</text>
+<text x="96" y="494" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">01 proposes refreshing the context</text>
+<text x="96" y="524" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">for Sprint 006. That is a proposal</text>
+<text x="96" y="554" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">for 07, not a planned item.</text>
+<text x="620" y="228" font-size="14" fill="#6b7280" font-weight="bold" text-anchor="start">STAGE 07'S NEXT STEPS, ALL IN SPRINT 006</text>
+<rect x="620" y="242" width="612" height="64" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="644" y="270" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="start">1  Screen-fix release</text>
+<text x="644" y="294" font-size="16" fill="#4b5563" font-weight="normal" text-anchor="start">Waits for Pablo's approval, step by step</text>
+<line x1="926" y1="308" x2="926" y2="330" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="620" y="334" width="612" height="64" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="644" y="362" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="start">2  Pablo's hosted checks, AC15 to AC18</text>
+<text x="644" y="386" font-size="16" fill="#4b5563" font-weight="normal" text-anchor="start">Both accounts; AC15's remaining steps</text>
+<line x1="770" y1="400" x2="770" y2="422" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<line x1="1082" y1="400" x2="1082" y2="422" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="620" y="426" width="296" height="64" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="640" y="454" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="start">3  Merge into main</text>
+<text x="640" y="478" font-size="15" fill="#4b5563" font-weight="normal" text-anchor="start">Only after AC15 passes (AC14)</text>
+<rect x="936" y="426" width="296" height="64" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="956" y="454" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="start">3  AC19 counts</text>
+<text x="956" y="478" font-size="15" fill="#4b5563" font-weight="normal" text-anchor="start">At the release after the fixes</text>
+<rect x="620" y="524" width="612" height="116" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="644" y="556" font-size="20" fill="#6d28d9" font-weight="bold" text-anchor="start">01 Context: no item selected</text>
+<text x="644" y="586" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Proposed by 01, not planned: refresh the context</text>
+<text x="644" y="610" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">for Sprint 006 and route page 12's open questions</text>
+<text x="48" y="694" font-size="14" fill="#6b7280" font-weight="normal" text-anchor="start">Snapshot 7a92fb4 on codex/sprint-006-screen-fixes  ·  run lifebuckets-status-2026-12-02  ·  sources in the speaker notes</text>
+<text x="1232" y="694" font-size="14" fill="#6b7280" font-weight="normal" text-anchor="end">3 / 3</text>
+</svg>

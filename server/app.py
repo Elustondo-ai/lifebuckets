@@ -109,6 +109,12 @@ def verified_email(claims, accept_password=False):
     return email if provider == "google.com" or (accept_password and provider == "password") else None
 
 
+def may_use_assistant(uid, allowed_owner):
+    """The one owner rule (page 27): the chat route and the tracker's yes-or-no answer both ask it, so they agree.
+    With no owner configured (local runs), every signed-in user may."""
+    return allowed_owner is None or uid == allowed_owner
+
+
 def tracker_body(raw, required, optional=()):
     """A JSON object with exactly the listed fields, or None. Any other field, such as a sheet ID or a range, fails."""
     try:
@@ -129,7 +135,7 @@ def valid_status(body):
     return field != "actionStatusDay" or real_day(body.get("openDay")) is not None
 
 
-def add_tracker_routes(app, verifier, tracker, limiter, accept_password):
+def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None):
     def answer(op, status, body):
         TRACKER_LOG.info("tracker op=%s code=%s google=%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-")
         return JSONResponse(body, status_code=status, headers=HEADERS)
@@ -175,7 +181,10 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password):
 
     @app.get("/api/tracker")
     async def tracker_read(request: Request):
-        return await call(request, "read", lambda uid, email, body: tracker.load(uid, email))
+        async def work(uid, email, body):
+            # Only yes or no for this caller: the owner's identity never leaves the server.
+            return {**await tracker.load(uid, email), "assistant": may_use_assistant(uid, allowed_owner)}
+        return await call(request, "read", work)
 
     @app.post("/api/tracker/link")
     async def tracker_link(request: Request):
@@ -260,7 +269,7 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
             owner = await verifier.verify(authorization[7:])
         except AuthenticationError:
             return error(401, "Sign in again to use Assistant.")
-        if allowed_owner is not None and owner != allowed_owner:
+        if not may_use_assistant(owner, allowed_owner):
             return error(403, "Assistant is available only to the personal owner.")
         body = bytearray()
         async for chunk in request.stream():
@@ -348,7 +357,7 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
             return error(503, "Assistant is unavailable. Please try again.")
 
     app.state.tracker = tracker
-    add_tracker_routes(app, verifier, tracker, limiter or RateLimiter(), accept_password)
+    add_tracker_routes(app, verifier, tracker, limiter or RateLimiter(), accept_password, allowed_owner)
     return app
 
 

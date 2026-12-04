@@ -1,0 +1,104 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07 sprint-006-review-report.md and README.md, 00 01-sprint-006-sprint-review.md and README.md",
+  "as_of": "2026-12-02",
+  "client": "claude",
+  "owner": "ASFG-07",
+  "requested_by": "Pablo, relayed by 00 Governance (ASFG-COORDINATOR) in a cross-session message on 2 December 2026",
+  "outcomes": {
+    "ASFG-07": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: 07 sprint-006-review-report.md and README.md, 00 01-sprint-006-sprint-review.md and README.md",
+        "role_id": "ASFG-07",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/07-planning/AGENTS.md",
+          "asfg/07-planning/skills/prepare-plan/SKILL.md",
+          "asfg/00-governance/types/agent-catalog.json",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "coverage_limitations": [
+          "Planning reused 00's sprint review and 10's suite runs; it re-ran nothing and inspected no cloud resource.",
+          "Hosted evidence is from release 1 (c272413), not from 7a92fb4."
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "Approved: Sprint 006 makes each user's own tracker spreadsheet the source of their life map",
+            "points": [
+              "Pablo approved the restart on 2 Dec 2026: 60 exact paths and 19 criteria, S006-AC01 to AC19.",
+              "The scope grew in recorded steps from Planning's page 23: 52 paths, then 54, then 60.",
+              "Still drafts: no Planning page has a review receipt, and 04's page still calls its criteria unapproved."
+            ],
+            "visual_brief": "The sprint objective quoted from .asfg/sprint.json above three steps of scope growth: page 23 with 52 paths, the 1 December start with 54, and Pablo's approved 2 December restart with 60 paths and 19 criteria, the last one green.",
+            "notes": "# Intended: the approved Sprint 006 definition\n\n![Intended: the objective, then the scope growing from 52 to 60 paths, ending at Pablo's approved restart.](slide.svg)\n\nPlanning's job is to say what has been agreed and what comes next. This slide is what is agreed for the current sprint.\n\nSprint 006 has one objective. Any signed-in Google user links a tracker spreadsheet they own. Their life map then shows its Daily tab for the open day, and writes color changes, the open day and Close day back to the sheet. The server does this as its own Google identity, so nobody grants LifeBuckets access to their Google account.\n\nPablo approved the current definition on 2 December, when he chose \"Approve restart\" in 00 Governance's chat. That fixed the scope at 60 exact paths and the acceptance at 19 criteria, S006-AC01 to AC19.\n\nThe scope reached 60 in recorded steps. Planning's [page 23](../../../../23-sprint-006-rescope.md) took 52 paths from 08's six tasks. When the sprint started on 1 December, it also took the Assistant journey test that page 23 had flagged, which made 54. After his first hosted check, Pablo added screen fixes. Two of them needed files outside the scope, so the sprint was closed as unfinished and restarted with six more paths.\n\nTwo things are still drafts. No Planning page has a human review receipt, because Pablo deferred receipts. And 04's [criteria page](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md) still says Pablo has not approved its wording, although the running sprint uses that wording.\n\n## Fine print\n\n- **Definition:** [`.asfg/sprint.json`](../../../../../../../.asfg/sprint.json) at commit `7a92fb4`: SPRINT-006, status active, 60 paths, 19 criteria, SHA-256 `ca6158f39c34…`. The objective on the slide is copied from it word for word. Evidence status: current.\n- **Approval:** the human decision in the [closeout receipt](../../../../../../../.asfg/sprint-closeouts/0809b0be-4942-4b70-be53-9c70905d789e.json), recorded by 00. It says Pablo chose \"Add to this sprint\" for the update fix, then \"Approve restart\". The receipt dates it 2 December 2026 in UTC; the restart commit `212aefa` carries 1 December, 22:56, Pablo's local time.\n- **52 paths:** the task table on page 23, identical to 08's [page 24](../../../../../08-low-level-design/24-sprint-006-tracker-browser-and-tasks.md).\n- **54 paths:** the closed sprint's snapshot in the same receipt adds `e2e/chatkit/assistant.spec.ts` and its companion page. No record of the start decision itself was found; the start is dated by commit `14558e7`.\n- **60 paths:** the restart adds `app/routes/assistant.tsx`, `app/shell/OfflineShell.tsx` and `e2e/build-shell.mjs`, each with its companion page, for screen fixes 3 and 5 on 08's [page 27](../../../../../08-low-level-design/27-sprint-006-screen-fixes.md).\n- **Draft status:** page 23 calls itself a final draft and authorizes no code. Receipts were deferred by Pablo, as 00 relayed; `.asfg/document-reviews.json` holds none for these pages.\n- **Earlier history:** the Drive-access Sprint 006, closed unfinished on 1 December (receipt `a3078b61`), is superseded and not shown.\n",
+            "sources": [
+              ".asfg/sprint.json",
+              ".asfg/sprint-closeouts/0809b0be-4942-4b70-be53-9c70905d789e.json (human_decision, sprint_snapshot.scope)",
+              "docs/asfg/07-planning/23-sprint-006-rescope.md#scope-and-tasks-52-paths",
+              "docs/asfg/08-low-level-design/27-sprint-006-screen-fixes.md#paths-outside-todays-scope",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (status line)"
+            ],
+            "slide_path": "presentation/01-intended-approved-sprint-006/slide.svg",
+            "notes_path": "presentation/01-intended-approved-sprint-006/speaker-notes.md",
+            "evidence_status": "current"
+          },
+          {
+            "kind": "status",
+            "headline": "Actual: release 1 works on the hosted app; the six screen fixes pass every suite but are not released",
+            "points": [
+              "On release 1, Pablo linked his tracker, saw the map match Daily, and edits moved both ways.",
+              "At 7a92fb4, 10 ran every suite on Node 24; all pass, 1 browser test skipped. No criterion fails.",
+              "Planning's index, history and backlog still call Sprint 006 proposed. GitHub has no Sprint 006 board."
+            ],
+            "visual_brief": "A grid of the 19 criteria, 13 green PASS and 6 amber UNVERIFIED, beside two panels: what was seen on hosted release 1, and what is not yet seen hosted.",
+            "notes": "# Actual: what demonstrably works on 2 December\n\n![Actual: 19 criteria with 13 passed and 6 unverified, beside what was seen on the hosted app and what was not.](slide.svg)\n\nThis slide separates what has been seen working from what only the tests show.\n\nOn the hosted app, release 1 is live, from commit `c272413`. On it, Pablo linked his tracker, saw the map match his Daily tab, changed colors in the app and saw them in the sheet, and saw a sheet edit in the app after a reload. The server's logs show the link, the reads, the open day and the color writes, with Google answering each one. A request with no sign-in is refused with 401.\n\nThe current code is commit `7a92fb4`, which adds six screen fixes. ASFG-10 ran every suite on it, on Node 24, and all of them pass. One browser test was skipped, because it needs the hosted app.\n\nSo 00's sprint review counts 13 criteria passed, 6 unverified and none failed. The unverified six need the screen-fix release, Pablo's own walk-through and the merge, and AC19 needs one more release after that.\n\nTwo things in Planning's own area are behind. The Planning index, the sprint history and the backlog still describe Sprint 006 as proposed and not started. And GitHub has no Sprint 006 board or issues: the only issue and the only LifeBuckets Project are tests of the planner sync.\n\n## Fine print\n\n- **Criteria results:** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), 2 December 2026, uncommitted at the snapshot. Planning reused it and re-ran nothing.\n- **Suites:** 10's [screen-fix evidence](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md) at the 37 changed files of `7a92fb4`: typecheck and build pass, unit 35 of 35, Python 198 of 198, production configuration 3 of 3, rules 4 of 4, browser 32 passed and 1 skipped (`e2e/chatkit/hosted.spec.ts`). The reviewer is an AI agent that did not build the change.\n- **Release 1:** 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md): Cloud Run revision `lifebuckets-chat-00003-rx7`, Hosting version `a8fcfb09f93974bc`, released 2 December 2026. Pablo's observations come from his reports in 00's chat; the log lines and a gcloud readback come from 00. Planning inspected none of them.\n- **Planning's own checks, 2 December:** the hosted page lacks the version tag that screen fix 5 adds, so the fixes are not live, and an anonymous `GET /api/tracker` answers 401. Read-only GitHub queries found one issue and one LifeBuckets Project, both marked TEST ONLY, and no wiki pages.\n- **Limitation:** hosted evidence is from release 1, not from `7a92fb4`. Only Pablo's own walk-through counts for AC15; agent runs never do.\n- **Stale Planning records:** [README](../../../../README.md), [sprint history](../../../../01-sprint-history.md) and [Product Backlog](../../../../04-product-backlog.md). Updating them is Planning's follow-up, outside this report.\n- **Story-by-story view:** Planning's [review report](../../../../sprint-006-review-report.md).\n",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md#suites-re-run",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md#release-1-2-december-2026",
+              "docs/asfg/07-planning/sprint-006-review-report.md",
+              "Read-only checks by ASFG-07 on 2 December 2026: GitHub issues, Projects and wiki; hosted index.html, sw.js and anonymous GET /api/tracker"
+            ],
+            "slide_path": "presentation/02-actual-release-1-works/slide.svg",
+            "notes_path": "presentation/02-actual-release-1-works/speaker-notes.md",
+            "evidence_status": "current; hosted evidence from release 1 only"
+          },
+          {
+            "kind": "plan",
+            "headline": "Planned: release the screen fixes, finish Pablo's hosted checks, then merge and close Sprint 006",
+            "points": [
+              "Proposed on 2 Dec in 07's review report: release first, then Pablo's checks. Not yet decided.",
+              "Done when AC15 to AC19 pass on the hosted app, the merge follows AC15 (AC14), and a completed closeout exists.",
+              "Depends on renaming the release state file and keeping the old OpenAI key version (11, page 17)."
+            ],
+            "visual_brief": "Pablo's decision diamond, then five amber steps: screen-fix release, hosted checks AC15 to AC18, merge after AC15, AC19 at the next release, close as completed; below, the close-now branch and the unselected work after Sprint 006.",
+            "notes": "# Planned: finish Sprint 006, then choose the next sprint\n\n![Planned: Pablo's decision, then five steps from the screen-fix release to closing Sprint 006, with what comes after still unselected.](slide.svg)\n\nWhat Planning proposes next comes from the [review report](../../../../sprint-006-review-report.md) Planning wrote on 2 December. None of it is decided yet.\n\nIt starts with a decision for Pablo. He can release the screen fixes and close the sprint after his hosted checks, or close Sprint 006 now as unfinished. 00 and Planning recommend releasing first. The fixes are reviewed, and AC15's remaining steps need the hosted app anyway.\n\nIf Pablo chooses to release, there are five steps.\n1. **The screen-fix release.** Pablo approves each step, and 11 runs them as set out on its page 17.\n2. **Pablo's hosted checks**, with his own Google account and a second one: the rest of AC15, then AC16 to AC18. 11 keeps the record.\n3. **The merge into main**, only after AC15 passes, as AC14 requires.\n4. **The next release.** AC19, updating without closing tabs, can only be shown at the release after the one that ships it.\n5. **Closing Sprint 006 as completed**, by 00 with Pablo, with a closeout receipt.\n\nThe release depends on two things from 11. The current release state file must be renamed first. And the old OpenAI key version must stay enabled while release 1 remains the rollback target.\n\nAfter Sprint 006, no next sprint is selected. Page 23 deferred the History tab with a snapshot when a day closes, background refresh, and removing the frozen Firestore copy and the spike's OAuth client and Picker key. The backlog's candidate 007, Sheets sync, was written before the rescope and needs re-planning.\n\n## Fine print\n\n- **Plan source:** Planning's [review report](../../../../sprint-006-review-report.md), \"What I need from you\", 2 December 2026, uncommitted at the snapshot. Decision status: proposed, waiting for Pablo.\n- **Owners:** Pablo decides and approves each cloud step, and runs the walk-through. ASFG-11 runs the release and keeps the record. 00 runs the close. Planning keeps the plan current.\n- **Release steps and conditions:** 11's [page 17](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md): rename the state file with a `c272413` suffix, then `preflight`, `provision`, `backend` and `hosting`, with rollback to `lifebuckets-chat-00003-rx7` and `a8fcfb09f93974bc`. 11's page is a proposal nobody has reviewed.\n- **Success criterion:** S006-AC15 to AC19 pass on the hosted app, the merge follows AC15 as S006-AC14 requires, and a closeout records the outcome \"completed\". Criteria are on 04's [page 14](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md).\n- **Close now instead:** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md) lists what would carry forward, including 10's open findings L1, N1, L4 and L5.\n- **After Sprint 006:** the deferred items are on [page 23](../../../../23-sprint-006-rescope.md#deferred). Candidate 007 is on the [Product Backlog](../../../../04-product-backlog.md), whose text predates the rescope. No owner has proposed a Sprint 007 definition, so the next sprint stays unknown.\n",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (S006-AC14, S006-AC19)",
+              "docs/asfg/07-planning/23-sprint-006-rescope.md#deferred",
+              "docs/asfg/07-planning/04-product-backlog.md"
+            ],
+            "slide_path": "presentation/03-planned-finish-sprint-006/slide.svg",
+            "notes_path": "presentation/03-planned-finish-sprint-006/speaker-notes.md",
+            "evidence_status": "proposed, not decided"
+          }
+        ]
+      }
+    }
+  },
+  "export": {
+    "status": "BLOCKED",
+    "reason": "The provider PowerPoint builder asfg/skills/asfg-presentation/src/build.py is installed neither in this checkout nor in the primary checkout; no reviewed provider root was supplied."
+  },
+  "source_readiness": "Three slide.svg and speaker-notes.md sources plus the illustrated README, rendered and inspected in headless Chrome on 2 December 2026."
+}

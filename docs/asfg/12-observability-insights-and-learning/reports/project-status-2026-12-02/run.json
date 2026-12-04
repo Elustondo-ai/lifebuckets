@@ -1,0 +1,108 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted then: 07 sprint-006-review-report.md and README, 00 sprint review page and README; hosted release 1 = c272413, Cloud Run lifebuckets-chat-00003-rx7, Hosting a8fcfb09f93974bc",
+  "client": "claude",
+  "owner": "ASFG-12",
+  "as_of": "2026-12-02T15:35Z",
+  "mode": "direct specialist report, requested by Pablo and relayed by 00 Governance",
+  "outcomes": {
+    "ASFG-12": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted then: 07 sprint-006-review-report.md and README, 00 sprint review page and README; hosted release 1 = c272413, Cloud Run lifebuckets-chat-00003-rx7, Hosting a8fcfb09f93974bc",
+        "role_id": "ASFG-12",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/12-observability-insights-and-learning/AGENTS.md",
+          "asfg/12-observability-insights-and-learning/types/contract.md",
+          "asfg/12-observability-insights-and-learning/skills/derive-insights/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "coverage_limitations": "ASFG-12 inspected no live service, log or billing account. Release-1 claims rest on 00's report. Stage 12's own pages use the 5737a9b baseline and are partly stale.",
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "No approved observability target exists yet",
+            "points": [
+              "No human approval is recorded for any Stage 12 page or for Purpose, so the approved baseline is unknown.",
+              "The one monitoring aim is a September proposal: watch latency, failures and spending together.",
+              "Sprint 006 selects two signal rules: name every failure on screen (AC12) and keep tokens out of logs (AC11)."
+            ],
+            "visual_brief": "Three tiers: an empty dashed 'approved baseline' box marked unknown (178 receipts, no human approval); two amber proposals (Stage 12 pages 01-06, Cloud Run scaling note); two blue sprint criteria (S006-AC12, S006-AC11) labelled 'selected for the active sprint, not a baseline'.",
+            "sources": [
+              ".asfg/document-reviews.json (178 events, human_approval empty)",
+              "docs/asfg/02-purpose/README.md (status: draft)",
+              "docs/asfg/12-observability-insights-and-learning/01-observability-today.md#intended",
+              "docs/05-high-level-architecture/cloud-run-scaling.md line 41 at 5737a9b",
+              ".asfg/sprint.json SPRINT-006",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md (S006-AC11, S006-AC12)"
+            ],
+            "notes": "This slide answers one question: what has been approved about observing LifeBuckets? The short answer is nothing yet.\n\nNobody has approved a Stage 12 page, and nobody has approved the Purpose. The review log holds 178 entries, all written by AI tools, and none carries a human approval. Purpose is still a draft, with the Assistant question open. So the approved baseline for what LifeBuckets should observe is unknown.\n\nWhat exists are proposals. Stage 12's six pages, written on 30 November, describe the signals and suggest candidates C1 to C7. In September, an architecture note asked to \"monitor latency, failures and spending together\" before running more than one server instance. Both are proposals, and neither has been reviewed.\n\nThe closest thing to a commitment comes from the sprint Pablo started. Two of Sprint 006's criteria are about signals. AC12 says the page names each failure and never retries a failed write on its own. AC11 says no Google token appears in any log. They bind this sprint's work, but they don't set a monitoring target.\n\nTo settle this, Pablo would approve a target, even a small one. For example, and only as an example: know the monthly spend, and see server errors after each release.",
+            "source_files": [
+              "presentation/01-intended-no-approved-target/slide.svg",
+              "presentation/01-intended-no-approved-target/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "status",
+            "headline": "Logs reach production; usage and spend unmeasured",
+            "points": [
+              "Sprint 006 set the server's loggers to INFO. Release 1's record cites logs of 7 single-cell sheet writes.",
+              "Failures are named on screen in the test suites (AC12 passes). No hosted failure has been observed.",
+              "No latency, error-rate, usage or billing figures exist, and no budget alert is set."
+            ],
+            "visual_brief": "A signal table with status pills: server log lines (green, seen on release 1, reported by 00); failure names on screen (amber, suites only); Pablo's hosted walk-through (amber, half done); unsent-edits count (grey, retired in Sprint 006); latency, errors, usage, spend (red, not measured). A note marks Stage 12 pages 01-04 stale.",
+            "sources": [
+              "server/app.py lines 35-44 at 7a92fb4 (added in 14558e7)",
+              "docs/asfg/10-document-review-and-release/sprint-006-review.md finding L3",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md AC15 step 2 (00's report)",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (uncommitted; AC12 PASS, AC15 UNVERIFIED)",
+              "app/routes/home.tsx lines 61-64; app/data/client.ts line 126",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/07-operational-risks.md risk F",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/09-open-questions-and-handoffs.md (handoff to 12)"
+            ],
+            "notes": "What can we show works today? One real improvement since September: the server's own log lines now reach production.\n\nIn November I inferred that the server's log lines were being dropped, because no log level was set. Sprint 006 fixed that. The LifeBuckets loggers now write at INFO, and 10's review lists the fix as finding L3. On release 1, the hosted record says the logs show seven single-cell writes to Pablo's sheet. That comes from 00's report. Neither 11 nor I read Cloud Logging, and nobody has reported the chat duration line yet.\n\nFailures are now named on screen. AC12 passes in the simulated test suites: each failure gets one named message, nothing is written, and nothing is queued for later. No failure has been seen on the hosted app, so we don't know yet how often they happen.\n\nPablo is still the main source of feedback. His hosted walk-through, AC15, is half done on release 1: linking, the map, a color written to the sheet, and a sheet edit showing after a reload. Version history, the overnight step, Close day, offline and a second account are still to do.\n\nOne signal I asked to watch is gone: the count of unsent edits. Sprint 006 saves colors in the user's own tracker sheet, and the footer now says so. The new code reads the old local store only to clear it at sign-out. Whether September's 18 unsent edits still exist on that device is unknown.\n\nNothing yet measures latency, error rates, usage or spend, and there is no budget alert. 11 flagged the same gap.\n\nMy own pages 01 to 04 describe the September baseline, so they are stale on logging and unsent edits.",
+            "source_files": [
+              "presentation/02-actual-logs-reach-production/slide.svg",
+              "presentation/02-actual-logs-reach-production/speaker-notes.md"
+            ]
+          },
+          {
+            "kind": "plan",
+            "headline": "Stage 07 plans no observability work yet",
+            "points": [
+              "Next in 07's plan: the screen-fix release, Pablo's checks AC15-AC18, then the merge into main.",
+              "C1-C7 are in no Stage 07 record. Sprint 006 shipped C1's fix, made C2 moot, and AC15 overlaps C3.",
+              "Pablo and 07 decide. Stage 12 proposes C4 first: a budget alert and a monthly spend figure."
+            ],
+            "visual_brief": "Top: Stage 07's four amber steps, each waiting on Pablo (screen-fix release, hosted checks AC15-AC18, merge into main after AC15, AC19 at the release after). Bottom: seven Stage 12 candidate chips outside the plan (C1 fix shipped, C2 moot, C4 highlighted as Stage 12's first pick), with a dashed arrow 'enters only if Pablo and 07 decide'.",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md (2 Dec 2026, uncommitted)",
+              "docs/asfg/07-planning/README.md",
+              "search of docs/asfg/07-planning/ for observability, logging, telemetry, Stage 12, C1-C7: no planning item",
+              "docs/asfg/12-observability-insights-and-learning/05-candidate-next-cycle-work.md",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/09-open-questions-and-handoffs.md",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md"
+            ],
+            "notes": "What does Stage 07 plan next for observability? Nothing yet, and that is the main point of this slide.\n\n07's current record is the Sprint 006 review report of 2 December. It plans to finish Sprint 006: release the six screen fixes when Pablo approves, have Pablo check AC15 to AC18 on the hosted app, merge into main only after AC15 passes, and count AC19 at the release after. 07's README still lists Sheets sync, candidate 007, waiting on decisions. None of these is about observing the app.\n\nStage 12 proposed seven candidates on 30 November, and none of them appears in a Stage 07 record. Sprint 006 has changed several. C1's logging fix shipped, and release 1's logs show tracker lines, but nobody has reported the chat duration line it asked for. C2 no longer applies, because colors now go straight to the sheet. C3's live checks overlap AC15's hosted steps. C5 is partly met: in this sprint, 10 reviewed code it did not build.\n\nMy proposal, for Pablo and 07 to weigh, is C4 first: a budget alert and a monthly spend figure. 11 asked for the same. It worked if a monthly figure is recorded and an alert threshold exists. It needs Pablo's billing and OpenAI accounts, and it should record totals only. This is a proposal, not a plan.\n\nUntil 07 records a decision, the owner, timing and status of any observability work are unknown.",
+            "source_files": [
+              "presentation/03-planned-no-observability-item/slide.svg",
+              "presentation/03-planned-no-observability-item/speaker-notes.md"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "export": {
+    "status": "BLOCKED",
+    "reason": "asfg-presentation build.py is not installed in this checkout or the primary one"
+  }
+}

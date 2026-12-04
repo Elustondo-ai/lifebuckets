@@ -1,0 +1,88 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "LifeBuckets (ASFG embedded distribution 0.3.0-pilot.4, Team 001 worktree)",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes. Uncommitted at that point: 07's sprint-006-review-report.md and README, 00's sprint review page and README.",
+  "client": "claude",
+  "owner": "ASFG-08",
+  "outcomes": {
+    "ASFG-08": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "LifeBuckets (ASFG embedded distribution 0.3.0-pilot.4, Team 001 worktree)",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes. Uncommitted at that point: 07's sprint-006-review-report.md and README, 00's sprint review page and README.",
+        "role_id": "ASFG-08",
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/08-low-level-design/AGENTS.md",
+          "asfg/08-low-level-design/types/contract.md",
+          "asfg/08-low-level-design/skills/specify-design/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/00-governance/types/agent-catalog.json",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "coverage_limitations": "Single-role report. 08 re-ran no suite and made no hosted observation; hosted evidence is release 1 as reported by 00 and 11. Export blocked: asfg-presentation build.py not installed.",
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "No 08 design page is approved yet; five draft pages guide Sprint 006",
+            "points": [
+              "No 08 page has a recorded human approval, and the 08 README calls every page a proposal.",
+              "Pages 23 to 27 are the drafts 09 built from. Pablo approved starting the screen fixes, not the pages.",
+              "The committed target is the active sprint's objective and 19 criteria. Pages 01 to 22 are history or stale."
+            ],
+            "visual_brief": "Four tiers from strongest to weakest commitment: Approved (none recorded, dashed red), Committed target (SPRINT-006 objective and S006-AC01 to AC19), Drafts guiding 09 (cards for pages 23 to 27), History (pages 01 to 10 at 5737a9b, pages 11 to 22 superseded).",
+            "sources": [
+              ".asfg/document-reviews.json at 7a92fb4: 177 AI-MODIFIED, 1 AI-REMOVED, no human approval",
+              ".asfg/sprint.json via asfg status --json, 2026-12-02",
+              "docs/asfg/08-low-level-design/README.md",
+              "docs/asfg/08-low-level-design/27-sprint-006-screen-fixes.md#the-fixes (status line)",
+              "docs/asfg/08-low-level-design/23-sprint-006-tracker-specs.md",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md"
+            ],
+            "notes": "# Intended: no 08 design page is approved yet\n\n![Four tiers from approved to history: no approved 08 page, the sprint's 19 criteria as the committed target, pages 23 to 27 as drafts, and older pages as history.](slide.svg)\n\n## What to say\n\nThis slide answers one question for Detailed design: what has Pablo approved? The short answer is that no 08 page carries a recorded approval yet.\n\nStart with the top tier. The project's review log, `.asfg/document-reviews.json`, holds AI-modification events only, and Pablo deferred review receipts. The [08 README](../../../../README.md) says plainly that every page is a proposal for review. So the approved design baseline is unknown, and I won't present the drafts as if they were accepted.\n\nThe second tier is what the sprint commits to. The active sprint, SPRINT-006, has one objective: any signed-in Google user links a tracker they own, and the map reads and writes it. It has 19 criteria, S006-AC01 to AC19, in the sprint state. 04 owns those criteria in its [page 14](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md). 08's pages serve them.\n\nThe third tier is the five draft pages 09 actually built from:\n\n- [Endpoints and errors](../../../../23-sprint-006-tracker-specs.md), [browser changes and tasks](../../../../24-sprint-006-tracker-browser-and-tasks.md), [reading and writing](../../../../25-sprint-006-tracker-data-and-storage.md) and [linking and ownership](../../../../26-sprint-006-tracker-linking-and-ownership.md) define the tracker as the map's source.\n- [Screen fixes](../../../../27-sprint-006-screen-fixes.md) adds six fixes after Pablo's first hosted look. Its status line records that Pablo approved starting the fixes. That approves the work, not the page.\n\nThe bottom tier is history. Pages 01 to 10 describe the first screen as the code stood at `5737a9b`. Pages 11 to 22, on Drive access, were superseded when Pablo closed that sprint on 1 December.\n\nWhat would resolve the gap: Pablo reviews pages 23 to 27 and records his acceptance with `/asfg-approve`, when he chooses to take receipts again.\n\n## Fine print\n\n- **Review log:** `.asfg/document-reviews.json` at `7a92fb4` has 178 events, 177 AI-MODIFIED and 1 AI-REMOVED, and no `human_approval`. Current.\n- **Sprint state:** `.asfg/sprint.json`, read through `asfg status --json` on 2 December 2026: active, 60 scope paths, 19 criteria. It records no approver; ASFG starts a sprint only on an explicit request. Current.\n- **AC14** now names `codex/sprint-006-screen-fixes`, which answers page 27's question about it.\n- **Drafts:** pages 23 to 27 are unreviewed as documents. 10 reviewed the code against page 27, not the page itself. Draft.\n- **Pages 01 to 10** were not re-checked against `7a92fb4`; see the Actual slide. Stale.\n- Nothing here approves a page, a release or a sprint transition.\n"
+          },
+          {
+            "kind": "status",
+            "headline": "The tracker design runs hosted; the six screen fixes pass their tests but are not released",
+            "points": [
+              "Release 1 runs pages 23 to 26: Pablo linked his tracker, the map matched Daily, and seven one-cell writes read back.",
+              "Page 27's fixes are built. 10 found all six match it; unit 35/35, Python 198/198, browser 32 passed, 1 skipped.",
+              "AC14 to AC19 are unverified. Pages 05 and 07 still describe the map before the tracker replaced its data source."
+            ],
+            "visual_brief": "Evidence grid in the app's own circle colors: rows Tracker specs (pages 23-26), Screen fixes (page 27), First screen (pages 01-10); columns Specified, Built, Suites pass, Hosted, Pablo checked; green evidenced, yellow partial or stale, white not yet, grey not re-checked.",
+            "sources": [
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md#results (uncommitted at snapshot)",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md#verdict-ready-to-commit",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md",
+              "docs/asfg/08-low-level-design/05-data-contract.md",
+              "docs/asfg/08-low-level-design/07-local-color-editing.md"
+            ],
+            "notes": "# Actual: the tracker design runs hosted; the screen fixes are not released\n\n![An evidence grid: tracker specs are built, tested and hosted with Pablo's check half done; screen fixes are built and tested but not hosted; older first-screen pages are stale or not re-checked.](slide.svg)\n\n## What to say\n\nThis slide shows what we can demonstrate about 08's design, one row per group of pages, from \"specified\" to \"Pablo checked\". A design page proves only that a design exists. Each step after that needs its own evidence.\n\nThe tracker specs, pages 23 to 26, have come furthest. Release 1 runs them on the hosted app: commit `c272413`, Cloud Run revision `lifebuckets-chat-00003-rx7`, recorded in 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md). There, Pablo linked his tracker, the LifeBuckets tab was created, and the map matched the Daily tab. Seven single-cell writes read back, and a call without sign-in was refused with 401. That's 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md). Pablo's own walk-through, AC15, is only half done, so the last circle is yellow.\n\nThe screen fixes on page 27 are built at `7a92fb4`. 10's [review](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review.md) found all six match the page and recommends ACCEPT WITH CONDITIONS. On Node 24 its runs show unit 35 of 35, Python 198 of 198 and browser 32 passed with 1 skipped ([evidence](../../../../../10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md)). But none of it is released, so the hosted app still shows \"P\" for everyone and the Assistant link to everyone.\n\nThe last row is a gap I want to name. Pages 01 to 10 describe the code at `5737a9b`. Two of them no longer match the running map:\n\n- [Page 05](../../../../05-data-contract.md) says the map is stored in Firestore. AC02 now says Firestore isn't used for the map.\n- [Page 07](../../../../07-local-color-editing.md) says color changes stay in the browser. They now go to the tracker.\n\nThe other pages weren't re-checked.\n\nOverall: 13 criteria pass and 6 are unverified, AC14 to AC19. None fails.\n\n## Fine print\n\n- **Hosted evidence** is release 1 only, observed by Pablo and by 00's read-only checks. Nothing hosted comes from `7a92fb4`. Current.\n- **Suites:** 10's runs of the uncommitted tree over `212aefa`, which matches `7a92fb4` file for file. 10 is an AI reviewer that didn't build the change; Pablo decides whether that counts as independent. 08 and 00 re-ran no suite.\n- **AC19** counts only at the release after the one that ships it, because that release still loads through the old worker.\n- **Mockups** of release 1 exist, drawn from code at `14558e7` ([mockups](../../../../images/sprint-006-mockups/README.md)). None shows the fixed screens.\n- **Stale pages:** 05 and 07 by inspection of their opening lines against AC02 and AC05. The 08 README still says every page describes `5737a9b`.\n- **00's review** was uncommitted at the snapshot. Draft.\n"
+          },
+          {
+            "kind": "plan",
+            "headline": "Next: release the screen fixes, then Pablo's hosted checks; 07's records give 08 no new design task",
+            "points": [
+              "07's review report, a proposal, puts the screen-fix release first, then Pablo's hosted checks.",
+              "Open, Pablo's decision: close now as unfinished, or release first. 07 and 00 recommend releasing first.",
+              "No new 08 task. OD-11, the tracker mapping, is 08's and still has no recorded decision."
+            ],
+            "visual_brief": "Vertical five-step path: Release 1 live (green), Screen-fix release awaiting Pablo with the release-state dependency (amber ring), Pablo's hosted checks AC15-AC18, Merge into main after AC15, The release after where AC19 counts; a success bar below.",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md#what-i-need-from-you (uncommitted at snapshot)",
+              "docs/asfg/07-planning/05-open-decisions.md (OD-11)",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md",
+              "docs/asfg/07-planning/04-product-backlog.md"
+            ],
+            "notes": "# Planned: release the screen fixes, then Pablo's hosted checks\n\n![A five-step path: release 1 is live; next the screen-fix release, Pablo's hosted checks, the merge into main, and the release after, where AC19 counts.](slide.svg)\n\n## What to say\n\nPlanned comes from 07, which owns the integrated plan. 08 keeps no schedule of its own. The current record is 07's [Sprint 006 review report](../../../../../07-planning/sprint-006-review-report.md), dated 2 December 2026. It proposes the path on this slide, and it approves nothing.\n\nStep one is done: release 1 is live. Step two is the screen-fix release, on Pablo's approval, following 11's [release plan](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md). Its dependency is the local release-state file, which is still bound to `c272413`. The release script refuses another commit while that file exists, so 11 proposes renaming it first. That dependency came out of 08's page 27.\n\nStep three is Pablo's hosted checks. He finishes AC15 and checks AC16 to AC18 with two accounts: numbered link steps, his own initial, and the Assistant link only for him, online. Step four, the merge into `main`, waits for AC15, as AC14 says. Step five is the release after, because AC19 can only be seen once the new worker is already in place.\n\nThe success criterion is simple. When every step is done, Sprint 006 can close as completed.\n\nThere's one open decision, and it's Pablo's: close Sprint 006 now as unfinished, or release first and close after the checks. 07 and 00 both recommend releasing first.\n\nFor 08 itself, 07's records assign no new design task. One item is ours: [OD-11](../../../../../07-planning/05-open-decisions.md), the exact tracker mapping and deeper hierarchy. 07 lists it as answered in practice with no recorded decision. Page 25 describes the mapping as built, but no decision record exists yet.\n\n## Fine print\n\n- **07's review report** was uncommitted at the snapshot and is a proposal. Its three decisions (close or release first, the status deck, the merge) are open. Draft.\n- **11's page 17** is proposed and unreviewed, and nothing in it has run. Draft.\n- **OD-11:** 07's open-decisions page, migrated on 30 November 2026. The owner is 08 Detailed Design, with no date or priority recorded. Stale since the rescope.\n- **Owner and sequence:** Pablo approves, 11 runs and records the release, and 10's conditions apply. 07 gives no dates.\n- **After Sprint 006:** 07's backlog still lists candidate Sprint 007, Sheets sync, written before the rescope. How it relates to Sprint 006 is not recorded, so it stays unknown.\n"
+          }
+        ]
+      }
+    }
+  }
+}

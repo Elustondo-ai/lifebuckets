@@ -18,6 +18,7 @@ sequenceDiagram
 
 - The simulated provider answers, and the screenshots at phone and desktop sizes go to Playwright's output folder.
 - The tracker recorded exactly one write of 2 to `Daily!E4`.
+- The Assistant page's avatar shows O, `owner`'s own initial, and the page HTML holds no email (S006-AC17).
 - No `/api/chatkit` request carries a tracker row: neither the canary row name nor A1's Current Focus (S006-AC11).
 
 It skips, with its reason, only if `/api/chatkit/health` does not answer. Its account is `owner`, whose simulated tracker has the Life category and the A1 row this test expects. Run with `npm run test:e2e`. The widget script loads from OpenAI's CDN, so this test needs network access to that CDN.

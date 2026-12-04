@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Planned: release the reviewed fixes, Pablo checks them hosted, then merge; each step waits for Pablo</title>
+  <desc>Stage 10 Review and Release, Planned slide. 07's proposed order from its 2 December review report: Pablo decides to release first or close now, the screen-fix release runs on his approval, he checks AC15 to AC18 on the hosted app, then the branch merges into main and AC19 counts at the release after. Owners are shown beside each step, and 10's part at the bottom.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e293b"/>
+  <text x="48" y="41" font-size="22" font-weight="700" fill="#ffffff">LifeBuckets</text>
+  <text x="196" y="41" font-size="17" fill="#cbd5e1">Project status · Stage 10 Review and Release · 2 December 2026</text>
+  <rect x="1060" y="16" width="172" height="32" rx="16" fill="#fef3c7"/>
+  <text x="1146" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309" letter-spacing="1">PLANNED</text>
+
+  <text x="48" y="116" font-size="30" font-weight="700" fill="#1f2937">Next: release the reviewed fixes, Pablo checks them hosted,</text>
+  <text x="48" y="154" font-size="30" font-weight="700" fill="#1f2937">then merge. 07 proposes each step; each waits for Pablo.</text>
+
+  <circle cx="60" cy="209" r="7" fill="#b45309"/>
+  <text x="80" y="215" font-size="19" font-weight="700" fill="#1f2937">The screen-fix release, on his approval</text>
+  <text x="80" y="243" font-size="17" fill="#374151">11's page 17: keep release 1's state file, then</text>
+  <text x="80" y="267" font-size="17" fill="#374151">four steps. It worked if release 1 is the rollback</text>
+  <text x="80" y="291" font-size="17" fill="#374151">target and the Assistant still answers.</text>
+
+  <circle cx="60" cy="339" r="7" fill="#b45309"/>
+  <text x="80" y="345" font-size="19" font-weight="700" fill="#1f2937">Hosted checks, then the merge</text>
+  <text x="80" y="373" font-size="17" fill="#374151">Pablo checks AC16 to AC18 and finishes AC15.</text>
+  <text x="80" y="397" font-size="17" fill="#374151">Main gets the branch only after AC15 passes;</text>
+  <text x="80" y="421" font-size="17" fill="#374151">AC19 counts at the release after this one.</text>
+
+  <circle cx="60" cy="469" r="7" fill="#0f766e"/>
+  <text x="80" y="475" font-size="19" font-weight="700" fill="#1f2937">10's part</text>
+  <text x="80" y="503" font-size="17" fill="#374151">Decide with Pablo whether release 1's steps</text>
+  <text x="80" y="527" font-size="17" fill="#374151">count. L1, N1, L4 and L5 carry forward. 07 lists</text>
+  <text x="80" y="551" font-size="17" fill="#374151">no further 10 review before this release.</text>
+
+  <text x="590" y="206" font-size="15" font-weight="700" fill="#374151">07's proposed order and owners · nothing accepted, no dates</text>
+
+  <rect x="590" y="222" width="420" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="606" y="246" font-size="15" font-weight="700" fill="#1f2937">Decide 1: release first, or close now?</text>
+  <text x="606" y="267" font-size="13" fill="#374151">00 and 07 recommend releasing first</text>
+  <rect x="1030" y="234" width="202" height="34" rx="17" fill="#e0e7ff"/>
+  <text x="1131" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Pablo decides</text>
+  <line x1="800" y1="280" x2="800" y2="300" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="302" width="420" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="606" y="326" font-size="15" font-weight="700" fill="#1f2937">Release 2: keep release 1's state, then</text>
+  <text x="606" y="347" font-size="13" fill="#374151">preflight, provision, backend and hosting</text>
+  <rect x="1030" y="314" width="202" height="34" rx="17" fill="#e0e7ff"/>
+  <text x="1131" y="336" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Pablo approves · 11 runs</text>
+  <line x1="800" y1="360" x2="800" y2="380" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="382" width="420" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="606" y="406" font-size="15" font-weight="700" fill="#1f2937">Hosted checks: AC16 to AC18, finish AC15</text>
+  <text x="606" y="427" font-size="13" fill="#374151">with both accounts</text>
+  <rect x="1030" y="394" width="202" height="34" rx="17" fill="#e0e7ff"/>
+  <text x="1131" y="416" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Pablo checks · 11 records</text>
+  <line x1="690" y1="440" x2="690" y2="460" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="910" y1="440" x2="910" y2="460" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="462" width="200" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="606" y="486" font-size="15" font-weight="700" fill="#1f2937">Merge into main</text>
+  <text x="606" y="507" font-size="13" fill="#374151">only after AC15 (AC14)</text>
+  <rect x="810" y="462" width="200" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="826" y="486" font-size="15" font-weight="700" fill="#1f2937">AC19 counts</text>
+  <text x="826" y="507" font-size="13" fill="#374151">at the release after</text>
+  <rect x="1030" y="474" width="202" height="34" rx="17" fill="#e0e7ff"/>
+  <text x="1131" y="496" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Pablo confirms (Decide 3)</text>
+
+  <rect x="590" y="556" width="642" height="80" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="606" y="582" font-size="15" font-weight="700" fill="#134e4a">10's part in 07's record</text>
+  <text x="606" y="604" font-size="13" fill="#134e4a">With Pablo: do the AC15 steps done on release 1 count?</text>
+  <text x="606" y="624" font-size="13" fill="#134e4a">Carried forward from 00's review: L1, N1 (screen fixes), L4, L5 (tracker sheet)</text>
+
+  <line x1="48" y1="668" x2="1232" y2="668" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="48" y="696" font-size="13" fill="#6b7280">Snapshot 2 Dec 2026 · commit 7a92fb4 · from 07's Sprint 006 review report of 2 Dec, uncommitted at the snapshot · sources in the speaker notes</text>
+</svg>

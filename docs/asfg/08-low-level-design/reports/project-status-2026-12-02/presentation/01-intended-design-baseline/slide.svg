@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">LifeBuckets 08 Detailed design, Intended: no 08 design page is approved yet</title>
+<desc id="d">Four tiers from strongest to weakest commitment. Approved: none recorded for any 08 page. Committed target: the active sprint's objective and criteria AC01 to AC19. Drafts guiding 09: pages 23 to 27. History: pages 01 to 10 describe older code, and pages 11 to 22 on Drive are superseded.</desc>
+<rect width="1280" height="720" fill="#f5f5f5"/>
+<rect width="1280" height="56" fill="#ffffff"/><rect y="56" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="36" font-size="18" fill="#1f2937"><tspan font-weight="700">LifeBuckets</tspan><tspan fill="#4b5563"> · 08 Detailed design</tspan></text>
+<text x="1240" y="36" font-size="14" fill="#6b7280" text-anchor="end">Project status · 2 December 2026 · snapshot 7a92fb4</text>
+<rect x="40" y="74" width="270" height="28" rx="14" fill="#316cda"/>
+<text x="56" y="93" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">INTENDED · WHAT IS APPROVED</text>
+<text x="40" y="146" font-size="30" font-weight="700" fill="#1f2937">No 08 design page is approved yet;</text>
+<text x="40" y="184" font-size="30" font-weight="700" fill="#1f2937">five draft pages guide Sprint 006</text>
+<g font-size="14" fill="#4b5563" font-weight="700">
+<text x="40" y="258">Approved</text><text x="40" y="350">Committed</text><text x="40" y="368">target</text>
+<text x="40" y="452">Drafts</text><text x="40" y="470">guiding 09</text><text x="40" y="566">History</text>
+</g>
+<rect x="160" y="228" width="600" height="58" rx="8" fill="#ffffff" stroke="#d94643" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="180" y="256" font-size="16" font-weight="700" fill="#1f2937">None recorded for any 08 page</text>
+<text x="180" y="276" font-size="13" fill="#4b5563">The review log holds AI edits only; the baseline stays unknown.</text>
+<rect x="160" y="310" width="600" height="72" rx="8" fill="#e8f0fc" stroke="#316cda" stroke-width="2"/>
+<text x="180" y="340" font-size="16" font-weight="700" fill="#1f2937">SPRINT-006: its objective and criteria S006-AC01 to AC19</text>
+<text x="180" y="364" font-size="13" fill="#4b5563">In the sprint state; 04 owns the criteria. No approver is recorded there.</text>
+<g font-size="13" fill="#1f2937">
+<rect x="160" y="406" width="112" height="96" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="176" y="440" font-size="26" font-weight="700">23</text><text x="176" y="464">Endpoints</text><text x="176" y="482">and errors</text>
+<rect x="282" y="406" width="112" height="96" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="298" y="440" font-size="26" font-weight="700">24</text><text x="298" y="464">Browser</text><text x="298" y="482">and tasks</text>
+<rect x="404" y="406" width="112" height="96" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="420" y="440" font-size="26" font-weight="700">25</text><text x="420" y="464">Reading</text><text x="420" y="482">and writing</text>
+<rect x="526" y="406" width="112" height="96" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="542" y="440" font-size="26" font-weight="700">26</text><text x="542" y="464">Linking and</text><text x="542" y="482">ownership</text>
+<rect x="648" y="406" width="112" height="96" rx="8" fill="#ffffff" stroke="#316cda" stroke-width="2"/>
+<text x="664" y="440" font-size="26" font-weight="700">27</text><text x="664" y="464">Six screen</text><text x="664" y="482">fixes</text>
+</g>
+<text x="160" y="522" font-size="13" fill="#4b5563">Unreviewed proposals. Pablo approved starting the work on page 27.</text>
+<rect x="160" y="540" width="600" height="58" rx="8" fill="#e5e7eb" stroke="#d1d5db"/>
+<text x="180" y="565" font-size="14" fill="#4b5563">01–10: the first screen at older code, 5737a9b</text>
+<text x="180" y="586" font-size="14" fill="#4b5563">11–22: Drive access, superseded on 1 December</text>
+<g font-size="17" fill="#1f2937">
+<circle cx="812" cy="246" r="13" fill="#316cda"/><text x="812" y="252" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="836" y="252">No 08 page has a recorded human</text>
+<text x="836" y="276">approval, and the 08 README calls</text>
+<text x="836" y="300">every page a proposal.</text>
+<circle cx="812" cy="352" r="13" fill="#316cda"/><text x="812" y="358" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="836" y="358">Pages 23 to 27 are the drafts 09</text>
+<text x="836" y="382">built from. Pablo approved starting</text>
+<text x="836" y="406">the screen fixes, not the pages.</text>
+<circle cx="812" cy="458" r="13" fill="#316cda"/><text x="812" y="464" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="836" y="464">The committed target is the active</text>
+<text x="836" y="488">sprint's objective and 19 criteria.</text>
+<text x="836" y="512">Pages 01 to 22 are history or stale.</text>
+</g>
+<rect y="652" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="684" font-size="12" fill="#6b7280">Sources: .asfg/document-reviews.json and .asfg/sprint.json at 7a92fb4; 08 README; pages 23–27; 27's status line. Draft evidence, not an approval.</text>
+</svg>

@@ -45,3 +45,22 @@ describe('tracker answers and the nested map',()=>{
   }finally{process.env.TZ=previous}
  });
 });
+import {initialOf} from './model';
+describe('the avatar initial',()=>{
+ it('takes the initial from the name, else the email',()=>{
+  expect(initialOf('zoë Example','owner@example.test')).toBe('Z');
+  expect(initialOf('  émile Zola ',null)).toBe('É');
+  expect(initialOf('émile',null)).toBe('É');
+  expect(initialOf('(ana) "the" García',null)).toBe('A');
+  expect(initialOf('2nd Account','owner@example.test')).toBe('2');
+  expect(initialOf(null,'owner@example.test')).toBe('O');
+  expect(initialOf('   ','.pablo@example.test')).toBe('P');
+  expect(initialOf('— !','__@example.test')).toBe('');
+  expect(initialOf(undefined,undefined)).toBe('');
+ });
+ it('never returns more than one letter or any part of the email',()=>{
+  expect(initialOf(null,'owner@example.test')).toHaveLength(1);
+  expect(initialOf('straße',null)).toBe('S');
+  expect(initialOf(null,'@example.test')).toBe('');
+ });
+});

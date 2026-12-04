@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title">
+<title id="title">Intended: the approved Sprint 006 definition and how its scope grew from 52 to 60 paths</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker></defs>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="64" fill="#1f2937"/>
+<circle cx="40" cy="32" r="9" fill="#316cda" stroke="#111" stroke-width="1"/>
+<circle cx="66" cy="32" r="9" fill="#53992c" stroke="#111" stroke-width="1"/>
+<circle cx="92" cy="32" r="9" fill="#ffffff" stroke="#111" stroke-width="1"/>
+<circle cx="118" cy="32" r="9" fill="#e8ba0a" stroke="#111" stroke-width="1"/>
+<circle cx="144" cy="32" r="9" fill="#d94643" stroke="#111" stroke-width="1"/>
+<text x="176" y="39" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" font-weight="bold" text-anchor="start"><tspan x="176" dy="0">LifeBuckets · Stage 07 Planning</tspan></text>
+<text x="1240" y="39" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d1d5db" font-weight="normal" text-anchor="end"><tspan x="1240" dy="0">Project status · 2 December 2026 · commit 7a92fb4</tspan></text>
+<rect x="40" y="86" width="138" height="32" rx="16" fill="#316cda"/>
+<text x="57" y="108" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="start"><tspan x="57" dy="0">INTENDED</tspan></text>
+<text x="40" y="160" font-family="Helvetica, Arial, sans-serif" font-size="31" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="40" dy="0">Approved: Sprint 006 makes each user's own tracker spreadsheet the</tspan><tspan x="40" dy="40">source of their life map</tspan></text>
+<rect x="40" y="222" width="1200" height="92" rx="10" fill="#eff6ff" stroke="#316cda" stroke-width="2"/>
+<text x="60" y="248" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#316cda" font-weight="bold" text-anchor="start"><tspan x="60" dy="0">Objective, word for word from .asfg/sprint.json</tspan></text>
+<text x="60" y="272" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="60" dy="0">“On the hosted app, any signed-in Google user links a tracker spreadsheet they own, and their life map shows its Daily tab for the</tspan><tspan x="60" dy="22">open day and writes color changes, the open day and Close day back to it, through the server's runtime identity.”</tspan></text>
+<rect x="40" y="336" width="380" height="190" rx="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<text x="60" y="364" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#4b5563" font-weight="bold" text-anchor="start"><tspan x="60" dy="0">30 Nov – 1 Dec</tspan></text>
+<text x="60" y="396" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="60" dy="0">Planning's page 23</tspan></text>
+<text x="60" y="432" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="60" dy="0">52 exact paths, tasks T1–T6</tspan></text>
+<text x="60" y="460" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="60" dy="0">15 criteria, AC01–AC15</tspan></text>
+<text x="60" y="488" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="60" dy="0">draft, no review receipt</tspan></text>
+<line x1="422" y1="432" x2="446" y2="432" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="450" y="336" width="380" height="190" rx="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+<text x="470" y="364" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#4b5563" font-weight="bold" text-anchor="start"><tspan x="470" dy="0">1 December</tspan></text>
+<text x="470" y="396" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="470" dy="0">Sprint 006 started</tspan></text>
+<text x="470" y="432" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="470" dy="0">54 paths: page 23 plus</tspan></text>
+<text x="470" y="460" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="470" dy="0">the Assistant journey test</tspan></text>
+<text x="470" y="488" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="470" dy="0">closed unfinished on 2 Dec</tspan></text>
+<line x1="832" y1="432" x2="856" y2="432" stroke="#4b5563" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="860" y="336" width="380" height="190" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="880" y="364" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#4b5563" font-weight="bold" text-anchor="start"><tspan x="880" dy="0">2 December · approved</tspan></text>
+<text x="880" y="396" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="start"><tspan x="880" dy="0">Pablo: “Approve restart”</tspan></text>
+<text x="880" y="432" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="880" dy="0">60 paths: 6 more for</tspan></text>
+<text x="880" y="460" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="880" dy="0">screen fixes 3 and 5</tspan></text>
+<text x="880" y="488" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="880" dy="0">19 criteria, AC01–AC19</tspan></text>
+<rect x="40" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="58" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#316cda">1</text>
+<text x="84" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="84" dy="0">Pablo approved the restart on 2 Dec</tspan><tspan x="84" dy="22">2026: 60 exact paths and 19 criteria,</tspan><tspan x="84" dy="22">S006-AC01 to AC19.</tspan></text>
+<rect x="447" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="465" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#316cda">2</text>
+<text x="491" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="491" dy="0">The scope grew in recorded steps from</tspan><tspan x="491" dy="22">Planning's page 23: 52 paths, then 54,</tspan><tspan x="491" dy="22">then 60.</tspan></text>
+<rect x="854" y="552" width="386" height="128" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<text x="872" y="586" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#316cda">3</text>
+<text x="898" y="583" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#1f2937" font-weight="normal" text-anchor="start"><tspan x="898" dy="0">Still drafts: no Planning page has a</tspan><tspan x="898" dy="22">review receipt, and 04's page still</tspan><tspan x="898" dy="22">calls its criteria unapproved.</tspan></text>
+<text x="40" y="706" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="start"><tspan x="40" dy="0">Sources: .asfg/sprint.json (SHA-256 ca6158f3); closeout receipt 0809b0be, human decision; 07 page 23; 04 page 14. Pablo deferred review receipts.</tspan></text>
+</svg>

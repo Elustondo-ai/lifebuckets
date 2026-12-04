@@ -22,6 +22,9 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await expect(row.getByRole('img',{name:/Status: blue/})).toBeVisible();
  await page.getByRole('link',{name:/Assistant/}).click();
  await expect(page.getByText('Local test · simulated replies')).toBeVisible();
+ // Page 27, fix 3: the Assistant page shows the user's own initial, and its HTML holds no email.
+ await expect(page.locator('.assistant-avatar')).toHaveText('O');
+ expect(await page.content()).not.toContain('owner@example.test');
  const frame=page.frameLocator('iframe[title="LifeBuckets Assistant"]');
  await expect(frame.getByText('A little space to talk.')).toBeVisible({timeout:30000});
  const dictation=frame.locator('button[data-variant="ghost"][data-size="lg"]');

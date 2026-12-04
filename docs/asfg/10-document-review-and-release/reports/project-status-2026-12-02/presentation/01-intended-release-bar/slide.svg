@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Intended: Sprint 006's criteria set the release bar; the review rules are a proposal</title>
+  <desc>Stage 10 Review and Release, Intended slide. Five steps a change must pass before release, each tagged with what makes it binding: four are Sprint 006 criteria, the independent review is a proposal by ASFG-10, and no exact-state human approval is recorded.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e293b"/>
+  <text x="48" y="41" font-size="22" font-weight="700" fill="#ffffff">LifeBuckets</text>
+  <text x="196" y="41" font-size="17" fill="#cbd5e1">Project status · Stage 10 Review and Release · 2 December 2026</text>
+  <rect x="1060" y="16" width="172" height="32" rx="16" fill="#e0f2fe"/>
+  <text x="1146" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1" letter-spacing="1">INTENDED</text>
+
+  <text x="48" y="116" font-size="30" font-weight="700" fill="#1f2937">Sprint 006's criteria set the release bar.</text>
+  <text x="48" y="154" font-size="30" font-weight="700" fill="#1f2937">The review rules are still a proposal, and no approval is recorded.</text>
+
+  <circle cx="60" cy="209" r="7" fill="#0369a1"/>
+  <text x="80" y="215" font-size="19" font-weight="700" fill="#1f2937">In force: the sprint's criteria</text>
+  <text x="80" y="243" font-size="17" fill="#374151">AC13: every suite passes. AC14: release only</text>
+  <text x="80" y="267" font-size="17" fill="#374151">from the screen-fixes branch, merge into main</text>
+  <text x="80" y="291" font-size="17" fill="#374151">after AC15, Pablo's hosted walk-through.</text>
+
+  <circle cx="60" cy="339" r="7" fill="#b45309"/>
+  <text x="80" y="345" font-size="19" font-weight="700" fill="#1f2937">Proposed: 10's review process</text>
+  <text x="80" y="373" font-size="17" fill="#374151">An independent review before each commit, and</text>
+  <text x="80" y="397" font-size="17" fill="#374151">a separate owner decision for each merge and</text>
+  <text x="80" y="421" font-size="17" fill="#374151">release. No human has accepted these pages.</text>
+
+  <circle cx="60" cy="469" r="7" fill="#6b7280"/>
+  <text x="80" y="475" font-size="19" font-weight="700" fill="#1f2937">Not recorded: approval of an exact state</text>
+  <text x="80" y="503" font-size="17" fill="#374151">178 review receipts, none with a human approval;</text>
+  <text x="80" y="527" font-size="17" fill="#374151">Pablo deferred receipts. 04's page with the</text>
+  <text x="80" y="551" font-size="17" fill="#374151">criteria says Pablo has not approved its wording.</text>
+
+  <text x="590" y="206" font-size="15" font-weight="700" fill="#374151">The path to release, and what makes each step binding</text>
+
+  <rect x="590" y="222" width="330" height="54" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+  <text x="610" y="255" font-size="16" fill="#1f2937">Every suite passes</text>
+  <rect x="940" y="230" width="292" height="38" rx="19" fill="#e0f2fe"/>
+  <text x="1086" y="255" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">AC13 · in the active sprint</text>
+  <line x1="755" y1="276" x2="755" y2="292" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="294" width="330" height="54" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="610" y="327" font-size="16" fill="#1f2937">Independent review before commit</text>
+  <rect x="940" y="302" width="292" height="38" rx="19" fill="#fef3c7"/>
+  <text x="1086" y="327" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">10's proposal · not accepted</text>
+  <line x1="755" y1="348" x2="755" y2="364" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="366" width="330" height="54" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+  <text x="610" y="399" font-size="16" fill="#1f2937">Release from the sprint branch only</text>
+  <rect x="940" y="374" width="292" height="38" rx="19" fill="#e0f2fe"/>
+  <text x="1086" y="399" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">AC14 · in the active sprint</text>
+  <line x1="755" y1="420" x2="755" y2="436" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="438" width="330" height="54" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+  <text x="610" y="471" font-size="16" fill="#1f2937">Pablo's hosted walk-through</text>
+  <rect x="940" y="446" width="292" height="38" rx="19" fill="#e0f2fe"/>
+  <text x="1086" y="471" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">AC15 · in the active sprint</text>
+  <line x1="755" y1="492" x2="755" y2="508" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="590" y="510" width="330" height="54" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+  <text x="610" y="543" font-size="16" fill="#1f2937">Merge into main, only after AC15</text>
+  <rect x="940" y="518" width="292" height="38" rx="19" fill="#e0f2fe"/>
+  <text x="1086" y="543" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">AC14 · in the active sprint</text>
+
+  <rect x="590" y="584" width="642" height="52" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="911" y="616" text-anchor="middle" font-size="16" font-weight="700" fill="#374151">Human approval of an exact state: none recorded</text>
+
+  <line x1="48" y1="668" x2="1232" y2="668" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="48" y="696" font-size="13" fill="#6b7280">Snapshot 2 Dec 2026 · commit 7a92fb4 on codex/sprint-006-screen-fixes · run lifebuckets-status-2026-12-02 · sources in the speaker notes</text>
+</svg>

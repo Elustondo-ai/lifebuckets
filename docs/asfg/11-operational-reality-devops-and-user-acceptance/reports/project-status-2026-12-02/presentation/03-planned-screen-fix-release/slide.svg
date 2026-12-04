@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+  <title>Planned: 07 proposes the screen-fix release next; Pablo's go-ahead is still pending</title>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <rect width="1280" height="64" fill="#1e3a8a"/>
+  <text x="48" y="40" font-size="20" font-weight="bold" fill="#ffffff">LifeBuckets</text>
+  <text x="178" y="40" font-size="20" fill="#dbeafe">11 Operations and User Acceptance</text>
+  <text x="1232" y="40" font-size="18" fill="#dbeafe" text-anchor="end">Project status · 2 December 2026</text>
+  <rect x="48" y="88" width="132" height="32" rx="16" fill="#fef3c7" stroke="#b45309"/>
+  <text x="114" y="110" font-size="16" font-weight="bold" fill="#b45309" text-anchor="middle">PLANNED</text>
+  <text x="48" y="168" font-size="32" font-weight="bold" fill="#1f2937">07 proposes the screen-fix release next;</text>
+  <text x="48" y="208" font-size="32" font-weight="bold" fill="#1f2937">Pablo's go-ahead is still pending</text>
+
+  <g font-size="20" fill="#1f2937">
+    <text x="48" y="282"><tspan font-weight="bold" fill="#1d4ed8">1</tspan><tspan x="76">07 proposes the screen-fix release next:</tspan><tspan x="76" dy="28">rename the release state file, then the</tspan><tspan x="76" dy="28">four steps, each with Pablo's approval.</tspan></text>
+    <text x="48" y="398"><tspan font-weight="bold" fill="#1d4ed8">2</tspan><tspan x="76">It worked if the new state's rollback</tspan><tspan x="76" dy="28">targets are 00003-rx7 and a8fcfb09f93974bc,</tspan><tspan x="76" dy="28">and the Assistant still answers.</tspan></text>
+    <text x="48" y="514"><tspan font-weight="bold" fill="#1d4ed8">3</tspan><tspan x="76">Then Pablo's checks of AC15 to AC18,</tspan><tspan x="76" dy="28">recorded by 11. Merge only after AC15;</tspan><tspan x="76" dy="28">AC19 counts at the release after.</tspan></text>
+  </g>
+
+  <text x="640" y="250" font-size="17" font-weight="bold" fill="#b45309">Proposed by 07 on 2 December · waits for Pablo</text>
+  <g font-size="17" fill="#1f2937">
+    <rect x="640" y="264" width="592" height="46" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="662" y="293"><tspan font-weight="bold">1</tspan><tspan x="690">Rename the state file with a c272413 suffix</tspan></text>
+    <polygon points="928,315 944,315 936,327" fill="#b45309"/>
+    <rect x="640" y="332" width="592" height="46" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="662" y="361"><tspan font-weight="bold">2</tspan><tspan x="690">preflight, provision, backend, hosting</tspan></text>
+    <polygon points="928,383 944,383 936,395" fill="#b45309"/>
+    <rect x="640" y="400" width="592" height="46" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="662" y="429"><tspan font-weight="bold">3</tspan><tspan x="690">Pablo's checks: AC15's other steps, AC16 to AC18</tspan></text>
+    <polygon points="928,451 944,451 936,463" fill="#b45309"/>
+    <rect x="640" y="468" width="592" height="46" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="662" y="497"><tspan font-weight="bold">4</tspan><tspan x="690">Merge into main, once AC15 passes</tspan></text>
+    <polygon points="928,519 944,519 936,531" fill="#b45309"/>
+    <rect x="640" y="536" width="592" height="46" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="662" y="565"><tspan font-weight="bold">5</tspan><tspan x="690">The release after this one: AC19 counts there</tspan></text>
+  </g>
+
+  <rect x="48" y="604" width="1184" height="62" rx="12" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <g font-size="16" fill="#1f2937">
+    <text x="70" y="630"><tspan font-weight="bold" fill="#4b5563">Not yet a 07 work item:</tspan> 11's read-only production inspection. 07's gap list also names three older</text>
+    <text x="70" y="652">checks for Pablo with 11, with no date or order: owner offline check, microphone check, missing release history.</text>
+  </g>
+
+  <text x="48" y="694" font-size="15" fill="#6b7280">Source: 07's Sprint 006 review report, 2 December 2026, uncommitted at the snapshot · sources in the speaker notes</text>
+</svg>

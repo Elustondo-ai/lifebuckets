@@ -18,7 +18,7 @@ flowchart LR
 
 | Part | Behavior |
 | --- | --- |
-| `RELEASE_BRANCH` | `codex/sprint-006-tracker-sheet`. `committed_candidate` refuses any other branch, an uncommitted tree or another commit, before any cloud command. |
+| `RELEASE_BRANCH` | `codex/sprint-006-screen-fixes` (page 27, fix 6; S006-AC14 restated). `committed_candidate` refuses any other branch, an uncommitted tree or another commit, before any cloud command. |
 | `provision` | Also enables the Sheets, Drive and Firestore APIs, then `links`. |
 | `links(state)` | Creates the `lifebuckets-links` Firestore database if missing; grants the runtime identity `roles/datastore.user` with the condition `resource.name=="projects/lifebuckets-bd43d/databases/lifebuckets-links"`; deploys `firestore:lifebuckets-links` rules only. |
 | `backend` | Sets `LIFEBUCKETS_TRACKER=google` and `LIFEBUCKETS_TRACKER_SHARE_WITH` to the runtime identity's address. |

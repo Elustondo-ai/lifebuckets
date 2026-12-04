@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">LifeBuckets 08 Detailed design, Planned: release the screen fixes, then Pablo's hosted checks; 07's records give 08 no new design task</title>
+<desc id="d">A five-step path from 07's review report. Done: release 1 is live. Not yet: the screen-fix release on Pablo's approval, Pablo's hosted checks of AC15 to AC18, the merge into main after AC15, and the release after, where AC19 counts. Every step done means the sprint can close as completed.</desc>
+<rect width="1280" height="720" fill="#f5f5f5"/>
+<rect width="1280" height="56" fill="#ffffff"/><rect y="56" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="36" font-size="18" fill="#1f2937"><tspan font-weight="700">LifeBuckets</tspan><tspan fill="#4b5563"> · 08 Detailed design</tspan></text>
+<text x="1240" y="36" font-size="14" fill="#6b7280" text-anchor="end">Project status · 2 December 2026 · snapshot 7a92fb4</text>
+<rect x="40" y="74" width="300" height="28" rx="14" fill="#e8ba0a"/>
+<text x="56" y="93" font-size="13" font-weight="700" fill="#1f2937" letter-spacing="1">PLANNED · WHAT 07 PROPOSES NEXT</text>
+<text x="40" y="146" font-size="30" font-weight="700" fill="#1f2937">Next: release the screen fixes, then Pablo's hosted</text>
+<text x="40" y="184" font-size="30" font-weight="700" fill="#1f2937">checks; 07's records give 08 no new design task</text>
+<rect x="68" y="248" width="4" height="270" fill="#9ca3af"/>
+<g stroke="#1f2937" stroke-width="1.5">
+<circle cx="70" cy="250" r="15" fill="#53992c"/>
+<circle cx="70" cy="318" r="15" fill="#ffffff" stroke="#b45309" stroke-width="3"/>
+<circle cx="70" cy="386" r="15" fill="#ffffff"/>
+<circle cx="70" cy="454" r="15" fill="#ffffff"/>
+<circle cx="70" cy="522" r="15" fill="#ffffff"/>
+</g>
+<g font-size="17" font-weight="700" fill="#1f2937">
+<text x="104" y="248">Release 1 is live</text>
+<text x="104" y="316">Screen-fix release</text>
+<text x="104" y="384">Pablo's hosted checks</text>
+<text x="104" y="452">Merge into main</text>
+<text x="104" y="520">The release after</text>
+</g>
+<g font-size="14" fill="#4b5563">
+<text x="104" y="268">c272413, Cloud Run revision 00003-rx7</text>
+<text x="104" y="336">Awaits Pablo's approval; 11 renames the state file bound to c272413 first</text>
+<text x="104" y="404">AC15's remaining steps and AC16 to AC18, with two accounts</text>
+<text x="104" y="472">Only after AC15 passes, as AC14 says</text>
+<text x="104" y="540">AC19 counts here, because the fix ships through the old worker</text>
+</g>
+<rect x="40" y="566" width="720" height="44" rx="8" fill="#ffffff" stroke="#d1d5db"/>
+<text x="56" y="594" font-size="15" fill="#1f2937"><tspan font-weight="700">Success:</tspan> every step done, so Sprint 006 can close as completed.</text>
+<g font-size="17" fill="#1f2937">
+<circle cx="812" cy="246" r="13" fill="#e8ba0a"/><text x="812" y="252" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">1</text>
+<text x="836" y="252">07's review report, a proposal,</text>
+<text x="836" y="276">puts the screen-fix release first,</text>
+<text x="836" y="300">then Pablo's hosted checks.</text>
+<circle cx="812" cy="352" r="13" fill="#e8ba0a"/><text x="812" y="358" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">2</text>
+<text x="836" y="358">Open, Pablo's decision: close now as</text>
+<text x="836" y="382">unfinished, or release first. 07 and</text>
+<text x="836" y="406">00 recommend releasing first.</text>
+<circle cx="812" cy="458" r="13" fill="#e8ba0a"/><text x="812" y="464" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">3</text>
+<text x="836" y="464">No new 08 task. OD-11, the tracker</text>
+<text x="836" y="488">mapping, is 08's and still has no</text>
+<text x="836" y="512">recorded decision.</text>
+</g>
+<rect y="652" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="684" font-size="12" fill="#6b7280">Sources: 07's Sprint 006 review report (uncommitted at the snapshot); 07's open decisions; 11's page 17 (proposed, unreviewed). Nothing here is approved.</text>
+</svg>

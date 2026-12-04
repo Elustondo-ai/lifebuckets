@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Actual: release 1 shows the map from the User's own tracker</title>
+<desc id="d">Seven purpose expectations with their evidence. Two were seen on the hosted release 1: the map comes from the User's own tracker and color edits reach the sheet. Four rest on tests or partial hosted checks. Whether reviewing gets better for the User has no evidence.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="56" fill="#f5f5f5"/>
+<text x="60" y="36" font-size="18" fill="#4b5563">LifeBuckets · 02 Purpose · Project status</text>
+<text x="1220" y="36" font-size="18" fill="#4b5563" text-anchor="end">As of 2 Dec 2026 · commit 7a92fb4</text>
+<rect x="60" y="80" width="220" height="34" rx="17" fill="#e0f2fe" stroke="#0369a1"/>
+<text x="170" y="103" font-size="17" font-weight="700" fill="#0c4a6e" text-anchor="middle">ACTUAL · status</text>
+<text x="60" y="160" font-size="32" font-weight="700" fill="#1f2937">Release 1 shows the map from the User's own tracker</text>
+<g font-size="20" fill="#1f2937">
+<circle cx="70" cy="215" r="5" fill="#0369a1"/>
+<text x="86" y="222">Seen on release 1 (c272413): Pablo's</text>
+<text x="86" y="248">tracker was linked, the map matched</text>
+<text x="86" y="274">Daily, and color writes read back.</text>
+<circle cx="70" cy="319" r="5" fill="#0369a1"/>
+<text x="86" y="326">Close day, offline, overnight and a</text>
+<text x="86" y="352">second account: tests only, or</text>
+<text x="86" y="378">waiting for Pablo's checks (AC15).</text>
+<circle cx="70" cy="423" r="5" fill="#0369a1"/>
+<text x="86" y="430">Whether reviewing gets better for</text>
+<text x="86" y="456">the User: no evidence yet.</text>
+</g>
+<g font-size="15" font-weight="700" fill="#4b5563">
+<text x="530" y="200">Purpose expectation</text>
+<text x="880" y="200">Evidence</text>
+</g>
+<line x1="520" y1="212" x2="1220" y2="212" stroke="#d1d5db" stroke-width="2"/>
+<g font-size="16" fill="#1f2937">
+<text x="530" y="246">Map from the User's own tracker</text>
+<rect x="870" y="222" width="350" height="36" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="884" y="246">Seen hosted: map matched Daily</text>
+<text x="530" y="298">Color edits written to the sheet</text>
+<rect x="870" y="274" width="350" height="36" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="884" y="298">Seen hosted: 7 one-cell writes read back</text>
+<text x="530" y="350">Explicit open day (outcome 3)</text>
+<rect x="870" y="326" width="350" height="36" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="884" y="350">Hosted: 1 Dec stored; overnight unchecked</text>
+<text x="530" y="402">Close day clears the Day column</text>
+<rect x="870" y="378" width="350" height="36" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="884" y="402">Simulated tracker only</text>
+<text x="530" y="454">Reopens offline, read-only (outcome 4)</text>
+<rect x="870" y="430" width="350" height="36" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="884" y="454">Browser suite and probes; not hosted</text>
+<text x="530" y="506">Only the User's own sheet (Personal)</text>
+<rect x="870" y="482" width="350" height="36" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="884" y="506">Anonymous refused; 2nd account unchecked</text>
+<text x="530" y="558">Reviewing gets better (question 6)</text>
+<rect x="870" y="534" width="350" height="36" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-dasharray="6 4"/><text x="884" y="558">No evidence</text>
+</g>
+<g stroke="#e5e7eb"><line x1="520" y1="266" x2="1220" y2="266"/><line x1="520" y1="318" x2="1220" y2="318"/><line x1="520" y1="370" x2="1220" y2="370"/><line x1="520" y1="422" x2="1220" y2="422"/><line x1="520" y1="474" x2="1220" y2="474"/><line x1="520" y1="526" x2="1220" y2="526"/><line x1="520" y1="578" x2="1220" y2="578"/></g>
+<g font-size="14" fill="#374151">
+<rect x="530" y="600" width="16" height="16" rx="3" fill="#dcfce7" stroke="#15803d"/><text x="554" y="613">Seen on the hosted app</text>
+<rect x="740" y="600" width="16" height="16" rx="3" fill="#fef3c7" stroke="#b45309"/><text x="764" y="613">Tests, or only partly seen hosted</text>
+<rect x="1010" y="600" width="16" height="16" rx="3" fill="#f3f4f6" stroke="#6b7280"/><text x="1034" y="613">No evidence</text>
+</g>
+<text x="60" y="690" font-size="14" fill="#6b7280">Sources: 00's Sprint 006 review (13 PASS, 6 UNVERIFIED) and 07's review report, both uncommitted at 7a92fb4. Purpose observed nothing itself.</text>
+</svg>

@@ -46,6 +46,7 @@ flowchart LR
 8. [Sprint 006 proposal](08-sprint-006-proposal.md), for Pablo's decision, with its [scope](09-sprint-006-scope.md), [acceptance](10-sprint-006-acceptance.md), [blockers](11-sprint-006-blockers.md) and [alignment](12-sprint-006-alignment.md) pages, and the [alignment brief](13-sprint-006-alignment-brief.md) sent to 02, 03, 04 and 05.
 9. [Sprint 006 plan](15-sprint-006-plan.md), with its [work breakdown](16-sprint-006-work-breakdown.md), [sequence and gates](17-sprint-006-sequence-and-gates.md) and 08's [tasks](22-sprint-006-tasks.md), and the [alignment and readiness report](18-sprint-006-alignment-report.md), whose result is still open.
 10. [Sprint 006 rescope](23-sprint-006-rescope.md): each user's life map reads and writes their own tracker spreadsheet, for Pablo's decision. Items 8 and 9 above, pages 08 to 22, are superseded history of the Drive-read sprint Pablo closed unfinished on 1 December 2026.
+11. [Sprint 006 review report](sprint-006-review-report.md): story by story, what release 1 lets you do, the screen fixes waiting for release, and what Pablo needs to try, do and decide, as of 2 December 2026.
 
 ## How to read these pages
 

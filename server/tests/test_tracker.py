@@ -111,9 +111,26 @@ async def test_every_ownership_failure_is_the_same_refusal_and_reads_nothing(env
     response = await env.call("POST", "/api/tracker/link", "fresh", {"link": url(sheet)})
     assert response.status_code == 422 and response.json()["code"] == "link_refused"
     assert response.json()["error"].startswith("LifeBuckets could not link that spreadsheet.")
-    assert env.google.share_with in response.json()["error"]
+    assert response.json()["shareWith"] == env.google.share_with
     assert await env.store.get("fresh") is None and env.google.writes == []
     assert all(op.startswith("drive.") for op in ops(env.google, "calls"))
+
+
+async def test_link_messages_leave_the_address_to_share_with(env):
+    # Page 27, fix 2: the link screen names the address once, in step 1, so these two messages leave it out.
+    share = env.google.share_with
+    unlinked = (await env.call("GET", "/api/tracker", "fresh")).json()
+    refused = (await env.call("POST", "/api/tracker/link", "fresh", {"link": url("owner")})).json()
+    assert unlinked["code"] == "not_linked" and unlinked["error"] == "No tracker is linked to this account yet."
+    assert refused["code"] == "link_refused" and refused["error"] == (
+        "LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, "
+        "shared as Editor with the address above.")
+    for body in (unlinked, refused):
+        assert share not in body["error"] and body["shareWith"] == share
+    # not_editor shows on the map, where step 1 is not visible, so it keeps the address.
+    env.google.files[simulated_id("owner")]["editor"] = False
+    view_only = (await env.call("POST", "/api/tracker/status", body=status())).json()
+    assert view_only["code"] == "not_editor" and share in view_only["error"]
 
 
 async def test_a_sheet_linked_to_another_account_is_refused(env):
@@ -173,7 +190,7 @@ async def test_the_map_is_every_data_row_in_sheet_order_and_loading_writes_nothi
     response = await env.call("GET", "/api/tracker")
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"openDay", "rows", "readAt"} and body["openDay"] is None
+    assert set(body) == {"openDay", "rows", "readAt", "assistant"} and body["openDay"] is None
     assert [r["itemId"] for r in body["rows"]] == ["A", "A1", "A1a", "A1b", "A2", "A3", "B", "B1"]
     assert [r["level"] for r in body["rows"]][:4] == ["category", "bucket", "sub-bucket", "sub-bucket"]
     mind = body["rows"][1]
@@ -356,6 +373,33 @@ async def test_a_duplicated_item_id_is_refused(env):
     await set_tabs(env, "owner", Daily=daily, LifeBuckets=[["Open day"]])
     response = await env.call("POST", "/api/tracker/status", body=status())
     assert response.json()["code"] == "invalid_rows" and response.json()["error"].endswith("rows 11.") and env.google.writes == []
+
+
+class OwnerVerifier(Verifier):
+    # The owner's sheet, under a distinctive UID, so an answer that leaked it would show.
+    accounts = {**Verifier.accounts, "keeper": ("uid-keeper-5d2a", "owner@example.test", True, "google.com")}
+
+
+@pytest.mark.parametrize("allowed_owner,expected", [
+    ("uid-keeper-5d2a", {"keeper": True, "other": False}),
+    (None, {"keeper": True, "other": True}),
+])
+async def test_assistant_flag_follows_the_owner_rule(allowed_owner, expected):
+    # Page 27, fix 4: the tracker answers yes or no from the chat route's own rule, and never names the owner.
+    google, store = SimulatedTracker(), MemoryLinkStore()
+    await store.link("uid-keeper-5d2a", simulated_id("owner"), "owner@example.test", "2026-12-01T00:00:00Z")
+    await store.link("other", simulated_id("other"), "other@example.test", "2026-12-01T00:00:00Z")
+    tracker = Tracker(google, store, google.share_with, today=lambda: TODAY)
+    app = create_app(OwnerVerifier(), allowed_owner=allowed_owner, tracker=tracker)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        for token, allowed in expected.items():
+            headers = {"Authorization": "Bearer " + token}
+            response = await client.get("/api/tracker", headers=headers)
+            assert response.status_code == 200 and response.json()["assistant"] is allowed
+            if token != "keeper":
+                assert "uid-keeper-5d2a" not in response.text
+            chat = await client.post("/api/chatkit", headers=headers, content=b"{}")
+            assert (chat.status_code == 403) is not allowed
 
 
 async def test_setup_missing_answers_503_first():

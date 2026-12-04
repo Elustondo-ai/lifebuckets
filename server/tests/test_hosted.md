@@ -10,7 +10,7 @@
 | Valid production | The owner gate holds, anonymous `GET /api/tracker` is 401, the simulated routes do not exist, and the store is built for the project. | |
 | `local` fixture | Local runs refuse real Google, use the simulated tracker, and use the emulator's `lifebuckets-links` database when the emulator is set. | |
 | Hosting config | `/api/tracker` and `/api/tracker/**` go to the service before the catch-all, and the links database has its own rules. | `firebase.json` |
-| Release script | Only the reviewed full commit, on a clean tree, on `codex/sprint-006-tracker-sheet` is accepted, and only `git` runs. `links` creates the database, grants `roles/datastore.user` with a condition on that database, and deploys its rules alone. `backend` sets both tracker settings. `verify_endpoint` expects 401 from `GET /api/tracker`. | [deploy.md](../../scripts/chatkit/deploy.md) |
+| Release script | Only the reviewed full commit, on a clean tree, on `codex/sprint-006-screen-fixes` is accepted (the earlier `codex/sprint-006-tracker-sheet` is now refused), and only `git` runs. `links` creates the database, grants `roles/datastore.user` with a condition on that database, and deploys its rules alone. `backend` sets both tracker settings. `verify_endpoint` expects 401 from `GET /api/tracker`. | [deploy.md](../../scripts/chatkit/deploy.md) |
 
 ```mermaid
 flowchart LR

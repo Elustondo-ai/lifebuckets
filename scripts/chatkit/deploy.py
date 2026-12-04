@@ -16,7 +16,7 @@ SERVICE = "lifebuckets-chat"
 REPOSITORY = "lifebuckets-chat"
 SECRET = "lifebuckets-chat-openai"
 IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
-RELEASE_BRANCH = "codex/sprint-006-tracker-sheet"
+RELEASE_BRANCH = "codex/sprint-006-screen-fixes"
 LINKS_DATABASE = "lifebuckets-links"
 LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
                    f'title=lifebuckets-links-only,description=Tracker links database only')

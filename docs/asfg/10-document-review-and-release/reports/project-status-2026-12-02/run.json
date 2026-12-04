@@ -1,0 +1,103 @@
+{
+  "run_id": "lifebuckets-status-2026-12-02",
+  "project": "lifebuckets",
+  "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md, docs/asfg/07-planning/README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md, docs/asfg/00-governance/README.md",
+  "as_of": "2026-12-02",
+  "client": "claude",
+  "owner": "ASFG-10",
+  "requested_by": "Pablo, relayed by 00 Governance (ASFG-COORDINATOR)",
+  "outcomes": {
+    "ASFG-10": {
+      "packet": {
+        "run_id": "lifebuckets-status-2026-12-02",
+        "project": "lifebuckets",
+        "snapshot": "2026-12-02, commit 7a92fb4ffd7a8857c74de2a46dbebe4c6faed8e1 on codex/sprint-006-screen-fixes; uncommitted: docs/asfg/07-planning/sprint-006-review-report.md, docs/asfg/07-planning/README.md, docs/asfg/00-governance/01-sprint-006-sprint-review.md, docs/asfg/00-governance/README.md",
+        "role_id": "ASFG-10",
+        "stage": 10,
+        "loaded": [
+          "AGENTS.md",
+          "asfg/AGENTS.md",
+          "asfg/skills/asfg-focus/session-policy.md",
+          "asfg/00-governance/docs/runtime-contract.md",
+          "asfg/00-governance/types/interaction-contract.md",
+          "asfg/00-governance/types/agent-catalog.json",
+          "asfg/10-document-review-and-release/AGENTS.md",
+          "asfg/10-document-review-and-release/types/contract.md",
+          "asfg/10-document-review-and-release/skills/review-readiness/SKILL.md",
+          "asfg/00-governance/docs/stage-perspectives.md",
+          "asfg/00-governance/docs/stage-perspectives-map.md",
+          "asfg/00-governance/docs/write-controls.md",
+          "asfg/skills/asfg-report-project-status/SKILL.md",
+          "asfg/skills/asfg-report-project-status/packets.md",
+          "asfg/skills/asfg-report-project-status/report_packets.md"
+        ],
+        "limitations": [
+          "Direct specialist report relayed by 00 Governance; one of twelve stages; no assembled deck.",
+          "Suites ran on the worktree before commit 7a92fb4; the 37 reviewed files are byte-identical in that commit.",
+          "10 did not inspect the hosted app; release 1 evidence comes from 11's page 16 and 00's review.",
+          "07's plan of record and 00's sprint review were uncommitted at the snapshot."
+        ],
+        "slides": [
+          {
+            "kind": "definition",
+            "headline": "Sprint 006's criteria set the release bar. The review rules are still a proposal, and no approval is recorded.",
+            "points": [
+              "In force: S006-AC13 (every suite passes), AC14 (release only from the screen-fixes branch, merge into main after AC15) and AC15 (Pablo's hosted walk-through).",
+              "Proposed: 10's review process, an independent review before each commit and a separate owner decision per merge and release; no human has accepted it.",
+              "Not recorded: exact-state approval; 178 review receipts carry no human approval, and 04's criteria page records no approval of its wording."
+            ],
+            "visual_brief": "The five steps a change passes before release, top to bottom, each tagged with what makes it binding: four tagged as criteria in the active sprint, the independent review tagged as 10's unaccepted proposal, and a dashed band below stating that no exact-state human approval is recorded.",
+            "notes": "# Intended: the release bar, and what makes it binding\n\nThis is the Review and Release view of what has been agreed for LifeBuckets.\n\nThe bar a change has to clear before it reaches people is written into Sprint 006 itself.\nS006-AC13 says every suite passes, with a simulated Google and no live Google call.\nS006-AC14 says the release script accepts only the screen-fixes branch, and refuses any other branch, an uncommitted tree or an unreviewed commit. It also says the branch goes into `main` only after Pablo's hosted check.\nS006-AC15 is that check: Pablo's own walk-through on the hosted app.\n\nThose criteria are in the active sprint record, so they are the bar in force today.\nOne caveat: 04's page that words them says Pablo has not approved the wording, and nobody has reviewed it.\n\nWhat is not agreed yet is 10's own process.\nThe pages in 10's folder propose an independent review before every commit, and a separate owner decision for each merge and each release.\n00 has asked for that review each time, and it happened, but no human has accepted those pages.\n\nAnd no exact-state approval is on record.\nThe review ledger holds 178 entries. All of them record AI changes, and none carries a human approval, because Pablo deferred receipts.\nSo when a review of mine recommends acceptance, that is a recommendation, not an approval.\n\n## Fine print\n\n- **Criteria in force.** `.asfg/sprint.json`, SPRINT-006, SHA-256 `ca6158f3…6df2`, criteria S006-AC13, AC14 and AC15 of 19, read on 2 December 2026.\n- **Their wording.** [04's page 14](../../../../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md), Status line: it records no approval by Pablo and no review.\n- **10's process.** [How review and release work](../../../../01-how-review-and-release-work.md) and the [10 index](../../../../README.md), whose Status line says no human has reviewed or accepted the pages.\n- **Approvals.** `.asfg/document-reviews.json`: 177 AI-MODIFIED and 1 AI-REMOVED entries, with `human_approval` empty in every one.\n- **Methodology.** The review vocabulary and documentation limits come from the ASFG package under `asfg/`, which is not a LifeBuckets artifact.\n- **Unknown.** Whether starting the sprint with these criteria counts as Pablo's approval of them. Only Pablo can say.\n",
+            "sources": [
+              ".asfg/sprint.json (SPRINT-006, SHA-256 ca6158f3...6df2): S006-AC13, S006-AC14, S006-AC15",
+              "docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md: Status line",
+              "docs/asfg/10-document-review-and-release/01-how-review-and-release-work.md",
+              "docs/asfg/10-document-review-and-release/README.md: Status line",
+              ".asfg/document-reviews.json: 178 events, human_approval empty in all"
+            ]
+          },
+          {
+            "kind": "status",
+            "headline": "The reviewed code is the committed code. Release 1 is live; the screen fixes are committed and tested, but not released.",
+            "points": [
+              "Tracker sheet: reviewed 30 Nov (changes required, then accept with conditions); all 54 reviewed files match commits 14558e7 and c272413, which run hosted as release 1.",
+              "Screen fixes: reviewed 2 Dec (accept with conditions); commit 7a92fb4 holds all 37 reviewed files unchanged, and every suite passed on Node 24.",
+              "Still open, none blocking: findings L1, N1, L4 and L5; no human approval recorded; hosted evidence comes only from release 1, which 10 did not inspect."
+            ],
+            "visual_brief": "Two rows of review, commit and release boxes. Row one, all green: review 1 with 54 files, commits 14558e7 and c272413 with 54 of 54 fingerprints matching, release 1 live. Row two: review 2 with 37 files and commit 7a92fb4 with 37 of 37 matching in green, then a dashed grey release 2 marked not released. Below, five green suite chips and an amber box with 00's 13 pass, 6 unverified, 0 fail.",
+            "notes": "# Actual: two reviews, one release\n\nHere is what the evidence shows for review and release.\n\nTwo independent reviews happened. I did both: an AI agent that neither designed nor built the change. Pablo decides whether that counts as independent.\n\nThe first, on 30 November, covered the tracker sheet.\nIts first pass asked for changes, because a write could land after its own timeout. 09 fixed that, and the second pass recommended accepting with conditions.\nToday I checked the 54 file fingerprints from that review against the commits that were released, `14558e7` and `c272413`. Every one matches.\nSo release 1, the version running hosted now, is the code that was reviewed.\n\nThe second review, today, covered the six screen fixes. It also recommends accepting with conditions.\nAll seven suites passed on Node 24.\nThe commit that followed, `7a92fb4`, holds all 37 reviewed files unchanged, which meets the review's first condition.\nThat commit also carries files I did not review: the sprint state, my own review pages, and four of 11's pages.\n\nWhat is not true yet.\nThe screen fixes are not released, so how they behave hosted is unknown.\nFour findings are carried forward, none of them blocking: L1, a missing test case; N1, AC17's wording; and L4 and L5, two tracker edge cases.\nNo human approval of either review is recorded.\n00's sprint review counts 13 criteria passed, 6 unverified and none failed.\n\n## Fine print\n\n- **Tracker review.** [Sprint 006 review](../../../../sprint-006-review.md), 30 November 2026, and its [54-file list](../../../../evidence/sprint-006-reviewed-files-sha256.txt), compared with commits `14558e7` and `c272413` on 2 December.\n- **Screen-fix review.** [Screen fixes review](../../../../sprint-006-screen-fixes-review.md) and its [evidence](../../../../sprint-006-screen-fixes-review-evidence.md), 2 December 2026. Its [37-file list](../../../../evidence/sprint-006-screen-fixes-reviewed-files-sha256.txt) was compared with `git show 7a92fb4:<path>` for each file: 37 of 37 match.\n- **Suites.** Node 24.23.0 and OpenJDK 21. Typecheck and build pass; unit 35 of 35, Python 198 of 198, rules 4 of 4, production configuration 3 of 3, browser 32 passed and 1 skipped, because it needs the hosted app. They ran on the worktree before the commit, not at `7a92fb4`; the 37 files are byte-identical.\n- **Release 1.** Commit `c272413`, Cloud Run revision `lifebuckets-chat-00003-rx7`, Hosting version `a8fcfb09f93974bc`, from 11's [page 16](../../../../../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md). 00 and Pablo observed it; 10 did not.\n- **Sprint result.** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), uncommitted at the snapshot.\n- **Limits.** 10 did not inspect the hosted app or the screens visually. Finding N2, an edge case inside React Router, is noted in the review but not carried forward.\n",
+            "sources": [
+              "docs/asfg/10-document-review-and-release/sprint-006-review.md (30 Nov 2026) and evidence/sprint-006-reviewed-files-sha256.txt, compared with 14558e7 and c272413 on 2 Dec 2026",
+              "docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md and sprint-006-screen-fixes-review-evidence.md (2 Dec 2026)",
+              "docs/asfg/10-document-review-and-release/evidence/sprint-006-screen-fixes-reviewed-files-sha256.txt compared with git show 7a92fb4:<path>, 37 of 37 match",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md: release 1 identifiers",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md (uncommitted at snapshot): 13 PASS, 6 UNVERIFIED, 0 FAIL",
+              ".asfg/document-reviews.json: no human approval"
+            ]
+          },
+          {
+            "kind": "plan",
+            "headline": "Next: release the reviewed fixes, Pablo checks them hosted, then merge. 07 proposes each step; each waits for Pablo.",
+            "points": [
+              "The screen-fix release on Pablo's approval, per 11's page 17: keep release 1's state file, then four steps; it worked if release 1 is the rollback target and the Assistant still answers.",
+              "Pablo checks AC16 to AC18 and finishes AC15; main gets the branch only after AC15 passes, and AC19 counts at the release after this one.",
+              "10's part: decide with Pablo whether release 1's steps count; L1, N1, L4 and L5 carry forward; 07 lists no further 10 review before this release."
+            ],
+            "visual_brief": "A top-down flow of amber dashed boxes for proposed steps: Decide 1 (release first or close now), release 2 (keep release 1's state, then preflight, provision, backend, hosting), hosted checks AC16 to AC18 and AC15, then two boxes, merge into main after AC15 and AC19 at the release after. Owner chips beside each step (Pablo decides, Pablo approves and 11 runs, Pablo checks and 11 records, Pablo confirms). A teal band at the bottom shows 10's part.",
+            "notes": "# Planned: release, hosted checks, then the merge\n\nWhat comes next is in 07's Sprint 006 review report, dated today.\nIt is a proposal. Planning accepts nothing there, gives no dates, and every step waits for Pablo.\n\nFirst, Pablo decides whether to release the fixes now or close the sprint as unfinished.\n00 and Planning both recommend releasing first. The fixes are reviewed, and the rest of Pablo's walk-through needs the hosted app anyway.\n\nIf he releases, 11's page 17 has the steps.\nRename release 1's state file so its rollback record survives, then run preflight, provision, backend and hosting.\nIt worked if the new state names release 1 as its rollback target and the Assistant still answers.\nThat rename settles the release-state item my review left open.\n\nAfter the release, Pablo checks AC16 to AC18 with both accounts and finishes AC15.\nOnly then does the branch merge into `main`, as AC14 says.\nAC19, where one reload shows a new release, can only count at the release after this one.\n\nFor 10, 07's record has one decision: Pablo and 10 decide whether the walk-through steps done on release 1 count.\nMy findings L1, N1, L4 and L5 carry forward.\n07 schedules no further 10 review before this release. That fits while the release ships the reviewed code; code added after `7a92fb4` would need a fresh look.\n\n## Fine print\n\n- **Plan of record.** 07's [Sprint 006 review report](../../../../../07-planning/sprint-006-review-report.md), prepared by ASFG-07 on 2 December 2026 and uncommitted at the snapshot. Its section \"What I need from you\" holds Try, Do, Do after it, Decide 1, Decide 2 and Decide 3. Every item is proposed and waits for Pablo.\n- **Release steps.** 11's [page 17](../../../../../11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md), proposed by ASFG-11; nobody has reviewed it and nothing in it has run. It is in commit `7a92fb4`, and 10 has not reviewed it.\n- **Carry-forward list.** 00's [sprint review](../../../../../00-governance/01-sprint-006-sprint-review.md), Recommendation and limits.\n- **Owners.** Pablo decides, approves and checks. 11 runs the steps and records each check. 10 joins one decision. The records name no owner or date for L1, N1, L4 and L5.\n- **Dependencies.** The release needs the state-file rename. The merge needs AC15. AC19 needs one more release.\n- **Unknown.** When the release happens, whether Pablo accepts this order, and whether commits after `7a92fb4` will need a fresh look.\n",
+            "sources": [
+              "docs/asfg/07-planning/sprint-006-review-report.md (ASFG-07, 2 Dec 2026, uncommitted at snapshot): What I need from you, Do, Do after it, Decide 1, Decide 3",
+              "docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md: proposed by ASFG-11, not reviewed, not run",
+              "docs/asfg/00-governance/01-sprint-006-sprint-review.md: Recommendation and limits, carry-forward list"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "presentation": "presentation/README.md",
+  "export": {
+    "status": "BLOCKED",
+    "reason": "asfg/skills/asfg-presentation/src/build.py is not installed in this checkout; no reviewed provider checkout was supplied"
+  }
+}

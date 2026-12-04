@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">LifeBuckets 08 Detailed design, Actual: the tracker design runs hosted; the screen fixes pass their tests but are not released</title>
+<desc id="d">An evidence grid. Tracker specs, pages 23 to 26: specified, built, suites pass, hosted in release 1, and Pablo's check half done. Screen fixes, page 27: specified, built at 7a92fb4 and suites pass, but not hosted and not checked by Pablo. First-screen pages 01 to 10: specified at older code and stale for pages 05 and 07; nothing else re-checked.</desc>
+<rect width="1280" height="720" fill="#f5f5f5"/>
+<rect width="1280" height="56" fill="#ffffff"/><rect y="56" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="36" font-size="18" fill="#1f2937"><tspan font-weight="700">LifeBuckets</tspan><tspan fill="#4b5563"> · 08 Detailed design</tspan></text>
+<text x="1240" y="36" font-size="14" fill="#6b7280" text-anchor="end">Project status · 2 December 2026 · snapshot 7a92fb4</text>
+<rect x="40" y="74" width="336" height="28" rx="14" fill="#53992c"/>
+<text x="56" y="93" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">ACTUAL · WHAT DEMONSTRABLY WORKS</text>
+<text x="40" y="146" font-size="30" font-weight="700" fill="#1f2937">The tracker design runs hosted; the six screen</text>
+<text x="40" y="184" font-size="30" font-weight="700" fill="#1f2937">fixes pass their tests but are not released</text>
+<g font-size="13" font-weight="700" fill="#4b5563" text-anchor="middle">
+<text x="283" y="236">Specified</text><text x="389" y="236">Built</text><text x="495" y="236">Suites</text><text x="495" y="252">pass</text>
+<text x="601" y="236">Hosted</text><text x="707" y="236">Pablo</text><text x="707" y="252">checked</text>
+</g>
+<rect x="40" y="264" width="720" height="1" fill="#d1d5db"/>
+<g font-size="15" font-weight="700" fill="#1f2937">
+<text x="40" y="304">Tracker specs</text><text x="40" y="404">Screen fixes</text><text x="40" y="504">First screen</text>
+</g>
+<g font-size="13" fill="#4b5563">
+<text x="40" y="324">pages 23–26</text><text x="40" y="424">page 27</text><text x="40" y="524">pages 01–10</text>
+</g>
+<g stroke="#1f2937" stroke-width="1.5">
+<circle cx="283" cy="302" r="16" fill="#53992c"/><circle cx="389" cy="302" r="16" fill="#53992c"/><circle cx="495" cy="302" r="16" fill="#53992c"/><circle cx="601" cy="302" r="16" fill="#53992c"/><circle cx="707" cy="302" r="16" fill="#e8ba0a"/>
+<circle cx="283" cy="402" r="16" fill="#53992c"/><circle cx="389" cy="402" r="16" fill="#53992c"/><circle cx="495" cy="402" r="16" fill="#53992c"/><circle cx="601" cy="402" r="16" fill="#ffffff"/><circle cx="707" cy="402" r="16" fill="#ffffff"/>
+<circle cx="283" cy="502" r="16" fill="#e8ba0a"/>
+</g>
+<g fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3">
+<circle cx="389" cy="502" r="16"/><circle cx="495" cy="502" r="16"/><circle cx="601" cy="502" r="16"/><circle cx="707" cy="502" r="16"/>
+</g>
+<g font-size="12" fill="#4b5563" text-anchor="middle">
+<text x="389" y="336">c272413</text><text x="495" y="336">at 7a92fb4</text><text x="601" y="336">release 1</text><text x="707" y="336">AC15 half</text>
+<text x="389" y="436">7a92fb4</text><text x="495" y="436">10's runs</text><text x="601" y="436">not released</text><text x="707" y="436">after release</text>
+<text x="283" y="536">05, 07 stale</text><text x="495" y="536">not re-checked against 7a92fb4</text>
+</g>
+<rect x="40" y="364" width="720" height="1" fill="#e5e7eb"/><rect x="40" y="464" width="720" height="1" fill="#e5e7eb"/>
+<g font-size="13" fill="#4b5563">
+<circle cx="50" cy="590" r="8" fill="#53992c" stroke="#1f2937"/><text x="64" y="595">evidenced</text>
+<circle cx="160" cy="590" r="8" fill="#e8ba0a" stroke="#1f2937"/><text x="174" y="595">partial or stale</text>
+<circle cx="306" cy="590" r="8" fill="#ffffff" stroke="#1f2937"/><text x="320" y="595">not yet</text>
+<circle cx="400" cy="590" r="8" fill="#e5e7eb" stroke="#9ca3af" stroke-dasharray="3 2"/><text x="414" y="595">not re-checked</text>
+</g>
+<g font-size="17" fill="#1f2937">
+<circle cx="812" cy="246" r="13" fill="#53992c"/><text x="812" y="252" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="836" y="252">Release 1 runs pages 23 to 26: Pablo</text>
+<text x="836" y="276">linked his tracker, the map matched</text>
+<text x="836" y="300">Daily, and seven one-cell writes read</text>
+<text x="836" y="324">back.</text>
+<circle cx="812" cy="376" r="13" fill="#53992c"/><text x="812" y="382" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="836" y="382">Page 27's fixes are built. 10 found all</text>
+<text x="836" y="406">six match it; unit 35/35, Python</text>
+<text x="836" y="430">198/198, browser 32 passed, 1 skipped.</text>
+<circle cx="812" cy="482" r="13" fill="#53992c"/><text x="812" y="488" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="836" y="488">AC14 to AC19 are unverified. Pages 05</text>
+<text x="836" y="512">and 07 still describe the map before</text>
+<text x="836" y="536">the tracker replaced its data source.</text>
+</g>
+<rect y="652" width="1280" height="1" fill="#d1d5db"/>
+<text x="40" y="684" font-size="12" fill="#6b7280">Sources: 00's sprint review (13 PASS, 6 UNVERIFIED); 10's screen-fix review and evidence, Node 24.23.0; 11's page 16. 08 re-ran no suite.</text>
+</svg>

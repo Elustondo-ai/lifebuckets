@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Helvetica, Arial, sans-serif">
+<title>Actual: the context record describes LifeBuckets before Sprint 006</title>
+<desc>The context package was read at 5737a9b. The code at 7a92fb4 and hosted release 1 changed users, map data, writes, Google services and storage. The Assistant is still owner-only.</desc>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker></defs>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="64" fill="#1f2937"/>
+<text x="48" y="41" font-size="21" fill="#ffffff" font-weight="bold" text-anchor="start">LifeBuckets</text>
+<text x="182" y="41" font-size="19" fill="#d1d5db" font-weight="normal" text-anchor="start">01 Context and Domain  ·  Project status, 2 December 2026</text>
+<rect x="1072" y="16" width="160" height="32" rx="16" fill="#dcfce7"/>
+<text x="1152" y="38" font-size="16" fill="#15803d" font-weight="bold" text-anchor="middle">ACTUAL</text>
+<text x="48" y="124" font-size="36" fill="#1f2937" font-weight="bold" text-anchor="start">The context record describes LifeBuckets before Sprint 006</text>
+<text x="48" y="166" font-size="24" fill="#4b5563" font-weight="normal" text-anchor="start">Release 1 and the code at 7a92fb4 changed who uses it and where its data lives</text>
+<line x1="48" y1="194" x2="1232" y2="194" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="64" cy="239" r="15" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="64" y="245" font-size="16" fill="#15803d" font-weight="bold" text-anchor="middle">1</text>
+<text x="96" y="246" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">Release 1 (c272413) is hosted. 00's</text>
+<text x="96" y="276" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">review at 7a92fb4: 13 criteria pass,</text>
+<text x="96" y="306" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">6 are unverified, none fail.</text>
+<circle cx="64" cy="363" r="15" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="64" y="369" font-size="16" fill="#15803d" font-weight="bold" text-anchor="middle">2</text>
+<text x="96" y="370" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">Five facts in the context package are</text>
+<text x="96" y="400" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">now out of date: users, map data,</text>
+<text x="96" y="430" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">writes, Google services and storage.</text>
+<circle cx="64" cy="487" r="15" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="64" y="493" font-size="16" fill="#15803d" font-weight="bold" text-anchor="middle">3</text>
+<text x="96" y="494" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">01 ran no test or app. This rests on</text>
+<text x="96" y="524" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">code read at 7a92fb4 and on 00's</text>
+<text x="96" y="554" font-size="21" fill="#1f2937" font-weight="normal" text-anchor="start">and 10's records.</text>
+<rect x="620" y="212" width="270" height="52" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="755" y="244" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle">Context read: 5737a9b, 30 Nov</text>
+<line x1="894" y1="238" x2="952" y2="238" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="958" y="212" width="274" height="52" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="1095" y="236" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle">Code 7a92fb4, 2 Dec</text>
+<text x="1095" y="256" font-size="14" fill="#4b5563" font-weight="normal" text-anchor="middle">hosted: release 1, c272413</text>
+<text x="720" y="296" font-size="13" fill="#b45309" font-weight="bold" text-anchor="start">CONTEXT PACKAGE SAYS</text>
+<text x="970" y="296" font-size="13" fill="#15803d" font-weight="bold" text-anchor="start">CODE AND RELEASE 1 SHOW</text>
+<text x="620" y="338" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="start">Users</text>
+<rect x="712" y="306" width="222" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="726" y="337" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">One owner</text>
+<line x1="938" y1="331" x2="956" y2="331" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="962" y="306" width="270" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="976" y="337" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Any signed-in Google user</text>
+<text x="620" y="396" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="start">Map data</text>
+<rect x="712" y="364" width="222" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="726" y="395" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Rows in Firestore</text>
+<line x1="938" y1="389" x2="956" y2="389" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="962" y="364" width="270" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="976" y="395" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">The user's tracker, Daily tab</text>
+<text x="620" y="454" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="start">Writes</text>
+<rect x="712" y="422" width="222" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="726" y="453" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Colors kept on the device</text>
+<line x1="938" y1="447" x2="956" y2="447" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="962" y="422" width="270" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="976" y="453" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Server writes them to the sheet</text>
+<text x="620" y="512" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="start">Google</text>
+<rect x="712" y="480" width="222" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="726" y="511" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">No Drive or Sheets</text>
+<line x1="938" y1="505" x2="956" y2="505" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="962" y="480" width="270" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="976" y="511" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Drive and Sheets, as the server</text>
+<text x="620" y="570" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="start">Storage</text>
+<rect x="712" y="538" width="222" height="50" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="726" y="569" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">One Firestore database</text>
+<line x1="938" y1="563" x2="956" y2="563" stroke="#6b7280" stroke-width="3" marker-end="url(#head)"/>
+<rect x="962" y="538" width="270" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="976" y="569" font-size="16" fill="#1f2937" font-weight="normal" text-anchor="start">Adds lifebuckets-links</text>
+<rect x="712" y="600" width="520" height="44" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="726" y="628" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="start">Still true: the Assistant answers the owner only</text>
+<text x="48" y="694" font-size="14" fill="#6b7280" font-weight="normal" text-anchor="start">Snapshot 7a92fb4 on codex/sprint-006-screen-fixes  ·  run lifebuckets-status-2026-12-02  ·  sources in the speaker notes</text>
+<text x="1232" y="694" font-size="14" fill="#6b7280" font-weight="normal" text-anchor="end">2 / 3</text>
+</svg>
