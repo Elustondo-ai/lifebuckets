@@ -1,7 +1,32 @@
 {
-  "status": "inactive",
-  "sprint_id": null,
-  "objective": null,
-  "scope": [],
-  "acceptance_criteria": []
+  "status": "active",
+  "sprint_id": "SPRINT-007",
+  "objective": "Pablo can test LifeBuckets safely and realistically at https://lifebuckets-dev.web.app: a separate Firebase project released only from the dev branch, with real Google sign-in, real tracker sheets and the real Assistant, while production stays released only from main.",
+  "scope": [
+    "scripts/chatkit/deploy.py",
+    "scripts/chatkit/deploy.md",
+    "server/app.py",
+    "server/app.md",
+    "server/tests/test_hosted.py",
+    "server/tests/test_hosted.md",
+    "app/data/config.ts",
+    "app/data/config.md",
+    "app/data/config.test.ts",
+    "scripts/check-production.mjs",
+    "scripts/check-production.md",
+    "e2e/chatkit/production-config.test.mjs",
+    "e2e/chatkit/production-config.test.md",
+    "package.json",
+    ".env.example"
+  ],
+  "acceptance_criteria": [
+    "S007-AC01: lifebuckets-dev is a separate Google Cloud and Firebase project in northamerica-northeast1, billed to the Firebase Payment account, with Google sign-in enabled; it shares no users, databases, service accounts or secrets with lifebuckets-bd43d.",
+    "S007-AC02: The release script takes --target dev or prod. prod releases only from the branch main to lifebuckets-bd43d; dev releases only from the branch dev to lifebuckets-dev. Each target refuses any other branch, an uncommitted tree or an unreviewed commit before any cloud command, and keeps its own release-state file. This restates S006-AC14.",
+    "S007-AC03: The app build, the production check and the server accept exactly two projects, lifebuckets-bd43d and lifebuckets-dev, each only with its own sign-in domains, and refuse any other project.",
+    "S007-AC04: A dev build refuses production settings and a production build refuses dev settings.",
+    "S007-AC05: The dev Assistant uses OpenAI with a key Pablo stores in the dev project's Secret Manager; the release script never reads, prints or stores that key. Before the owner account Pablo names has signed in on dev, the Assistant stays closed; one rerun of the backend step opens it to that account.",
+    "S007-AC06: On Node 24, the typecheck, build, unit, rules, Python and browser suites pass, with new tests for both targets.",
+    "S007-AC07: At https://lifebuckets-dev.web.app, Pablo signs in with his test Google account, links a tracker, sees the map and changes a color that appears in the sheet. Production keeps the same Cloud Run revision and Hosting release.",
+    "S007-AC08: Pablo checks the Sprint 006 screen fixes (S006-AC16 to AC18) on the dev environment, and those checks count; after the next production release he does a short check on production. S006-AC19 counts on dev at the release after the one that ships the fixes."
+  ]
 }
