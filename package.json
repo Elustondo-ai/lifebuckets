@@ -16,6 +16,7 @@
     "preview": "node e2e/serve.mjs",
     "local": "node e2e/run.mjs review",
     "build:production": "node scripts/check-production.mjs && react-router build --mode hosted && node e2e/build-shell.mjs",
+    "build:dev": "node scripts/check-production.mjs --target dev && react-router build --mode hosted-dev && node e2e/build-shell.mjs",
     "chat:server": "server/.venv/bin/python scripts/chatkit/run.py",
     "test:chat": "server/.venv/bin/python -m pytest server/tests -q"
   },

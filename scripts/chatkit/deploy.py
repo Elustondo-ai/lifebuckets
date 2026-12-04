@@ -9,19 +9,37 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT = "lifebuckets-bd43d"
-NUMBER = "118747582700"
 REGION = "northamerica-northeast1"
 SERVICE = "lifebuckets-chat"
 REPOSITORY = "lifebuckets-chat"
 SECRET = "lifebuckets-chat-openai"
-IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
-RELEASE_BRANCH = "main"
 LINKS_DATABASE = "lifebuckets-links"
-LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
-                   f'title=lifebuckets-links-only,description=Tracker links database only')
-HOST = f"https://{PROJECT}.web.app"
-STATE = ROOT / ".env.chatkit-release.json"
+# The two approved targets. Each is released only from its own branch into its own project, with its own
+# release state and build (S007-AC02). Only prod reads the local key file; dev's key is stored by Pablo (S007-AC05).
+TARGETS = {
+    "prod": {"project": "lifebuckets-bd43d", "number": "118747582700", "branch": "main",
+             "state": ".env.chatkit-release.json", "build": "build:production", "local_key": True},
+    "dev": {"project": "lifebuckets-dev", "number": "406602758759", "branch": "dev",
+            "state": ".env.chatkit-release.dev.json", "build": "build:dev", "local_key": False},
+}
+# Set as the owner UID until the dev owner has signed in once; no Firebase UID contains hyphens, so it matches nobody.
+PENDING_OWNER = "owner-not-signed-in-yet"
+
+
+def use_target(name):
+    """Point every release step at one approved target. prod is the default when the module is imported."""
+    global TARGET, PROJECT, NUMBER, RELEASE_BRANCH, IDENTITY, LINKS_CONDITION, HOST, STATE, BUILD, LOCAL_KEY
+    target = TARGETS[name]
+    TARGET, PROJECT, NUMBER, RELEASE_BRANCH = name, target["project"], target["number"], target["branch"]
+    IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
+    LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
+                       f'title=lifebuckets-links-only,description=Tracker links database only')
+    HOST = f"https://{PROJECT}.web.app"
+    STATE = ROOT / target["state"]
+    BUILD, LOCAL_KEY = target["build"], target["local_key"]
+
+
+use_target("prod")
 
 
 def run(args, *, secret_input=None, structured=False):
@@ -57,13 +75,19 @@ def preflight(owner_email):
     result = request_json(f"https://identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:lookup",
                           {"email": [owner_email]})
     users = result.get("users", [])
-    if len(users) != 1 or users[0].get("disabled") or users[0].get("email", "").lower() != owner_email.lower():
-        raise RuntimeError("Expected exactly one existing enabled owner; no accounts were changed")
-    print("Verified production project and existing enabled owner (read-only).")
+    if not users and TARGET == "dev":
+        # Dev's first release comes before anyone can sign in there; the Assistant stays closed until then.
+        print(f"Verified the {TARGET} project (read-only); the owner has not signed in there yet.")
+        uid = None
+    else:
+        if len(users) != 1 or users[0].get("disabled") or users[0].get("email", "").lower() != owner_email.lower():
+            raise RuntimeError("Expected exactly one existing enabled owner; no accounts were changed")
+        print(f"Verified the {TARGET} project and existing enabled owner (read-only).")
+        uid = users[0]["localId"]
     if not billing.get("billingEnabled"):
         raise RuntimeError("Billing must be enabled by the project owner")
     print("Billing is enabled.")
-    return users[0]["localId"]
+    return uid
 
 
 def committed_candidate(expected):
@@ -73,7 +97,7 @@ def committed_candidate(expected):
     if run(["git", "status", "--porcelain"]):
         raise RuntimeError("Commit the reviewed release changes before cloud mutation")
     if run(["git", "branch", "--show-current"]) != RELEASE_BRANCH:
-        raise RuntimeError("Release only from main; promote dev into main first")
+        raise RuntimeError(f"The {TARGET} target releases only from {RELEASE_BRANCH}")
     return head
 
 
@@ -98,13 +122,20 @@ def provision(state):
     secrets = cloud("secrets", "list", structured=True)
     if not any(s["name"].endswith("/" + SECRET) for s in secrets):
         cloud("secrets", "create", SECRET, "--replication-policy=user-managed", f"--locations={REGION}")
-    if not state.get("secretVersion"):
+    if not state.get("secretVersion") and LOCAL_KEY:
         from dotenv import dotenv_values
         key = dotenv_values(ROOT / ".env.local").get("OPENAI_API_KEY")
         if not key:
             raise RuntimeError("The authorized local server key is absent")
         version = cloud("secrets", "versions", "add", SECRET, "--data-file=-", structured=True, secret_input=key)
         state["secretVersion"] = version["name"].rsplit("/", 1)[-1]
+        save(state)
+    elif not state.get("secretVersion"):
+        # Pablo stores this target's key himself; only version names are read, never the value.
+        versions = cloud("secrets", "versions", "list", SECRET, "--filter=state=ENABLED", structured=True)
+        if not versions:
+            raise RuntimeError(f"Add the OpenAI key to the secret {SECRET} in {PROJECT}, then run provision again")
+        state["secretVersion"] = max((v["name"].rsplit("/", 1)[-1] for v in versions), key=int)
         save(state)
     cloud("secrets", "add-iam-policy-binding", SECRET,
           f"--member=serviceAccount:{IDENTITY}", "--role=roles/secretmanager.secretAccessor")
@@ -148,7 +179,7 @@ def backend(state):
         state["previousTraffic"] = previous.get("status", {}).get("traffic", []) if previous else []
     save(state)
     env = {"CHATKIT_ENV": "production", "CHATKIT_FIREBASE_PROJECT": PROJECT, "CHATKIT_PROVIDER": "openai",
-           "CHATKIT_MODEL": "gpt-4.1-mini", "CHATKIT_OWNER_UID": state["ownerUid"],
+           "CHATKIT_MODEL": "gpt-4.1-mini", "CHATKIT_OWNER_UID": state["ownerUid"] or PENDING_OWNER,
            "LIFEBUCKETS_TRACKER": "google", "LIFEBUCKETS_TRACKER_SHARE_WITH": IDENTITY}
     cloud("run", "deploy", SERVICE, f"--image={image}", f"--region={REGION}",
           f"--service-account={IDENTITY}", "--allow-unauthenticated", "--ingress=all",
@@ -187,7 +218,7 @@ def hosting(state):
     if not run(["node", "--version"]).startswith("v24."):
         raise RuntimeError("Use supported Node 24 for the hosted build")
     # Build rejects missing production domain registration. No placeholder is written.
-    run(["npm", "run", "build:production"])
+    run(["npm", "run", BUILD])
     releases_url = f"https://firebasehosting.googleapis.com/v1beta1/sites/{PROJECT}/releases?pageSize=1"
     before = request_json(releases_url).get("releases", [])
     state["previousHostingRelease"] = before[0] if before else None
@@ -202,11 +233,14 @@ def hosting(state):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["preflight", "provision", "backend", "hosting"])
+    parser.add_argument("--target", choices=sorted(TARGETS), required=True,
+                        help="dev releases the dev branch to lifebuckets-dev; prod releases main to lifebuckets-bd43d")
     parser.add_argument("--owner-email", required=True, help="Existing approved personal account")
     parser.add_argument("--commit", help="Full reviewed release commit SHA")
     parser.add_argument("--execute", action="store_true", help="Permit this explicit cloud mutation step")
     args = parser.parse_args()
     os.chdir(ROOT)
+    use_target(args.target)
     if args.step == "preflight":
         preflight(args.owner_email)
         return
@@ -215,7 +249,9 @@ def main():
     commit = committed_candidate(args.commit)
     owner = preflight(args.owner_email)
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
-    if state and (state.get("project") != PROJECT or state.get("commit") != commit or state.get("ownerUid") != owner):
+    # A dev state saved before the owner's first sign-in may gain the owner; it never changes owner otherwise.
+    if state and (state.get("project") != PROJECT or state.get("commit") != commit
+                  or state.get("ownerUid") not in (None, owner)):
         raise RuntimeError("Existing release state belongs to a different candidate or owner; review it before proceeding")
     state.update(project=PROJECT, commit=commit, ownerUid=owner)
     save(state)

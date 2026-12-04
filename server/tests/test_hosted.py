@@ -261,3 +261,114 @@ def test_key_transfer_failure_does_not_log_subprocess_output(monkeypatch, capsys
     with pytest.raises(RuntimeError):
         deployment.run(['gcloud', 'secrets'], secret_input='SECRET')
     assert 'SECRET' not in str(capsys.readouterr())
+
+
+async def test_the_dev_project_meets_the_same_production_contract(production, monkeypatch):
+    monkeypatch.setenv('CHATKIT_FIREBASE_PROJECT', 'lifebuckets-dev')
+    monkeypatch.setenv('LIFEBUCKETS_TRACKER_SHARE_WITH', 'lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com')
+    app = module.configured_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        denied = await client.post('/api/chatkit', json=message(), headers={'Authorization': 'Bearer bob'})
+        anonymous = await client.get('/api/tracker')
+    assert denied.status_code == 403 and anonymous.status_code == 401
+    assert production[3].call_args.args == ('lifebuckets-dev',)
+
+
+@pytest.mark.parametrize('target,branch,accepted', [
+    ('prod', 'main', True), ('prod', 'dev', False), ('prod', 'codex/sprint-007-dev-environment', False),
+    ('dev', 'dev', True), ('dev', 'main', False), ('dev', 'codex/sprint-007-dev-environment', False),
+])
+def test_each_target_releases_only_from_its_own_branch(monkeypatch, target, branch, accepted):
+    deployment, commands = deployment_module(), []
+    deployment.use_target(target)
+    monkeypatch.setattr(deployment, 'run', fake_git(commands, branch))
+    if accepted:
+        assert deployment.committed_candidate('a' * 40) == 'a' * 40
+    else:
+        with pytest.raises(RuntimeError, match=f'{target} target releases only from'):
+            deployment.committed_candidate('a' * 40)
+    assert all(args[0] == 'git' for args in commands)
+
+
+def test_targets_keep_projects_identities_states_and_builds_apart():
+    deployment = deployment_module()
+    assert deployment.PROJECT == 'lifebuckets-bd43d' and deployment.RELEASE_BRANCH == 'main'  # the import default
+    seen = {}
+    for name in ('prod', 'dev'):
+        deployment.use_target(name)
+        seen[name] = (deployment.PROJECT, deployment.NUMBER, deployment.IDENTITY, deployment.STATE.name,
+                      deployment.HOST, deployment.BUILD, deployment.LINKS_CONDITION)
+    assert seen['prod'][:6] == ('lifebuckets-bd43d', '118747582700',
+                                'lifebuckets-chat@lifebuckets-bd43d.iam.gserviceaccount.com',
+                                '.env.chatkit-release.json', 'https://lifebuckets-bd43d.web.app', 'build:production')
+    assert seen['dev'][:6] == ('lifebuckets-dev', '406602758759',
+                               'lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com',
+                               '.env.chatkit-release.dev.json', 'https://lifebuckets-dev.web.app', 'build:dev')
+    assert 'projects/lifebuckets-dev/databases/lifebuckets-links' in seen['dev'][6]
+
+
+def provision_calls(monkeypatch, deployment, versions):
+    calls = []
+
+    def cloud(*args, **kw):
+        calls.append((args, kw))
+        if args[:3] == ('secrets', 'versions', 'list'):
+            return versions
+        return [] if kw.get('structured') else ''
+    monkeypatch.setattr(deployment, 'cloud', cloud)
+    monkeypatch.setattr(deployment, 'links', lambda state: None)
+    monkeypatch.setattr(deployment, 'save', lambda state: None)
+    return calls
+
+
+def test_dev_provision_uses_the_stored_key_and_never_reads_or_sends_one(monkeypatch, tmp_path):
+    deployment = deployment_module()
+    deployment.use_target('dev')
+    (tmp_path / '.env.local').write_text('OPENAI_API_KEY=local-key-must-not-travel\n')
+    monkeypatch.setattr(deployment, 'ROOT', tmp_path)
+    calls = provision_calls(monkeypatch, deployment, [])
+    with pytest.raises(RuntimeError, match='Add the OpenAI key to the secret lifebuckets-chat-openai in lifebuckets-dev'):
+        deployment.provision({})
+    calls = provision_calls(monkeypatch, deployment, [
+        {'name': 'projects/406602758759/secrets/lifebuckets-chat-openai/versions/2', 'state': 'ENABLED'},
+        {'name': 'projects/406602758759/secrets/lifebuckets-chat-openai/versions/10', 'state': 'ENABLED'}])
+    state = {}
+    deployment.provision(state)
+    assert state['secretVersion'] == '10' and state['provisioned'] is True
+    assert not any(args[:3] == ('secrets', 'versions', 'add') for args, kw in calls)
+    assert not any('secret_input' in kw for args, kw in calls)
+    assert 'local-key-must-not-travel' not in repr(calls)
+
+
+def test_dev_first_release_keeps_the_assistant_closed_until_the_owner_signs_in(monkeypatch):
+    deployment, calls = deployment_module(), []
+    deployment.use_target('dev')
+    monkeypatch.setattr(deployment, 'cloud', lambda *args, **kw: {'projectNumber': '406602758759', 'lifecycleState': 'ACTIVE',
+                                                                   'billingEnabled': True} if kw.get('structured') else '')
+    monkeypatch.setattr(deployment, 'request_json', lambda url, body=None: {})
+    assert deployment.preflight('owner@example.test') is None
+    deployment.use_target('prod')
+    monkeypatch.setattr(deployment, 'cloud', lambda *args, **kw: {'projectNumber': '118747582700', 'lifecycleState': 'ACTIVE',
+                                                                   'billingEnabled': True} if kw.get('structured') else '')
+    with pytest.raises(RuntimeError, match='Expected exactly one existing enabled owner'):
+        deployment.preflight('owner@example.test')
+
+    deployment.use_target('dev')
+
+    def cloud(*args, **kw):
+        calls.append(args)
+        if args[:2] == ('builds', 'submit'):
+            return {'status': 'SUCCESS', 'id': 'b', 'results': {'images': [{'digest': 'sha256:d'}]}}
+        if args[:3] == ('run', 'services', 'list'):
+            return []
+        if args[:3] == ('run', 'services', 'describe'):
+            return {'status': {'latestReadyRevisionName': 'r', 'url': 'https://service.test'}}
+        return ''
+    monkeypatch.setattr(deployment, 'cloud', cloud)
+    monkeypatch.setattr(deployment, 'save', lambda state: None)
+    monkeypatch.setattr(deployment, 'verify_endpoint', lambda url: None)
+    deployment.backend({'provisioned': True, 'secretVersion': '1', 'commit': 'c', 'ownerUid': None})
+    settings = next(a for a in next(c for c in calls if c[:2] == ('run', 'deploy')) if a.startswith('--set-env-vars='))
+    assert 'CHATKIT_OWNER_UID=owner-not-signed-in-yet' in settings
+    assert 'CHATKIT_FIREBASE_PROJECT=lifebuckets-dev' in settings
+    assert 'LIFEBUCKETS_TRACKER_SHARE_WITH=lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com' in settings

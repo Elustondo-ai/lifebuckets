@@ -361,6 +361,10 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
     return app
 
 
+# The two approved hosted projects: production and dev (S007-AC03). Any other declared project is refused.
+APPROVED_PROJECTS = ("lifebuckets-bd43d", "lifebuckets-dev")
+
+
 def configured_app():
     project = os.environ.get("CHATKIT_FIREBASE_PROJECT")
     production = os.environ.get("CHATKIT_ENV") == "production" or bool(os.environ.get("K_SERVICE"))
@@ -368,8 +372,8 @@ def configured_app():
     production = production or bool(project and not project.startswith("demo-"))
     owner = os.environ.get("CHATKIT_OWNER_UID", "").strip()
     if production:
-        if project != "lifebuckets-bd43d":
-            raise ValueError("Production requires the declared LifeBuckets project")
+        if project not in APPROVED_PROJECTS:
+            raise ValueError("Production requires a declared LifeBuckets project")
         if any(value for key, value in os.environ.items() if "EMULATOR" in key):
             raise ValueError("Production refuses emulator configuration")
         if os.environ.get("CHATKIT_PROVIDER") != "openai" or os.environ.get("CHATKIT_MODEL") != "gpt-4.1-mini":
