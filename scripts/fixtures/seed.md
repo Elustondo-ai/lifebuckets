@@ -17,7 +17,7 @@ flowchart LR
 | Name | Contract |
 | --- | --- |
 | `assertLocal(env)` | Throws unless the project is `demo-lifebuckets` and both emulators are on loopback. |
-| `seed()` | Creates or updates the accounts with password `review-only-123`; every email is verified except `unverified`. `other` gets the display name "Zoë Example" (`DISPLAY_NAMES`), so its avatar shows Z; the others have none and show their email's initial. Then `resetLinks()`. |
+| `seed()` | Creates or updates the accounts with the password `password` (Pablo's choice, 4 December 2026: easy to remember; the accounts exist only in the local emulator); every email is verified except `unverified`. `other` gets the display name "Zoë Example" (`DISPLAY_NAMES`), so its avatar shows Z; the others have none and show their email's initial. Then `resetLinks()`. |
 | `resetLinks()` | Replaces every link record with those of `owner`, `other` and `matrix`. |
 | `trackerTabs()` | A Daily tab from the taxonomy: 7 categories and 49 buckets, sub-buckets `A1a` and `A1b` (the canary row `Canary-Row-7f3a`), a blank row, an unknown value in `B9`, and Current Focus on A1 and C8. |
 | `resetTracker()`, `setTabs`, `setOwner`, `setFailure`, `report` | Thin calls to the test-only simulated routes. |

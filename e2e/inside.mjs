@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 import {readFile} from 'node:fs/promises';
-import {seed,assertLocal,resetTracker} from '../scripts/fixtures/seed.mjs';
+import {seed,assertLocal,resetTracker,PASSWORD} from '../scripts/fixtures/seed.mjs';
 const mode=process.argv[2];assertLocal();
 const children=new Set();
 async function run(args){return new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{stdio:'inherit'});children.add(p);p.on('exit',c=>{children.delete(p);c===0?resolve():reject(Error('Check failed: '+args.join(' ')))});p.on('error',reject)})}
@@ -35,7 +35,7 @@ try{
  await resetTracker();
  const server=spawn(process.execPath,['e2e/serve.mjs'],{stdio:'inherit'});children.add(server);
  await ready('http://127.0.0.1:4173','Review server');
- if(mode==='review'){console.log('Synthetic login: owner@example.test / review-only-123 (tracker linked); fresh@example.test links one.');await new Promise((resolve,reject)=>server.on('exit',()=>reject(Error('Server stopped'))))}
+ if(mode==='review'){console.log('Synthetic login: owner@example.test / '+PASSWORD+' (tracker linked); fresh@example.test links one.');await new Promise((resolve,reject)=>server.on('exit',()=>reject(Error('Server stopped'))))}
  else await run(['node_modules/@playwright/test/cli.js','test',...process.argv.slice(3)]);
  }
 }catch(e){console.error(e);process.exitCode=1}finally{for(const p of children)p.kill()}

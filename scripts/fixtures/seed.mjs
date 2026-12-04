@@ -8,7 +8,7 @@ export const ACCOUNTS=['owner','other','fresh','unverified','matrix'];
 export const LINKED=['owner','other','matrix'];
 // Display names for the avatar initial: `other` shows Z from this name, the rest fall back to their email.
 export const DISPLAY_NAMES={other:'Zoë Example'};
-export const PASSWORD='review-only-123';
+export const PASSWORD='password';
 export const TAXONOMY='docs/08-low-level-design/taxonomy.json';
 export const TRACKER='http://127.0.0.1:8001/api/tracker/simulated';
 export const CANARY_ROW='Canary-Row-7f3a';
