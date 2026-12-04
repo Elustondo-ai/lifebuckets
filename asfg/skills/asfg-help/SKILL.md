@@ -42,7 +42,7 @@ For “all commands,” include the terminal commands in [the reference](command
 | [/asfg-sprint-align](../asfg-sprint-align/SKILL.md) | Have the team check a sprint from purpose to specifications before coding; reports readiness only. |
 | [/asfg-project-plan-sync](../../07-planning/skills/project-plan-sync/SKILL.md) | Synchronize the local planner cache and GitHub Projects/Issues on request; preserves notes and separate sprint authority. |
 | [/asfg-pre-code-review](../asfg-pre-code-review/SKILL.md) | Build a pre-code review PowerPoint with speaker notes from stages 01 to 08. |
-| [/asfg-sprint-review](../asfg-sprint-review/SKILL.md) | Assess the active sprint's evidence without changing its state. |
+| [/asfg-sprint-review](../asfg-sprint-review/SKILL.md) · [/asfg-sprint-review-report](../asfg-sprint-review-report/SKILL.md) | Assess sprint criteria with the first command. Use the second to create or refresh the story-by-story report for a human reviewer. |
 | [/asfg-sprint-close](../asfg-sprint-close/SKILL.md) | Preserve review/unfinished work and end the explicitly selected sprint. |
 | [/asfg-suggestion](../asfg-suggestion/SKILL.md) | Recommend one useful next contribution; advice only. |
 | [/asfg-view-dev](../asfg-view-dev/SKILL.md) | Open a relevant file and terminal in supported development panes; UI only. |

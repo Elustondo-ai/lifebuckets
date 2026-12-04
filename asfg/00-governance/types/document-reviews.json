@@ -39155,6 +39155,103 @@
         "visible_review_markers": [],
         "approval_binding": "Legacy declarations only; no approval inferred or transferred."
       }
+    },
+    {
+      "path": "asfg/07-planning/AGENTS.md",
+      "sha256": "29967540b9e534f0c544ebb0f8befc0ea0f2e2e4cfe5f6d4db5fb25f69285c8e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      },
+      "previous_state": {
+        "sha256": "248023f14f8fd3b19e0e1a6eff205bbd9fc32eb9376c751880248e5ff5bd2f25",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/skills/asfg-help/SKILL.md",
+      "sha256": "0f2e4578299facfb3e5289f81a62eae6917143101d796126583d0924918f5cd8",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      },
+      "previous_state": {
+        "sha256": "0907e0d059d6ed07ebf250825d411be5bb9127e1cd5eb511c3ddbc32c38e6a6a",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/skills/README.md",
+      "sha256": "f57a24286e8d8ff06e507b9b825b23bd347b6b4056f5fcabb44cd063f96557a1",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      },
+      "previous_state": {
+        "sha256": "9d581f79e95d495ee5844b5b6584b8db45ecdabe5f74a5066ad3aa571af73311",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/skills/asfg-sprint-review-report/SKILL.md",
+      "sha256": "b54cf8d8c123216e001757b6d908f17961bae5e91a44184c2b9a55d7d50b6574",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      }
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-sprint-review-report/SKILL.md",
+      "sha256": "d69b5981d22e4c76669e22c9d2ac81c2cd4f1eb78fac3298d998f65bcb9da324",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      }
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-sprint-review-report/agents/openai.yaml",
+      "sha256": "403366ec497c641ec4b9916a98c957e4de26c47b3404ebbf5b6c64ae746d1f69",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      }
+    },
+    {
+      "path": "asfg/metadata/package-files.json",
+      "sha256": "59202b7d40ed1a537e0a7e8815118234795e5f7adda6cf23087bb5746ffe73ee",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-01T13:28:52Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Human-invocable sprint review report"
+      },
+      "previous_state": {
+        "sha256": "6459b5c1ba9776719a5bd0398300ff5c360b869a9d2548851756e8c8f4122ac5",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
     }
   ],
   "distribution_version": "0.3.0-pilot.2"

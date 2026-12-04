@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASFG Sprint Review Report"
+  short_description: "Prepare the human sprint review page"
+  default_prompt: "Use $asfg-sprint-review-report to show me what I can review and try, and what needs my decision."

@@ -23,6 +23,7 @@ Canonical workflows live here; native discovery adapters remain thin references.
 | [Sprint align](asfg-sprint-align/SKILL.md) | Coordinate stage reviews from purpose to specifications and report implementation readiness; no state change |
 | [Pre-code review](asfg-pre-code-review/SKILL.md) | Assemble stages 01 to 08 into a pre-code review PowerPoint with speaker notes; no state change |
 | [Sprint review](asfg-sprint-review/SKILL.md) | Assess evidence against the sprint criteria without changing state |
+| [Sprint review report](asfg-sprint-review-report/SKILL.md) | Prepare or refresh Planning’s human review page with story evidence, a walkthrough and decisions |
 | [Sprint close](asfg-sprint-close/SKILL.md) | Preserve the review and end the explicitly selected sprint, retaining unfinished work |
 | [Suggestion](asfg-suggestion/SKILL.md) | Recommend one useful next step from project evidence and priorities |
 | [Development view](asfg-view-dev/SKILL.md) | Open a useful project file and terminal alongside the chat |
