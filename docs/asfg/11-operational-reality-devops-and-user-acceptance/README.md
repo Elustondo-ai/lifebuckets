@@ -48,6 +48,7 @@ flowchart LR
 | [Sprint 006 screen-fix release](17-sprint-006-screen-fix-release.md) | The release-state decision, rollback to release 1, and the hosted checks for AC16 to AC19. Proposed; not run |
 | [Push-to-deploy for dev and production](18-push-to-deploy.md) | The shortcut plan: Cloud Run continuous deployment and the Firebase Hosting GitHub action, so a push to `dev` deploys dev and a push to `main` deploys production with no approval click (Pablo, 6 December). Proposed; not run |
 | [Sprint 007 dev release 1](19-sprint-007-dev-release-1.md) | LifeBuckets Dev live on 8 December 2026: revision, Hosting release, checks, the IAM retry, the network block on the MacBook Air, and what's still open |
+| [Push-to-deploy runbook](20-push-to-deploy-runbook.md) | Set up push-to-deploy from scratch in any project: questions for the human, commands for each phase, checks, production steps, rollback and the lessons from the first dev setup |
 
 ## How to read the claims
 
