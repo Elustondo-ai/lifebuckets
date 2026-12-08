@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-08T20:43:15Z",
+  "sprint_sha256": "917a864a9b11e63929b63b3c825ec06add0e98d99eb1742250564fa5bb93a21f",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-007",
+    "objective": "Pablo can test LifeBuckets safely and realistically at https://lifebuckets-dev.web.app: a separate Firebase project released only from the dev branch, with real Google sign-in, real tracker sheets and the real Assistant, while production stays released only from main.",
+    "scope": [
+      "scripts/chatkit/deploy.py",
+      "scripts/chatkit/deploy.md",
+      "server/app.py",
+      "server/app.md",
+      "server/tests/test_hosted.py",
+      "server/tests/test_hosted.md",
+      "app/data/config.ts",
+      "app/data/config.md",
+      "app/data/config.test.ts",
+      "scripts/check-production.mjs",
+      "scripts/check-production.md",
+      "e2e/chatkit/production-config.test.mjs",
+      "e2e/chatkit/production-config.test.md",
+      "package.json",
+      ".env.example"
+    ],
+    "acceptance_criteria": [
+      "S007-AC01: lifebuckets-dev is a separate Google Cloud and Firebase project in northamerica-northeast1, billed to the Firebase Payment account, with Google sign-in enabled; it shares no users, databases, service accounts or secrets with lifebuckets-bd43d.",
+      "S007-AC02: The release script takes --target dev or prod. prod releases only from the branch main to lifebuckets-bd43d; dev releases only from the branch dev to lifebuckets-dev. Each target refuses any other branch, an uncommitted tree or an unreviewed commit before any cloud command, and keeps its own release-state file. This restates S006-AC14.",
+      "S007-AC03: The app build, the production check and the server accept exactly two projects, lifebuckets-bd43d and lifebuckets-dev, each only with its own sign-in domains, and refuse any other project.",
+      "S007-AC04: A dev build refuses production settings and a production build refuses dev settings.",
+      "S007-AC05: The dev Assistant uses OpenAI with a key Pablo stores in the dev project's Secret Manager; the release script never reads, prints or stores that key. Before the owner account Pablo names has signed in on dev, the Assistant stays closed; one rerun of the backend step opens it to that account.",
+      "S007-AC06: On Node 24, the typecheck, build, unit, rules, Python and browser suites pass, with new tests for both targets.",
+      "S007-AC07: At https://lifebuckets-dev.web.app, Pablo signs in with his test Google account, links a tracker, sees the map and changes a color that appears in the sheet. Production keeps the same Cloud Run revision and Hosting release.",
+      "S007-AC08: Pablo checks the Sprint 006 screen fixes (S006-AC16 to AC18) on the dev environment, and those checks count; after the next production release he does a short check on production. S006-AC19 counts on dev at the release after the one that ships the fixes."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-08T20:43:15Z",
+    "revision": "45ee2ff81e90c8279e6d826b7a4b841a9429f2ee",
+    "working_tree": "clean dev checkout at merge 45ee2ff (Sprint 007 code 3fbd549 plus 11 Operations pages 18-19)",
+    "criteria": [
+      {
+        "criterion": "S007-AC01: lifebuckets-dev is a separate Google Cloud and Firebase project in northamerica-northeast1, billed to the Firebase Payment account, with Google sign-in enabled; it shares no users, databases, service accounts or secrets with lifebuckets-bd43d.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md",
+          "read-only preflight 2026-12-08: project, billing link and Google provider verified"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S007-AC02: The release script takes --target dev or prod. prod releases only from the branch main to lifebuckets-bd43d; dev releases only from the branch dev to lifebuckets-dev. Each target refuses any other branch, an uncommitted tree or an unreviewed commit before any cloud command, and keeps its own release-state file. This restates S006-AC14.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "commit 3fbd549 message (09 Coding's reported Node 24 run)",
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md"
+        ],
+        "gap": "Refusal of wrong branch, dirty tree and unreviewed commit not independently exercised; dev releases ran only through the accepted path."
+      },
+      {
+        "criterion": "S007-AC03: The app build, the production check and the server accept exactly two projects, lifebuckets-bd43d and lifebuckets-dev, each only with its own sign-in domains, and refuse any other project.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "commit 3fbd549 message (09 Coding's reported Node 24 run)"
+        ],
+        "gap": "No independent review found; only 09's reported tests."
+      },
+      {
+        "criterion": "S007-AC04: A dev build refuses production settings and a production build refuses dev settings.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "commit 3fbd549 message (09 Coding's reported Node 24 run)"
+        ],
+        "gap": "No independent review found; only 09's reported tests."
+      },
+      {
+        "criterion": "S007-AC05: The dev Assistant uses OpenAI with a key Pablo stores in the dev project's Secret Manager; the release script never reads, prints or stores that key. Before the owner account Pablo names has signed in on dev, the Assistant stays closed; one rerun of the backend step opens it to that account.",
+        "result": "FAIL",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md"
+        ],
+        "gap": "Key stored and never read; Assistant closed with pending owner (verified). Owner has not signed in on dev and the backend rerun that opens the Assistant has not run; dev is now at 45ee2ff, so it needs a fresh release."
+      },
+      {
+        "criterion": "S007-AC06: On Node 24, the typecheck, build, unit, rules, Python and browser suites pass, with new tests for both targets.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "commit 3fbd549 message (09 Coding's reported Node 24 run)"
+        ],
+        "gap": "Only 09's reported run on Node 24; no independent rerun."
+      },
+      {
+        "criterion": "S007-AC07: At https://lifebuckets-dev.web.app, Pablo signs in with his test Google account, links a tracker, sees the map and changes a color that appears in the sheet. Production keeps the same Cloud Run revision and Hosting release.",
+        "result": "FAIL",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md"
+        ],
+        "gap": "Pablo has not signed in, linked a tracker or changed a color on dev; his laptop network (Meraki filter) blocks lifebuckets-dev.web.app. Production untouched by the dev release."
+      },
+      {
+        "criterion": "S007-AC08: Pablo checks the Sprint 006 screen fixes (S006-AC16 to AC18) on the dev environment, and those checks count; after the next production release he does a short check on production. S006-AC19 counts on dev at the release after the one that ships the fixes.",
+        "result": "FAIL",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md"
+        ],
+        "gap": "Screen-fix checks on dev not done."
+      }
+    ],
+    "limitations": [
+      "Review by ASFG-11 Operations, not an independent 10 Review/QA pass",
+      "Test results for AC02-AC04 and AC06 are 09 Coding's self-reported run"
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "Pablo signs in on dev from an unblocked network",
+    "Fresh dev release of current dev HEAD, then backend rerun to open the Assistant (AC05)",
+    "AC07 tracker and color test on dev",
+    "AC08 screen-fix checks on dev",
+    "Independent verification of AC02-AC04 and AC06",
+    "Push-to-deploy setup per 11 Operations page 18"
+  ],
+  "human_decision": "Pablo, 2026-12-08: \"SO, can we close teh sprint and commit ?\" then \"Yes, close it\" to closing Sprint 007 as unfinished and pushing the receipt to dev.",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-08T20:43:29Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}
