@@ -220,7 +220,7 @@ Repeat Phases A–F with the prod values, and keep these differences:
 | What | Command |
 | --- | --- |
 | Backend: send traffic back to the previous revision | `gcloud run services update-traffic <SERVICE> --project <PROJECT_ID> --region <REGION> --to-revisions <PREVIOUS_REVISION>=100` |
-| Website: restore the previous release | Firebase console → Hosting → Release history → **Rollback** on the previous release. The CLI alternative is `firebase hosting:clone <PROJECT_ID>:<PREVIOUS_VERSION> <PROJECT_ID>:live`. |
+| Website: restore the previous release | Firebase console → Hosting → Release history → **Rollback** on the previous release. A CLI alternative is `firebase hosting:clone <SITE_ID>@<PREVIOUS_VERSION_ID> <SITE_ID>:live` (**UNVERIFIED**: not run here). |
 | Stop automatic backend deploys | `gcloud builds triggers update github <TRIGGER_ID> --project <PROJECT_ID> --disabled`, or delete it in the Cloud Build → Triggers console. |
 | Stop automatic website deploys | Disable the workflow: `gh workflow disable <file> --repo <OWNER>/<REPO>`. |
 | Cut GitHub's access to Google | `gcloud iam workload-identity-pools providers disable <REPO> --workload-identity-pool github --location global --project <PROJECT_ID>` |
