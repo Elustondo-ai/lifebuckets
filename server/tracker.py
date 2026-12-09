@@ -1,4 +1,4 @@
-"""Each user's linked tracker spreadsheet: ownership, reading, one-cell writes, the open day and Close day."""
+"""Each user's linked tracker spreadsheet: ownership, reading, one-cell writes, and the daily cycle with Close day."""
 import asyncio
 import contextlib
 import contextvars
@@ -8,17 +8,33 @@ import random
 import re
 import time
 from collections import deque
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from typing import NamedTuple
 from urllib.parse import quote
 
 LOG = logging.getLogger("lifebuckets.tracker")
 LINK_PATTERN = re.compile(r"https://docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]{20,100})(/.*)?")
 DAY_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
+TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 SHEET_MIME = "application/vnd.google-apps.spreadsheet"
-DAILY, LIFEBUCKETS = "Daily", "LifeBuckets"
-DAILY_RANGE, LIFEBUCKETS_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:B1"
+DAILY, LIFEBUCKETS, HISTORY = "Daily", "LifeBuckets", "History"
+DAILY_RANGE, LIFEBUCKETS_RANGE, HISTORY_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:B10", "History!A1:R2"
 DAILY_HEADER = {0: "Item ID", 1: "Category", 2: "Bucket", 3: "Sub-bucket", 4: "Status", 5: "Action Status - Day", 8: "Current Focus"}
 OPEN_DAY_HEADING = "Open day"
+# UI model page 03: the ten label-and-value rows of the LifeBuckets tab, six for the cycle and three for the check-in.
+CYCLE_LABELS = (OPEN_DAY_HEADING, "Phase", "Revision", "Changed at", "Opened at", "Last closed day", "Closed at",
+                "Energy", "Moods", "Note")
+PHASES = ("feel", "plan", "do", "close")
+NEXT_PHASE = {"feel": "plan", "plan": "do", "do": "close"}
+MOODS = ("Calm", "Happy", "Tired", "Anxious", "Sad", "Irritated")
+MAX_NOTE = 280
+# The History tab's 18 columns: Day, Closed at, Daily's 13, then the check-in. Only these 12 headings are checked;
+# the other six are copied from the user's own Daily row 1 when the header is written.
+HISTORY_WIDTH = 18
+HISTORY_FIXED = {0: "Day", 1: "Closed at", **{i + 2: name for i, name in DAILY_HEADER.items()},
+                 15: "Energy", 16: "Moods", 17: "Note"}
+CHECK_IN_ITEM = "Check-in"
 TRACKER_COLORS = {2: "blue", 1: "green", 0: "white", -1: "yellow", -2: "red"}
 COLOR_NUMBERS = {color: number for number, color in TRACKER_COLORS.items()}
 FIELD_COLUMNS = {"status": "E", "actionStatusDay": "F"}
@@ -42,17 +58,23 @@ ERRORS = {
     "not_linked": (409, "No tracker is linked to this account yet."),
     "link_ended": (409, "Your tracker is no longer shared with LifeBuckets, or has a new owner, so it was unlinked. Link it again."),
     "changed": (409, "Your tracker changed. The map now shows its current value."),
+    "already_closed": (409, "That day is already closed."),
+    "day_has_marks": (409, "This day already has marks. Close it instead."),
+    "still_open": (409, "A planned lucket is still red or yellow. Resolve it, then close."),
+    "reload_needed": (410, "LifeBuckets was updated. Reload to continue."),
     "link_refused": (422, "LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with the address above."),
     "setup_needed": (422, "Your tracker needs a tab named Daily."),
     "tab_missing": (422, "Your tracker's LifeBuckets tab is missing. Paste its link again to restore it."),
     "layout_changed": (422, "Your tracker's layout has changed. Check the Daily headings and the LifeBuckets tab."),
     "bad_open_day": (422, "Your tracker's open day, cell B1 of the LifeBuckets tab, is not a date. Fix or clear it."),
+    "bad_cycle": (422, "Your tracker's phase or revision, cells B2 and B3 of the LifeBuckets tab, cannot be read. Fix or clear them."),
+    "history_layout": (422, "Your tracker's History tab already holds rows under other headings. Rename that tab, then close the day."),
     "invalid_rows": (422, "Some tracker rows cannot be placed: rows <rows>."),
     "too_large": (422, "Your Daily tab is too large for LifeBuckets."),
     "not_editor": (422, "LifeBuckets can only view your tracker. Share it as Editor with <shareWith>."),
     "rate_limited": (429, "Too many requests. Wait a minute and try again."),
     "google_unavailable": (502, "Google Sheets is unavailable right now. Try again."),
-    "close_incomplete": (502, "Close day did not finish, so the day is still open. Some action colors may already be cleared. Try again."),
+    "close_incomplete": (502, "Close day did not finish. Nothing changed, and the day is still open. Try again."),
     "unconfirmed": (502, "Google Sheets did not answer in time, so this change may not have been saved. Reload in a minute to check your tracker."),
     "not_configured": (503, "Your tracker is unavailable right now. Try again later."),
     "store_unavailable": (503, "Your tracker is unavailable right now. Try again later."),
@@ -198,12 +220,152 @@ def parse_daily(values):
     return rows
 
 
+def cell_at(values, row, column):
+    return values[row][column] if row < len(values) and column < len(values[row]) else None
+
+
+def whole_number(value):
+    """A whole number from a cell (a number, or digits as text), or None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"\d+", value.strip()):
+        return int(value.strip())
+    return value if isinstance(value, int) else None
+
+
+def utc_time(value):
+    return value.strip() if isinstance(value, str) and TIME_PATTERN.fullmatch(value.strip()) else None
+
+
+def shown_day(value):
+    """A day that is only shown (Last closed day): unreadable reads as unknown, never as an error."""
+    try:
+        return open_day(value)
+    except TrackerError:
+        return None
+
+
+def energy_answer(value):
+    number = whole_number(value)
+    return number if number is not None and 1 <= number <= 5 else None
+
+
+def moods_answer(value):
+    """Moods as stored: the fixed labels joined by ", ". Anything unreadable reads as no answer."""
+    if blank(value) or not isinstance(value, str):
+        return []
+    chosen = [part.strip() for part in value.split(",")]
+    if any(part not in MOODS for part in chosen) or len(set(chosen)) != len(chosen):
+        return []
+    return [mood for mood in MOODS if mood in chosen]
+
+
+def note_answer(value):
+    if blank(value):
+        return None
+    note = text(value)
+    return note if len(note) <= MAX_NOTE else None
+
+
+def check_in_cells(answers):
+    """The check-in as B8 to B10: energy, the moods in their fixed order joined by ", ", and the note."""
+    moods = ", ".join(mood for mood in MOODS if mood in answers["moods"])
+    return [answers["energy"], moods or None, answers["note"] or None]
+
+
+@dataclass
+class Cycle:
+    """LifeBuckets!A1:B10 as read. `raw` keeps B1 to B10 as stored, so cells a move doesn't change are written back
+    as they were. On an old A1:B1 tab, no day reads as open and `legacy_day` holds the day B1 still names."""
+    day: str | None
+    phase: str
+    revision: int
+    raw: list = field(default_factory=lambda: [None] * 10)
+    legacy_day: str | None = None
+
+    @property
+    def last_closed(self):
+        return shown_day(self.raw[5])
+
+    def public(self):
+        return {"phase": self.phase, "revision": self.revision, "changedAt": utc_time(self.raw[3]),
+                "openedAt": utc_time(self.raw[4]), "lastClosedDay": self.last_closed, "closedAt": utc_time(self.raw[6]),
+                "checkIn": None if self.day is None else {"energy": energy_answer(self.raw[7]),
+                    "moods": moods_answer(self.raw[8]), "note": note_answer(self.raw[9])}}
+
+
 def parse_lifebuckets(values):
-    first = list(values[0]) if values else []
-    first += [None] * (2 - len(first))
-    if text(first[0]) != OPEN_DAY_HEADING:
+    """UI model page 03's reading rules for LifeBuckets!A1:B10. Raises layout_changed, bad_open_day or bad_cycle."""
+    labels = [text(cell_at(values, row, 0)) for row in range(10)]
+    if labels[0] != OPEN_DAY_HEADING:
         raise TrackerError("layout_changed")
-    return open_day(first[1])
+    old = not any(labels[1:])
+    if not old and (labels[1:7] != list(CYCLE_LABELS[1:7]) or (any(labels[7:]) and labels[7:] != list(CYCLE_LABELS[7:]))):
+        raise TrackerError("layout_changed")
+    raw = [cell_at(values, row, 1) for row in range(10)]
+    day = open_day(raw[0])
+    if old:
+        return Cycle(None, "new-day", 0, [raw[0]] + [None] * 9, legacy_day=day)
+    phase = "new-day"
+    if day is not None:
+        phase = text(raw[1]).lower() or "plan"
+        if phase not in PHASES:
+            raise TrackerError("bad_cycle")
+    revision = 0 if blank(raw[2]) else whole_number(raw[2])
+    if revision is None or revision < 0:
+        raise TrackerError("bad_cycle")
+    return Cycle(day, phase, revision, raw)
+
+
+def cycle_block(values):
+    """The whole block for LifeBuckets!A1:B10, labels included. A blank value is "", which clears its cell."""
+    return [[label, "" if blank(value) else value] for label, value in zip(CYCLE_LABELS, values)]
+
+
+def history_header(daily_header):
+    names = [text(v) or None for v in list(daily_header[:13]) + [None] * (13 - len(daily_header))]
+    return ["Day", "Closed at", *names, "Energy", "Moods", "Note"]
+
+
+def history_rows(daily, rows, day, closed_at, check_in=None):
+    """One History row per Daily row with an Item ID, holding Daily's A to M as stored, then the check-in row."""
+    found = []
+    for row in rows:
+        cells = list(daily[row["_row"] - 1]) + [None] * 13
+        found.append([day, closed_at, *cells[:13], None, None, None])
+    if check_in is not None:
+        found.append([day, closed_at, CHECK_IN_ITEM, *[None] * 12, *check_in])
+    return found
+
+
+def cell_value(value):
+    """A cell for updateCells and appendCells. Text is always a string value, never parsed as a formula."""
+    if blank(value):
+        return {}
+    if isinstance(value, bool):
+        return {"userEnteredValue": {"boolValue": value}}
+    if isinstance(value, (int, float)):
+        return {"userEnteredValue": {"numberValue": value}}
+    return {"userEnteredValue": {"stringValue": str(value)}}
+
+
+def grid_rows(rows):
+    return [{"values": [cell_value(v) for v in row]} for row in rows]
+
+
+def simulated_value(cell):
+    """The value a cell from cell_value() stores, for the simulation. A formula is not accepted."""
+    value = cell.get("userEnteredValue")
+    if not value:
+        return None
+    if "stringValue" in value:
+        return value["stringValue"]
+    if "boolValue" in value:
+        return value["boolValue"]
+    number = value["numberValue"]
+    return int(number) if isinstance(number, float) and number.is_integer() else number
 
 
 def public(rows):
@@ -289,21 +451,34 @@ class GoogleSheets:
         return [r.get("values", []) for r in found]
 
     async def write_cell(self, sheet_id, cell, value):
-        return await self.call(sheet_id, "PUT", self.sheets(sheet_id, "/values/" + quote(cell, safe="")),
-            params={"valueInputOption": "RAW"}, json={"range": cell, "majorDimension": "ROWS", "values": [[value]]})
+        return await self.write_range(sheet_id, cell, [[value]])
 
-    async def clear_ranges(self, sheet_id, ranges):
-        await self.call(sheet_id, "POST", self.sheets(sheet_id, "/values:batchClear"), json={"ranges": list(ranges)})
+    async def write_range(self, sheet_id, cells, rows):
+        return await self.call(sheet_id, "PUT", self.sheets(sheet_id, "/values/" + quote(cells, safe="")),
+            params={"valueInputOption": "RAW"}, json={"range": cells, "majorDimension": "ROWS", "values": rows})
 
-    async def clear_cell(self, sheet_id, cell):
-        await self.call(sheet_id, "POST", self.sheets(sheet_id, "/values/" + quote(cell, safe="") + ":clear"), json={})
+    async def sheet_grid(self, sheet_id):
+        """Every tab's ID, title and grid size. Reads no cell."""
+        answer = await self.call(sheet_id, "GET", self.sheets(sheet_id),
+            params={"fields": "sheets.properties(sheetId,title,gridProperties(rowCount,columnCount))"})
+        found = []
+        for sheet in answer.get("sheets", []):
+            properties = sheet.get("properties", {})
+            grid = properties.get("gridProperties", {})
+            found.append({"sheetId": properties.get("sheetId", 0), "title": properties.get("title"),
+                          "rowCount": grid.get("rowCount", 0), "columnCount": grid.get("columnCount", 0)})
+        return found
+
+    async def batch_update(self, sheet_id, requests):
+        """One spreadsheets.batchUpdate, which Google applies together atomically or not at all."""
+        return await self.call(sheet_id, "POST", self.sheets(sheet_id, ":batchUpdate"), json={"requests": requests})
 
     async def add_lifebuckets_tab(self, sheet_id):
         tab = random.randint(10_000_000, 2_000_000_000)
-        await self.call(sheet_id, "POST", self.sheets(sheet_id, ":batchUpdate"), json={"requests": [
+        await self.batch_update(sheet_id, [
             {"addSheet": {"properties": {"sheetId": tab, "title": LIFEBUCKETS}}},
             {"updateCells": {"start": {"sheetId": tab, "rowIndex": 0, "columnIndex": 0}, "fields": "userEnteredValue",
-                             "rows": [{"values": [{"userEnteredValue": {"stringValue": OPEN_DAY_HEADING}}]}]}}]})
+                             "rows": grid_rows(fixture_lifebuckets())}}])
 
 
 SIMULATED_SHARE_WITH = "lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com"
@@ -316,6 +491,11 @@ HEADER_ROW = ["Item ID", "Category", "Bucket", "Sub-bucket", "Status", "Action S
 
 def simulated_id(name):
     return f"sim-{name}-tracker-sheet"
+
+
+def fixture_lifebuckets():
+    """A new LifeBuckets tab: the ten labels, no day open, revision 0 (S009-AC20)."""
+    return [[label, 0] if label == "Revision" else [label] for label in CYCLE_LABELS]
 
 
 def fixture_daily():
@@ -352,8 +532,8 @@ class SimulatedTracker:
     def add(self, sheet_id, owner, *, tabs=None, shared_drive=False, owner_visible=True, permission_visible=True,
             mime=SHEET_MIME, editor=True):
         self.files[sheet_id] = {"owner": owner, "sharedDrive": shared_drive, "ownerVisible": owner_visible,
-            "permissionVisible": permission_visible, "mime": mime, "editor": editor,
-            "tabs": tabs if tabs is not None else {DAILY: fixture_daily(), LIFEBUCKETS: [[OPEN_DAY_HEADING]]}}
+            "permissionVisible": permission_visible, "mime": mime, "editor": editor, "grid": {},
+            "tabs": tabs if tabs is not None else {DAILY: fixture_daily(), LIFEBUCKETS: fixture_lifebuckets()}}
 
     def _open(self, op, sheet_id):
         # The simulated credential stands in for the runtime identity's token; it never leaves this object.
@@ -395,12 +575,13 @@ class SimulatedTracker:
     async def read_ranges(self, sheet_id, ranges):
         file, found = self._open("values.batchGet", sheet_id), []
         for reference in ranges:
-            tab = reference.split("!")[0]
+            tab, span = reference.split("!")
             if tab not in file["tabs"]:
                 GOOGLE_STATUS.set(400)
                 raise GoogleError(400)
-            width = 13 if tab == DAILY else 2
-            rows = [[v for v in row[:width]] for row in file["tabs"][tab][:MAX_ROWS if tab == DAILY else 1]]
+            start, end = span.split(":")   # every range here starts at A1
+            width, height = ord(end[0]) - ord(start[0]) + 1, int(end[1:])
+            rows = [[v for v in row[:width]] for row in file["tabs"][tab][:height]]
             for row in rows:
                 while row and (row[-1] is None or row[-1] == ""):
                     row.pop()
@@ -432,50 +613,141 @@ class SimulatedTracker:
         self.writes.append({"op": "update", "sheet": sheet_id, "range": cell, "value": value})
         return {"updatedRange": cell, "updatedCells": 1}
 
-    async def clear_ranges(self, sheet_id, ranges):
-        file = self._writable("values.batchClear", sheet_id)
-        for reference in ranges:
-            tab, span = reference.split("!")
-            start, end = span.split(":")
-            column, first, last = ord(start[0]) - 65, int(start[1:]) - 1, int(end[1:]) - 1
-            for row in range(first, min(last, len(file["tabs"][tab]) - 1) + 1):
-                if column < len(file["tabs"][tab][row]):
-                    file["tabs"][tab][row][column] = None
-        self.writes.append({"op": "batchClear", "sheet": sheet_id, "ranges": list(ranges)})
-
-    async def clear_cell(self, sheet_id, cell):
-        file = self._writable("values.clear", sheet_id)
-        if self.fail == "close_partway":
-            GOOGLE_STATUS.set(503)
-            raise GoogleError(503)
-        tab, column, row = self._cell(cell)
+    async def write_range(self, sheet_id, cells, rows):
+        """values.update with RAW: "" clears a cell, any other value is stored as sent."""
+        file = self._writable("values.update", sheet_id)
+        tab, span = cells.split("!")
         if tab not in file["tabs"]:
             raise GoogleError(400)
-        if row < len(file["tabs"][tab]) and column < len(file["tabs"][tab][row]):
-            file["tabs"][tab][row][column] = None
-        self.writes.append({"op": "clear", "sheet": sheet_id, "range": cell})
+        _, column, row = self._cell(f"{tab}!{span.split(':')[0]}")
+        for i, values in enumerate(rows):
+            for j, value in enumerate(values):
+                self._set(file, tab, column + j, row + i, None if value == "" else value)
+        self.writes.append({"op": "update", "sheet": sheet_id, "range": cells, "values": copy.deepcopy(rows)})
+        if self.fail == "write_late":
+            # The write landed, but its answer never came: the caller sees a timeout.
+            GOOGLE_STATUS.set(None)
+            raise GoogleError(None, timed_out=True)
+        return {"updatedRange": cells, "updatedCells": sum(len(values) for values in rows)}
+
+    @staticmethod
+    def _grid(file):
+        """Each tab's sheet ID and grid size, made up the first time a tab is seen: at least 1000 rows and 26 columns."""
+        grid = file.setdefault("grid", {})
+        for title in [t for t in grid if t not in file["tabs"]]:
+            del grid[title]
+        for title, rows in file["tabs"].items():
+            if title not in grid:
+                taken = {meta["sheetId"] for meta in grid.values()}
+                grid[title] = {"sheetId": next(n for n in range(len(grid) + 1) if n not in taken),
+                               "rows": max(1000, len(rows)), "cols": max([26, *(len(r) for r in rows)])}
+        return grid
+
+    async def sheet_grid(self, sheet_id):
+        file = self._open("sheets.get", sheet_id)
+        return [{"sheetId": meta["sheetId"], "title": title, "rowCount": meta["rows"], "columnCount": meta["cols"]}
+                for title, meta in self._grid(file).items()]
+
+    async def batch_update(self, sheet_id, requests):
+        """Applies addSheet, appendDimension, updateCells and appendCells to a copy, then keeps the copy: all or
+        nothing, as Google does. A request outside a tab's grid rejects the whole batch."""
+        file = self._writable("batchUpdate", sheet_id)
+        if self.fail == "batch_rejected":
+            GOOGLE_STATUS.set(400)
+            raise GoogleError(400)
+        tabs, grid = copy.deepcopy(file["tabs"]), copy.deepcopy(self._grid(file))
+        try:
+            for request in requests:
+                (kind, body), = request.items()
+                titles = {meta["sheetId"]: title for title, meta in grid.items()}
+                if kind == "addSheet":
+                    properties = body["properties"]
+                    size = properties.get("gridProperties", {})
+                    if properties["title"] in tabs or properties["sheetId"] in titles:
+                        raise ValueError("tab exists")
+                    tabs[properties["title"]] = []
+                    grid[properties["title"]] = {"sheetId": properties["sheetId"],
+                                                 "rows": size.get("rowCount", 1000), "cols": size.get("columnCount", 26)}
+                elif kind == "appendDimension":
+                    grid[titles[body["sheetId"]]]["cols" if body["dimension"] == "COLUMNS" else "rows"] += body["length"]
+                elif kind == "updateCells":
+                    self._update_cells(tabs, grid, titles, body)
+                elif kind == "appendCells":
+                    title = titles[body["sheetId"]]
+                    rows = tabs[title]
+                    last = max((i + 1 for i, r in enumerate(rows) if any(not blank(v) for v in r)), default=0)
+                    values = [[simulated_value(c) for c in row.get("values", [])] for row in body["rows"]]
+                    if any(len(row) > grid[title]["cols"] for row in values):
+                        raise ValueError("outside the grid")
+                    del rows[last:]
+                    rows.extend(values)
+                    grid[title]["rows"] = max(grid[title]["rows"], len(rows))
+                else:
+                    raise ValueError("unknown request")
+        except (KeyError, ValueError, TypeError):
+            GOOGLE_STATUS.set(400)
+            raise GoogleError(400) from None
+        file["tabs"], file["grid"] = tabs, grid
+        self.writes.append({"op": "batchUpdate", "sheet": sheet_id, "requests": [next(iter(r)) for r in requests]})
+        if self.fail == "batch_late":
+            GOOGLE_STATUS.set(None)
+            raise GoogleError(None, timed_out=True)
+        return {"replies": [{} for _ in requests]}
+
+    @staticmethod
+    def _update_cells(tabs, grid, titles, body):
+        rows = [[simulated_value(c) for c in row.get("values", [])] for row in body.get("rows", [])]
+        if "range" in body:
+            # Cells of the range that the rows leave out are cleared, as Google does for the fields named.
+            span = body["range"]
+            title = titles[span["sheetId"]]
+            top, bottom, left, right = span["startRowIndex"], span["endRowIndex"], span["startColumnIndex"], span["endColumnIndex"]
+            cells = {(top + i, left + j): rows[i][j] if i < len(rows) and j < len(rows[i]) else None
+                     for i in range(bottom - top) for j in range(right - left)}
+        else:
+            title = titles[body["start"]["sheetId"]]
+            top, left = body["start"]["rowIndex"], body["start"]["columnIndex"]
+            cells = {(top + i, left + j): value for i, row in enumerate(rows) for j, value in enumerate(row)}
+        if any(r >= grid[title]["rows"] or c >= grid[title]["cols"] for r, c in cells):
+            raise ValueError("outside the grid")
+        sheet = tabs[title]
+        for (r, c), value in sorted(cells.items()):
+            if value is None and (r >= len(sheet) or c >= len(sheet[r])):
+                continue
+            while len(sheet) <= r:
+                sheet.append([])
+            sheet[r] = list(sheet[r]) + [None] * max(0, c + 1 - len(sheet[r]))
+            sheet[r][c] = value
 
     async def add_lifebuckets_tab(self, sheet_id):
         file = self._writable("batchUpdate", sheet_id)
         if LIFEBUCKETS in file["tabs"]:
             raise GoogleError(400)
-        file["tabs"][LIFEBUCKETS] = [[OPEN_DAY_HEADING]]
-        self.writes.append({"op": "addSheet", "sheet": sheet_id, "title": LIFEBUCKETS, "A1": OPEN_DAY_HEADING})
+        file["tabs"][LIFEBUCKETS] = fixture_lifebuckets()
+        self.writes.append({"op": "addSheet", "sheet": sheet_id, "title": LIFEBUCKETS, "values": fixture_lifebuckets()})
 
     def report(self):
-        """The test-only GET answer: spreadsheets, calls and writes. Never the token."""
-        return {"sheets": {k: {"owner": v["owner"], "tabs": copy.deepcopy(v["tabs"])} for k, v in self.files.items()},
+        """The test-only GET answer: spreadsheets, their grid sizes, calls and writes. Never the token."""
+        return {"sheets": {k: {"owner": v["owner"], "tabs": copy.deepcopy(v["tabs"]),
+                               "grid": {t: [g["rows"], g["cols"]] for t, g in self._grid(v).items()}}
+                           for k, v in self.files.items()},
                 "calls": copy.deepcopy(self.calls), "writes": copy.deepcopy(self.writes), "fail": self.fail}
 
     def control(self, body):
-        """The test-only POST: replace tabs, change or remove an owner, set a failure, or reset."""
+        """The test-only POST: replace tabs (and set grid sizes), change or remove an owner, set a failure, or reset."""
         if body == {"reset": True}:
             self.reset()
-        elif set(body) == {"fail"} and body["fail"] in {"unavailable", "close_partway", None}:
+        elif set(body) == {"fail"} and body["fail"] in {"unavailable", "write_late", "batch_rejected", "batch_late", None}:
             self.fail = body["fail"]
-        elif set(body) == {"sheet", "tabs"} and body["sheet"] in self.files and isinstance(body["tabs"], dict) and \
-                all(isinstance(rows, list) and all(isinstance(r, list) for r in rows) for rows in body["tabs"].values()):
-            self.files[body["sheet"]]["tabs"] = copy.deepcopy(body["tabs"])
+        elif set(body) in ({"sheet", "tabs"}, {"sheet", "tabs", "grid"}) and body["sheet"] in self.files and \
+                isinstance(body["tabs"], dict) and isinstance(body.get("grid", {}), dict) and \
+                all(isinstance(rows, list) and all(isinstance(r, list) for r in rows) for rows in body["tabs"].values()) and \
+                all(t in body["tabs"] and isinstance(s, list) and len(s) == 2 and all(isinstance(n, int) and n > 0 for n in s)
+                    for t, s in body.get("grid", {}).items()):
+            file = self.files[body["sheet"]]
+            file["tabs"], file["grid"] = copy.deepcopy(body["tabs"]), {}
+            for title, (rows, cols) in body.get("grid", {}).items():
+                self._grid(file)[title].update(rows=rows, cols=cols)
         elif set(body) == {"sheet", "owner"} and body["sheet"] in self.files and \
                 (body["owner"] is None or isinstance(body["owner"], str)):
             self.files[body["sheet"]]["owner"] = body["owner"]
@@ -625,13 +897,21 @@ def utc_today():
     return datetime.now(timezone.utc).date()
 
 
+class Snapshot(NamedTuple):
+    """One fresh read: Daily as stored, its parsed rows, and the cycle (None while the LifeBuckets tab is missing)."""
+    daily: list
+    rows: list
+    cycle: Cycle | None
+
+
 class Tracker:
     """Every route's work after sign-in, the verified email and the limits have been checked."""
 
-    def __init__(self, google, store, share_with, today=utc_today):
+    def __init__(self, google, store, share_with, today=utc_today, now=None):
         if not share_with:
             raise ValueError("Declare the address users share their tracker with")
         self.google, self.store, self.share_with, self.today = google, store, share_with, today
+        self.now = now or now_iso
         self.locks: dict[str, asyncio.Lock] = {}
         self.releases: set = set()
 
@@ -706,7 +986,7 @@ class Tracker:
         return sheet_id
 
     async def read(self, sheet_id, titles=None):
-        """One batchGet of Daily and LifeBuckets, then page 25's checks. Returns (rows, open day)."""
+        """One batchGet of Daily and LifeBuckets!A1:B10, then page 25's and UI model page 03's checks."""
         ranges = [DAILY_RANGE] if titles is not None and LIFEBUCKETS not in titles else [DAILY_RANGE, LIFEBUCKETS_RANGE]
         try:
             found = await self.google.read_ranges(sheet_id, ranges)
@@ -720,12 +1000,12 @@ class Tracker:
             raise TrackerError("setup_needed" if DAILY not in titles else "tab_missing" if LIFEBUCKETS not in titles
                                else "google_unavailable") from None
         rows = parse_daily(found[0])
-        return rows, parse_lifebuckets(found[1]) if len(found) > 1 else None
+        return Snapshot(found[0], rows, parse_lifebuckets(found[1]) if len(found) > 1 else None)
 
     async def load(self, uid, email):
         sheet_id = await self.linked_sheet(uid, email)
-        rows, day = await self.read(sheet_id)
-        return {"openDay": day, "rows": public(rows), "readAt": now_iso()}
+        state = await self.read(sheet_id)
+        return {"openDay": state.cycle.day, "cycle": state.cycle.public(), "rows": public(state.rows), "readAt": now_iso()}
 
     async def link(self, uid, email, link):
         match = LINK_PATTERN.fullmatch(link)
@@ -772,40 +1052,131 @@ class Tracker:
     async def set_color(self, uid, email, item_id, field, expected, chosen, shown_day=None):
         sheet_id = await self.linked_sheet(uid, email)
         async with self.guarded(sheet_id):
-            rows, day = await self.read(sheet_id)
-            row = next((r for r in rows if r["itemId"] == item_id), None)
+            state = await self.read(sheet_id)
+            day = state.cycle.day
+            row = next((r for r in state.rows if r["itemId"] == item_id), None)
             if row is None or row[field] != expected or (field == "actionStatusDay" and (day is None or day != shown_day)):
                 raise TrackerError("changed")
             cell = f"{DAILY}!{FIELD_COLUMNS[field]}{row['_row']}"
             await self._write(sheet_id, cell, COLOR_NUMBERS[chosen])
         return {"itemId": item_id, "field": field, "color": chosen, "writtenAt": now_iso()}
 
-    async def open_day(self, uid, email, requested):
+    async def cycle(self, uid, email, event, shown, day=None, to=None, check_in=None):
+        """One transition of UI model page 02, written as page 04 says: under the sheet's lock, a fresh read, the
+        shown state, the pair, the guard, then one write. Close day, and the first open on an old tab still holding
+        a day, append that day to History in the same atomic request that blanks the Day column."""
         sheet_id = await self.linked_sheet(uid, email)
         async with self.guarded(sheet_id):
-            _, day = await self.read(sheet_id)
-            if day is not None:
-                return {"openDay": day}
-            day = real_day(requested)
-            if day is None or abs((date.fromisoformat(day) - self.today()).days) > 1:
-                raise TrackerError("invalid_date")
-            await self._write(sheet_id, f"{LIFEBUCKETS}!B1", day)
-        return {"openDay": day}
-
-    async def close_day(self, uid, email, shown_day):
-        sheet_id = await self.linked_sheet(uid, email)
-        async with self.guarded(sheet_id):
-            _, day = await self.read(sheet_id)
-            if day is None:
-                return {"openDay": None}
-            if day != shown_day:
+            state = await self.read(sheet_id)
+            stored = state.cycle
+            if (shown["openDay"], shown["phase"], shown["revision"]) != (stored.day, stored.phase, stored.revision):
                 raise TrackerError("changed")
-            try:
-                await self.google.clear_ranges(sheet_id, [f"{DAILY}!F2:F{MAX_ROWS}"])
-                await self.google.clear_cell(sheet_id, f"{LIFEBUCKETS}!B1")
-            except GoogleError as error:
-                raise TrackerError("unconfirmed" if error.timed_out else "close_incomplete") from None
-        return {"openDay": None}
+            now, phase, ended = self.now(), stored.phase, None
+            values = list(stored.raw)
+            values[:4] = [stored.day, phase if stored.day else None, stored.revision + 1, now]
+            day_cells = [cell_at(state.daily, row, 5) for row in range(1, MAX_ROWS)]
+            if event == "open" and phase == "new-day":
+                day = real_day(day)
+                if day is None:
+                    raise TrackerError("invalid_date")
+                if stored.last_closed is not None and day <= stored.last_closed:
+                    raise TrackerError("already_closed")
+                if not -1 <= (date.fromisoformat(day) - self.today()).days <= 2:
+                    raise TrackerError("invalid_date")
+                values[0], values[1], values[4], values[7:10] = day, "feel", now, [None] * 3
+                if stored.legacy_day is not None:
+                    # The switchover (S009-AC12): the old tab's day ends silently, with no checks and no check-in row.
+                    ended = (stored.legacy_day, None, "google_unavailable")
+                    if stored.legacy_day != day:
+                        values[5], values[6] = stored.legacy_day, now
+            elif event == "next" and phase in NEXT_PHASE and (check_in is not None) == (phase == "feel"):
+                values[1] = NEXT_PHASE[phase]
+                if check_in is not None:
+                    values[7:10] = check_in_cells(check_in)
+            elif event == "back" and phase in PHASES and to in PHASES and PHASES.index(to) < PHASES.index(phase):
+                values[1] = to
+            elif event == "cancel" and phase == "feel":
+                if any(color(v) != "white" for v in day_cells):
+                    raise TrackerError("day_has_marks")
+                values[0], values[1], values[4], values[7:10] = None, None, None, [None] * 3
+            elif event == "review" and phase in ("feel", "plan", "do"):
+                values[1] = "close"
+            elif event == "close" and phase == "close":
+                if any(color(v) in ("red", "yellow") for v in day_cells):
+                    raise TrackerError("still_open")
+                ended = (stored.day, stored.raw[7:10], "close_incomplete")
+                values[0], values[1], values[4], values[5], values[6], values[7:10] = \
+                    None, None, None, stored.day, now, [None] * 3
+            else:
+                raise TrackerError("invalid_request")
+            block = cycle_block(values)
+            if ended is None:
+                await self._write_block(sheet_id, block)
+            else:
+                await self._end_day(sheet_id, state, block, *ended, now)
+        result = parse_lifebuckets(block)
+        return {"openDay": result.day, "cycle": result.public(), "writtenAt": now}
+
+    async def _write_block(self, sheet_id, block):
+        try:
+            answer = await self.google.write_range(sheet_id, LIFEBUCKETS_RANGE, block)
+        except GoogleError as error:
+            raise TrackerError(write_failure(error)) from None
+        # Only updatedRange is checked (05's A2); the labels make Google name the whole block.
+        if answer.get("updatedRange") != LIFEBUCKETS_RANGE:
+            raise TrackerError("google_unavailable")
+
+    async def _end_day(self, sheet_id, state, block, day, check_in, failure, closed_at):
+        """UI model page 04, step 6: read the tab IDs and grid sizes, and History's rows 1 and 2 if it exists, then
+        one batchUpdate: create or fix History, append the day, blank Daily F2:F1000 and write A1:B10."""
+        try:
+            grid = {tab["title"]: tab for tab in await self.google.sheet_grid(sheet_id)}
+            top = (await self.google.read_ranges(sheet_id, [HISTORY_RANGE]))[0] if HISTORY in grid else None
+        except GoogleError:
+            raise TrackerError("google_unavailable") from None
+        if DAILY not in grid or LIFEBUCKETS not in grid:
+            raise TrackerError("google_unavailable")
+        header = history_header(state.daily[0] if state.daily else [])
+        rows = history_rows(state.daily, state.rows, day, closed_at, check_in)
+        requests = []
+        if HISTORY not in grid:
+            taken = {tab["sheetId"] for tab in grid.values()}
+            history_id = next(n for n in iter(lambda: random.randint(10_000_000, 2_000_000_000), None) if n not in taken)
+            requests += [
+                {"addSheet": {"properties": {"sheetId": history_id, "title": HISTORY, "gridProperties":
+                    {"rowCount": max(1000, len(rows) + 1), "columnCount": HISTORY_WIDTH}}}},
+                {"updateCells": {"start": {"sheetId": history_id, "rowIndex": 0, "columnIndex": 0},
+                                 "fields": "userEnteredValue", "rows": grid_rows([header, *rows])}}]
+        else:
+            history = grid[HISTORY]
+            first = list(top[0]) if top else []
+            first += [None] * (HISTORY_WIDTH - len(first))
+            matches = all(text(first[i]) == name for i, name in HISTORY_FIXED.items())
+            if not matches and len(top) > 1 and any(not blank(v) for v in top[1]):
+                raise TrackerError("history_layout")
+            if history["columnCount"] < HISTORY_WIDTH:
+                requests.append({"appendDimension": {"sheetId": history["sheetId"], "dimension": "COLUMNS",
+                                                     "length": HISTORY_WIDTH - history["columnCount"]}})
+            if not matches:
+                # Row 1 is rewritten in full: any other heading to the right of R is cleared too.
+                requests.append({"updateCells": {"range": {"sheetId": history["sheetId"], "startRowIndex": 0,
+                    "endRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": max(HISTORY_WIDTH, history["columnCount"])},
+                    "fields": "userEnteredValue", "rows": grid_rows([header])}})
+            if rows:
+                requests.append({"appendCells": {"sheetId": history["sheetId"], "rows": grid_rows(rows),
+                                                 "fields": "userEnteredValue"}})
+        end = min(MAX_ROWS, grid[DAILY]["rowCount"])
+        if end > 1:
+            requests.append({"updateCells": {"range": {"sheetId": grid[DAILY]["sheetId"], "startRowIndex": 1,
+                "endRowIndex": end, "startColumnIndex": 5, "endColumnIndex": 6}, "fields": "userEnteredValue"}})
+        requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "startRowIndex": 0,
+            "endRowIndex": 10, "startColumnIndex": 0, "endColumnIndex": 2}, "fields": "userEnteredValue",
+            "rows": grid_rows(block)}})
+        try:
+            await self.google.batch_update(sheet_id, requests)
+        except GoogleError as error:
+            code = write_failure(error)
+            raise TrackerError(failure if code == "google_unavailable" else code) from None
 
 
 def write_failure(error):

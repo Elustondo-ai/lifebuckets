@@ -25,8 +25,8 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
 from server.auth import FirebaseVerifier, AuthenticationError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
-from server.tracker import (COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, SIMULATED_SHARE_WITH, FirestoreLinkStore,
-    GoogleSheets, MemoryLinkStore, RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
+from server.tracker import (COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_NOTE, MOODS, PHASES, SIMULATED_SHARE_WITH,
+    FirestoreLinkStore, GoogleSheets, MemoryLinkStore, RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
 
 LOG = logging.getLogger("lifebuckets.chat")
 TRACKER_LOG = logging.getLogger("lifebuckets.tracker")
@@ -135,6 +135,43 @@ def valid_status(body):
     return field != "actionStatusDay" or real_day(body.get("openDay")) is not None
 
 
+CYCLE_EVENTS = ("open", "next", "back", "cancel", "review", "close")
+
+
+def whole(value, low, high=None):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= low and (high is None or value <= high)
+
+
+def valid_check_in(answers):
+    """UI model page 07: energy 1 to 5 or null, distinct moods from the six labels, a note of up to 280 characters."""
+    if not isinstance(answers, dict) or set(answers) != {"energy", "moods", "note"}:
+        return False
+    energy, moods, note = answers["energy"], answers["moods"], answers["note"]
+    return (energy is None or whole(energy, 1, 5)) and isinstance(moods, list) and \
+        all(isinstance(m, str) and m in MOODS for m in moods) and len(set(moods)) == len(moods) and \
+        (note is None or (isinstance(note, str) and len(note) <= MAX_NOTE))
+
+
+def valid_cycle(body):
+    """The shape of a transition request. Whether the event fits the stored phase is the tracker's check."""
+    event, shown = body.get("event"), body.get("shown")
+    if not isinstance(event, str) or event not in CYCLE_EVENTS or not isinstance(shown, dict) or \
+            set(shown) != {"openDay", "phase", "revision"}:
+        return False
+    day, phase = shown["openDay"], shown["phase"]
+    if not isinstance(phase, str) or phase not in ("new-day", *PHASES) or not whole(shown["revision"], 0):
+        return False
+    if (day is None) != (phase == "new-day") or (day is not None and real_day(day) is None):
+        return False
+    if ("date" in body) != (event == "open") or ("to" in body) != (event == "back") or ("checkIn" in body and event != "next"):
+        return False
+    if event == "open" and (not isinstance(body["date"], str) or len(body["date"]) > 10):
+        return False
+    if event == "back" and (not isinstance(body["to"], str) or body["to"] not in PHASES):
+        return False
+    return "checkIn" not in body or valid_check_in(body["checkIn"])
+
+
 def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None):
     def answer(op, status, body):
         TRACKER_LOG.info("tracker op=%s code=%s google=%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-")
@@ -203,21 +240,26 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
                                            body.get("openDay"))
         return await call(request, "status", work, {"itemId", "field", "expected", "color"}, {"openDay"})
 
+    @app.post("/api/tracker/cycle")
+    async def tracker_cycle(request: Request):
+        async def work(uid, email, body):
+            if not valid_cycle(body):
+                raise TrackerError("invalid_request")
+            return await tracker.cycle(uid, email, body["event"], body["shown"], body.get("date"), body.get("to"),
+                                       body.get("checkIn"))
+        return await call(request, "cycle", work, {"event", "shown"}, {"date", "to", "checkIn"})
+
+    async def retired(uid, email, body):
+        # S009-AC12: a page from before the daily cycle would open a day by itself, so it is asked to reload.
+        raise TrackerError("reload_needed")
+
     @app.post("/api/tracker/day/open")
     async def tracker_open(request: Request):
-        async def work(uid, email, body):
-            if not isinstance(body["date"], str) or len(body["date"]) > 10:
-                raise TrackerError("invalid_request")
-            return await tracker.open_day(uid, email, body["date"])
-        return await call(request, "day.open", work, {"date"})
+        return await call(request, "day.open", retired)
 
     @app.post("/api/tracker/day/close")
     async def tracker_close(request: Request):
-        async def work(uid, email, body):
-            if real_day(body["openDay"]) is None:
-                raise TrackerError("invalid_request")
-            return await tracker.close_day(uid, email, body["openDay"])
-        return await call(request, "day.close", work, {"openDay"})
+        return await call(request, "day.close", retired)
 
     if tracker is not None and isinstance(tracker.google, SimulatedTracker):
         # Test-only routes: they exist only with the simulated tracker, which production refuses.

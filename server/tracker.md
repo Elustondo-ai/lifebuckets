@@ -1,6 +1,6 @@
 # Tracker module
 
-[Source: tracker.py](tracker.py) does each signed-in user's tracker work once [app.py](app.md) has checked sign-in, the verified email and the limits. It checks ownership, reads the Daily and LifeBuckets tabs, writes one color cell, and opens and closes the day. Specifications: 08's pages 23, 25 and 26 in `docs/asfg/08-low-level-design/`.
+[Source: tracker.py](tracker.py) does each signed-in user's tracker work once [app.py](app.md) has checked sign-in, the verified email and the limits. It checks ownership, reads the Daily tab and the LifeBuckets block, writes one color cell, and moves the daily cycle, including Close day's History. Specifications: 08's pages 23, 25 and 26, and the daily cycle's UI model pages 02 to 04 and 07 in `docs/asfg/08-low-level-design/`, with 05's page 20 for History.
 
 ```mermaid
 flowchart LR
@@ -18,26 +18,31 @@ flowchart LR
 
 | Name | Responsibility |
 | --- | --- |
-| `Tracker(google, store, share_with, today=utc_today)` | `load`, `link`, `set_color`, `open_day` and `close_day`, each taking the verified `uid` and `email`. Raises `TrackerError(code)`. |
-| `TrackerError(code, rows=())` | One of page 23's codes; `body(share_with)` gives `(status, {"error", "code", "shareWith"})`. Page 27 changed two messages: `not_linked` ("No tracker is linked to this account yet.") and `link_refused` ("…shared as Editor with the address above.") leave the address to the link screen's step 1; `not_editor` keeps it, because it shows on the map. |
-| `GoogleSheets(timeout=10)` | The production client: `google.auth.default` with the `spreadsheets` and `drive.metadata.readonly` scopes, `AuthorizedSession` in `asyncio.to_thread`, no retries or cache. Failures become `GoogleError(status, reason)`: only the error's reason code is kept, never the body. After 10 seconds the caller gets a `timed_out` error, but the thread stays in `inflight` until it ends. Each call sets `GOOGLE_STATUS`, a per-request context variable for the log line. |
-| `SimulatedTracker()` | The same eight calls on in-memory spreadsheets: one per synthetic account (`sim-<name>-tracker-sheet`), plus unshared, shared-drive, no-LifeBuckets-tab, hidden-owner and non-sheet files. `report()` and `control(body)` back the test-only routes. Holds the canary token and never returns it. |
-| `MemoryLinkStore`, `FirestoreLinkStore(project)` | `get`, `sheet_uid`, `link` and `unlink` on `links/{uid}` and `sheets/{sheetId}`. The Firestore store accepts only the `lifebuckets-links` database and writes both records in one transaction. |
+| `Tracker(google, store, share_with, today=utc_today, now=now_iso)` | `load`, `link`, `set_color` and `cycle`, each taking the verified `uid` and `email`. `today` and `now` are the server's UTC date and time, replaceable in tests. Raises `TrackerError(code)`. |
+| `TrackerError(code, rows=())` | One of page 23's codes, plus the cycle's `already_closed`, `day_has_marks`, `still_open`, `reload_needed`, `bad_cycle` and `history_layout`. `body(share_with)` gives `(status, {"error", "code", "shareWith"})`. |
+| `Cycle`, `parse_lifebuckets(values)` | `LifeBuckets!A1:B10` as read: the open day, phase, revision and `raw` B1 to B10. An old A1:B1 tab reads as no day open, revision 0, with its day kept in `legacy_day`. `public()` is the `cycle` answer. |
+| `GoogleSheets(timeout=10)` | The production client: `google.auth.default` with the `spreadsheets` and `drive.metadata.readonly` scopes, in `asyncio.to_thread`, no retries or cache. Calls: `file_meta`, `owner_permissions`, `tab_titles`, `read_ranges`, `write_cell`, `write_range` (RAW), `sheet_grid` (tab IDs and sizes, no cells), `batch_update` and `add_lifebuckets_tab`. Failures keep only the HTTP status and reason; after 10 seconds the caller gets `timed_out`, and the thread stays in `inflight`. |
+| `SimulatedTracker()` | The same calls on in-memory spreadsheets, one per synthetic account plus the special files. `batch_update` applies all requests to a copy or none, and rejects any outside a tab's grid. `control` sets tabs and grid sizes, or a failure: `unavailable`, `write_late`, `batch_rejected` or `batch_late`. Never returns its canary token. |
+| `MemoryLinkStore`, `FirestoreLinkStore(project)` | `links/{uid}` and `sheets/{sheetId}`; Firestore uses only the `lifebuckets-links` database and one transaction. |
 | `RateLimiter(clock)` | In memory: 30 requests a minute per user, and at most 5 link attempts in 10 minutes. |
 
 ## What happens
 
-- **Ownership** (`owns`): Drive `files.get`; a Sheets file with exactly one owner whose email equals the caller's, ignoring case. A hidden owner email falls back to `permissions.list` and an `owner` role; a 404 or a refusing 403 there fails the check, while a throttled 403 (`userRateLimitExceeded` and similar) answers 502 and keeps the link. On a later request, a failure or a Drive 404 deletes both link records and answers `link_ended`; other Drive errors answer `google_unavailable` and keep the link.
-- **Reading** (`read`): one `batchGet` of `Daily!A1:M1000` and `LifeBuckets!A1:B1`, unformatted. A Google 400 is resolved by the tab titles into `setup_needed` or `tab_missing`. `parse_daily` checks the headers (A to F and I), the size cap, levels, parents and unique Item IDs; `color` maps 2 to -2 and blank, and anything else to `unknown`.
-- **Writes**: under one per-sheet lock (`guarded`), released only once every Google call still running for that sheet has ended, so a timed-out write cannot overlap the next one. Each write follows a fresh read. A color goes to `Daily!E<row>` or `F<row>` as a number, with `RAW`. Opening writes the date to `LifeBuckets!B1`. Closing blanks `Daily!F2:F1000`, then clears B1. Any failure there answers `close_incomplete`. A timed-out write answers `unconfirmed`, saying the change may not have been saved; a refusing 403 answers `not_editor`; a throttled 403 or 429 answers `google_unavailable`.
-- **Linking**: strict link pattern, ownership, the sheet record not held by another account, the tab titles and a full read. Only then does it add the LifeBuckets tab, if missing, and store the link.
+- **Ownership** (`owns`): Drive `files.get`, one owner whose email equals the caller's, ignoring case, with the `permissions.list` fallback; a failure later deletes the link and answers `link_ended`.
+- **Reading** (`read`): one `batchGet` of `Daily!A1:M1000` and `LifeBuckets!A1:B10`, unformatted. `parse_daily` checks Daily as before. A2 to A10 must hold the ten labels, all be blank (the old tab), or leave only A8 to A10 blank. B2 reads trimmed and without case, and blank as `plan`; B3 reads blank as 0. Either unreadable answers `bad_cycle`. Times and check-in answers that can't be read show as unknown.
+- **Moves** (`cycle`): under the sheet's lock, a fresh read; the shown day, phase and revision must match (`changed`); the event must fit the stored phase (`invalid_request`); then its guard. Open takes 1 day before to 2 days after the UTC date (`invalid_date`) and nothing on or before Last closed day (`already_closed`). Cancel needs every Day cell white (`day_has_marks`). Close needs no red or yellow Day cell (`still_open`). Each move adds 1 to the revision and writes the whole block, labels included, in one `values.update`.
+- **Close day** (`_end_day`): reads the tab sizes and History's rows 1 and 2, then one `batchUpdate` creates History or fixes its header, appends one row per Daily item and a `Check-in` row, blanks `Daily!F2:F1000` and writes the block. Other headings above data answer `history_layout`. A rejected batch answers `close_incomplete`; a timeout, `unconfirmed`.
+- **The switchover**: the first open on an old tab still naming a day ends that day the same way, with no checks and no `Check-in` row.
+- **Linking** checks the link, ownership, the sheet record, the tab titles and a full read, then adds a LifeBuckets tab with the ten labels and revision 0 if missing, and stores the link.
 
 ## Example
 
 ```python
 tracker = Tracker(SimulatedTracker(), MemoryLinkStore(), SIMULATED_SHARE_WITH)
 await tracker.link("fresh", "fresh@example.test", "https://docs.google.com/spreadsheets/d/sim-fresh-tracker-sheet/edit")
-data = await tracker.load("fresh", "fresh@example.test")   # {"openDay": None, "rows": [...], "readAt": "..."}
+data = await tracker.load("fresh", "fresh@example.test")   # {"openDay": None, "cycle": {"phase": "new-day", ...}, ...}
+shown = {"openDay": None, "phase": "new-day", "revision": 0}
+await tracker.cycle("fresh", "fresh@example.test", "open", shown, "2026-12-01")   # Feel, revision 1
 ```
 
-Tests: [test_tracker.md](tests/test_tracker.md). Only the hosted check can show that the runtime identity gets both scopes (05's condition 1).
+Tests: [test_tracker.md](tests/test_tracker.md). Only the hosted check can show that the runtime identity gets both scopes (05's condition 1), and that a close lands as one edit (06's checks).

@@ -1,6 +1,6 @@
 # Chat and tracker server
 
-[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit` and every signed-in user's tracker at `/api/tracker`. Specifications: 08's pages 23 and 27.
+[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit` and every signed-in user's tracker at `/api/tracker`. Specifications: 08's pages 23 and 27, and the daily cycle's UI model page 07.
 
 ```mermaid
 flowchart TB
@@ -30,13 +30,16 @@ flowchart TB
 
 ## Routes
 
-`GET /api/tracker` (page 23's answer plus `"assistant": true|false` for the caller, never the owner's UID), `POST /api/tracker/link {link}`, `POST /api/tracker/status {itemId, field, expected, color, openDay?}`, `POST /api/tracker/day/open {date}` and `POST /api/tracker/day/close {openDay}`. Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
+`GET /api/tracker` (page 23's answer with the daily cycle's `cycle` object, plus `"assistant": true|false` for the caller, never the owner's UID), `POST /api/tracker/link {link}` and `POST /api/tracker/status {itemId, field, expected, color, openDay?}`.
+`POST /api/tracker/cycle {event, shown: {openDay, phase, revision}, date?, to?, checkIn?}` asks for one move of UI model page 02. `valid_cycle` checks only the shape: one of the six events, a consistent shown state, `date` exactly with `open`, `to` exactly with `back`, and `checkIn` only with `next`, where `valid_check_in` takes energy 1 to 5 or null, distinct moods from the six labels, and a note of up to 280 characters. Whether the event fits the stored phase is the tracker's check. It answers `{openDay, cycle, writtenAt}`.
+`POST /api/tracker/day/open` and `/day/close` are retired: after sign-in they answer 410 `reload_needed` and call no Google API (S009-AC12).
+Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
 
 The Assistant route is unchanged: it still answers 403 for any account other than `CHATKIT_OWNER_UID` in production.
 
 ## Logs
 
-`configure_logging()` sets the `lifebuckets` loggers to INFO with a message-only stderr handler, because uvicorn leaves the root logger at WARNING; Cloud Run collects stderr. The `lifebuckets.tracker` logger writes only `tracker op=<route> code=<code> google=<HTTP status>`, where the status is this request's own (`GOOGLE_STATUS`). Chat writes `chat request=<id> duration_ms=<n>`. No line carries a token, sheet ID, email, cell value or Google answer.
+`configure_logging()` sets the `lifebuckets` loggers to INFO with a message-only stderr handler, because uvicorn leaves the root logger at WARNING; Cloud Run collects stderr. The `lifebuckets.tracker` logger writes only `tracker op=<route> code=<code> google=<HTTP status>`, where the status is this request's own (`GOOGLE_STATUS`) and the cycle's op is `cycle`. Chat writes `chat request=<id> duration_ms=<n>`. No line carries a token, sheet ID, email, cell value, check-in answer or Google answer.
 
 ## Example
 
