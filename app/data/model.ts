@@ -8,7 +8,21 @@ export interface TrackerRow {
   itemId: string; level: Level; category: string; bucket: string; subBucket: string; name: string;
   status: CellColor; actionStatusDay: CellColor; currentFocus: string;
 }
-export interface TrackerData { openDay: string | null; rows: TrackerRow[]; readAt: string }
+/** The daily cycle (UI model page 01). `new-day` means no day is open; the other four are a day's phases. */
+export const phases = ['feel','plan','do','close'] as const;
+export type Phase = typeof phases[number];
+export type CyclePhase = 'new-day' | Phase;
+/** The check-in's six mood labels, in the order the tracker stores them. */
+export const moods = ['Calm','Happy','Tired','Anxious','Sad','Irritated'] as const;
+export type Mood = typeof moods[number];
+export const MAX_NOTE = 280;
+export interface CheckIn { energy: number | null; moods: Mood[]; note: string | null }
+/** The LifeBuckets tab's cycle as the server reads it (UI model page 07). Unreadable times read as null. */
+export interface Cycle {
+  phase: CyclePhase; revision: number; changedAt: string | null; openedAt: string | null;
+  lastClosedDay: string | null; closedAt: string | null; checkIn: CheckIn | null;
+}
+export interface TrackerData { openDay: string | null; cycle: Cycle; rows: TrackerRow[]; readAt: string }
 /** A row as the map shows it: the square belongs to the open day, so it is editable only while a day is open. */
 export interface MapRow {
   id: string; itemId: string; level: Level; name: string;
@@ -16,7 +30,8 @@ export interface MapRow {
 }
 export interface Bucket extends MapRow { subBuckets: MapRow[] }
 export interface MapGroup { category: MapRow; buckets: Bucket[] }
-export interface MapView { openDay: string | null; groups: MapGroup[]; readAt: string }
+/** What the screens draw. `cycle` comes only from a tracker read, or offline from the trusted saved copy. */
+export interface MapView { openDay: string | null; cycle: Cycle; groups: MapGroup[]; readAt: string }
 /** One color choice: the cell's Item ID and column, the color the map showed, and the new color. */
 export interface ColorEdit { itemId: string; field: ColorField; expected: Color; color: Color }
 
@@ -33,6 +48,45 @@ export function displayDay(value: string): string {
 export function localDay(now = new Date()): string {
   const pad=(n:number)=>String(n).padStart(2,'0');
   return now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+}
+/** A calendar date moved by whole days, with no time zone involved. */
+export function addDays(day: string, days: number): string {
+  if(!validDay(day))throw Error('Invalid business date');
+  const date=new Date(day+'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate()+days);
+  return date.toISOString().slice(0,10);
+}
+/** Whole days from one calendar date to a later one; negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  if(!validDay(from)||!validDay(to))throw Error('Invalid business date');
+  return Math.round((Date.parse(to+'T12:00:00Z')-Date.parse(from+'T12:00:00Z'))/86_400_000);
+}
+/** The color one tap asks for (GUI page 02): white → yellow → green → blue, and red → yellow. Blue is final and an
+ *  unknown value can be changed only in the tracker, so both give null: the tap sends nothing. */
+export function nextColor(color: CellColor): Color | null {
+  return ({white:'yellow',yellow:'green',green:'blue',red:'yellow'} as Partial<Record<CellColor,Color>>)[color] ?? null;
+}
+/** Which page opens (UI model page 06). The stored day and phase decide it; the device's date only says whether
+ *  that day is today, earlier or later. Nothing here opens or closes a day. */
+export type Opening =
+  | { view: 'new-day'; day: string }
+  | { view: 'day-closed'; closedDay: string; closedAt: string | null; tomorrow: string }
+  | { view: 'resume'; day: string; phase: Phase }
+  | { view: 'day-left-open'; day: string; phase: Phase; daysAgo: number; today: string }
+  | { view: 'planned-ahead'; day: string; phase: Phase };
+export function opening(view: { openDay: string | null; cycle: Cycle }, today = localDay()): Opening {
+  const {openDay,cycle}=view;
+  if(openDay===null){
+    // Close day is final, so after closing today, or a day planned ahead, only the day after it is offered.
+    const last=cycle.lastClosedDay;
+    return last!==null && last>=today
+      ? {view:'day-closed',closedDay:last,closedAt:cycle.closedAt,tomorrow:addDays(last,1)}
+      : {view:'new-day',day:today};
+  }
+  const phase=cycle.phase as Phase;
+  if(openDay===today)return {view:'resume',day:openDay,phase};
+  if(openDay<today)return {view:'day-left-open',day:openDay,phase,daysAgo:daysBetween(openDay,today),today};
+  return {view:'planned-ahead',day:openDay,phase};
 }
 /** The avatar's letter (page 27): the first letter or digit of the display name, else of the email before "@",
  *  in upper case; '' when neither has one. Only this letter is kept, never the name or the email. */
@@ -51,11 +105,41 @@ function text(row: Record<string,unknown>, key: string, required=false): string 
   if(typeof value!=='string' || (required && !value.trim()))throw Error('Invalid '+key+' in the tracker answer');
   return value;
 }
+const integer=(value: unknown, low: number, high=Infinity): value is number =>
+  typeof value==='number' && Number.isInteger(value) && value>=low && value<=high;
+const timeOrNull=(value: unknown): value is string | null =>
+  value===null || (typeof value==='string' && Number.isFinite(Date.parse(value)));
+/** The check-in's answers: energy 1 to 5 or null, distinct moods from the six labels, a note of up to 280 characters. */
+export function validCheckIn(value: unknown): value is CheckIn {
+  if(!value || typeof value!=='object')return false;
+  const answers=value as Record<string,unknown>;
+  return Object.keys(answers).length===3 && (answers.energy===null || integer(answers.energy,1,5)) &&
+    Array.isArray(answers.moods) && answers.moods.every(m=>moods.includes(m as Mood)) &&
+    new Set(answers.moods).size===answers.moods.length &&
+    (answers.note===null || (typeof answers.note==='string' && answers.note.length<=MAX_NOTE));
+}
+function parseCycle(value: unknown, openDay: string | null): Cycle {
+  if(!value || typeof value!=='object')throw Error('Invalid cycle');
+  const cycle=value as Record<string,unknown>;
+  const phase=cycle.phase as CyclePhase;
+  if(phase!=='new-day' && !phases.includes(phase as Phase))throw Error('Invalid phase');
+  if((openDay===null)!==(phase==='new-day'))throw Error('The phase does not match the open day');
+  if(!integer(cycle.revision,0))throw Error('Invalid revision');
+  if(![cycle.changedAt,cycle.openedAt,cycle.closedAt].every(timeOrNull))throw Error('Invalid cycle time');
+  if(cycle.lastClosedDay!==null && !validDay(cycle.lastClosedDay))throw Error('Invalid last closed day');
+  // The check-in belongs to the open day: none without one, and its answers checked when there is one.
+  if(openDay===null ? cycle.checkIn!==null : !validCheckIn(cycle.checkIn))throw Error('Invalid check-in');
+  const checkIn=cycle.checkIn as CheckIn | null;
+  return {phase,revision:cycle.revision as number,changedAt:cycle.changedAt as string|null,openedAt:cycle.openedAt as string|null,
+    lastClosedDay:cycle.lastClosedDay as string|null,closedAt:cycle.closedAt as string|null,
+    checkIn:checkIn && {energy:checkIn.energy,moods:[...checkIn.moods],note:checkIn.note}};
+}
 /** Checks a server answer, or a saved copy of one, before anything is shown. */
 export function parseTracker(value: unknown): TrackerData {
   if(!value || typeof value!=='object')throw Error('Invalid tracker answer');
   const data=value as Record<string,unknown>;
   if(data.openDay!==null && !validDay(data.openDay))throw Error('Invalid open day');
+  const cycle=parseCycle(data.cycle,data.openDay as string|null);
   if(typeof data.readAt!=='string' || !Number.isFinite(Date.parse(data.readAt)))throw Error('Invalid read time');
   if(!Array.isArray(data.rows))throw Error('Invalid rows');
   const rows=data.rows.map((raw):TrackerRow=>{
@@ -66,7 +150,7 @@ export function parseTracker(value: unknown): TrackerData {
       bucket:text(row,'bucket'),subBucket:text(row,'subBucket'),name:text(row,'name',true),
       status:cellColor(row.status),actionStatusDay:cellColor(row.actionStatusDay),currentFocus:text(row,'currentFocus')};
   });
-  return {openDay:data.openDay as string|null,rows,readAt:data.readAt};
+  return {openDay:data.openDay as string|null,cycle,rows,readAt:data.readAt};
 }
 /** Categories, then buckets, then sub-buckets, each in sheet order; every square belongs to the open day. */
 export function makeMapView(data: TrackerData): MapView {
@@ -79,7 +163,7 @@ export function makeMapView(data: TrackerData): MapView {
       subBuckets:data.rows.filter(r=>r.level==='sub-bucket'&&r.category===bucket.category&&r.bucket===bucket.bucket).map(row)}))}));
   const placed=groups.reduce((n,g)=>n+1+g.buckets.reduce((m,b)=>m+1+b.subBuckets.length,0),0);
   if(placed!==data.rows.length)throw Error('A tracker row has no parent');
-  return {openDay:data.openDay,groups,readAt:data.readAt};
+  return {openDay:data.openDay,cycle:data.cycle,groups,readAt:data.readAt};
 }
 
 // ---- Legacy Firestore view --------------------------------------------------------------------------------

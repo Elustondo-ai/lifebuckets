@@ -1,30 +1,44 @@
 import {initializeApp,deleteApp,type FirebaseApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,browserLocalPersistence,connectAuthEmulator,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,browserPopupRedirectResolver,onAuthStateChanged,signOut,type Auth,type User} from 'firebase/auth';
 import {getFirestore,clearIndexedDbPersistence,terminate} from 'firebase/firestore';
-import {makeMapView,parseTracker,localDay,initialOf,type MapView,type ColorEdit} from './model';
+import {makeMapView,parseTracker,initialOf,nextColor,type MapView,type ColorEdit,type ColorField,type CellColor,
+ type CheckIn,type Phase} from './model';
 import {config} from './config';
 import {clearLocalColors} from './local-colors';
 import {saveTracker,loadTracker,clearTrackers} from './tracker-cache';
 export const hosted=config.hosted;
 export const signInMethod=config.signIn;
 
+/** One cell whose latest color write was not saved. */
+export interface Unsaved {itemId:string;field:ColorField}
 /** link: the server says there is no usable link yet; offline: the time of the saved copy being shown, read-only.
- *  initial: the avatar's letter only, never the name or email. assistant: the server's yes or no, from its latest answer. */
+ *  initial: the avatar's letter only, never the name or email. assistant: the server's yes or no, from its latest answer.
+ *  pending: writes sent and not yet answered. unsaved: color writes that failed and were not saved since (S009-AC09). */
 export interface State {
  phase:'signed-out'|'loading'|'link'|'ready'|'error'|'cleanup';
  view?:MapView;uid?:string;message?:string;code?:string;shareWith?:string;notice?:string;offline?:string;trusted:boolean;
- initial?:string;assistant?:boolean;
+ initial?:string;assistant?:boolean;pending?:number;unsaved?:Unsaved[];
 }
+/** One cycle event (UI model page 01). The controller adds the day, phase and revision the page showed. */
+export type CycleMove={event:'open';date:string}|{event:'next';checkIn?:CheckIn}|{event:'back';to:Phase}|
+ {event:'cancel'}|{event:'review'}|{event:'close'};
+/** A refused or unconfirmed write: the message to show, and the server's code when there is one. */
+export class ActionError extends Error{constructor(message:string,readonly code?:string){super(message)}}
 const TRUST='lifebuckets.trusted',CLEANUP='lifebuckets.cleanup',EPOCH='lifebuckets.epoch';
 const UNREACHABLE='LifeBuckets cannot reach the server. Check your connection and try again.';
 const NOT_SAVED='Your change was not saved.';
+const SESSION_CHANGED='Your session changed. Sign in again.';
+export const CHANGED_ELSEWHERE='Your tracker changed elsewhere. This is where your day stands now.';
+/** A page shown again reads the tracker, unless the last read began this recently (05: spare the read quota). */
+const FRESH_MS=10_000;
 const LINK_CODES=['not_linked','link_ended','tab_missing'];
 let state:State={phase:'signed-out',trusted:false};
 const listeners=new Set<()=>void>();
 export const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn)}};
 export const snapshot=()=>state;
 function emit(next:State){state=next;listeners.forEach(fn=>fn())}
-interface Runtime {app:FirebaseApp;auth:Auth;stops:(()=>void)[];trusted:boolean;epoch:string|null;opened:boolean;reads:number}
+interface Runtime {app:FirebaseApp;auth:Auth;stops:(()=>void)[];trusted:boolean;epoch:string|null;reads:number;readAt:number;
+ pending:number;unsaved:Unsaved[]}
 let runtime:Runtime|undefined,generation=0,bootPromise:Promise<void>|undefined,disposePromise:Promise<void>|undefined;
 function stopReads(){++generation;runtime?.stops.splice(0).forEach(fn=>fn())}
 function blocked(){return localStorage.getItem(CLEANUP)!==null}
@@ -53,17 +67,18 @@ async function api(user:User,path:string,body?:unknown):Promise<Answer>{
  if(!value||typeof value.code!=='string')return 'offline';
  return {ok:false,status:response.status,body:value};
 }
-/** Reads the tracker and shows it. Only the newest read of the current session may change the page. */
+/** Reads the tracker and shows it. Only the newest read of the current session may change the page. This is the only
+ *  place `view`, and so `view.cycle`, is set: nothing opens or closes a day on load (UI model page 06). */
 async function read(r:Runtime,user:User,token:number,notice?:string):Promise<void>{
- const sequence=++r.reads;
+ const sequence=++r.reads;r.readAt=Date.now();
  const current=()=>live(r,user,token)&&r.reads===sequence;
  const answer=await api(user,'/api/tracker');
  if(!current())return;
- const base={uid:user.uid,trusted:r.trusted,initial:initialFor(user)};
+ const base={uid:user.uid,trusted:r.trusted,initial:initialFor(user),pending:r.pending,unsaved:[...r.unsaved]};
  if(answer==='offline'){
   // Only an unreachable server falls back to the saved copy; a server answer never does. The copy holds no assistant flag.
   const saved=r.trusted?loadTracker(localStorage,user.uid):null;
-  if(saved){try{emit({...base,phase:'ready',view:makeMapView(saved.data),offline:saved.savedAt});return}catch{}}
+  if(saved){try{emit({...base,phase:'ready',view:makeMapView(saved.data),offline:saved.savedAt,notice});return}catch{}}
   emit({...base,phase:'error',code:'offline',message:UNREACHABLE});return;
  }
  if(!answer.ok){
@@ -74,15 +89,14 @@ async function read(r:Runtime,user:User,token:number,notice?:string):Promise<voi
  try{
   const data=parseTracker(answer.body);view=makeMapView(data);
   if(r.trusted)try{saveTracker(localStorage,user.uid,data)}catch{}
-  if(data.openDay===null&&!r.opened){
-   r.opened=true;
-   const opened=await api(user,'/api/tracker/day/open',{date:localDay()});
-   if(!current())return;
-   return read(r,user,token,opened!=='offline'&&!opened.ok?opened.body.error:undefined);
-  }
  }catch{emit({...base,phase:'error',code:'invalid_answer',message:'Something went wrong. Reload and try again.'});return}
- r.opened=true;
  emit({...base,phase:'ready',view,notice,assistant:answer.body.assistant===true});
+}
+/** Counts one write while it is in flight, so the page can tell that a change is still being saved. */
+async function sending<T>(r:Runtime,work:()=>Promise<T>):Promise<T>{
+ const shown=()=>{if(runtime===r&&state.uid)emit({...state,pending:r.pending,unsaved:[...r.unsaved]})};
+ r.pending++;shown();
+ try{return await work()}finally{r.pending--;shown()}
 }
 function session(){
  const r=runtime,user=r?.auth.currentUser;
@@ -95,21 +109,26 @@ async function createRuntime(trusted:boolean){
  const app=initializeApp(config.firebase,'lifebuckets');
  const auth=initializeAuth(app,{persistence:trusted?browserLocalPersistence:inMemoryPersistence});
  if(!config.hosted)connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
- const r:Runtime={app,auth,stops:[],trusted,epoch:localStorage.getItem(EPOCH),opened:false,reads:0};
+ const r:Runtime={app,auth,stops:[],trusted,epoch:localStorage.getItem(EPOCH),reads:0,readAt:0,pending:0,unsaved:[]};
  runtime=r;
  await auth.authStateReady();
  if(blocked()){await dispose();return}
  r.stops.push(onAuthStateChanged(auth,user=>{
   if(runtime!==r)return;
   // Keep the auth listener, replace only this account's listeners.
-  r.stops.splice(1).forEach(fn=>fn());const token=++generation;r.opened=false;
+  r.stops.splice(1).forEach(fn=>fn());const token=++generation;r.unsaved=[];
   if(!user){emit({phase:'signed-out',trusted:r.trusted});return}
   if(blocked()||r.epoch!==localStorage.getItem(EPOCH)){void dispose();return}
   emit({phase:'loading',uid:user.uid,trusted:r.trusted,initial:initialFor(user)});
   void read(r,user,token);
+  // Nothing pushes changes: the page reads again when it is back online, and when it is shown again (UI model page 05).
   const online=()=>{if(live(r,user,token))void read(r,user,token)};
+  const shown=()=>{
+   if(document.visibilityState==='visible'&&live(r,user,token)&&Date.now()-r.readAt>=FRESH_MS)void read(r,user,token);
+  };
   window.addEventListener('online',online);
-  r.stops.push(()=>window.removeEventListener('online',online));
+  document.addEventListener('visibilitychange',shown);
+  r.stops.push(()=>window.removeEventListener('online',online),()=>document.removeEventListener('visibilitychange',shown));
  }));
 }
 async function dispose():Promise<void>{
@@ -163,38 +182,56 @@ export async function getChatToken():Promise<string>{
   throw Error('Your session changed. Sign in again.');
  return token;
 }
-/** Reads the tracker again, for Try again. */
-export async function reload():Promise<void>{const {r,user,token}=session();await read(r,user,token)}
+/** Reads the tracker again, for Try again. The page then shows what is stored, so earlier failed writes are let go. */
+export async function reload():Promise<void>{const {r,user,token}=session();r.unsaved=[];await read(r,user,token)}
 /** Links the pasted spreadsheet, then reads it. A refusal keeps the earlier link and is thrown as the server's message. */
 export async function linkTracker(link:string):Promise<void>{
  const {r,user,token}=session();
  const answer=await api(user,'/api/tracker/link',{link:link.trim()});
- if(!live(r,user,token))throw Error('Your session changed. Sign in again.');
+ if(!live(r,user,token))throw Error(SESSION_CHANGED);
  if(answer==='offline')throw Error(UNREACHABLE);
  if(!answer.ok)throw Error(answer.body.error);
- r.opened=false;await read(r,user,token);
+ r.unsaved=[];await read(r,user,token);
 }
-/** Writes one color, then reads again. Any failure shows the sheet's value and is never retried. */
+/** Writes one color, then reads again. Any failure shows the sheet's value, is remembered as unsaved until that cell is
+ *  saved or the page reloads, and is never retried. */
 export async function setColor(edit:ColorEdit):Promise<void>{
  const {r,user,token}=session(),view=state.view;
- if(state.phase!=='ready'||state.offline||!view)throw Error(NOT_SAVED+' Reconnect and try again.');
+ if(state.phase!=='ready'||state.offline||!view)throw new ActionError(NOT_SAVED+' Reconnect and try again.','offline');
  const body={...edit,...(edit.field==='actionStatusDay'?{openDay:view.openDay}:{})};
- const answer=await api(user,'/api/tracker/status',body);
- if(!live(r,user,token))throw Error('Your session changed. Sign in again.');
+ const answer=await sending(r,()=>api(user,'/api/tracker/status',body));
+ if(!live(r,user,token))throw new ActionError(SESSION_CHANGED);
+ const same=(u:Unsaved)=>u.itemId===edit.itemId&&u.field===edit.field;
+ r.unsaved=r.unsaved.filter(u=>!same(u));
+ if(answer==='offline'||!answer.ok)r.unsaved.push({itemId:edit.itemId,field:edit.field});
  await read(r,user,token);
- if(answer==='offline')throw Error(NOT_SAVED);
- if(!answer.ok)throw Error(answer.body.error||NOT_SAVED);
+ if(answer==='offline')throw new ActionError(NOT_SAVED,'offline');
+ if(!answer.ok)throw new ActionError(answer.body.error||NOT_SAVED,answer.body.code);
 }
-/** Ends the open day the map shows; the server blanks the Day column first. */
-export async function closeDay():Promise<void>{
- const {r,user,token}=session(),day=state.view?.openDay;
- if(state.phase!=='ready'||state.offline||!day)throw Error('Close day needs a connection and an open day.');
- const answer=await api(user,'/api/tracker/day/close',{openDay:day});
- if(!live(r,user,token))throw Error('Your session changed. Sign in again.');
- const failure=answer==='offline'?UNREACHABLE:answer.ok?undefined:answer.body.error;
- await read(r,user,token,failure);
- if(failure)throw Error(failure);
+/** A tap on a mark: asks for the next color (GUI page 02). Blue and unknown values send nothing and answer false. */
+export async function stepColor(itemId:string,field:ColorField,shown:CellColor):Promise<boolean>{
+ const color=nextColor(shown);
+ if(color===null||shown==='unknown')return false;
+ await setColor({itemId,field,expected:shown,color});
+ return true;
 }
+/** The one cycle action (UI model page 10). It sends the event with the day, phase and revision the page shows, then
+ *  reads again, so a new phase shows only once the tracker holds it. A 409 `changed` shows the stored phase with
+ *  CHANGED_ELSEWHERE. Every failure ends in a read, is thrown as an ActionError, and is never retried. */
+export async function moveDay(move:CycleMove):Promise<void>{
+ const {r,user,token}=session(),view=state.view;
+ if(state.phase!=='ready'||state.offline||!view)throw new ActionError('This needs a connection.','offline');
+ const shown={openDay:view.openDay,phase:view.cycle.phase,revision:view.cycle.revision};
+ const answer=await sending(r,()=>api(user,'/api/tracker/cycle',{...move,shown}));
+ if(!live(r,user,token))throw new ActionError(SESSION_CHANGED);
+ if(answer!=='offline'&&answer.ok){r.unsaved=[];await read(r,user,token);return}
+ const code=answer==='offline'?'offline':String(answer.body.code);
+ const message=answer==='offline'?UNREACHABLE:code==='changed'?CHANGED_ELSEWHERE:answer.body.error||NOT_SAVED;
+ await read(r,user,token,code==='changed'?CHANGED_ELSEWHERE:undefined);
+ throw new ActionError(message,code);
+}
+/** Until T3's Close screen replaces the account panel's item: Close day as a cycle event, refused outside Close. */
+export const closeDay=()=>moveDay({event:'close'});
 export async function logout(){
  // Persistent epoch invalidates suspended tabs even after the cleanup marker is removed.
  localStorage.setItem(CLEANUP,'pending');localStorage.setItem(EPOCH,crypto.randomUUID());

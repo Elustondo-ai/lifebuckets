@@ -7,7 +7,9 @@ const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBu
  ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status:'white',actionStatusDay:'white',currentFocus:'',...extra});
 const rows=[r('A','category','Life'),r('A1','bucket','Life','Mind','',{status:'blue',actionStatusDay:'green',currentFocus:'Read before bed'}),
  r('A1a','sub-bucket','Life','Mind','Pages',{status:'yellow'}),r('A3','bucket','Life','We','',{status:'unknown'})];
-const view=(openDay:string|null='2026-12-01',list=rows)=>makeMapView({openDay,rows:list,readAt:'2026-12-01T12:00:00Z'});
+const cycle=(openDay:string|null)=>({phase:openDay?'plan' as const:'new-day' as const,revision:0,changedAt:null,openedAt:null,
+ lastClosedDay:null,closedAt:null,checkIn:openDay?{energy:null,moods:[],note:null}:null});
+const view=(openDay:string|null='2026-12-01',list=rows)=>makeMapView({openDay,cycle:cycle(openDay),rows:list,readAt:'2026-12-01T12:00:00Z'});
 const none=async()=>{};
 function render(props:Record<string,unknown>={}){
  return renderToStaticMarkup(createElement(LifeMap,{view:view(),onSignOut:()=>{},onEdit:none,onCloseDay:none,onLink:none,...props} as any));

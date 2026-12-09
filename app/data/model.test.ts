@@ -10,10 +10,15 @@ describe('business dates and hierarchy',()=>{
  it('rejects missing levels and missing categories',()=>{expect(()=>makeView('a',{},[{id:'x',data:{...child,subSubBucket:'orphan'}}])).toThrow('intermediate');expect(()=>makeView('a',{},[{id:'x',data:child}])).toThrow('category')});
  it('rejects owner mismatch and malformed date',()=>{expect(()=>makeView('b',{},[{id:'c',data:base}])).toThrow('Owner');expect(()=>makeView('a',{openDay:'yesterday'},[])).toThrow('date')});
 });
-import {parseTracker,makeMapView,localDay,type TrackerRow} from './model';
+import {parseTracker,makeMapView,localDay,addDays,daysBetween,nextColor,opening,validCheckIn,
+ type TrackerRow,type Cycle,type CellColor} from './model';
 const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBucket='',extra:Partial<TrackerRow>={}):TrackerRow=>
  ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status:'white',actionStatusDay:'white',currentFocus:'',...extra});
-const answer=(rows:TrackerRow[],openDay:string|null='2026-12-01')=>({openDay,rows,readAt:'2026-12-01T12:00:00Z'});
+const cycleOf=(openDay:string|null,extra:Partial<Cycle>={}):Cycle=>({phase:openDay?'plan':'new-day',revision:3,
+ changedAt:'2026-12-01T13:05:12Z',openedAt:openDay?'2026-12-01T12:58:40Z':null,lastClosedDay:'2026-11-30',
+ closedAt:'2026-12-01T03:41:09Z',checkIn:openDay?{energy:3,moods:['Calm','Tired'],note:null}:null,...extra});
+const answer=(rows:TrackerRow[],openDay:string|null='2026-12-01',cycle:Partial<Cycle>={})=>
+ ({openDay,cycle:cycleOf(openDay,cycle),rows,readAt:'2026-12-01T12:00:00Z'});
 const rows=[r('A','category','Life'),r('A1','bucket','Life','Mind','',{status:'blue',actionStatusDay:'green',currentFocus:'Read'}),
  r('A1a','sub-bucket','Life','Mind','Pages',{status:'unknown'}),r('B','category','Things'),r('B1','bucket','Things','Home'),r('A2','bucket','Life','Body')];
 describe('tracker answers and the nested map',()=>{
@@ -35,6 +40,53 @@ describe('tracker answers and the nested map',()=>{
    {...answer(rows),readAt:'later'},{...answer(rows),rows:'none'},null])expect(()=>parseTracker(bad)).toThrow();
   expect(()=>makeMapView(answer([r('A1','bucket','Nowhere','Lost')]))).toThrow('parent');
   expect(()=>makeMapView(answer([rows[0],rows[0]]))).toThrow('Duplicate');
+ });
+ it('carries the cycle from the answer into the view, and nothing else sets it',()=>{
+  const v=makeMapView(parseTracker(answer(rows,'2026-12-01',{phase:'do',revision:12})));
+  expect(v.cycle).toEqual(cycleOf('2026-12-01',{phase:'do',revision:12}));
+  expect(makeMapView(parseTracker(answer(rows,null))).cycle).toMatchObject({phase:'new-day',checkIn:null,lastClosedDay:'2026-11-30'});
+ });
+ it('refuses a cycle that cannot be shown safely',()=>{
+  const day='2026-12-01',bad:[string|null,Partial<Cycle>|null][]=[
+   [day,{phase:'later' as any}],[day,{phase:'new-day'}],[null,{phase:'plan'}],[day,{revision:-1}],[day,{revision:1.5}],
+   [day,{revision:'3' as any}],[day,{changedAt:'noon'}],[day,{lastClosedDay:'yesterday'}],[null,{checkIn:{energy:3,moods:[],note:null}}],
+   [day,{checkIn:null}],[day,{checkIn:{energy:6,moods:[],note:null}}],[day,{checkIn:{energy:null,moods:['Bored' as any],note:null}}],
+   [day,{checkIn:{energy:null,moods:['Calm','Calm'],note:null}}],[day,{checkIn:{energy:null,moods:[],note:'x'.repeat(281)}}],[day,null]];
+  for(const [openDay,change] of bad){
+   const value={...answer(rows,openDay),...(change===null?{cycle:undefined}:{cycle:{...cycleOf(openDay),...change}})};
+   expect(()=>parseTracker(value),JSON.stringify(change)).toThrow();
+  }
+  expect(validCheckIn({energy:5,moods:['Irritated','Calm'],note:'n'.repeat(280)})).toBe(true);
+  expect(validCheckIn({energy:null,moods:[]})).toBe(false);
+ });
+ it('GS-03: a tap asks for the next color, and blue or an unknown value asks for nothing',()=>{
+  // Tracker value → the color the server answers → the color a tap sends, as a tracker value (GUI page 15).
+  const cases:[string,CellColor,CellColor|null][]=[['blank','white','yellow'],['0','white','yellow'],['-1','yellow','green'],
+   ['1','green','blue'],['-2','red','yellow'],['2','blue',null],['x','unknown',null]];
+  for(const [value,shown,sent] of cases)expect(nextColor(shown),value).toBe(sent);
+ });
+ it('counts calendar days without the device time zone',()=>{
+  const previous=process.env.TZ;
+  try{
+   process.env.TZ='Pacific/Kiritimati';
+   expect(addDays('2026-12-31',1)).toBe('2027-01-01');expect(addDays('2026-03-01',-1)).toBe('2026-02-28');
+   expect(daysBetween('2026-12-05','2026-12-08')).toBe(3);expect(daysBetween('2026-12-09','2026-12-08')).toBe(-1);
+  }finally{process.env.TZ=previous}
+ });
+ it('picks the page on load from the stored day and phase, as UI model page 06’s cases say',()=>{
+  const at=(openDay:string|null,phase:Cycle['phase'],lastClosedDay:string|null)=>({openDay,cycle:cycleOf(openDay,{phase,lastClosedDay})});
+  expect(opening(at(null,'new-day','2026-12-07'),'2026-12-08')).toEqual({view:'new-day',day:'2026-12-08'});
+  expect(opening(at(null,'new-day',null),'2026-12-09')).toEqual({view:'new-day',day:'2026-12-09'});
+  expect(opening(at(null,'new-day','2026-12-08'),'2026-12-08'))
+   .toEqual({view:'day-closed',closedDay:'2026-12-08',closedAt:'2026-12-01T03:41:09Z',tomorrow:'2026-12-09'});
+  expect(opening(at('2026-12-08','do','2026-12-07'),'2026-12-08')).toEqual({view:'resume',day:'2026-12-08',phase:'do'});
+  expect(opening(at('2026-12-07','do','2026-12-06'),'2026-12-08'))
+   .toEqual({view:'day-left-open',day:'2026-12-07',phase:'do',daysAgo:1,today:'2026-12-08'});
+  expect(opening(at('2026-12-05','plan','2026-12-04'),'2026-12-08')).toMatchObject({view:'day-left-open',daysAgo:3});
+  expect(opening(at('2026-12-09','plan','2026-12-08'),'2026-12-08')).toEqual({view:'planned-ahead',day:'2026-12-09',phase:'plan'});
+  expect(opening(at('2026-12-09','plan','2026-12-08'),'2026-12-09')).toEqual({view:'resume',day:'2026-12-09',phase:'plan'});
+  // A day planned ahead and closed early: only the day after it can open, since every earlier day is closed.
+  expect(opening(at(null,'new-day','2026-12-09'),'2026-12-08')).toMatchObject({view:'day-closed',tomorrow:'2026-12-10'});
  });
  it('opens the device’s own local date, not the UTC date',()=>{
   const previous=process.env.TZ;

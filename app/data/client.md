@@ -1,42 +1,42 @@
 # Browser session and tracker client
 
-[Source: client.ts](client.ts) owns sign-in and the life map's data in the browser. Firebase Auth signs the user in; the map comes from the server's `/api/tracker`, never from Firestore. Specification: 08's page 24.
+[Source: client.ts](client.ts) owns sign-in and the life map's data in the browser: the store and the controller of the daily cycle's MVC (UI model page 10). Firebase Auth signs the user in; the map and the cycle come from the server's `/api/tracker`, never from Firestore. Specifications: 08's page 24, and the daily cycle's UI model pages 05, 06 and 10 with GUI page 02.
 
 ```mermaid
 sequenceDiagram
-    participant H as home.tsx
+    participant H as Screens (home.tsx)
     participant C as client.ts
     participant S as /api/tracker
     participant D as tracker-cache
-    H->>C: login(email, password, trusted)
-    C->>S: GET, with a fresh ID token
-    S-->>C: rows and open day, or a coded error
-    C->>S: day/open with the local date (first read only, if no day is open)
+    H->>C: an event: moveDay, setColor or stepColor
+    C->>S: POST, with the shown day, phase and revision
+    S-->>C: 200, 409 changed, or another coded answer
+    C->>S: GET: read again, whatever the answer
     C->>D: save the answer (trusted devices only)
-    C-->>H: State: ready, link or error
-    Note over C,D: No connection: show the saved copy read-only
+    C-->>H: emit State: the view, with view.cycle
+    Note over C,D: No connection: the saved copy, read-only, every event refused
 ```
 
-*Figure: One read per sign-in and per reconnect; edits and day actions read again afterwards.*
+*Figure: One event's round trip. The screens change only after the read that follows the write.*
 
 ## Public interface
 
 | Name | Contract |
 | --- | --- |
-| `subscribe`, `snapshot` | The `State` store for `useSyncExternalStore`. Phases: `signed-out`, `loading`, `link` (`not_linked`, `link_ended`, `tab_missing`), `ready`, `error` and `cleanup`. `ready` carries `view` and, offline, `offline`, the saved copy's time. Errors carry the server's `message`, `code` and `shareWith`. Signed-in states carry `initial`, the avatar's letter from `initialOf(displayName, email)`; `ready` from the server also carries `assistant`, its yes or no. |
-| `boot()`, `login()`, `logout()` | Unchanged session handling. `login` without trust clears any saved trackers. `logout` first deletes every saved tracker and the old local colors, which nothing can block, then clears the old Firestore cache, with no network request. If an old tab blocks that clear, the trackers are already gone. |
+| `subscribe`, `snapshot` | The `State` store for `useSyncExternalStore`. Phases: `signed-out`, `loading`, `link` (`not_linked`, `link_ended`, `tab_missing`), `ready`, `error` and `cleanup`. `ready` carries `view`, whose `cycle` is set only by a read, and, offline, `offline`, the saved copy's time. `pending` counts writes in flight; `unsaved` lists cells whose latest color write failed. Errors carry the server's `message`, `code` and `shareWith`. Signed-in states carry `initial`; `ready` from the server also carries `assistant`. |
+| `moveDay(move)` | The one cycle action: `open` with a date, `next` (with `checkIn` from Feel), `back` with `to`, `cancel`, `review` or `close`. Adds `shown`, posts `/api/tracker/cycle`, then reads again. A 409 `changed` reads with the notice `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`; nothing is retried or queued. |
+| `setColor(edit)`, `stepColor(itemId, field, shown)` | `setColor` posts `{itemId, field, expected, color}`, plus `openDay` for squares, then reads again; a failure throws `ActionError` and adds the cell to `unsaved` until that cell saves or the page reloads. `stepColor` asks for `nextColor(shown)` and sends nothing for blue or unknown values, answering false. |
+| `reload()` | Try again: reads and lets earlier failures go. |
 | `linkTracker(link)` | Posts the trimmed link, then reads. A refusal is thrown as the server's message, and the earlier link stays. |
-| `setColor(edit)` | Posts `{itemId, field, expected, color}`, plus `openDay` for squares, then reads again. It throws the server's message, or "Your change was not saved.", and never retries. |
-| `closeDay()` | Posts the open day the map shows, then reads again, keeping a failure as the notice. |
-| `reload()` | Try again. |
-| `getChatToken()` | Unchanged; sends no tracker data. |
+| `closeDay()` | Temporary: `moveDay({event: 'close'})`, kept until T3's Close screen replaces the account panel's item. |
+| `boot()`, `login()`, `logout()`, `getChatToken()` | Unchanged session handling. `logout` first deletes every saved tracker and the old local colors, then clears the old Firestore cache, with no network request. |
 
 ## Behavior worth knowing
 
-- An answer is dropped if the session, account, epoch or a newer read replaced it meanwhile.
+- **No day opens on load.** A day opens only through `moveDay({event: 'open'})`, from a tap. The screens choose their page with `opening()` in [model.md](model.md).
+- **Reads:** on sign-in, after every write, when back online, and when the page is shown again, unless the last read began under 10 seconds ago. An answer is dropped if the session, account, epoch or a newer read replaced it meanwhile.
 - Only an unreachable server falls back to the saved copy: a network failure, or an answer without a JSON `code`. A coded answer such as 401, 409 or 422 never does.
-- The day opens with `localDay()`, the device's own date, once per sign-in. After Close day the map stays without a day until the next visit.
-- Trusted devices keep Firebase Auth in local persistence and save each successful read; other devices keep nothing.
-- The name and email never enter the state, only the initial. `assistant` comes only from a server answer: the saved copy holds no flag, so the offline map never shows the Assistant link (page 27).
+- Trusted devices keep Firebase Auth in local persistence and save each successful read, cycle and check-in included; other devices keep nothing.
+- The name and email never enter the state, only the initial. The saved copy holds no `assistant` flag, so the offline map never shows the Assistant link.
 
 Collaborators: [model.md](model.md), [tracker-cache.md](tracker-cache.md), `local-colors.ts` (only `clearLocalColors`), and the server's [app.md](../../server/app.md).

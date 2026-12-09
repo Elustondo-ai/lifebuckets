@@ -4,9 +4,9 @@
 
 | Case | What it shows |
 | --- | --- |
-| Round trip | The saved copy comes back with its save time, and only for its own account. |
-| Untrusted copies | Broken JSON, a missing or bad time, or invalid rows give null instead of a wrong map. |
-| Clearing | Every account's copy goes, other keys stay, and the canary row name is gone. |
+| Round trip | The saved copy comes back with its save time, its cycle and check-in, and only for its own account. |
+| Untrusted copies | Broken JSON, a missing or bad time, invalid rows, a copy saved before the cycle, or a bad phase give null instead of a wrong map. |
+| Clearing | Every account's copy goes, other keys stay, and the canary row name and check-in note are gone. |
 
 ```mermaid
 flowchart LR

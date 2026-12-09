@@ -9,6 +9,10 @@
 | Nesting | Categories, buckets and sub-buckets in sheet order, with colors, unknown values and Current Focus. | `parseTracker`, `makeMapView` |
 | Open day | With no open day, no square is editable. | `makeMapView` |
 | Refusals | Bad colors, levels, dates, read times and rows, orphan rows and duplicates throw. | `parseTracker`, `makeMapView` |
+| Cycle | The answer's cycle reaches the view unchanged. A wrong phase, a phase that disagrees with the open day, a bad revision, time or last closed day, a missing cycle, and every out-of-range check-in throw. | `parseTracker`, `validCheckIn` |
+| GS-03 | Blank and 0 step to yellow, −1 to green, 1 to blue, −2 to yellow; 2 (blue) and `x` (unknown) send nothing. | `nextColor` |
+| Page on load | UI model page 06's eight worked cases, and a day planned ahead and closed early. | `opening` |
+| Day arithmetic | Month and year ends, and days between dates, in a far-east time zone. | `addDays`, `daysBetween` |
 | Local date | At 03:00 UTC, Toronto opens the previous date and Kiritimati the same date. | `localDay` |
 | Avatar initial | A plain name, accented names (composed and decomposed), a name starting with punctuation, a digit, the email fallback, no letter or digit, and one character at most. | `initialOf` |
 
