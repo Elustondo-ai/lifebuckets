@@ -1,6 +1,6 @@
 # Team members step program
 
-`team_members.py` tells a team lead chat the one next step in creating its twelve role chats, and remembers progress. [Team members create](SKILL.md) says when to run it; this page says what it does.
+`team_members.py` tells a team lead chat the one next step in creating its thirteen chats, 01 to 12 and ASFG Admin, and remembers progress. [Team members create](SKILL.md) says when to run it; this page says what it does.
 
 It starts no chat itself: only a chat can, through the Claude desktop app's own tool. The program decides, and the lead carries out one call at a time.
 
@@ -8,7 +8,7 @@ It starts no chat itself: only a chat can, through the Claude desktop app's own 
 
 Run it from the folder the lead works in. Every command takes `--team N` and, once per chat the lead has started, `--have "<title>"` read from the app's list.
 
-- `begin --nickname NAME --team N` opens a run: when the human types the skill's command, or when Team create hands over.
+- `begin --nickname NAME --team N --request TEXT` opens a run: when the human types the skill's command, or when Team create hands over. `TEXT` is the human's message, word for word.
 - `result started|denied|refused|carded|failed --team N` reports what the app answered to the step just printed.
 - `woke --team N` is for the turn in which the app wakes the lead because started chats reported.
 - `status --team N` prints the report and changes nothing.
@@ -27,8 +27,9 @@ Each command prints exactly one action, and the command to run after it.
 | Matter | Rule |
 | --- | --- |
 | Team folder | Team 1 works in the clone, found from Git. Team N works in the one worktree under `.claude/worktrees` on a branch ending `-N`; `--root` overrides. The role chats start there (`cwd`) when it is not the lead's folder |
-| Order | 01 to 12, one role at a time; the next is handed out only after the last was reported |
-| Titles, names, prompts | Fixed in the program: `05 Architecture` for team 1, `05 Architecture 2` from team 2 |
+| Order | 01 to 12, then ASFG Admin, one at a time; the next is handed out only after the last was reported |
+| Titles, names, prompts | Fixed in the program: `05 Architecture` for team 1, `05 Architecture 2` from team 2; `ASFG Admin` and `ASFG Admin 2` likewise |
+| Admin | Its prompt quotes `--request` word for word as the explicit Admin selection and follows the Admin skill. Without `--request` it is not started. A saved run from before Admin joined gains it on the next `begin` |
 | Exists | A role chat counts only when its exact title is in the `--have` list |
 | No preset cap | It assumes none: chats the human typed into started twelve or thirteen at once on 25 November 2026 |
 | Refused by the app | `wait` if chats from this turn still work, then try again; if refused with none working, the rest become cards |

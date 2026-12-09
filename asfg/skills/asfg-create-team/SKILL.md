@@ -33,7 +33,7 @@ If the target is ambiguous, ask the user to select it before creating chats. Do 
 
 ## Reuse before creating
 
-Reuse completes one team; it never fills a new team with another team's chats. When the project's last team is already complete, this request creates the next one under [numbered teams](numbered-teams.md): a new worktree, a new branch and thirteen new chats. In Claude the project chat starts each team's lead, team 1 included, and each lead starts its own twelve, as [the team tree](create-chats.md#the-team-tree) says.
+Reuse completes one team; it never fills a new team with another team's chats. When the project's last team is already complete, this request creates the next one under [numbered teams](numbered-teams.md): a new worktree, a new branch and thirteen new chats. In Claude the project chat starts each team's lead, team 1 included, and each lead starts its own twelve and then the team's ASFG Admin chat, as [the team tree](create-chats.md#the-team-tree) says.
 Call `list_threads` with enough results to inspect this project's active chats, including pinned entries.
 Use titles only to find candidates; read candidate chats for an explicit Focus selection and successful activation.
 Reuse only after verifying project, role receipt, subject and stable thread ID; a title alone is not confirmation. Keep distinct subject/attitude sessions independent.

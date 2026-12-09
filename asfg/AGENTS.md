@@ -47,8 +47,8 @@ These portable requirements travel with this distribution and do not depend on S
 
 ## Explicit ASFG maintenance
 
-Agent changes to these definitions run only under explicitly selected [ASFG Admin](admin/AGENTS.md) within a human-authorized scope; any role may propose them.
-Maintaining a definition never activates the specialist whose file is edited, and no agent selects Admin to escape a restriction.
+Agent changes to these definitions run only under explicitly selected [ASFG Admin](admin/AGENTS.md) within a human-authorized scope; any role may propose them, in a team to that team's ASFG Admin chat.
+Maintaining a definition never activates the specialist whose file is edited, and no agent selects Admin to escape a restriction. Every chat of a team, Admin and any member's sub-session included, works in that team's folder and branch; another worktree means a [new numbered team](skills/asfg-create-team/numbered-teams.md).
 The canonical methodology repository produces the reviewed distribution; each client owns its versioned embedded copy.
 Record bounded changes; propose reusable improvements upstream. Never overwrite client changes or state during an upgrade.
 Explicit [push replacement](docs/push-replace.md) may overwrite proven ASFG-owned entities through its exact plan and recovery engine; preserve client application work, project state, evidence and unrelated configuration.

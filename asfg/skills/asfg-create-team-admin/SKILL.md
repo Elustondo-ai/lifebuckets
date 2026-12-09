@@ -22,6 +22,7 @@ flowchart LR
 
 Use it only when the human explicitly invokes `$asfg-create-team-admin` or plainly asks for an admin team.
 Never invoke it on your own initiative, from a recommendation, or to get past a restriction met during project work.
+Every team already has its own ASFG Admin chat in the team's folder; create an admin team only when the human wants rule changes kept on a branch of their own.
 Read client instructions, [session policy](../asfg-focus/session-policy.md) and the [Admin entry](../../admin/AGENTS.md); preserve this chat's own role, subject and attitude.
 
 ## Create the team

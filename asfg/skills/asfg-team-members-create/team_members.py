@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tell a team lead chat the one next step in creating its twelve ASFG role chats, and remember progress."""
+"""Tell a team lead chat the one next step in creating its thirteen ASFG chats, 01 to 12 and ASFG Admin, and remember progress."""
 from __future__ import annotations
 
 import argparse
@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-BATCH = 12    # chats the human typed into started twelve at once on 25 November 2026; a refusal lowers it
-LIMIT = 12    # the same for starts per message; a refusal after a wait turns the rest into cards
+BATCH = 13    # chats the human typed into started twelve or thirteen at once on 25 November 2026; a refusal lowers it
+LIMIT = 13    # the same for starts per message; a refusal after a wait turns the rest into cards
 DENIALS = 2   # after this many permission denials in a row, stop trying and leave cards
 PROGRAM = 'asfg/skills/asfg-team-members-create/team_members.py'
 TOOL = 'mcp__ccd_session__start_session'
@@ -17,6 +17,7 @@ OUTCOMES = ('started', 'denied', 'refused', 'carded', 'failed')
 ROLES = (('ASFG-01', 'Context'), ('ASFG-02', 'Purpose'), ('ASFG-03', 'UseCases'), ('ASFG-04', 'EvalStrategy'),
          ('ASFG-05', 'Architecture'), ('ASFG-06', 'POC'), ('ASFG-07', 'Planning'), ('ASFG-08', 'Specs'),
          ('ASFG-09', 'Coding'), ('ASFG-10', 'ReviewQA'), ('ASFG-11', 'Operations'), ('ASFG-12', 'Observability'))
+ADMIN = ('ASFG-ADMIN', 'ASFG Admin')   # one per team, started last; outside the lifecycle catalogue
 BACKGROUND = ('ASFG team setup: this chat holds one specialist role for its team and waits for the human; '
               'it starts no project work.')
 PROMPT = '''You are the {title} chat of team {team} of the ASFG project "{nickname}". Project root: {root}.
@@ -27,13 +28,25 @@ Do these in order, and ask nothing:
 3. Reply with one line naming your role, then wait for the human.
 
 Team setup gives you no work: write no file, start no sprint, create no chat and message no chat.'''
+ADMIN_BACKGROUND = ('ASFG team setup: this chat is its team\'s ASFG Admin and waits for the human; '
+                    'it has no maintenance scope and starts no project work.')
+ADMIN_PROMPT = '''You are the {title} chat of team {team} of the ASFG project "{nickname}". Project root: {root}.
+
+The human's request that created this team's chats, quoted word for word: "{request}"
+Under `asfg/admin/AGENTS.md`, that request is the explicit selection of ASFG Admin for this one chat. Do these in order, and ask nothing:
+1. Read `asfg/skills/asfg-admin/SKILL.md` and follow it to select role {role}, with no focus and no attitude. Record team {team}, the project root and the quoted request in your session receipt.
+2. Keep this chat's title exactly as it is: `{title}`. Do not rename it.
+3. Reply with one line naming your role, then wait for the human.
+
+You work in the team's folder and branch, never a worktree of your own. Team setup gives you no work and no maintenance scope: write no file, start no sprint, create no chat and message no chat.'''
 WORDS = {'confirmed': 'started',
          'unconfirmed': 'start reported, but the chat is not seen in the list',
          'carded-limit': 'card left in this chat (the app would not start more): click it to start',
          'carded-denied': "card left in this chat (the app's permission check denied the start): click it to start",
          'failed': 'not started: the call failed',
          'denied': "not started: the app's permission check denied it",
-         'todo': 'not started yet'}
+         'todo': 'not started yet',
+         'no-request': "not started: the human's request was not passed with --request"}
 
 
 class Problem(Exception):
@@ -66,8 +79,14 @@ def team_root(team, here):
     return found[0]
 
 
-def new_state(nickname, team, root, cwd=None):
-    """Describe a team whose twelve role chats are all still to be created; cwd is set when its folder is not the lead's."""
+def admin_member(team):
+    """The team's one ASFG Admin chat: `ASFG Admin` for team 1, `ASFG Admin N` from team 2."""
+    suffix, dash = ('', '') if team == 1 else (' %d' % team, '-%d' % team)
+    return {'role': ADMIN[0], 'title': ADMIN[1] + suffix, 'name': 'asfg-admin' + dash, 'status': 'todo', 'why': ''}
+
+
+def new_state(nickname, team, root, cwd=None, request=None):
+    """Describe a team whose thirteen chats are all still to be created; cwd is set when its folder is not the lead's."""
     team = int(team)
     if team < 1 or not str(nickname).strip():
         raise Problem('A nickname and a team number of 1 or more are needed.')
@@ -75,16 +94,19 @@ def new_state(nickname, team, root, cwd=None):
     members = [{'role': role, 'title': '%02d %s%s' % (number, label, suffix),
                 'name': 'asfg-%02d-%s%s' % (number, label.lower(), dash), 'status': 'todo', 'why': ''}
                for number, (role, label) in enumerate(ROLES, 1)]
+    members.append(admin_member(team))
     return {'nickname': str(nickname).strip(), 'team': team, 'root': str(root), 'cwd': str(cwd) if cwd else None,
-            'members': members, 'pending': None, 'batch': 0, 'since_human': 0, 'denials': 0, 'cards_only': False}
+            'request': request, 'members': members, 'pending': None, 'batch': 0, 'since_human': 0, 'denials': 0,
+            'cards_only': False}
 
 
 def arguments(state, member, initiation):
     """Return the exact arguments of the one app call that starts, or proposes, a role chat."""
-    prompt = PROMPT.format(title=member['title'], team=state['team'], nickname=state['nickname'],
-                           root=state['root'], role=member['role'])
+    admin = member['role'] == ADMIN[0]
+    prompt = (ADMIN_PROMPT if admin else PROMPT).format(title=member['title'], team=state['team'], nickname=state['nickname'],
+                                                        root=state['root'], role=member['role'], request=state.get('request'))
     call = {'initiation': initiation, 'context': 'fresh', 'use_worktree': False, 'title': member['title'],
-            'name': member['name'], 'background': BACKGROUND, 'prompt': prompt}
+            'name': member['name'], 'background': ADMIN_BACKGROUND if admin else BACKGROUND, 'prompt': prompt}
     if state.get('cwd'):
         call['cwd'] = state['cwd']
     return call
@@ -129,6 +151,11 @@ def settle(state, have):
         state['pending'] = None
 
 
+def waiting_for_request(state, member):
+    """The Admin chat is started only with the human's request quoted, which is its explicit Admin selection."""
+    return member['role'] == ADMIN[0] and member['status'] == 'todo' and not state.get('request')
+
+
 def report(state):
     members = state['members']
     exist = sum(1 for member in members if member['status'] == 'confirmed')
@@ -136,6 +163,7 @@ def report(state):
              '', '| Role chat | Status |', '| --- | --- |']
     for member in members:
         key = 'carded-' + (member['why'] or 'limit') if member['status'] == 'carded' else member['status']
+        key = 'no-request' if waiting_for_request(state, member) else key
         lines.append('| %s | %s |' % (member['title'], WORDS[key]))
     cards = sum(1 for member in members if member['status'] == 'carded')
     other = len(members) - exist - cards
@@ -152,7 +180,7 @@ def next_action(state):
     if pending and pending['action'] in ('start', 'card'):
         member = find(state, pending['title'])
         return (start if pending['action'] == 'start' else card)(state, member)
-    todo = [member for member in state['members'] if member['status'] == 'todo']
+    todo = [member for member in state['members'] if member['status'] == 'todo' and not waiting_for_request(state, member)]
     if todo:
         if state['cards_only'] or state['since_human'] >= LIMIT:
             todo[0]['why'] = todo[0]['why'] or ('denied' if state['cards_only'] else 'limit')
@@ -160,8 +188,9 @@ def next_action(state):
         if state['batch'] >= BATCH:
             state['pending'] = {'action': 'wait'}
             titles = [m['title'] for m in state['members'] if m['status'] in ('confirmed', 'unconfirmed')]
-            return dict(state['pending'], line='Team %d: %d of 12 role chats started so far; waiting for them to '
-                                               'report before starting the next.' % (state['team'], len(titles)))
+            return dict(state['pending'], line='Team %d: %d of %d role chats started so far; waiting for them to '
+                                               'report before starting the next.'
+                                               % (state['team'], len(titles), len(state['members'])))
         return start(state, todo[0])
     denied = [member for member in state['members'] if member['status'] == 'denied']
     if denied:
@@ -171,9 +200,13 @@ def next_action(state):
     return dict(state['pending'], report=report(state))
 
 
-def begin(state, have):
-    """A fresh run: the human's request gives a new allowance of starts."""
+def begin(state, have, request=None):
+    """A fresh run: the human's request gives a new allowance of starts, and quoted, selects the team's Admin."""
     settle(state, have)
+    if request is not None:
+        state['request'] = request.strip() or None
+    if not any(member['role'] == ADMIN[0] for member in state['members']):
+        state['members'].append(admin_member(state['team']))    # a team set up before Admin joined the roster
     state.update(pending=None, batch=0, since_human=0, denials=0, cards_only=False)
     for member in state['members']:
         if member['status'] != 'confirmed':
@@ -254,6 +287,8 @@ def main(argv=None):
         if name == 'begin':
             command.add_argument('--nickname', required=True)
             command.add_argument('--root', help="the team's folder; default: found from Git")
+            command.add_argument('--request', help="the human's request that started this run, word for word; "
+                                                   'it selects ASFG Admin for the team\'s Admin chat')
         if name == 'result':
             command.add_argument('outcome', help=' | '.join(OUTCOMES))
     args = parser.parse_args(argv)
@@ -266,7 +301,7 @@ def main(argv=None):
             cwd = None if root == here else root
             if not state or (state['nickname'], state['team'], state['root']) != (args.nickname.strip(), args.team, str(root)):
                 state = new_state(args.nickname, args.team, root, cwd)
-            action = begin(state, args.have)
+            action = begin(state, args.have, args.request)
         elif state is None:
             raise Problem('No run has begun for team %d in %s. Run "begin" first.' % (args.team, here))
         elif args.command == 'status':

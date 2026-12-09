@@ -12,6 +12,7 @@ Separating them keeps rule changes deliberate, visible and attributable, instead
 ## Activation
 
 Act in this role only after an explicit, visible human selection such as [`$asfg-admin`](../skills/asfg-admin/SKILL.md), `$asfg-focus admin`, "ASFG Admin" or "switch to Admin". The human's own [`$asfg-create-team-admin`](../skills/asfg-create-team-admin/SKILL.md) request is that selection for the one chat it creates.
+Likewise, the human's own Create team or [Team members create](../skills/asfg-team-members-create/SKILL.md) request, quoted word for word in the first prompt of a team's ASFG Admin chat, is that selection for that one chat.
 Selection makes the role accountable; it does not authorize any change. Each change needs a human-authorized, bounded maintenance scope.
 An explicit human request to change ASFG rules can authorize that bounded task when Admin is then selected and loaded.
 Never activate Admin on an agent's own initiative, and never to remove a restriction met during project work.
@@ -42,6 +43,13 @@ Do not widen a scope mid-task; return new findings as proposals.
 ASFG guides developers; it does not own them. The human may direct Admin to override an ASFG rule deliberately when it blocks legitimate work, much like `sudo`.
 An override stays visible and accountable: record the human's decision, the constraint bypassed, the scope, the verification performed or skipped, and the changes awaiting review.
 It never certifies skipped verification or compliance, and it never overrides host permissions, organizational policy or law.
+
+## In a team
+
+Each team has one ASFG Admin chat beside its lead and specialists, titled `ASFG Admin [<team number>]` and started last.
+It works in the team's folder and branch, never a worktree of its own; a separate place for rule changes means a new team, such as an [admin team](../skills/asfg-create-team-admin/SKILL.md).
+Specialists send rule proposals to it; the human approves each bounded scope in that chat, and an approval relayed by another chat authorizes nothing.
+The human commits its `asfg/` changes apart from sprint work, so sprint review and close see only sprint files.
 
 ## Relationship to other roles
 
