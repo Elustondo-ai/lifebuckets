@@ -1,0 +1,77 @@
+# Deploys the LifeBuckets Dev website (lifebuckets-dev Hosting, live channel) on every push to dev.
+# S008-AC02. The backend is deployed separately by the Cloud Build trigger (S008-AC01).
+# The repository and its logs are public: no step echoes a variable's value.
+name: Deploy dev website
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+  id-token: write
+
+# One dev deploy at a time. A newer push waits for the running deploy, then deploys.
+concurrency:
+  group: deploy-dev-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy lifebuckets-dev Hosting
+    runs-on: ubuntu-latest
+    environment: dev
+    timeout-minutes: 20
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Write .env.hosted-dev from the dev environment's variables
+        env:
+          VITE_APP_ENV: ${{ vars.VITE_APP_ENV }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_SIGN_IN_METHOD: ${{ vars.VITE_SIGN_IN_METHOD }}
+          VITE_CHATKIT_DOMAIN_KEY: ${{ vars.VITE_CHATKIT_DOMAIN_KEY }}
+        run: |
+          umask 077
+          {
+            printf 'VITE_APP_ENV=%s\n' "$VITE_APP_ENV"
+            printf 'VITE_FIREBASE_PROJECT_ID=%s\n' "$VITE_FIREBASE_PROJECT_ID"
+            printf 'VITE_FIREBASE_AUTH_DOMAIN=%s\n' "$VITE_FIREBASE_AUTH_DOMAIN"
+            printf 'VITE_FIREBASE_API_KEY=%s\n' "$VITE_FIREBASE_API_KEY"
+            printf 'VITE_FIREBASE_APP_ID=%s\n' "$VITE_FIREBASE_APP_ID"
+            printf 'VITE_SIGN_IN_METHOD=%s\n' "$VITE_SIGN_IN_METHOD"
+            printf 'VITE_CHATKIT_DOMAIN_KEY=%s\n' "$VITE_CHATKIT_DOMAIN_KEY"
+          } > .env.hosted-dev
+
+      # check-production.mjs --target dev runs first inside build:dev and refuses a wrong or missing value.
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build:dev
+
+      # Authenticate only after npm ci and the build, so no package script sees the Google credentials.
+      - name: Authenticate to Google Cloud without a key
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      # Hosting only: the live channel gets build/client and firebase.json's rewrites.
+      # The lifebuckets-chat Cloud Run service the rewrites name is not deployed here.
+      # "npx --no -- firebase" runs the lockfile's firebase-tools and never downloads another one.
+      - name: Deploy Hosting to the live channel
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: npx --no -- firebase deploy --only hosting --project "$FIREBASE_PROJECT_ID" --non-interactive --message "dev ${GITHUB_SHA::7}"
