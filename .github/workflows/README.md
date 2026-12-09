@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-This folder holds the GitHub Actions workflows that deploy LifeBuckets when a branch is pushed (Sprint 008, push-to-deploy). GitHub runs only the `.yml` files here; each one has a same-name `.md` companion. The backend isn't deployed from here: Cloud Build triggers in each Google Cloud project deploy the `lifebuckets-chat` service. 11's [page 18](../../docs/asfg/11-operational-reality-devops-and-user-acceptance/18-push-to-deploy.md) describes the whole setup and its rollback.
+This folder holds the GitHub Actions workflows that deploy LifeBuckets when a branch is pushed (Sprint 008, push-to-deploy). GitHub runs only the `.yml` files here; each one has a same-name `.md` companion. The backend isn't deployed from here: Cloud Build triggers in each Google Cloud project deploy the `lifebuckets-chat` service. 11's [page 20](../../docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy-runbook.md) describes the whole setup and its rollback.
 
 | Workflow | On | Deploys |
 | --- | --- | --- |

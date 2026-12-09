@@ -1,6 +1,6 @@
 # Dev website deploy workflow
 
-[Source: deploy-dev-hosting.yml](deploy-dev-hosting.yml) deploys the LifeBuckets Dev website on every push to `dev` (S008-AC02). It builds the app with Node 24 and deploys Firebase Hosting's live channel in `lifebuckets-dev`, signing in to Google without a stored key. The backend is outside this file: a Cloud Build trigger deploys the `lifebuckets-chat` Cloud Run service (S008-AC01, 11's [page 18](../../docs/asfg/11-operational-reality-devops-and-user-acceptance/18-push-to-deploy.md)).
+[Source: deploy-dev-hosting.yml](deploy-dev-hosting.yml) deploys the LifeBuckets Dev website on every push to `dev` (S008-AC02). It builds the app with Node 24 and deploys Firebase Hosting's live channel in `lifebuckets-dev`, signing in to Google without a stored key. The backend is outside this file: a Cloud Build trigger deploys the `lifebuckets-chat` Cloud Run service (S008-AC01, 11's [page 20](../../docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy-runbook.md)).
 
 ```mermaid
 flowchart LR
@@ -33,6 +33,12 @@ flowchart LR
 
 ## Prerequisites and rollback
 
-The deploy service account needs Firebase Hosting admin rights in `lifebuckets-dev`, and the workload identity provider must trust this repository. Both are 11's setup. To roll back, follow 11's page 18: in the Firebase console's Hosting release history, roll back to the previous release. firebase-tools 15 has no `hosting:rollback` command. Reverting the commit on `dev` also redeploys the old site.
+The deploy identity, the service account in `GCP_DEPLOY_SERVICE_ACCOUNT`, needs three roles, which 11 granted:
 
-Checked locally on 8 December 2026: the YAML parses, the env step run with fake values printed nothing, and `npm run build:dev` passed on Node 24 in the lifebuckets-dev checkout. The workflow itself has not yet run on GitHub; S008-AC03's trial push will show that.
+- `roles/firebasehosting.admin` on the project, to create and release Hosting versions;
+- `roles/serviceusage.serviceUsageConsumer` on the project, to call the Firebase APIs;
+- `roles/run.viewer` on the `lifebuckets-chat` service only. Hosting checks every rewrite target, and without this role the deploy fails with 403 `run.services.get`.
+
+The workload identity provider must also trust this repository. To roll back, follow 11's [rollback page](../../docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md): restore the previous release from the Firebase console's Hosting release history, and revert the commit on `dev`, or the next push deploys it again.
+
+Checked locally on 8 December 2026: the YAML parses, the env step run with fake values printed nothing, and `npm run build:dev` passed on Node 24 in the lifebuckets-dev checkout. Ran on 77b0877 in run 48212554084; passed after the run.viewer grant and a rerun of the failed job.
