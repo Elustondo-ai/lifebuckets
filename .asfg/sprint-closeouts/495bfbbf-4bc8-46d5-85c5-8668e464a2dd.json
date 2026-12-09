@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-09T02:39:28Z",
+  "sprint_sha256": "31e780b71711305ebe3e61f66ea8a46bf365b3768c484ee0aedf8602308f357d",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-008",
+    "objective": "A push to dev deploys LifeBuckets Dev (lifebuckets-dev) and a push to main deploys production (lifebuckets-bd43d), backend and website, with no approval click; dev is set up and trialled first, production only after the dev trial passes.",
+    "scope": [
+      ".github/workflows/"
+    ],
+    "acceptance_criteria": [
+      "S008-AC01: A Cloud Build trigger in lifebuckets-dev on ^dev$ builds server/Dockerfile from the repository root and deploys a new lifebuckets-chat revision that keeps the owner UID, OpenAI secret, runtime identity and limits.",
+      "S008-AC02: A GitHub workflow on push to dev builds with Node 24 and npm run build:dev from repository variables, and deploys the lifebuckets-dev Hosting live channel; its logs print no variable values.",
+      "S008-AC03: A trial push to dev produces a new Cloud Run revision and a new Hosting release; health returns 200 and anonymous /api/chatkit and /api/tracker calls return 401.",
+      "S008-AC04: After AC03 passes and Pablo approves the merge of dev into main, the same setup on lifebuckets-bd43d (^main$, build:production) deploys production on push to main, with the same health and 401 checks.",
+      "S008-AC05: The setup, the new Google identities, the stored Hosting deploy key and one-command rollback for both projects are documented by 11 Operations, and .github/workflows/ has a README and companion."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-09T02:39:28Z",
+    "revision": "70a2551d5e74c4fb57024955076f6f15ee2b37da",
+    "working_tree": "clean dev checkout at merge 70a2551 (Sprint 008 workflow, 11 runbook pages 20-*, page 18 superseded), pushed to origin/dev",
+    "criteria": [
+      {
+        "criterion": "S008-AC01: A Cloud Build trigger in lifebuckets-dev on ^dev$ builds server/Dockerfile from the repository root and deploys a new lifebuckets-chat revision that keeps the owner UID, OpenAI secret, runtime identity and limits.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/02-backend-trigger.md",
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/05-trial-push-and-checks.md",
+          "Cloud Build trigger 39912c47 build b075b892 SUCCESS for 77b0877; revision lifebuckets-chat-00004-cht at 100% (11 Operations report)"
+        ],
+        "gap": "Unchanged owner UID, secret, identity and limits reported by 11 (image-only deploy step); not independently re-read by 00."
+      },
+      {
+        "criterion": "S008-AC02: A GitHub workflow on push to dev builds with Node 24 and npm run build:dev from repository variables, and deploys the lifebuckets-dev Hosting live channel; its logs print no variable values.",
+        "result": "PASS",
+        "evidence": [
+          ".github/workflows/deploy-dev-hosting.yml",
+          "GitHub run 48212554084 success after run.viewer grant and failed-job rerun; Hosting release \"dev 77b0877\""
+        ],
+        "gap": "Keyless Workload Identity replaced the stored-key setup; log contents not audited line by line beyond the workflow never echoing values."
+      },
+      {
+        "criterion": "S008-AC03: A trial push to dev produces a new Cloud Run revision and a new Hosting release; health returns 200 and anonymous /api/chatkit and /api/tracker calls return 401.",
+        "result": "PASS",
+        "evidence": [
+          "00 check 2026-12-09: https://lifebuckets-dev.web.app/ 200, /api/chatkit/health 200, anonymous POST /api/chatkit 401",
+          "11 Operations: anonymous POST /api/tracker/link 401; new revision and Hosting release"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S008-AC04: After AC03 passes and Pablo approves the merge of dev into main, the same setup on lifebuckets-bd43d (^main$, build:production) deploys production on push to main, with the same health and 401 checks.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/06-production-deferred.md"
+        ],
+        "gap": "Production deferred by Pablo (\"DEV is en9guhb for now\"); no prod trigger, identity, workflow or dev-to-main merge."
+      },
+      {
+        "criterion": "S008-AC05: The setup, the new Google identities, the stored Hosting deploy key and one-command rollback for both projects are documented by 11 Operations, and .github/workflows/ has a README and companion.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy-runbook.md",
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/03-keyless-sign-in.md",
+          "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md",
+          ".github/workflows/README.md",
+          ".github/workflows/deploy-dev-hosting.md"
+        ],
+        "gap": "No stored Hosting key exists (keyless). Rollback commands and production steps are documented but marked UNVERIFIED/not run."
+      }
+    ],
+    "limitations": [
+      "00 coordinated the sprint and assessed it; no independent 10 ReviewQA pass.",
+      "AC01 configuration preservation relies on 11 Operations metadata checks."
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "S008-AC04 production push-to-deploy on lifebuckets-bd43d (run.viewer grant, ^main$ trigger, main workflow), after Pablo approves merging dev into main",
+    "Run-once verification of the documented rollback commands",
+    "ASFG Admin generic stage 11 guides (branch claude/jolly-kepler-fb5c1c) still uncommitted",
+    "67 Dependabot alerts on main reported by GitHub (not reviewed)"
+  ],
+  "human_decision": "Pablo, 2026-12-08/09 in 00's chat: \"DEV is en9guhb for now\" then \"great we shouod close sprint 8\".",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-09T02:39:34Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}

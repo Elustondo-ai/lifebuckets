@@ -1,15 +1,7 @@
 {
-  "status": "active",
-  "sprint_id": "SPRINT-008",
-  "objective": "A push to dev deploys LifeBuckets Dev (lifebuckets-dev) and a push to main deploys production (lifebuckets-bd43d), backend and website, with no approval click; dev is set up and trialled first, production only after the dev trial passes.",
-  "scope": [
-    ".github/workflows/"
-  ],
-  "acceptance_criteria": [
-    "S008-AC01: A Cloud Build trigger in lifebuckets-dev on ^dev$ builds server/Dockerfile from the repository root and deploys a new lifebuckets-chat revision that keeps the owner UID, OpenAI secret, runtime identity and limits.",
-    "S008-AC02: A GitHub workflow on push to dev builds with Node 24 and npm run build:dev from repository variables, and deploys the lifebuckets-dev Hosting live channel; its logs print no variable values.",
-    "S008-AC03: A trial push to dev produces a new Cloud Run revision and a new Hosting release; health returns 200 and anonymous /api/chatkit and /api/tracker calls return 401.",
-    "S008-AC04: After AC03 passes and Pablo approves the merge of dev into main, the same setup on lifebuckets-bd43d (^main$, build:production) deploys production on push to main, with the same health and 401 checks.",
-    "S008-AC05: The setup, the new Google identities, the stored Hosting deploy key and one-command rollback for both projects are documented by 11 Operations, and .github/workflows/ has a README and companion."
-  ]
+  "status": "inactive",
+  "sprint_id": null,
+  "objective": null,
+  "scope": [],
+  "acceptance_criteria": []
 }
