@@ -10,12 +10,13 @@ flowchart TB
         a2["Tell condition<br/>from the day's action"]
         a3["Know the day<br/>under review"]
         a4["Reopen the map offline"]
-        a5["Read Drive resources<br/>the User approves"]:::dec
+        a5["Read and write the<br/>User's own tracker"]:::dec
+        a6["Move each day through<br/>Feel, Plan, Do and Close"]:::dec
     end
     subgraph open["Undecided: needs a Purpose decision"]
         u1["AI Assistant"]
-        u2["Sheets, Reminders<br/>and Drive writes"]
-        u3["Saving edits and<br/>closing a day"]
+        u2["Reminders and<br/>other Drive writes"]
+        u3["Using check-in answers<br/>beyond their day"]
     end
     subgraph outside["Outside the purpose (September intent)"]
         o1["Other views"]
@@ -32,14 +33,15 @@ flowchart TB
     class o1,o2,o3 out
 ```
 
-*Figure: Solid green outcomes are documented and match the code. The dashed green item was decided by the User on 30 November 2026 (D2) and is the subject of Sprint 006; it is not built yet. Amber items were excluded or deferred by the intent but have since been built, planned or partly built; [acceptance questions](03-acceptance-questions.md) asks how to settle them.*
+*Figure: Solid green outcomes are documented and match the code. Dashed green items were decided by the User: the tracker on 1 December 2026 ([page 07](07-sprint-006-rescope.md)) and the daily cycle on 8 and 9 December ([page 09](09-daily-cycle-purpose.md)), not yet built. Amber items still need a Purpose decision; [acceptance questions](03-acceptance-questions.md) lists them.*
 
 ## Outcomes for the User
 
-1. **See the whole life at a glance.** All seven categories fit on a phone screen, and the User can open several at once without losing the others.
+1. **See the whole life at a glance.** In the Plan phase, all seven categories fit on a phone screen, and the User can open several at once without losing the others.
 2. **Tell condition from action.** Each area shows its actual condition and, separately, the action recorded for the open day. Neither implies the other.
-3. **Know which day is being reviewed.** The open day is explicit and changes only when the User closes it, never because of midnight or a refresh.
-4. **Keep reviewing without a connection.** A map loaded once on a trusted device reopens offline.
+3. **Know which day is being reviewed.** A day opens only when the User taps Open today and ends only at Close day, never because of midnight or a refresh. A closed day stays closed.
+4. **Keep reviewing without a connection.** A day loaded once on a trusted device reopens offline, read-only, at its saved phase.
+5. **Plan a day that fits.** A short, skippable check-in lets the User notice their energy and mood before planning; its answers stay in that day's record ([page 09](09-daily-cycle-purpose.md)).
 
 ## An outcome for the builder
 
@@ -47,13 +49,13 @@ The intent also lists "a manageable opportunity for hands-on contemporary React 
 
 ## Constraints
 
-- **Personal.** One User's life map is theirs alone. Sharing is a future possibility at most.
+- **Personal.** Each user's life map and check-in answers are theirs alone. Sharing is a future possibility at most.
 - **Same names.** The existing category and lucket codes, names and order are kept; see the [taxonomy](../../08-low-level-design/taxonomy.json).
-- **Nothing by inference.** Editing and day closing wait for explicit decisions on [color meanings, history and conflicts](../07-planning/05-open-decisions.md).
-- **Only what the User approves.** Reading Google Drive is in the purpose, limited to resources the User has approved ([decision D2](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)). Nothing was decided about writing to Drive.
+- **Nothing by inference.** Colors, opening and closing change only by the User's own tap, under Pablo's decisions on pages 07 and 09; history beyond the day's backup waits for [a decision](../07-planning/05-open-decisions.md).
+- **Only what the User approves.** LifeBuckets reads Drive resources the User approved ([D2](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)), reads and writes the tracker each user linked, and backs up its day at Close day. Other Drive writes are undecided.
 
 ## Non-goals and assumptions
 
 The intent excludes other views, automatic synchronization with existing tools, AI automation, native packaging and broader collaboration.
-Decision D2 narrows the synchronization exclusion: it no longer covers reading Drive resources the User approves. For Sheets, Reminders and writing to Drive the exclusion is still the latest statement of intent, which the Sheets sync candidate for Sprint 007 contests, just as the Assistant contests the AI exclusion; see [the old intent versus the code](04-old-intent-versus-code.md).
-Assumed: there is one real User, and the September documents are the latest statements of intent.
+Decision D2 narrows the synchronization exclusion: reading approved Drive resources and reading and writing the User's own tracker on demand are not background sync. For Reminders and other Drive writes the exclusion still stands, as the AI exclusion does while the Assistant is undecided; see [the old intent versus the code](04-old-intent-versus-code.md).
+Assumed: the September documents are the latest statement of intent, except where Pablo's dated decisions on pages 07 and 09 replace them.

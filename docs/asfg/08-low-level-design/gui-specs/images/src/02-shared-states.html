@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>MOCKUP · Shared states</title><link rel="stylesheet" href="mock.css">
+<style>h2{font-size:15px;letter-spacing:.08em;color:#6b7280;margin:18px 0 6px;text-transform:uppercase}.muted{color:#6b7280;font-size:16px;margin:0}
+.item{display:grid;grid-template-columns:44px 40px 1fr auto;gap:4px;align-items:center;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:8px 10px 8px 4px;margin-bottom:8px;font-size:19px;position:relative}
+.dim{opacity:.55}.err{font-size:14px;color:#8c2828;grid-column:1/-1;padding:4px 8px 2px}</style></head><body>
+<div class="banner"><b>MOCKUP · GUI SPEC · PROPOSAL</b><span>Shared states · every screen</span></div>
+<div class="frame">
+ <h2>Loading the app</h2>
+ <p role="status" style="font-size:17px;margin:0;position:relative">Loading your life map…<i class="n in">1</i></p>
+ <h2>Empty</h2>
+ <section class="card" style="margin-top:0"><h3>Urgent in your tracker</h3><p class="muted">Nothing is red in your tracker.</p><i class="n tr">2</i></section>
+ <h2>Offline, read-only (Do)</h2>
+ <p class="notice" style="margin-top:0">Offline · loaded Dec 8, 2026, 9:14 AM · read-only<i class="n tr">3</i></p>
+ <div class="item dim"><span class="hit"><span class="mark yellow"></span></span><span class="code">A34</span><span>Family</span><span class="small-btn" style="color:#9ca3af">Done</span></div>
+ <h2>A write that failed (Do)</h2>
+ <div class="item"><span class="hit"><span class="mark red"></span></span><span class="code">B26</span><span>EmployInsurance</span><span class="small-btn">Done</span>
+  <span class="err" role="alert">Not saved. Your tracker shows red. Try again.</span><i class="n tr">4</i></div>
+ <h2>A tap still saving (Do)</h2>
+ <div class="item"><span class="hit busy"><span class="mark yellow"></span></span><span class="code">C81</span><span>SolutionArchitect</span><span class="small-btn" style="color:#9ca3af">Done</span><i class="n tr">5</i></div>
+</div>
+<div class="notes" style="margin-top:16px"><p><span class="legend"></span> Callouts match page 02. A tapped mark keeps its old color inside a busy ring until the tracker confirms the new one.</p></div>
+</body></html>

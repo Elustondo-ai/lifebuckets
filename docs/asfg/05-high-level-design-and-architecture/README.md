@@ -1,17 +1,17 @@
 # LifeBuckets architecture
 
-LifeBuckets is a personal web application. Its life map is a React single-page app that reads the owner's data straight from Cloud Firestore; its Assistant sends chat through a small Python service to OpenAI.
+LifeBuckets is a personal web application. Its life map is a React single-page app that shows each user's own Google tracker sheet, which a small Python service reads and writes as its runtime identity; the same service sends the Assistant's chat to OpenAI.
 This folder explains how that is built and why, and keeps the ideas that are still only proposals clearly apart from what exists.
 
-**Baseline.** Code and documents were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run, tested or deployed for this work, and no cloud resource was inspected.
+**Baseline.** Code and documents were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run, tested or deployed for this work, and no cloud resource was inspected. Pages 01 and 17 were brought up to date with the code at `2cf4df1` on 9 December 2026, after Sprint 006 moved the map to the tracker; page 02 now records the earlier Firestore path.
 
 **Status.** Proposed by ASFG-05 (Architecture) for review. No human has reviewed or accepted this folder. Approvals and status labels in the older documents do not carry over.
 
 ```mermaid
 flowchart TB
-    built["<b>Built: described from the code</b><br/>01 At a glance · 02 Life map data path<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
+    built["<b>Built: described from the code</b><br/>01 At a glance · 17 Tracker sheet design<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
     proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration"]
-    records["<b>Records</b><br/>08 Documented versus built<br/>09 Migration record · decisions/"]
+    records["<b>Records</b><br/>02 Life map before Sprint 006<br/>08 Documented versus built<br/>09 Migration record · decisions/"]
     built -->|"may grow toward"| proposed
     built -->|"checked and traced in"| records
     classDef ours fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
@@ -27,7 +27,7 @@ flowchart TB
 | Document | What it answers |
 | --- | --- |
 | [At a glance](01-architecture-at-a-glance.md) | Who uses LifeBuckets, its two screens, where our code runs and the five choices behind it |
-| [Life map data path](02-life-map-data-path.md) | How the map reads, caches, edits locally and clears data, with no server of its own |
+| [Life map data path](02-life-map-data-path.md) | Before Sprint 006: how the map read Firestore directly, with no server of its own; superseded by page 17 |
 | [Assistant chat path](03-assistant-chat-path.md) | How a chat turn is authenticated, limited and sent to OpenAI |
 | [Deployment and environments](04-deployment-and-environments.md) | How Hosting and Cloud Run are released, and what keeps local and production apart |
 | [Scaling and state](05-scaling-and-state.md) | Why the chat service runs one instance, and what must change before it can run more |
@@ -38,7 +38,8 @@ flowchart TB
 | [Sprint 006 alignment review](10-sprint-006-alignment-review.md) | First pass on the Google Drive design; pages 11 to 14 hold the design, flow, trace and scope check |
 | [Sprint 006 correction round](15-sprint-006-correction-round.md) | The design revised for Pablo's choices, and the current verdict; not built |
 | [Sprint 006 sign-in token option](16-sprint-006-sign-in-token-option.md) | Pablo's Firebase sign-in idea, compared with the stored-token design; considered and not chosen |
-| [Sprint 006 tracker sheet design](17-sprint-006-tracker-sheet-design.md) | Rescope: each user links their own tracker sheet, which the chat service reads and writes as the map's source; supersedes pages 10 to 16 and the Drive access decision; not built |
+| [Sprint 006 tracker sheet design](17-sprint-006-tracker-sheet-design.md) | Rescope: each user links their own tracker sheet, which the chat service reads and writes as the map's source; supersedes pages 10 to 16 and the Drive access decision; built in Sprint 006 and running as release 1 |
+| [Daily-cycle sprint align, first pass](18-daily-cycle-alignment-review.md) | Whether the proposed cycle route, block write and guards hold, with a correction round; final verdict ALIGNED, with commitments and sources on page 19 and the Close history and check-in on page 20 |
 
 ## Decisions
 

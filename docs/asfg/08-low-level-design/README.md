@@ -39,6 +39,14 @@ flowchart TB
 - [Screen fixes](27-sprint-006-screen-fixes.md): numbered link steps, the address shown once with Copy, the user's own initial, the Assistant link only for the owner online, updates without closing every tab, and the release branch.
 - [Mockups at phone width](images/sprint-006-mockups/README.md): seven screens rendered from the code 09 built, with sample rows.
 
+## Proposed: the daily cycle
+
+- [Storyboard](28-daily-cycle-storyboard.md): eight phone mockups of a day, from New day through Feel, Plan, Do and Close.
+- [Phases, rules and decisions](29-daily-cycle-phases-and-rules.md): what each phase shows, how the user moves between phases, what the tracker stores, the criteria it changes, and Pablo's answers of 8 and 9 December.
+- [Task table for 09](30-daily-cycle-task-table.md): page 24's scope checked against the code, the files in the two new folders, and what each task builds to; its [review](31-daily-cycle-spec-review.md) records the findings, fixes and hashes.
+- Two sub-specialists' folders: [UI model](ui-model/README.md), the state machine and how the tracker stores it, and [GUI specs](gui-specs/README.md), one spec per screen.
+- [Handoff to ASFG Admin](methodology-drafts/README.md): general guides so every project's 08 creates these two sub-specialists once 03 or 05 has established a GUI.
+
 ## Sprint 006 specifications: Google Drive access
 
 **Superseded on 1 December 2026:** Pablo closed the Drive sprint as unfinished, so pages 11 to 22 are kept only as history.

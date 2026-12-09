@@ -1,7 +1,7 @@
 # SC-04 Reopen the map without a connection
 
 The owner wants their map on a device they trust even when there is no network, such as on a plane or in a basement. They opt in when signing in, and the app is honest about what it can and cannot show offline.
-Illustrates [UC-01 Sign in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). Status: built.
+Illustrates [UC-01 Sign in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). Status: built, in September. **Superseded behavior:** since Sprint 006 the trusted device keeps the last tracker answer instead of a Firestore cache, read-only with its load time ([UC-11 (l)](16-tracker-sheet-life-map.md)); the proposed daily cycle adds the phase.
 
 ![Life map on a 1440-pixel desktop after an offline restart. The header shows "LifeBuckets", the avatar "P" and "Wednesday, Sep 9". Category C Work is expanded with eight luckets, C1 Work-Plan to C8 BePro=Learn, all with empty circles and squares. The other categories show small matrices. The footer reads "Offline · previously loaded data", "Remembered on this trusted device", "Color changes save locally · server sync is not connected" and "Sample data · color meanings are not assigned".](../../09-build-and-test/sprint-003-evidence/offline-restart.png)
 

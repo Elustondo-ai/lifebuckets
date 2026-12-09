@@ -27,7 +27,7 @@ flowchart TB
 *Figure: The Sprint 001 task order. Each task could change only its own component's files, and a missing service was "an explicit blocker, never permission to substitute live services". Source: `docs/07-planning/sprints/sprint-001-read-only-life-map/05-sprint-plan-tasks.md` at commit `5737a9b`.*
 
 **What Sprint 001 left out on purpose.** Its plan excluded condition and action editing, date setup screens, day closing, history, offline writes, account registration and cross-device memory of expanded rows. It named caching, session cleanup and true offline restart as "the highest integration risks".
-**The synthetic test accounts** in [`seed.mjs`](../../../scripts/fixtures/seed.mjs) each cover one case: `owner` and `other` (isolation), `empty` (no rows), `missing` (no open day), `malformed` (A0 skips a hierarchy level), `mismatch` (action dated the day before the open day) and `colors` (sample colors). All use open day 2026-09-09.
+**The synthetic test accounts** in `seed.mjs` at `5737a9b` each covered one case: `owner` and `other` (isolation), `empty` (no rows), `missing` (no open day), `malformed` (A0 skips a hierarchy level), `mismatch` (action dated the day before the open day) and `colors` (sample colors). All used open day 2026-09-09. Sprint 006 replaced them with accounts for the simulated tracker ([`seed.md`](../../../scripts/fixtures/seed.md)).
 
 ## Small rules, and whether the code keeps them
 

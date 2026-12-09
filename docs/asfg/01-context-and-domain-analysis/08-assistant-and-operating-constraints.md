@@ -43,4 +43,4 @@ Because state lives in process memory, these limits only hold with **one instanc
 - **Local tests demand an isolated machine.** The test runner insists on the exact loopback ports 8080, 9099 and 4173. It refuses ports already in use and any non-demo `GCLOUD_PROJECT`, and it clears cloud credentials from its environment.
 - **Toolchain.** Node 22.12–24 (24 for hosted builds), Java 21 for the emulators, Python 3.12–3.14 with a virtual environment in `server/.venv`, and `gcloud` for releases.
 - **One region.** Cloud Run, the secret and, per the documents, Firestore are all in `northamerica-northeast1` (Montréal).
-- **App updates wait for tabs.** A new service worker stays waiting until every LifeBuckets tab closes, and the app asks the user to reopen.
+- **One reload shows a new release.** Since Sprint 006 the service worker takes over at once and asks the network first, so tabs need not close. Offline, or after 3 seconds, it serves the cached shell ([`e2e/build-shell.mjs`](../../../e2e/build-shell.mjs)).

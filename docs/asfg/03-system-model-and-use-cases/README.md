@@ -1,12 +1,12 @@
 # LifeBuckets use cases
 
-LifeBuckets is a personal web application for looking after one's whole life as a map of categories and "luckets", with a separate GPT Assistant. Its one user is the owner, on a phone or a desktop browser.
-This folder describes who interacts with LifeBuckets, what they are trying to do, and what they should see happen. It has one overall UML use-case model and nine illustrated scenarios.
+LifeBuckets is a personal web application for looking after one's whole life as a map of categories and "luckets", with a separate GPT Assistant. Since Sprint 006, any signed-in Google user links a tracker spreadsheet they own, and the map reads and writes it; Pablo, the owner, is one such user, on a phone or a desktop browser.
+This folder describes who interacts with LifeBuckets, what they are trying to do, and what they should see happen. It has one overall UML use-case model, illustrated scenarios and the pages for the tracker map and the proposed daily cycle.
 
-**Baseline.** Code and documents read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run or tested for this package.
+**Baseline.** First written from code at commit `5737a9b` on 30 November 2026, when the map came from Firestore. Revised through 9 December 2026 for the tracker map built in Sprint 006 (code at `f21ce92`) and the proposed daily cycle. Nothing was built, run or tested for this package.
 **Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
-The main picture is the [use-case diagram](01-system-model.md). Six use cases are built and four are proposed in documents only.
+The main picture is the [use-case diagram](01-system-model.md). Seven use cases are built: UC-01 to UC-06 and UC-11, the map from your own tracker. The proposed daily cycle adds UC-12 to UC-15 and changes UC-02, UC-03 and UC-08; UC-07 and UC-09 retire.
 **Superseded:** UC-10 Connect Google Drive, SC-08 and SC-09 describe a sprint Pablo closed unfinished on 1 December 2026; the rescoped Sprint 006 is [UC-11, the tracker sheet as the life map](16-tracker-sheet-life-map.md).
 
 ## Reading order
@@ -15,7 +15,7 @@ The main picture is the [use-case diagram](01-system-model.md). Six use cases ar
 | --- | --- |
 | [System model](01-system-model.md) | Actors, the system boundary and the UML use-case diagram |
 | [Use cases](02-use-cases.md) | Each use case's goal, status, evidence and scenarios |
-| [SC-01 Morning review on a phone](03-scenario-morning-review.md) | Signing in, scanning the map, opening categories |
+| [SC-01 Start the day on a phone](03-scenario-morning-review.md) | Proposed: New day, Open today, Feel, the check-in, then the full map in Plan |
 | [SC-02 Record a color on one lucket](04-scenario-record-a-color.md) | Choosing a condition or action color, saved only in this browser |
 | [SC-03 The open day stays put](05-scenario-open-day-stays-put.md) | Why midnight, refreshes and time zones never move the date |
 | [SC-04 Reopen the map without a connection](06-scenario-reopen-offline.md) | Offline use on a trusted device, and honest gaps |
@@ -29,12 +29,13 @@ The main picture is the [use-case diagram](01-system-model.md). Six use cases ar
 | [SC-08 Connect Google Drive once and read a picked file](14-scenario-connect-google-drive.md) | Connecting once, picking files in Google's Picker, reading one, a refused read, a later visit |
 | [SC-09 Stop Google Drive access](15-scenario-disconnect-or-revoke-drive.md) | Disconnecting, and access removed at Google |
 | [UC-11 The life map comes from the tracker sheet](16-tracker-sheet-life-map.md) | Linking your own tracker, reading and writing it, conflicts, the open day and Close day, offline use, and 03's verdict |
+| [Daily-cycle alignment review](17-daily-cycle-alignment-review.md) | Whether the phased day's actors, scenarios and exceptions hold, Pablo's answers, and the verdict |
 
 ## How claims are labeled
 
 - **Built**: the behavior is in the code at the baseline commit, read directly.
 - **Proposed**: only documents describe it. Proposed items are drawn dashed in every diagram.
 - **Recorded as passing**: quoted from a September 2026 test record and not re-run here.
-- **Old sources** are cited by path at commit `5737a9b`, so the citations survive the planned removal of the old `docs/` folders. The only live links into them are four screenshots written by the e2e tests, which stay in place.
+- **Old sources** are cited by path at commit `5737a9b`, so the citations survive the planned removal of the old `docs/` folders. The only live links into them are screenshots written by the e2e tests, which stay in place.
 
 The setting, vocabulary and data rules come from Context's [package](../01-context-and-domain-analysis/README.md). The pre-ASFG scenario files were in `docs/08-low-level-design/acceptance/` at commit `5737a9b`; Detailed Design keeps its own migrated versions in [its acceptance pages](../08-low-level-design/03-acceptance-scenarios.md).

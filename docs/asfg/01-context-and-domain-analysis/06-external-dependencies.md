@@ -23,11 +23,11 @@ flowchart TB
         py["Python 3.14.6 slim<br/>pinned digest"]
         api["FastAPI 0.141.1<br/>uvicorn 0.52.4"]
         ckp["openai-chatkit 1.6.5<br/>openai 3.13.0"]
-        fba["firebase-admin 7.5.0"]
+        fba["firebase-admin 7.5.0<br/>google-auth 2.58.0"]
     end
     subgraph cloud["Managed services"]
         direction LR
-        fb["Firebase Hosting, Auth,<br/>Cloud Firestore"]
+        fb["Firebase Hosting, Auth, Firestore;<br/>Google Sheets and Drive APIs"]
         gcp["Cloud Run, Cloud Build,<br/>Artifact Registry, Secret Manager"]
         oai["OpenAI Responses and<br/>transcription APIs"]
     end

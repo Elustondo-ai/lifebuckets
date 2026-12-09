@@ -1,7 +1,7 @@
 # SC-03 The open day stays put
 
 The owner reviews a particular business day, the open day, and expects it to stay open until it is closed on purpose. Midnight, a refresh, a lost connection, a few days away or a new time zone must not move it.
-Illustrates [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). Status: built. Closing a day is not built ([SC-07](09-scenario-close-the-day-proposed.md)).
+Illustrates [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). Status: built. Closing a day is not built ([SC-07](09-scenario-close-the-day-proposed.md)). **Still holds** under the proposed daily cycle, with the day now kept in the tracker and its phase staying put too. A day opens only when the user taps Open today, and closes only from Close ([03's daily-cycle review](17-daily-cycle-alignment-review.md)).
 
 ```mermaid
 flowchart LR

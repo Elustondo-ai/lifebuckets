@@ -3,6 +3,7 @@
 **Question.** How can the existing chat service read and write each user's own tracker sheet through its runtime identity, without acting for the wrong person?
 
 **Status.** ASFG-05's answer to 00 Governance, 1 December 2026 (UTC), revised the same day for Pablo's decisions as relayed by the Team 001 lead: colors, the open day, then self-serve linking, offline reading, the release branch and Close day. Code read at `c64efe1`; nothing was built or run, and no sheet or cloud resource was inspected. Google pages were read that day.
+**Since built:** Sprint 006 implemented this design (`14558e7`), and release 1 runs it (`c272413`, merged into `main` at `4c5bcc3`), as 11's [release record](../11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md) reports.
 
 ```mermaid
 flowchart LR

@@ -36,7 +36,7 @@ The product baseline (`docs/reference/product-baseline.md`, commit `5737a9b`) wa
 Three of its "interpretation boundaries" have since been overtaken:
 
 - The Firebase project was then only "a supplied target, not an approved environment". Since 2026-09-11 the records report it as personal production holding real owner data.
-- Editing and day closing were conditional. Editing arrived as local-only colors, and closing still does not exist.
+- Editing and day closing were conditional. Editing arrived as local-only colors in Sprint 002. Sprint 006 moved both into the user's tracker, with Close day blanking the Day column, and the daily cycle proposed for Sprint 009 would redesign closing.
 - The guide's agreed layout was "source-reported agreement". Sprints 001–003 built it and then changed it, for example the row order in LB-004.
 
 ## The methodology lineage

@@ -1,5 +1,7 @@
 # The life map data path
 
+**Superseded.** Since Sprint 006 (release 1, 2 December 2026) the map reads each user's tracker sheet through the server, as the [tracker sheet design](17-sprint-006-tracker-sheet-design.md) describes. This page records the earlier Firestore path at commit `5737a9b`.
+
 Everything the life map shows comes straight from Cloud Firestore into the owner's browser. No LifeBuckets server sits in between.
 This page explains how the browser reads that data, holds it for offline use, layers local color edits on top and clears it all at sign-out.
 

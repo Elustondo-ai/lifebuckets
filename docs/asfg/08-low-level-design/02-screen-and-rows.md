@@ -25,6 +25,7 @@ The button exposes `aria-expanded` and has a visible focus ring; Enter or Space 
 ## Lucket row
 
 Columns, in order: condition circle, action square, code, name, then an optional description that wraps under the name.
+**Proposed for the daily cycle:** 44 × 44 px tap areas for both marks, at 375 px, in the GUI specs' [map row layout](gui-specs/13-map-row-layout.md).
 Each shape is a button that opens the color palette described in [local color editing](07-local-color-editing.md). The action button is disabled when there is no open day.
 Shapes are 23 px (19 px below 400 px) with a 1 px near-black outline.
 

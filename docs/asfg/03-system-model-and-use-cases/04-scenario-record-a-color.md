@@ -1,7 +1,7 @@
 # SC-02 Record a color on one lucket
 
 While reviewing the map, the owner marks how one area stands, or what was done about it on the open day, by picking one of five colors. The choice is saved in this browser only and the app says so.
-Illustrates [UC-03 Record a color locally](02-use-cases.md), which extends UC-02 Review the life map in the [system model](01-system-model.md). Status: built, local only.
+Illustrates [UC-03 Record a color locally](02-use-cases.md), which extends UC-02 Review the life map in the [system model](01-system-model.md). Status: built, local only, in September. **Superseded behavior:** since Sprint 006 the chosen color is written to the tracker, not kept in this browser ([UC-11](16-tracker-sheet-life-map.md)). The proposed daily cycle adds tap to step, with the palette on a long press ([03's daily-cycle review](17-daily-cycle-alignment-review.md)).
 
 ![Color palette open over the life map on a 320-pixel phone. The dialog is titled "Condition · Work-Plan" and lists Blue, Green, White with a check mark, Yellow and Red, each with a round swatch. Below the list it says "Saved locally · server sync is not connected", with a Cancel button. Behind the dialog the Work category is expanded. The footer reads "Remembered on this trusted device" and "2 local color changes · not sent to server".](../../09-build-and-test/sprint-003-evidence/palette-320.png)
 

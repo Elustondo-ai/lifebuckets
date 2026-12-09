@@ -1,7 +1,7 @@
 # SC-07 Close the day while another device is behind (proposed)
 
 The owner will eventually want to finish a day on purpose, keep a record of it, and move on to the next date. They also use more than one device, and a device that was offline must not quietly rewrite a day it missed.
-Illustrates the proposed [UC-08 Close the day](02-use-cases.md) and [UC-09 Send local changes to the server](02-use-cases.md) in the [system model](01-system-model.md). **Status: not built.** This page keeps the documented intent and the questions that block it.
+Illustrates the proposed [UC-08 Close the day](02-use-cases.md) and [UC-09 Send local changes to the server](02-use-cases.md) in the [system model](01-system-model.md). **Status: not built.** This page keeps the documented intent and the questions that block it. **Answered on 9 December 2026:** under the proposed daily cycle, a device that is behind is refused with 409 and shows the tracker's phase, and nothing is queued offline, so UC-09 retires. Close day keeps the day in the tracker's History tab in the same request that resets the Day column, and a closed day can't be reopened ([03's daily-cycle review](17-daily-cycle-alignment-review.md)).
 
 ```mermaid
 sequenceDiagram

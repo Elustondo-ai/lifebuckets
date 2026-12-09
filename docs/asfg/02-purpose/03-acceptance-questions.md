@@ -24,26 +24,29 @@ flowchart TB
 
 1. On a phone, can the User see all seven categories, and open the ones they want while the others stay in view?
 2. Looking at one area, can the User say both its condition and the action recorded for the open day, without confusing the two?
-3. Can the User tell which day is under review, and is it still the same day after a refresh, after midnight or after time offline?
+3. Can the User tell which day is under review, does it open only when they tap Open today, and is it still the same day after a refresh, after midnight or after time offline?
 4. After loading the map once on a trusted device, can the User reopen it without a connection?
 5. Can an area show "maintained" or "nothing needed" without looking like a failure?
 6. Is reviewing simple and pleasant enough that the User actually comes back to it?
 7. Can anyone other than the User see their life map?
 8. Does LifeBuckets read only the Google Drive resources the User approved, and nothing else in their Drive?
+9. Does the check-in help the User plan a day that fits how they are, while its answers stay theirs alone?
+10. After Close day, can the User open that day's backup, and does the next day start fresh?
 
-Question 5 depends on agreed color meanings ([OD-01](../07-planning/05-open-decisions.md)), which are still open. Planning's draft names Purpose as the owner of OD-01; whether Purpose sets the colors or only the states they must show is not yet agreed. Question 6 is the User's own judgment. For question 7 the intended answer is no. Question 8 follows from decision D2, below; the intended answer is yes.
+Question 5 rests on the colors Pablo set for [OD-01](../07-planning/05-open-decisions.md): green is fine to miss, and Not today writes green ([page 09](09-daily-cycle-purpose.md)). Question 6 is the User's own judgment. For question 7 the intended answer is no. Question 8 follows from decision D2, below; the intended answer is yes. Questions 9 and 10 follow from the daily-cycle decisions on page 09.
 
 ## Purpose decisions
 
 | ID | Decision | Status |
 | --- | --- | --- |
 | D1 | Is the GPT Assistant part of the purpose, and on what terms? | Open. The intent excludes AI automation, yet two sprints built a chat with GPT. |
-| D2 | Is connecting Drive, Sheets or Reminders part of the purpose? | **Decided for Drive read only**, below. Sheets is decided with Sprint 007; Reminders has not been raised. |
-| D3 | Are recording changes and closing a day part of the purpose? | Open. Color editing exists but stays on one device; closing a day is not built. |
+| D2 | Is connecting Drive, Sheets or Reminders part of the purpose? | **Decided** for Drive read (below), the User's own tracker ([page 07](07-sprint-006-rescope.md)) and the day's backup ([page 09](09-daily-cycle-purpose.md)). Reminders and other Drive writes are open. |
+| D3 | Are recording changes and closing a day part of the purpose? | **Decided** for the daily cycle ([page 09](09-daily-cycle-purpose.md)): color edits, opening by tap, and Close day with a backup. History beyond the backup is open. |
 | D4 | Does the builder's learning outcome stay in the purpose? | Open. The intent lists it beside User outcomes. |
 | D5 | Is collaboration still a future possibility, or out? | Open. The old context calls it future; the intent excludes it. |
 
 In this draft's assessment, D1 blocks readiness for acceptance: until it is settled, the purpose and the product disagree. The open parts of D2, and D3 to D5, can stay documented as open without blocking a first baseline.
+Planning numbers its own sprint decisions D1 to D4 on its [page 26](../07-planning/26-daily-cycle-sprint-open-items.md); those are different decisions, such as the check-in decision, and Purpose names them by subject.
 
 ## D2 for Google Drive, decided 30 November 2026
 

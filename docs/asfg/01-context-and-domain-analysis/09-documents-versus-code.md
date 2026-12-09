@@ -41,9 +41,9 @@ flowchart LR
 ## Reading the gaps
 
 - **Scope moved; the scope documents did not.** The intent still excludes "AI automation", yet two sprints delivered a GPT Assistant, and the operations records report it deployed. Purpose needs to decide whether the Assistant is part of LifeBuckets' purpose, and on what terms.
-- **Editing arrived as a local-only step.** It shows a pending count and never writes to the server, which avoids the history and conflict decisions (OD-05) but does not settle them. Edits already made on the owner's devices have no path to the server; the Sprint 004 review counted 18 unsent changes on one device.
+- **Editing arrived as a local-only step.** At `5737a9b` it showed a pending count and never wrote to the server, which avoided the history and conflict decisions (OD-05) without settling them; the Sprint 004 review counted 18 unsent changes on one device. Sprint 006 then wrote each change to the user's tracker, with a conflict check, and old local changes are erased at sign-out without being sent.
 - **Detailed requirements lag the screen.** LB-004 still gives the old row order. LB-011 (pending versus acknowledged) is only half meaningful while there are no writes.
 - **The architecture describes a design that was never built.** The component names, shadcn/ui and the write-acknowledgement flow do not appear in code. The real structure is in [`app/`](../../../app).
-- **What still matches:** owner-scoped reads, an explicit open day, offline through a persistent cache plus a service worker, server-only provider credentials and a single chat instance.
+- **What still matched at `5737a9b`:** owner-scoped reads, an explicit open day, offline through a persistent cache plus a service worker, server-only provider credentials and a single chat instance.
 
 Repository hygiene issues (broken paths, stale records) are listed in [repository drift](10-repository-drift.md).

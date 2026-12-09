@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=375"><title>MOCKUP · Map rows at 375 px</title><link rel="stylesheet" href="mock.css">
+<style>body{width:375px}.frame{padding:14px 12px 0}
+.cat{display:grid;grid-template-columns:24px minmax(0,1fr) 128px;gap:8px;align-items:center;min-height:70px;padding:15px 12px;background:#e5e7eb;border-radius:14px;font-size:20px;position:relative;margin-top:12px}
+.cat.open{border-radius:14px 14px 0 0}.mx{display:flex;gap:2px}.mx span{display:flex;flex-direction:column;gap:2px}.mx i{display:block;width:11px;height:11px;border:1px solid #000}.mx i.c{border-radius:50%}
+.over{font-size:12px;line-height:1.4;text-align:right}
+.list{background:#fafafa;border-radius:0 0 14px 14px;padding:4px 0 8px}
+.lr{display:grid;grid-template-columns:44px 44px 36px minmax(0,1fr);align-items:center;min-height:48px;padding:2px 8px 2px 4px;font-size:19px;position:relative}
+.lr+.lr{border-top:1px dotted #e5e7eb}.lr.sub{padding-left:24px;font-size:17px}
+.lr .mark{width:19px;height:19px}.lr .code{width:auto;color:#6b7280}.nm{padding-left:6px;overflow-wrap:anywhere;position:relative}
+.tog{display:flex;align-items:center;min-height:44px;outline:1px dashed #c4b5fd;outline-offset:-1px;padding-left:6px}
+.fo{grid-column:4;font-size:14px;color:#4b5563;padding:0 0 6px 6px;line-height:1.4}
+.dim{position:absolute;font:600 11px/1 system-ui;color:#a21caf;background:#fdf4ff;border:1px solid #f0abfc;border-radius:4px;padding:2px 4px;white-space:nowrap;z-index:4}</style></head><body>
+<div class="banner"><b>MOCKUP · GUI SPEC · PROPOSAL</b><span>Map rows at 375 px · 44 px tap areas</span></div>
+<div class="frame">
+ <div class="cat open"><span>A</span><span>A-Life</span><span class="mx"><span><i class="c red"></i><i class="yellow"></i></span><span><i class="c yellow"></i><i class="white"></i></span><span><i class="c yellow"></i><i class="green"></i></span></span><i class="n tr">7</i></div>
+ <div class="list">
+  <div class="lr"><span class="hit" style="position:relative"><span class="mark c red"></span><i class="n tl" style="left:-6px">1</i></span><span class="hit" style="position:relative"><span class="mark yellow"></span><i class="n tr">2</i></span><span class="code" style="position:relative">A1<i class="n" style="top:-24px;left:20px">3</i></span><span class="nm">Mind<i class="n in">4</i></span></div>
+  <div class="lr"><span class="hit"><span class="mark c yellow"></span></span><span class="hit"><span class="mark white"></span></span><span class="code">A2</span><span class="tog">Body&nbsp;<span style="color:#6b7280">▾</span><i class="n in">8</i></span></div>
+  <div class="lr sub"><span class="hit" style="position:relative"><span class="mark c yellow"></span><i class="n tl" style="left:-26px">5</i></span><span class="hit"><span class="mark yellow"></span></span><span class="code">A21</span><span class="nm">Fasting</span></div>
+  <div class="lr sub"><span class="hit"><span class="mark c green"></span></span><span class="hit"><span class="mark white"></span></span><span class="code">A22</span><span class="nm">Walk with the dog every evening around the park</span><i class="n ml" style="left:0">6</i></div>
+  <div class="lr"><span class="hit"><span class="mark c yellow"></span></span><span class="hit"><span class="mark green"></span></span><span class="code">A34</span><span class="nm">Family</span><span class="fo">Martin, Flor</span></div>
+ </div>
+ <div class="cat"><span>B</span><span>B-Things</span><span class="mx"><span><i class="c white"></i><i class="white"></i></span><span><i class="c yellow"></i><i class="white"></i></span><span><i class="c red"></i><i class="red"></i></span><span><i class="c white"></i><i class="white"></i></span></span></div>
+ <div class="cat"><span>C</span><span>C-Work</span><span class="over">More than 10 buckets · expand to view all</span></div>
+</div>
+<div class="notes" style="margin-top:14px"><p><span class="legend"></span> Callouts match the table on page 13. Dashed violet boxes are the 44 × 44 px tap areas, not drawn in the app.</p>
+<p>Columns at 375 px: 4 px padding · 44 circle · 44 square · 36 code · 6 gap · name about 209 px · 8 px padding. Sub-buckets are indented 20 px.</p>
+<p><b>Sample:</b> codes and names follow the DEV tracker; A22's long name is invented to show wrapping.</p></div>
+</body></html>

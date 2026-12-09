@@ -3,6 +3,7 @@
 A proof of concept settles one important uncertainty with a small, bounded experiment before the project commits to a solution. A successful proof supports a decision; it does not make code ready for production.
 LifeBuckets has run one: the **ChatKit Assistant proof** in Sprint 004 (September 2026). It tested whether a GPT chat page could join the static React app with a small Python server, the existing Firebase sign-in and a key kept on the server. It worked, and its code then went on to become the production Assistant.
 For Sprint 006, Pablo approved one short **Google Drive spike** (pages 07 to 10). It never ran and is superseded: the rescoped sprint reads and writes each user's own tracker sheet through the server, and its proof is the hosted walk-through (page 11).
+For the proposed daily-cycle sprint, the one-request Close day needs no proof of concept; Pablo's dev walk-through checks it (page 12).
 
 ```mermaid
 flowchart TB
@@ -29,6 +30,7 @@ flowchart TB
 | [Sprint 006 spike: Google setup](09-sprint-006-spike-setup.md) | Cloud changes Pablo approved, who does what, expected evidence |
 | [Sprint 006 spike: run guide](10-sprint-006-spike-run-guide.md) | Console checklist in order, terminal commands, what each check should show |
 | [Sprint 006 rescope: the proof](11-sprint-006-rescope-proof.md) | No separate spike; what the hosted walk-through must show, and when the design goes back to 05 |
+| [Daily cycle: the one-request Close day](12-daily-cycle-close-poc-decision.md) | Why no proof is needed, what the dev walk-through must show, and the open risk of a History tab that keeps growing |
 
 ## How claims are labeled
 
@@ -38,4 +40,4 @@ Old documents are cited by path at commit `5737a9b`, because the old folders are
 ## Status
 
 Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
-No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through.
+No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026).

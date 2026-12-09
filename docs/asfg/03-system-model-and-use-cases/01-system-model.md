@@ -3,12 +3,12 @@
 LifeBuckets lets one person, the owner, look after their whole life as a map of seven categories and 49 "luckets", and talk things through with a GPT Assistant.
 This document shows who interacts with the system, where its boundary lies, and which use cases exist today and which are only proposed.
 
-**Baseline.** Code and documents read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, run or tested for this package. Test results quoted in the scenarios come from the September 2026 sprint records.
+**Baseline.** First written from code at commit `5737a9b` on 30 November 2026, when the map came from Firestore; the actor table is revised through 9 December 2026 for the tracker map built in Sprint 006. Nothing was built, run or tested for this package. Test results quoted in the scenarios come from the September 2026 sprint records.
 **Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
 ![UML use-case diagram. The Owner, on the left, connects to four built use cases inside the LifeBuckets boundary: Sign in, Review the life map, Sign out and clear this device, and Chat with the Assistant. Record a color locally extends Review the life map, and Dictate a message extends Chat with the Assistant. Below a dashed divider, four proposed use cases are drawn dashed: Choose the first open day, Close the day, Send local changes to the server, and Connect Google Drive and read approved files. On the right, Cloud Firestore connects to Review the life map, Firebase Authentication to Sign in and to Chat, OpenAI to Chat and to Dictate, and Google, by a dashed line, to Connect Google Drive.](images/use-case-model.svg)
 
-*Figure: The overall use-case model. Editable source: [use-case-model.puml](images/use-case-model.puml). PlantUML was not installed, so the SVG was drawn by hand to match the source element for element.*
+*Figure: The overall use-case model. Editable source: [use-case-model.puml](images/use-case-model.puml). PlantUML was not installed, so the SVG was drawn by hand to match the source element for element. It shows the September model: UC-10 is superseded, UC-07 and UC-09 are retired, and UC-11 to UC-15 are in the [catalogue](02-use-cases.md) only; redrawing it is pending.*
 
 ## Actors
 
@@ -16,14 +16,14 @@ This document shows who interacts with the system, where its boundary lies, and 
 | --- | --- | --- |
 | **Owner** | Primary, human | The only person who uses LifeBuckets, on a phone or a desktop browser. The same person decides scope and approves releases ([stakeholders](../01-context-and-domain-analysis/03-people-and-stakeholders.md)). |
 | **Firebase Authentication** | Supporting system | Confirms identity at sign-in. The chat service also verifies the owner's ID token on every request. |
-| **Cloud Firestore** | Supporting system | Holds the owner's profile and 56 rows. Serves only the owner's own records and refuses every write from the browser. |
+| **Cloud Firestore** | Supporting system | Since Sprint 006, holds only each user's link to their tracker, in the `lifebuckets-links` database. The map no longer reads Firestore, and its copy of 11 September is left unchanged. |
 | **OpenAI** | Supporting system | Writes the Assistant's replies and transcribes dictation. It receives conversation text and audio, never the life map. |
-| **Google** | Supporting system, proposed | Shows the consent screen and the file Picker, and serves the Drive API, for UC-10, which SPRINT-006 is building. It holds the owner's stored grant and can end it. |
+| **Google Sheets** | Supporting system, built since Sprint 006 | Holds each user's tracker, which the LifeBuckets server reads and writes under its own identity for UC-11. The proposed daily cycle also keeps the day's phase, the check-in answers and the History tab that Close day appends to there. |
 
 ## The system boundary
 
 Inside the boundary are the React web app, with the life map at `/` and the Assistant at `/assistant`, and the Python chat service behind `/api/chatkit`.
-Outside it are the Firebase services, OpenAI, and the tools the owner already uses: Google Drive folders, a Google Sheets tracker and Apple Reminders. LifeBuckets does not connect to any of these.
+Outside it are the Firebase services, OpenAI, and the tools the owner already uses: Google Drive folders, the Google Sheets tracker and Apple Reminders. Since Sprint 006, LifeBuckets connects only to the tracker.
 The owner-initializer script also sits outside the app. It creates the profile, the open day and the rows using administrator credentials. Today it is the only way the open day gets set or changed, so choosing and closing a day appear only as proposed use cases.
 The [system context](../01-context-and-domain-analysis/02-system-context.md) shows the services and trust boundaries in detail.
 
@@ -38,6 +38,6 @@ Context's [domain model](../01-context-and-domain-analysis/04-domain-model.md) a
 
 - **Two «extend» relationships.** Recording a color is an optional step while reviewing the map; its extension point is a visible lucket row. Dictating is an optional step while chatting; its extension point is the message box. The owner starts both from inside the base use case, so neither has its own actor line.
 - **No «include».** Signing in is a precondition of the other use cases, not shared behavior inside them. **No generalization**, because there is only one kind of person.
-- **Proposed use cases** are linked to the owner by dashed lines. Only UC-10 is linked to a supporting system, Google; for the others the entry points and destinations are still undecided.
+- **Proposed use cases** are linked to the owner by dashed lines. Since Sprint 006, UC-11 links the owner to Google Sheets, and the proposed UC-12 to UC-15 work through the same tracker.
 
 The [use-case catalogue](02-use-cases.md) gives each use case its goal, status, evidence and scenarios.

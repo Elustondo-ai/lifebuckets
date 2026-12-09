@@ -4,6 +4,7 @@ LifeBuckets is a personal web application for looking after one's whole life as 
 This folder describes the setting the application works in: who uses it, the words it uses, the services it relies on, the constraints that shape it, and where each claim comes from.
 
 **Baseline.** The code and documents were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was built, tested, run or deployed for this review.
+**Correction, 8 December 2026.** Pages 01 to 10, 13, 14, 15 and 20 were corrected against the code at `2cf4df1` on `dev`. Since Sprint 006 the life map comes from each user's Google Sheets tracker, not from Firestore, and Close day exists. Points marked "proposed for Sprint 009" come from the daily-cycle sprint draft, which has not started. The other pages still describe `5737a9b`.
 **Status.** This context package is proposed by ASFG-01 (Context) for review. No human has reviewed or accepted it.
 
 ## Reading order

@@ -1,7 +1,7 @@
 # Sprint 006 criteria: the tracker spreadsheet as the life map's source
 
 In the rescoped Sprint 006, each signed-in Google user links their own tracker spreadsheet, and the hosted life map is read from its Daily tab. Pablo's is "01-PME-LifeBuckets-Tracker". Color changes are written back, and the open day is kept in the tracker's LifeBuckets tab. Until now the map came from a Firestore copy frozen on 11 September 2026. The server reaches each sheet as its own Cloud Run runtime identity, with no user OAuth.
-**Status.** Final wording from ASFG-04, 1 December 2026, from 00 Governance's draft and Pablo's decisions as 00 relayed them, including the later answers on linking, offline use, rows and release. Pablo has not approved it and nobody has reviewed it. Nothing was built or run. It replaces the Drive-read criteria on pages 10 to 13, which belong to the sprint Pablo closed unfinished. On 2 December 2026, AC16 to AC19 were added for the five screen fixes Pablo added to the sprint after the first hosted check; AC01 to AC15 did not change.
+**Status.** Wording by ASFG-04, 1 December 2026, from 00 Governance's draft and Pablo's decisions as 00 relayed them; AC16 to AC19 were added on 2 December for the screen fixes. Pablo approved all 19 with "Approve restart" on 2 December (closeout `0809b0be`), and Sprint 006 closed unfinished on 4 December (closeout `639b84b0`). It replaces the Drive-read criteria on pages 10 to 13. For the proposed daily-cycle sprint, [page 16](16-daily-cycle-criteria.md) replaces AC06 and AC07 and restates AC01, AC08, AC09, AC12 and AC19; the rows below stay as approved.
 
 ```mermaid
 flowchart LR
