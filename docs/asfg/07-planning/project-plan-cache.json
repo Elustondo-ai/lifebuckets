@@ -1,0 +1,781 @@
+{
+  "schema_version": 1,
+  "repository": "Elustondo-ai/lifebuckets",
+  "project": {
+    "owner": "Elustondo-ai",
+    "number": 5,
+    "title": "ASFG Plan — Elustondo-ai/lifebuckets"
+  },
+  "items": [
+    {
+      "id": "BL-DRIVE-ACCESS",
+      "issue_number": 2,
+      "fields": {
+        "title": "Old candidate: user Google Drive access (out of date)",
+        "body": "Out of date. This candidate comes from the old Product Backlog of September 2026. Sprint 006 tried it, was rescoped to each user's tracker spreadsheet and closed unfinished; whether this candidate still applies is not decided.\n\nOld outcome: \"The signed-in user can explicitly connect Google Drive and the server can access only the approved resources.\"\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Old candidate: user Google Drive access (out of date)",
+        "body": "Out of date. This candidate comes from the old Product Backlog of September 2026. Sprint 006 tried it, was rescoped to each user's tracker spreadsheet and closed unfinished; whether this candidate still applies is not decided.\n\nOld outcome: \"The signed-in user can explicitly connect Google Drive and the server can access only the approved resources.\"\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Old backlog candidate Sprint 006; Pablo cleans up later.",
+      "sources": [
+        "docs/asfg/07-planning/04-product-backlog.md"
+      ]
+    },
+    {
+      "id": "BL-SHEETS-SYNC",
+      "issue_number": 3,
+      "fields": {
+        "title": "Old candidate: UI to server to Sheets synchronization (out of date)",
+        "body": "Out of date. This candidate comes from the old Product Backlog of September 2026. The tracker spreadsheet work since then covers part of it; whether this candidate still applies is not decided.\n\nOld outcome: \"LifeBucket changes made in the UI reach the server and update the designated Google Sheet.\"\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Old candidate: UI to server to Sheets synchronization (out of date)",
+        "body": "Out of date. This candidate comes from the old Product Backlog of September 2026. The tracker spreadsheet work since then covers part of it; whether this candidate still applies is not decided.\n\nOld outcome: \"LifeBucket changes made in the UI reach the server and update the designated Google Sheet.\"\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Old backlog candidate Sprint 007; Pablo cleans up later.",
+      "sources": [
+        "docs/asfg/07-planning/04-product-backlog.md"
+      ]
+    },
+    {
+      "id": "BL-TRACKER-SCHEMA",
+      "issue_number": 4,
+      "fields": {
+        "title": "Tracker schema version, kept in step with the app",
+        "body": "Outcome: every user's tracker spreadsheet declares which layout it follows, and the server brings it to the layout the running app expects, or refuses with a clear message.\n\nThe story should define: one declared tracker schema, as a document and in code, with a version number; where a tracker records its version; one tested, all-or-nothing migration step per version change, run by the server; what happens when a tracker is newer than the app or hand-edited into an unknown shape; and how the app and schema versions are checked together on release to dev and to main.\n\nCandidate, not prioritized; Pablo approves priority. Added 9 December 2026 at Pablo's request.\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Tracker schema version, kept in step with the app",
+        "body": "Outcome: every user's tracker spreadsheet declares which layout it follows, and the server brings it to the layout the running app expects, or refuses with a clear message.\n\nThe story should define: one declared tracker schema, as a document and in code, with a version number; where a tracker records its version; one tested, all-or-nothing migration step per version change, run by the server; what happens when a tracker is newer than the app or hand-edited into an unknown shape; and how the app and schema versions are checked together on release to dev and to main.\n\nCandidate, not prioritized; Pablo approves priority. Added 9 December 2026 at Pablo's request.\n\nBacklog: docs/asfg/07-planning/04-product-backlog.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Backlog candidate added by 00 at Pablo's request, uncommitted at cache creation.",
+      "sources": [
+        "docs/asfg/07-planning/04-product-backlog.md"
+      ]
+    },
+    {
+      "id": "OPS-ROLLBACK-RUN",
+      "issue_number": 5,
+      "fields": {
+        "title": "First real run of the documented rollback commands",
+        "body": "Run each documented rollback once for real: backend traffic back to the previous revision, website restore of the previous Hosting release, and stopping automatic deploys (runbook page 7). Each command stays UNVERIFIED until a real rollback uses it; then the runbook records the real IDs.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.\n\nRunbook: docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "First real run of the documented rollback commands",
+        "body": "Run each documented rollback once for real: backend traffic back to the previous revision, website restore of the previous Hosting release, and stopping automatic deploys (runbook page 7). Each command stays UNVERIFIED until a real rollback uses it; then the runbook records the real IDs.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.\n\nRunbook: docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Carry-forward 2 of the Sprint 008 closeout receipt: run-once verification of the documented rollback commands.",
+      "sources": [
+        "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md",
+        ".asfg/sprint-closeouts/495bfbbf-4bc8-46d5-85c5-8668e464a2dd.json"
+      ]
+    },
+    {
+      "id": "S006-AC14-RESTATE",
+      "issue_number": 6,
+      "fields": {
+        "title": "Restate S006-AC14 for the main-only release script and the dev target",
+        "body": "Restate S006-AC14: the release script accepts only main (commit a31d6a8, Pablo's 4 December decision), and Sprint 007 added a dev target released only from the dev branch.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Dev now deploys on push (Sprint 008).",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Restate S006-AC14 for the main-only release script and the dev target",
+        "body": "Restate S006-AC14: the release script accepts only main (commit a31d6a8, Pablo's 4 December decision), and Sprint 007 added a dev target released only from the dev branch.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Dev now deploys on push (Sprint 008).",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 4.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-AC15-REST",
+      "issue_number": 7,
+      "fields": {
+        "title": "Remaining S006-AC15 steps on the tracker spreadsheet",
+        "body": "Finish S006-AC15: sheet version history, an overnight open day and Close day, the offline view, a second account's link and refusal, and the record.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Sprint 009 changes how days open and close, so some steps may need restating.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Remaining S006-AC15 steps on the tracker spreadsheet",
+        "body": "Finish S006-AC15: sheet version history, an overnight open day and Close day, the offline view, a second account's link and refusal, and the record.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Sprint 009 changes how days open and close, so some steps may need restating.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 2.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-AC19",
+      "issue_number": 8,
+      "fields": {
+        "title": "S006-AC19: counts at the release after the screen fixes",
+        "body": "Check S006-AC19's counts at the release after the one that ships the screen fixes.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "S006-AC19: counts at the release after the screen fixes",
+        "body": "Check S006-AC19's counts at the release after the one that ships the screen fixes.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 3.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-DRIVE-SPIKE-CLEANUP",
+      "issue_number": 9,
+      "fields": {
+        "title": "Clean up the Drive-access spike: OAuth client, Picker key, Picker API",
+        "body": "Remove what the Drive-access spike left behind: its OAuth client, its Picker key and the enabled Picker API.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Clean up the Drive-access spike: OAuth client, Picker key, Picker API",
+        "body": "Remove what the Drive-access spike left behind: its OAuth client, its Picker key and the enabled Picker API.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 7.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-OLD-REVIEW-PASSWORD",
+      "issue_number": 10,
+      "fields": {
+        "title": "Remove the old local review password from the hosted chat checks",
+        "body": "e2e/chatkit/hosted.spec.ts, e2e/chatkit/live-check.mjs and README.md line 15 still type the old local review password. Update them to the current sign-in.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. It was outside Sprint 006's scope.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Remove the old local review password from the hosted chat checks",
+        "body": "e2e/chatkit/hosted.spec.ts, e2e/chatkit/live-check.mjs and README.md line 15 still type the old local review password. Update them to the current sign-in.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. It was outside Sprint 006's scope.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 9.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-PROMOTE-MAIN",
+      "issue_number": 11,
+      "fields": {
+        "title": "Promote dev into main after the hosted checks",
+        "body": "Promote dev into main after the hosted checks; 00 Governance in Team 001 runs the production release.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Overlaps S009-R4 and production push-to-deploy (S008-AC04).",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Promote dev into main after the hosted checks",
+        "body": "Promote dev into main after the hosted checks; 00 Governance in Team 001 runs the production release.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. Overlaps S009-R4 and production push-to-deploy (S008-AC04).",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 5.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-REVIEW-ITEMS",
+      "issue_number": 12,
+      "fields": {
+        "title": "10's open Sprint 006 review items L1, N1, L4 and L5",
+        "body": "Resolve 10's open review items L1, N1, L4 and L5 from the 2 December review.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.\n\nReview: docs/asfg/10-document-review-and-release/sprint-006-review.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "10's open Sprint 006 review items L1, N1, L4 and L5",
+        "body": "Resolve 10's open review items L1, N1, L4 and L5 from the 2 December review.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.\n\nReview: docs/asfg/10-document-review-and-release/sprint-006-review.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 6.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json",
+        "docs/asfg/10-document-review-and-release/sprint-006-review.md"
+      ]
+    },
+    {
+      "id": "S006-SCREEN-FIX-RELEASE",
+      "issue_number": 13,
+      "fields": {
+        "title": "Screen-fix release and Pablo's hosted check (S006-AC16 to AC18)",
+        "body": "Release the screen fixes, then Pablo's hosted check: first on the dev environment, then on production from main.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. The dev check overlaps S007-AC08.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Screen-fix release and Pablo's hosted check (S006-AC16 to AC18)",
+        "body": "Release the screen fixes, then Pablo's hosted check: first on the dev environment, then on production from main.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later. The dev check overlaps S007-AC08.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 1.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S006-TAXONOMY-PATH",
+      "issue_number": 14,
+      "fields": {
+        "title": "Fix the taxonomy path in scripts/production/initialize-owner.mjs",
+        "body": "Correct the taxonomy path used by scripts/production/initialize-owner.mjs.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Fix the taxonomy path in scripts/production/initialize-owner.mjs",
+        "body": "Correct the taxonomy path used by scripts/production/initialize-owner.mjs.\n\nCarried from SPRINT-006, closed unfinished on 4 December 2026. Status not rechecked since; Pablo cleans up later.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 006 closeout carry-forward 8.",
+      "sources": [
+        ".asfg/sprint-closeouts/639b84b0-302b-4d03-8724-8dc6c6dd8e2c.json"
+      ]
+    },
+    {
+      "id": "S007-AC05",
+      "issue_number": 15,
+      "fields": {
+        "title": "Open the dev Assistant to the owner: sign-in, then backend rerun (S007-AC05)",
+        "body": "Pablo signs in once on dev with his main account, then backend is rerun to open the Assistant to that account. Until then the dev Assistant stays closed.\n\nStill open: the hand-run release state names commit 3fbd549, so the rerun needs an agreed approach now that dev deploys on push (runbook page 8).\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026.\n\nRecords: docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md and 20-push-to-deploy/08-lifebuckets-record.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Open the dev Assistant to the owner: sign-in, then backend rerun (S007-AC05)",
+        "body": "Pablo signs in once on dev with his main account, then backend is rerun to open the Assistant to that account. Until then the dev Assistant stays closed.\n\nStill open: the hand-run release state names commit 3fbd549, so the rerun needs an agreed approach now that dev deploys on push (runbook page 8).\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026.\n\nRecords: docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md and 20-push-to-deploy/08-lifebuckets-record.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Carry-forward 2 of the Sprint 007 closeout receipt.",
+      "sources": [
+        "docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md",
+        "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/08-lifebuckets-record.md",
+        ".asfg/sprint-closeouts/4398c6f4-31f3-49a4-a0f7-9d6c101de2bc.json"
+      ]
+    },
+    {
+      "id": "S007-AC07",
+      "issue_number": 16,
+      "fields": {
+        "title": "S007-AC07: tracker and color test on dev",
+        "body": "Run S007-AC07's tracker and color test on the dev environment.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026. Sprint 009 changes the color taps, so the test may need restating.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "S007-AC07: tracker and color test on dev",
+        "body": "Run S007-AC07's tracker and color test on the dev environment.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026. Sprint 009 changes the color taps, so the test may need restating.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 007 closeout carry-forward 3.",
+      "sources": [
+        ".asfg/sprint-closeouts/4398c6f4-31f3-49a4-a0f7-9d6c101de2bc.json"
+      ]
+    },
+    {
+      "id": "S007-AC08",
+      "issue_number": 17,
+      "fields": {
+        "title": "S007-AC08: screen-fix checks on dev",
+        "body": "Run S007-AC08's screen-fix checks on the dev environment.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026. Overlaps the dev part of S006-SCREEN-FIX-RELEASE.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "S007-AC08: screen-fix checks on dev",
+        "body": "Run S007-AC08's screen-fix checks on the dev environment.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026. Overlaps the dev part of S006-SCREEN-FIX-RELEASE.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 007 closeout carry-forward 4.",
+      "sources": [
+        ".asfg/sprint-closeouts/4398c6f4-31f3-49a4-a0f7-9d6c101de2bc.json"
+      ]
+    },
+    {
+      "id": "S007-VERIFY-AC02-06",
+      "issue_number": 18,
+      "fields": {
+        "title": "Independent verification of S007-AC02 to AC04 and AC06",
+        "body": "Independently verify S007-AC02, AC03, AC04 and AC06.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Independent verification of S007-AC02 to AC04 and AC06",
+        "body": "Independently verify S007-AC02, AC03, AC04 and AC06.\n\nCarried from SPRINT-007, closed unfinished on 8 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 007 closeout carry-forward 5.",
+      "sources": [
+        ".asfg/sprint-closeouts/4398c6f4-31f3-49a4-a0f7-9d6c101de2bc.json"
+      ]
+    },
+    {
+      "id": "S008-AC04",
+      "issue_number": 19,
+      "fields": {
+        "title": "Production push-to-deploy on lifebuckets-bd43d (S008-AC04)",
+        "body": "Set up push-to-deploy for production as for dev: the run.viewer grant, a ^main$ backend trigger, keyless sign-in in the production project, a production environment limited to main, and a main workflow (runbook page 6).\n\nDeferred by Pablo on 8 December 2026: \"DEV is enough for now\". Production is still released by hand. Starts only after Pablo approves merging dev into main.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026. It blocks Sprint 009 R4 (S009-AC15).\n\nRunbook: docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/06-production-deferred.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Production push-to-deploy on lifebuckets-bd43d (S008-AC04)",
+        "body": "Set up push-to-deploy for production as for dev: the run.viewer grant, a ^main$ backend trigger, keyless sign-in in the production project, a production environment limited to main, and a main workflow (runbook page 6).\n\nDeferred by Pablo on 8 December 2026: \"DEV is enough for now\". Production is still released by hand. Starts only after Pablo approves merging dev into main.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026. It blocks Sprint 009 R4 (S009-AC15).\n\nRunbook: docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/06-production-deferred.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Carry-forward 1 of the Sprint 008 closeout receipt.",
+      "sources": [
+        "docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/06-production-deferred.md",
+        ".asfg/sprint-closeouts/495bfbbf-4bc8-46d5-85c5-8668e464a2dd.json"
+      ]
+    },
+    {
+      "id": "S008-ADMIN-STAGE11-GUIDES",
+      "issue_number": 20,
+      "fields": {
+        "title": "Commit ASFG Admin's generic stage 11 guides",
+        "body": "ASFG Admin's generic stage 11 guides on branch claude/jolly-kepler-fb5c1c are still uncommitted. Review and commit them through ASFG Admin, or drop them.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Commit ASFG Admin's generic stage 11 guides",
+        "body": "ASFG Admin's generic stage 11 guides on branch claude/jolly-kepler-fb5c1c are still uncommitted. Review and commit them through ASFG Admin, or drop them.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 008 closeout carry-forward 3.",
+      "sources": [
+        ".asfg/sprint-closeouts/495bfbbf-4bc8-46d5-85c5-8668e464a2dd.json"
+      ]
+    },
+    {
+      "id": "S009-R1",
+      "issue_number": 21,
+      "fields": {
+        "title": "Sprint 009 R1: independent review of the daily cycle",
+        "body": "Done when: 10 reviews the change against the criteria page and 08's specifications, and gives a recommendation.\n\nOwner: 10 Review. Criteria: all twenty, S009-AC01 to AC20.\n\nWaits for T1 to T4, with AC13's suites green.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 R1: independent review of the daily cycle",
+        "body": "Done when: 10 reviews the change against the criteria page and 08's specifications, and gives a recommendation.\n\nOwner: 10 Review. Criteria: all twenty, S009-AC01 to AC20.\n\nWaits for T1 to T4, with AC13's suites green.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning step label R1 on page 35.",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-R2",
+      "issue_number": 22,
+      "fields": {
+        "title": "Sprint 009 R2: merge the daily cycle into dev",
+        "body": "Done when: the sprint is merged into dev, which deploys dev (S008-AC03), and a dev copy of the tracker is linked on dev.\n\nOwner: 11 Operations, with Pablo. Criteria: prepares S009-AC14.\n\nWaits for R1's recommendation. A merge into dev is a release with no approval click; Pablo decides each merge.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 R2: merge the daily cycle into dev",
+        "body": "Done when: the sprint is merged into dev, which deploys dev (S008-AC03), and a dev copy of the tracker is linked on dev.\n\nOwner: 11 Operations, with Pablo. Criteria: prepares S009-AC14.\n\nWaits for R1's recommendation. A merge into dev is a release with no approval click; Pablo decides each merge.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning step label R2 on page 35.",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-R3",
+      "issue_number": 23,
+      "fields": {
+        "title": "Sprint 009 R3: Pablo's full day on dev (AC14)",
+        "body": "Done when: Pablo runs a full day on dev over two calendar days with a dev copy of the tracker; 11 keeps the record, and 06 writes its result page for checks O1 to O4.\n\nOwner: Pablo, with 11 Operations and 06 Proof of Concept. Criteria: S009-AC14.\n\nWaits for R2.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 R3: Pablo's full day on dev (AC14)",
+        "body": "Done when: Pablo runs a full day on dev over two calendar days with a dev copy of the tracker; 11 keeps the record, and 06 writes its result page for checks O1 to O4.\n\nOwner: Pablo, with 11 Operations and 06 Proof of Concept. Criteria: S009-AC14.\n\nWaits for R2.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning step label R3 on page 35.",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md",
+        "docs/asfg/06-viable-proof-of-concept/12-daily-cycle-close-poc-decision.md"
+      ]
+    },
+    {
+      "id": "S009-R4",
+      "issue_number": 24,
+      "fields": {
+        "title": "Sprint 009 R4: release the daily cycle to production (AC15)",
+        "body": "Done when: dev is merged into main, which releases production, and the record names the commit.\n\nOwner: 11 Operations, with Pablo. Criteria: S009-AC15.\n\nWaits for R3 and for production push-to-deploy (S008-AC04), which Pablo deferred on 8 December 2026.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 R4: release the daily cycle to production (AC15)",
+        "body": "Done when: dev is merged into main, which releases production, and the record names the commit.\n\nOwner: 11 Operations, with Pablo. Criteria: S009-AC15.\n\nWaits for R3 and for production push-to-deploy (S008-AC04), which Pablo deferred on 8 December 2026.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning step label R4 on page 35. Blocked by S008-AC04.",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-T1",
+      "issue_number": 25,
+      "fields": {
+        "title": "Sprint 009 T1: server daily cycle, Close day's History and the switchover",
+        "body": "Done when: the cycle route, the block A1:B10, the switchover, History, and the 409, 410 and 422 answers work against the simulated tracker; Python tests for DC-01 to DC-22 pass.\n\nOwner: 09 Build. Criteria: S009-AC01 to AC05, AC09, AC10, AC12, AC16, AC17, AC19 and AC20 (their server parts).\n\nCoded in commit a8a3263 on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 T1: server daily cycle, Close day's History and the switchover",
+        "body": "Done when: the cycle route, the block A1:B10, the switchover, History, and the 409, 410 and 422 answers work against the simulated tracker; Python tests for DC-01 to DC-22 pass.\n\nOwner: 09 Build. Criteria: S009-AC01 to AC05, AC09, AC10, AC12, AC16, AC17, AC19 and AC20 (their server parts).\n\nCoded in commit a8a3263 on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning task label T1 on page 35. In Progress by Pablo's decision, 9 Dec 2026: \"in progress we will closed them after final tests\".",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/08-low-level-design/30-daily-cycle-task-table.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-T2",
+      "issue_number": 26,
+      "fields": {
+        "title": "Sprint 009 T2: browser model and controller for the daily cycle",
+        "body": "Done when: view.cycle comes only from read; one cycle action replaces closeDay and the automatic open; re-read when shown; the next color for a tap; the saved copy holds the cycle; unit tests pass.\n\nOwner: 09 Build. Criteria: S009-AC01, AC02, AC04, AC05, AC06, AC11 and AC12.\n\nCoded in commit 80ef31a on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 T2: browser model and controller for the daily cycle",
+        "body": "Done when: view.cycle comes only from read; one cycle action replaces closeDay and the automatic open; re-read when shown; the next color for a tap; the saved copy holds the cycle; unit tests pass.\n\nOwner: 09 Build. Criteria: S009-AC01, AC02, AC04, AC05, AC06, AC11 and AC12.\n\nCoded in commit 80ef31a on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning task label T2 on page 35. In Progress by Pablo's decision, 9 Dec 2026: \"in progress we will closed them after final tests\".",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/08-low-level-design/30-daily-cycle-task-table.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-T3",
+      "issue_number": 27,
+      "fields": {
+        "title": "Sprint 009 T3: the daily-cycle screens, tap-to-step marks and 44 px rows",
+        "body": "Done when: every screen matches GUI pages 01 to 10: the bars, the whole map only in Plan, tap-to-step and the palette, 44 x 44 px marks, Close day gone from the account panel.\n\nOwner: 09 Build. Criteria: S009-AC03, AC06 to AC10, AC16, AC18 and AC19.\n\nCoded in commit feb26bb on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 T3: the daily-cycle screens, tap-to-step marks and 44 px rows",
+        "body": "Done when: every screen matches GUI pages 01 to 10: the bars, the whole map only in Plan, tap-to-step and the palette, 44 x 44 px marks, Close day gone from the account panel.\n\nOwner: 09 Build. Criteria: S009-AC03, AC06 to AC10, AC16, AC18 and AC19.\n\nCoded in commit feb26bb on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning task label T3 on page 35. In Progress by Pablo's decision, 9 Dec 2026: \"in progress we will closed them after final tests\".",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/08-low-level-design/30-daily-cycle-task-table.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "S009-T4",
+      "issue_number": 28,
+      "fields": {
+        "title": "Sprint 009 T4: browser journeys for the daily cycle, and the five suites through Plan",
+        "body": "Done when: browser journeys cover DC-01 to DC-22 and the GS scenarios, and the five existing suites reach the map through New day, Feel and Plan.\n\nOwner: 09 Build. Criteria: S009-AC13, and the browser parts of AC01 to AC12 and AC16 to AC19.\n\nCoded in commit 45b4882 on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "base": {
+        "title": "Sprint 009 T4: browser journeys for the daily cycle, and the five suites through Plan",
+        "body": "Done when: browser journeys cover DC-01 to DC-22 and the GS scenarios, and the five existing suites reach the map through New day, Feel and Plan.\n\nOwner: 09 Build. Criteria: S009-AC13, and the browser parts of AC01 to AC12 and AC16 to AC19.\n\nCoded in commit 45b4882 on the sprint branch codex/sprint-009-daily-cycle, which is not yet pushed. Not yet independently reviewed (R1); the Issue is closed after the final tests. Files: docs/asfg/08-low-level-design/30-daily-cycle-task-table.md.\n\nPlan: docs/asfg/07-planning/35-daily-cycle-plan.md. Criteria list: docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md.",
+        "state": "OPEN",
+        "status": "In Progress",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": "SPRINT-009"
+      },
+      "notes": "Planning task label T4 on page 35. In Progress by Pablo's decision, 9 Dec 2026: \"in progress we will closed them after final tests\".",
+      "sources": [
+        "docs/asfg/07-planning/35-daily-cycle-plan.md",
+        "docs/asfg/08-low-level-design/30-daily-cycle-task-table.md",
+        "docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md"
+      ]
+    },
+    {
+      "id": "SEC-DEPENDABOT-ALERTS",
+      "issue_number": 29,
+      "fields": {
+        "title": "Review the Dependabot alerts on main",
+        "body": "GitHub reported 67 Dependabot alerts on main; none has been reviewed. Triage them and fix or dismiss each.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "base": {
+        "title": "Review the Dependabot alerts on main",
+        "body": "GitHub reported 67 Dependabot alerts on main; none has been reviewed. Triage them and fix or dismiss each.\n\nCarried from SPRINT-008, closed unfinished on 9 December 2026.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "Team 001",
+        "sprint": ""
+      },
+      "notes": "Sprint 008 closeout carry-forward 4.",
+      "sources": [
+        ".asfg/sprint-closeouts/495bfbbf-4bc8-46d5-85c5-8668e464a2dd.json"
+      ]
+    },
+    {
+      "id": "TEST-PLANNER-SYNC-20261130-a3f7",
+      "issue_number": 1,
+      "fields": {
+        "title": "[TEST ONLY] Verify LifeBuckets planner sync (a3f7)",
+        "body": "Disposable ASFG Project Plan Sync walkthrough. This item exercises local-to-GitHub synchronization and can be closed after review.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "",
+        "sprint": ""
+      },
+      "base": {
+        "title": "[TEST ONLY] Verify LifeBuckets planner sync (a3f7)",
+        "body": "Disposable ASFG Project Plan Sync walkthrough. This item exercises local-to-GitHub synchronization and can be closed after review.",
+        "state": "OPEN",
+        "status": "Todo",
+        "priority": "",
+        "team": "",
+        "sprint": ""
+      },
+      "notes": "",
+      "sources": []
+    }
+  ]
+}

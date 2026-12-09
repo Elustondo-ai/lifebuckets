@@ -2,7 +2,7 @@
 
 On 8 December 2026 Pablo asked for this change to the ASFG methodology. Once 03's use cases or 05's architecture have made clear that a project needs a graphical user interface, the Detailed design specialist (ASFG-08) should create two sub-specialists: **UI Model** and **GUI Specs**. UI Model owns the application's states, transitions and their persistence. GUI Specs owns the screens. The guides below are general, for any project. LifeBuckets is only the worked example.
 
-**Status.** ASFG-08 drafted this the same day, at Pablo's request. It's a proposal waiting for ASFG Admin, and nothing in `asfg/` has changed. A request relayed by another session doesn't approve the change: Admin should confirm it with Pablo.
+**Status.** ASFG-08 drafted this the same day, at Pablo's request. On 9 December ASFG Admin reported that Pablo approved it in Admin's chat and that Admin installed the three guides and did steps 2 to 4 below. The change is uncommitted on Admin's branch, `claude/jolly-kepler-fb5c1c`. Admin's record is `docs/asfg/07-planning/02.3-review-asfg-three-changes.md`, on that branch. Pablo also set a rule: sub-sessions work in the team's folder, with no worktree of their own. Step 4 of the guide now says so. Not done yet: the standalone ASFG source, and asking 03 or 05 to state whether there is a GUI. Keep this folder until the change reaches Team 001's branch. Team 001's `asfg/` doesn't have it yet.
 
 ```mermaid
 flowchart LR

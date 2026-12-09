@@ -54,3 +54,20 @@ Key dependency: "Approved Sheet mapping, ownership, conflict handling, retry/err
 Neither candidate can be planned yet. The old intent (`docs/02-intent/intent.md`) excludes "automatic source synchronization", and no use case or acceptance criteria exist for either.
 Sprint 007 also needs the conflict policy (OD-05) and requirement LB-011, "Distinguish pending local changes from server acknowledgement and rejection." (`docs/08-low-level-design/requirements.md`).
 This order is a proposal. Pablo approves priorities and the Sprint Backlog; Detailed Design supplies tasks only after a story is approved.
+
+## Candidate: tracker schema version, kept in step with the app
+
+Added 9 December 2026 at Pablo's request, while Sprint 009 was awaiting release: "it seems important moving forward to make sure our server side schema is consistent with the app version".
+
+Outcome: every user's tracker spreadsheet declares which layout it follows, and the server brings it to the layout the running app expects, or refuses with a clear message.
+
+Today the layout rules sit in separate places in `server/tracker.py`: the 7 fixed Daily headings, the LifeBuckets A1:B10 labels, and the 12 fixed History headings. Sprint 009 adds layout changes (History tab, check-in rows 8 to 10) that the server applies on first use, but nothing records which version a tracker is on.
+
+The story should define:
+- one declared tracker schema, kept as a document and in code, with a version number;
+- where a tracker records its version (for example a cell in the LifeBuckets tab);
+- one migration step per version change, run by the server, all-or-nothing, and tested;
+- what happens when a tracker is newer than the app, or edited by hand into an unknown shape;
+- how the app version and the schema version are checked together on release to dev and to main.
+
+Status: candidate, not prioritized. Pablo approves priority; no sprint is planned for it yet.
