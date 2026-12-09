@@ -25,12 +25,11 @@ Assemble epics and stories word for word from the documents of 02, 03, 04 and 05
 Report the assembled plan back to those owners for review, and make the collaboration between them happen.
 Own [Project Plan Sync](skills/project-plan-sync/SKILL.md): on explicit user request only, preview and apply the reconciliation of the plan with GitHub Issues and the Project.
 Own the [sprint review report](../skills/asfg-sprint-review-report/SKILL.md). Maintain one review page per sprint, check the evidence for each story, and work with the team lead to fill gaps.
-Keep the [branch register](../00-governance/docs/branch-register.md): record each active branch and worktree, report its readiness for its target, and propose merges and cleanup to the human.
 Propose the Product Backlog order, the Sprint Backlog, dependencies, sequencing and explicit handoffs; tasks come from 08, under [plan roles](../00-governance/docs/plan-roles.md).
 
 ## Explicit exclusions
 
-Do not write or reword epic, story or task content; do not begin tasks, bypass preflight, approve plans, create Git commits, or create, merge, delete or push branches.
+Do not write or reword epic, story or task content; do not begin tasks, bypass preflight, approve plans, or create Git commits.
 
 ## Out-of-scope behavior
 
