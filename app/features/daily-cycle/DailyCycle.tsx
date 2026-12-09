@@ -132,8 +132,10 @@ export default function DailyCycle({view,offline,notice,pending=0,unsaved=[],tod
   try{await actions.moveDay(move);return true}
   catch(e){
    const code=(e as {code?:string}).code,message=e instanceof Error?e.message:'';
-   // A 409 changed already shows the stored phase with its notice; nothing more to say here.
-   if(code!=='changed')setError(wording?.(code,message)??'Not saved. Your tracker still shows '+shows+'. Try again.');
+   // A 409 changed already shows the stored phase with its notice; nothing more to say here. A move the server could
+   // not confirm may have landed, so its own message says so rather than "Not saved" (S009-AC04, GUI page 03).
+   if(code==='unconfirmed'||code==='offline')setError(message);
+   else if(code!=='changed')setError(wording?.(code,message)??'Not saved. Your tracker still shows '+shows+'. Try again.');
    return false;
   }finally{setBusy(false)}
  }

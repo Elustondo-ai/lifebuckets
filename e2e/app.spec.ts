@@ -1,4 +1,4 @@
-import {test,expect,chromium,type Page,type BrowserContext} from '@playwright/test';
+import {test,expect,chromium,type Page,type BrowserContext,type TestInfo} from '@playwright/test';
 import {readFile,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resetTracker,resetLinks,report,setTabs,trackerTabs,TAXONOMY,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../scripts/fixtures/seed.mjs';
@@ -10,10 +10,23 @@ async function login(page:Page,owner='owner',trusted=false){
  if(trusted)await page.getByLabel('Remember data').check();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
 }
+/** The tracker has answered: the footer names its load time, whichever daily-cycle screen shows. */
+async function loaded(page:Page){await expect(page.getByText(/^Tracker loaded /)).toBeVisible()}
+/** The whole map, which only Plan shows: from New day through Open today, Feel and the check-in (S009-AC18). */
+async function toPlan(page:Page){
+ await loaded(page);
+ await page.getByRole('button',{name:/^Open today/}).click();
+ await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
+ await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
+ await ready(page);
+}
+/** Plan, with its map, as a reload of a stored Plan shows it. */
 async function ready(page:Page){
  await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();
- await expect(page.getByText(/^Tracker loaded /)).toBeVisible();
+ await loaded(page);
 }
+/** A persistent profile's launch options, in the project's browser channel when it sets one. */
+const browserOptions=(info:TestInfo)=>({headless:true,baseURL:'http://127.0.0.1:4173',channel:(info.project.use as {channel?:string}).channel});
 async function shell(page:Page){
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
@@ -44,7 +57,7 @@ test.beforeEach(async()=>{await resetTracker();await resetLinks()});
 
 test('the map is the Daily tab in sheet order, five parts per row, with collapsible buckets',async({page},info)=>{
  const firestore:string[]=[];page.on('request',r=>{if(/firestore|:8080/.test(r.url()))firestore.push(r.url())});
- await login(page,'owner');await ready(page);
+ await login(page,'owner');await toPlan(page);
  await page.setViewportSize({width:420,height:920});
  await page.screenshot({path:info.outputPath('collapsed-420.png'),fullPage:true});
  const taxonomy=JSON.parse(await readFile(TAXONOMY,'utf8'));
@@ -54,9 +67,10 @@ test('the map is the Daily tab in sheet order, five parts per row, with collapsi
  await expect(buckets).toHaveCount(49);
  expect(await buckets.locator('.row-code').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.code)));
  expect(await buckets.locator('.row-name').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name+(r.code==='A1'?' ▸':''))));
- // Each row: circle, square, code, name, Current Focus, and no control but the two colors (and a bucket's own toggle).
+ // Each row: circle, square, code, name, Current Focus, and no control but the two marks, each with its hidden
+ // "More colors" button, and a bucket's own toggle.
  const parts=await page.locator('[data-code="A1"]').evaluate(row=>Array.from(row.children).map(c=>c.className.split(' ')[0]+(c.querySelector('.indicator')?':'+c.querySelector('.indicator')!.className.split(' ')[1]:'')));
- expect(parts).toEqual(['color-trigger:circle','color-trigger:square','row-code','row-name','row-focus']);
+ expect(parts).toEqual(['color-trigger:circle','more-colors','color-trigger:square','more-colors','row-code','row-name','row-focus']);
  await expect(page.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
  expect(await page.locator('.life-map input, .life-map textarea, .life-map [contenteditable]').count()).toBe(0);
  const subRows=page.locator('[data-level="sub-bucket"]');
@@ -73,45 +87,47 @@ test('the map is the Daily tab in sheet order, five parts per row, with collapsi
   await page.screenshot({path:info.outputPath('expanded-'+width+'.png'),fullPage:true});
  }
  expect(firestore).toEqual([]);
- // Loading wrote nothing to the Daily tab; the only write opened the day.
- expect((await report()).writes.map((w:any)=>w.range)).toEqual(['LifeBuckets!B1']);
+ // Loading wrote nothing to the Daily tab; the only writes were Open today and the move to Plan.
+ expect((await report()).writes.map((w:any)=>w.range)).toEqual(['LifeBuckets!A1:B10','LifeBuckets!A1:B10']);
 });
-test('a change made in the sheet appears after a reload',async({page})=>{
- await login(page,'owner',true);await ready(page);
+test('a change made in the sheet appears after a reload, at the stored phase',async({page})=>{
+ await login(page,'owner',true);await toPlan(page);
  await page.getByRole('button',{name:'Life',exact:true}).click();
- await expect(page.locator('[data-code="A2"]').getByRole('img',{name:'Status: white'})).toBeVisible();
+ await expect(page.locator('[data-code="A2"]').getByRole('button',{name:/^Status for .+: white\./})).toBeVisible();
  const tabs:any=await trackerTabs();
  tabs.Daily.find((r:any[])=>r[0]==='A2')[4]=-2;
  tabs.LifeBuckets=(await report()).sheets['sim-owner-tracker-sheet'].tabs.LifeBuckets;
  await setTabs('owner',tabs);
  await page.reload();await ready(page);
  await page.getByRole('button',{name:'Life',exact:true}).click();
- await expect(page.locator('[data-code="A2"]').getByRole('img',{name:'Status: red'})).toBeVisible();
+ await expect(page.locator('[data-code="A2"]').getByRole('button',{name:/^Status for .+: red\./})).toBeVisible();
 });
 test('session-only sign-in does not survive reload and keeps nothing on the device',async({page,context})=>{
- await login(page);await ready(page);await shell(page);
+ await login(page);await toPlan(page);await shell(page);
  expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
  await page.reload();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
 });
 test('a trusted device opens the last tracker offline, read-only, with its load time',async({},info)=>{
  const profile=info.outputPath('profile');
- let context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173'});
+ let context=await chromium.launchPersistentContext(profile,{...browserOptions(info)});
  try{
-  const page=await context.newPage();await login(page,'owner',true);await ready(page);await shell(page);
+  const page=await context.newPage();await login(page,'owner',true);await toPlan(page);await shell(page);
   expect(await deviceText(page,context)).toContain(CANARY_ROW);
   await context.close();
   const writes=(await report()).writes.length;
-  context=await chromium.launchPersistentContext(profile,{headless:true,baseURL:'http://127.0.0.1:4173',offline:true});
+  context=await chromium.launchPersistentContext(profile,{...browserOptions(info),offline:true});
   const offline=await context.newPage();await offline.goto('/');
+  // The saved copy holds the day and its phase, so the offline page opens at Plan (S009-AC11).
   await expect(offline.getByRole('button',{name:'Life',exact:true})).toBeVisible();
   await expect(offline.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
+  await expect(offline.getByRole('button',{name:'Next: Do',exact:true})).toHaveAttribute('aria-disabled','true');
   await offline.getByRole('button',{name:'Life',exact:true}).click();
   const triggers=offline.locator('.color-trigger');
   expect(await triggers.count()).toBeGreaterThan(0);
-  expect(await triggers.evaluateAll(nodes=>nodes.every(n=>(n as HTMLButtonElement).disabled))).toBe(true);
+  expect(await triggers.evaluateAll(nodes=>nodes.every(n=>n.getAttribute('aria-disabled')==='true'))).toBe(true);
   await offline.getByRole('button',{name:'Account',exact:true}).click();
-  await expect(offline.getByRole('button',{name:'Close day'})).toBeDisabled();
+  await expect(offline.getByRole('button',{name:'Close day'})).toHaveCount(0);
   await expect(offline.getByRole('button',{name:'Link a different tracker'})).toBeDisabled();
   await offline.screenshot({path:info.outputPath('offline-restart.png'),fullPage:true});
   await context.setOffline(false);
@@ -132,9 +148,9 @@ test('a new release shows after one reload while another tab stays open',async({
  const backup=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(root+'/'+f,'utf8')] as const)));
  const NOTICE='A new version of LifeBuckets is ready.';
  const asksToCloseTabs=/close (all|other) LifeBuckets tabs/i;
- const context=await chromium.launchPersistentContext(info.outputPath('release'),{headless:true,baseURL:'http://127.0.0.1:4173'});
+ const context=await chromium.launchPersistentContext(info.outputPath('release'),browserOptions(info));
  try{
-  const first=await context.newPage();await login(first,'owner',true);await ready(first);await shell(first);
+  const first=await context.newPage();await login(first,'owner',true);await toPlan(first);await shell(first);
   const second=await context.newPage();await second.goto('/');await ready(second);
   // The first install is not an update.
   for(const page of [first,second])await expect(page.getByText(NOTICE)).toHaveCount(0);
@@ -162,9 +178,9 @@ test('a new release shows after one reload while another tab stays open',async({
  }
 });
 test('an unreachable server without a saved copy says so and shows no rows',async({},info)=>{
- const context=await chromium.launchPersistentContext(info.outputPath('unsaved'),{headless:true,baseURL:'http://127.0.0.1:4173'});
+ const context=await chromium.launchPersistentContext(info.outputPath('unsaved'),browserOptions(info));
  try{
-  const page=await context.newPage();await login(page,'owner',true);await ready(page);await shell(page);
+  const page=await context.newPage();await login(page,'owner',true);await loaded(page);await shell(page);
   await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('lifebuckets.tracker-cache.'))localStorage.removeItem(k)});
   await context.setOffline(true);await page.reload();
   await expect(page.getByText('LifeBuckets cannot reach the server. Check your connection and try again.')).toBeVisible();
@@ -172,18 +188,18 @@ test('an unreachable server without a saved copy says so and shows no rows',asyn
  }finally{await context.close()}
 });
 test('sign-out clears all tabs and allows a different account',async({context,page})=>{
- await login(page,'owner',true);await ready(page);
+ await login(page,'owner',true);await toPlan(page);
  const second=await context.newPage();await second.goto('/');await ready(second);
  await signout(page);
  await expect(second.locator('.category-row')).toHaveCount(0);
- await login(page,'other',true);await ready(page);
+ await login(page,'other',true);await loaded(page);
 });
 test('a cleanup blocked by an old tab still removes the saved tracker first',async({context,page})=>{
  const saved=(p:Page)=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('lifebuckets.tracker-cache.')));
- await login(page,'owner',true);await ready(page);
+ await login(page,'owner',true);await loaded(page);
  expect(await saved(page)).toHaveLength(1);
  // An old tab still holding the earlier Firestore cache open blocks its deletion.
- const holder=await context.newPage();await holder.goto('/');await ready(holder);
+ const holder=await context.newPage();await holder.goto('/');await loaded(holder);
  await holder.evaluate(async()=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('firestore/lifebuckets/demo-lifebuckets/main');r.onerror=()=>reject(r.error);r.onsuccess=()=>{(window as any).held=r.result;r.result.onversionchange=()=>{};resolve()}})});
  await page.getByRole('button',{name:'Account',exact:true}).click();
  await page.getByRole('button',{name:'Sign out and clear this device'}).click();

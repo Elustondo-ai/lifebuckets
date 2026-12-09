@@ -10,7 +10,18 @@ async function login(page:Page,owner:string,trusted=false){
 }
 const linkField=(page:Page)=>page.getByLabel("Paste your tracker's link");
 async function link(page:Page,url:string){await linkField(page).fill(url);await page.getByRole('button',{name:'Link',exact:true}).click()}
+/** The tracker has answered, whichever daily-cycle screen shows. */
+async function loaded(page:Page){await expect(page.getByText(/^Tracker loaded /)).toBeVisible()}
+/** The whole map, which only Plan shows: from New day through Open today, Feel and the check-in. */
+async function toPlan(page:Page){
+ await loaded(page);
+ await page.getByRole('button',{name:/^Open today/}).click();
+ await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
+ await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
+ await ready(page);
+}
 async function ready(page:Page){await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible()}
+const LABELS=['Open day','Phase','Revision','Changed at','Opened at','Last closed day','Closed at','Energy','Moods','Note'];
 const ADDRESS='lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com';
 /** How many times the page's visible text names the share address. */
 const addressCount=async(page:Page)=>(await page.locator('body').innerText()).split(ADDRESS).length-1;
@@ -29,10 +40,14 @@ test('a user with no tracker sees how to link one, and linking adds the LifeBuck
  expect(await addressCount(page)).toBe(1);
  await page.screenshot({path:info.outputPath('link-form.png'),fullPage:true});
  await link(page,sheetLink('notab'));
- await ready(page);
+ await loaded(page);
+ // The new tab holds the ten labels and revision 0 (S009-AC20), and loading opens no day (S009-AC01).
+ await expect(page.getByRole('button',{name:/^Open today/})).toBeVisible();
  const writes=(await report()).writes.filter((w:any)=>w.sheet===sheetId('notab'));
- expect(writes[0]).toEqual({op:'addSheet',sheet:sheetId('notab'),title:'LifeBuckets',A1:'Open day'});
- expect(writes.slice(1).map((w:any)=>w.range)).toEqual(['LifeBuckets!B1']);
+ expect(writes).toHaveLength(1);
+ expect(writes[0]).toMatchObject({op:'addSheet',sheet:sheetId('notab'),title:'LifeBuckets'});
+ expect(writes[0].values.map((r:any[])=>r[0])).toEqual(LABELS);
+ expect(writes[0].values[2]).toEqual(['Revision',0]);
 });
 test('refused links say why, and nothing is stored or created',async({page})=>{
  await login(page,'fresh');
@@ -65,7 +80,7 @@ test('the avatar shows each user’s own initial and never the email',async({bro
  for(const [name,letter] of [['owner','O'],['other','Z']]){
   const context=await browser.newContext();
   try{
-   const page=await context.newPage();await login(page,name);await ready(page);
+   const page=await context.newPage();await login(page,name);await loaded(page);
    const avatar=page.getByRole('button',{name:'Account',exact:true});
    await expect(avatar).toHaveText(letter);
    await avatar.click();await expect(page.getByRole('button',{name:'Sign out and clear this device'})).toBeVisible();
@@ -77,11 +92,11 @@ test('the avatar shows each user’s own initial and never the email',async({bro
 test('the Assistant link shows only to an allowed user, and only online',async({page,context})=>{
  const entry=page.getByRole('link',{name:'Assistant ↗'});
  // Local runs set no owner, so the server answers yes for owner.
- await login(page,'owner',true);await ready(page);
+ await login(page,'owner',true);await loaded(page);
  await expect(entry).toBeVisible();
  // The server answers no.
  await context.route('**/api/tracker',async route=>{const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),assistant:false}})});
- await page.reload();await ready(page);
+ await page.reload();await loaded(page);
  await expect(entry).toHaveCount(0);
  await context.unroute('**/api/tracker');
  // The server cannot be reached: the trusted offline copy shows without the link, though the browser is online.
@@ -91,7 +106,7 @@ test('the Assistant link shows only to an allowed user, and only online',async({
  expect(await page.evaluate(()=>navigator.onLine)).toBe(true);
  await expect(entry).toHaveCount(0);
  await context.unroute('**/api/tracker');
- await page.reload();await ready(page);
+ await page.reload();await loaded(page);
  await expect(entry).toBeVisible();
  // The connection drops, then returns.
  await context.setOffline(true);
@@ -112,7 +127,7 @@ test('two users see only their own trackers, and linking the other one’s is re
  const owner=await browser.newContext(),other=await browser.newContext();
  try{
   const a=await owner.newPage(),b=await other.newPage();
-  await login(a,'owner');await ready(a);await login(b,'other',true);await ready(b);
+  await login(a,'owner');await toPlan(a);await login(b,'other',true);await toPlan(b);
   await a.getByRole('button',{name:'Life',exact:true}).click();await b.getByRole('button',{name:'Life',exact:true}).click();
   await expect(a.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
   await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
@@ -124,39 +139,44 @@ test('two users see only their own trackers, and linking the other one’s is re
   await b.reload();await ready(b);await b.getByRole('button',{name:'Life',exact:true}).click();
   await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
   expect((await sheetCalls('owner')).length).toBe(before);
-  expect((await report()).writes.filter((w:any)=>w.sheet===sheetId('owner')).every((w:any)=>w.range==='LifeBuckets!B1')).toBe(true);
+  expect((await report()).writes.filter((w:any)=>w.sheet===sheetId('owner')).every((w:any)=>w.range==='LifeBuckets!A1:B10')).toBe(true);
  }finally{await owner.close();await other.close()}
 });
-test('the device’s local date opens, stays open on later days and devices, and a stale square is refused',async({browser})=>{
- // Kiritimati is UTC+14: at 12:00 UTC its local date is already the next day.
+test('Open today opens the device’s own date, another device shows that day and phase, and a mark after it closed elsewhere is refused',async({browser})=>{
+ // Kiritimati is UTC+14: at 12:00 UTC its local date is already the next day, still inside the server's window.
  const now=new Date(),noon=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),12));
  const local=new Date(noon.getTime()+14*3600_000).toISOString().slice(0,10),utc=noon.toISOString().slice(0,10);
  expect(local).not.toBe(utc);
+ // No Day cell red or yellow, so the day can close.
+ const tabs:any=await trackerTabs();
+ for(const r of tabs.Daily.slice(1))if(r[5]===-1||r[5]===-2)r[5]=1;
+ await setTabs('owner',tabs);
  const first=await browser.newContext({timezoneId:'Pacific/Kiritimati'});
  const second=await browser.newContext({timezoneId:'America/Toronto'});
  try{
   const page=await first.newPage();await page.clock.setFixedTime(noon);
-  await login(page,'owner',true);await ready(page);
-  await expect(page.locator('time')).toHaveAttribute('datetime',local);
+  await login(page,'owner',true);await toPlan(page);
+  await expect(page.locator('h2 time')).toHaveAttribute('datetime',local);
   expect((await report()).sheets[sheetId('owner')].tabs.LifeBuckets[0][1]).toBe(local);
-  await page.clock.setFixedTime(new Date(noon.getTime()+2*86400_000));await page.reload();await ready(page);
-  await expect(page.locator('time')).toHaveAttribute('datetime',local);
-  const other=await second.newPage();await login(other,'owner');await ready(other);
-  await expect(other.locator('time')).toHaveAttribute('datetime',local);
-  await other.getByRole('button',{name:'Account',exact:true}).click();
-  other.once('dialog',d=>void d.accept());
-  await other.getByRole('button',{name:'Close day'}).click();
-  await expect(other.getByText('No day is open. A new day opens on your next visit.')).toBeVisible();
+  // In Toronto it is still the UTC date: the same day shows at the same phase, labelled as planned ahead.
+  const other=await second.newPage();await other.clock.setFixedTime(noon);await login(other,'owner');await ready(other);
+  await expect(other.locator('h2 time')).toHaveAttribute('datetime',local);
+  await expect(other.getByText('Planned ahead')).toBeVisible();
+  await other.getByRole('button',{name:'Next: Do',exact:true}).click();
+  await other.getByRole('button',{name:'Next: Close',exact:true}).click();
+  const close=other.getByRole('button',{name:/^Close \w+day, /});
+  await expect(close).not.toHaveAttribute('aria-disabled','true');await close.click();
+  await expect(other.locator('.cycle-screen')).toHaveAttribute('data-screen','day-closed');
+  // The first device still shows Plan; its mark is refused, nothing is written, and it then shows Closed.
   const writes=(await report()).writes.length;
   await page.getByRole('button',{name:'Life',exact:true}).click();
-  await page.locator('[data-code="A1"]').getByRole('button',{name:/Edit action/}).click();
-  await page.getByRole('dialog').getByRole('button',{name:'Blue',exact:true}).click();
-  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Your tracker changed.');
+  await page.locator('[data-code="A1"]').getByRole('button',{name:/^Action for /}).click();
+  await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','day-closed');
   expect((await report()).writes.length).toBe(writes);
  }finally{await first.close();await second.close()}
 });
 test('a tracker no longer shared with LifeBuckets ends the link and shows no rows',async({page})=>{
- await login(page,'owner',true);await ready(page);
+ await login(page,'owner',true);await loaded(page);
  await setOwner('owner',null);
  await page.reload();
  await expect(page.getByText('Your tracker is no longer shared with LifeBuckets, or has a new owner, so it was unlinked. Link it again.')).toBeVisible();
@@ -167,6 +187,8 @@ for(const [problem,change,message] of [
  ['a changed Daily header',(t:any)=>{t.Daily[0][4]='State'},'Your tracker’s layout has changed. Check the Daily headings and the LifeBuckets tab.'],
  ['a lost Daily tab',(t:any)=>{delete t.Daily},'Your tracker needs a tab named Daily.'],
  ['an unreadable open day',(t:any)=>{t.LifeBuckets=[['Open day','next week']]},'Your tracker’s open day, cell B1 of the LifeBuckets tab, is not a date. Fix or clear it.'],
+ ['an unreadable phase',(t:any)=>{t.LifeBuckets=LABELS.map((l,i)=>i===0?[l,new Date().toISOString().slice(0,10)]:i===1?[l,'later']:[l])},
+  'Your tracker’s phase or revision, cells B2 and B3 of the LifeBuckets tab, cannot be read. Fix or clear them.'],
 ] as const){
  test(problem+' is named, with no rows and no write',async({page})=>{
   const tabs:any=await trackerTabs();change(tabs);await setTabs('owner',tabs);
@@ -180,13 +202,13 @@ test('a lost LifeBuckets tab asks for the link again, which restores it',async({
  const tabs:any=await trackerTabs();delete tabs.LifeBuckets;await setTabs('owner',tabs);
  await login(page,'owner');
  await expect(page.getByText("Your tracker's LifeBuckets tab is missing. Paste its link again to restore it.")).toBeVisible();
- await link(page,sheetLink('owner'));await ready(page);
+ await link(page,sheetLink('owner'));await loaded(page);
  expect((await report()).writes[0]).toMatchObject({op:'addSheet',sheet:sheetId('owner')});
 });
 test('no Google token reaches the browser, and the canary row stays out of storage on an untrusted device',async({page,context})=>{
  const bodies:string[]=[];
  page.on('response',async r=>{if(new URL(r.url()).pathname.startsWith('/api/')&&!r.url().includes('/simulated'))bodies.push(await r.text().catch(()=>''))});
- await login(page,'owner');await ready(page);
+ await login(page,'owner');await toPlan(page);
  await page.getByRole('button',{name:'Life',exact:true}).click();await page.getByRole('button',{name:'Mind',exact:true}).click();
  await expect(page.getByText(CANARY_ROW)).toBeVisible();
  expect(bodies.length).toBeGreaterThan(0);

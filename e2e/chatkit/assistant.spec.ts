@@ -14,12 +14,16 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  await page.getByLabel('Remember data').check();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ // The map is only on Plan: open the day, then pass Feel and the check-in.
+ await page.getByRole('button',{name:/^Open today/}).click();
+ await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
+ await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
  await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Life',exact:true}).click();
  const row=page.locator('[data-code="A1"]');
- await row.getByRole('button',{name:/Edit status/}).click();
- await page.getByRole('button',{name:/^Blue/}).click();
- await expect(row.getByRole('img',{name:/Status: blue/})).toBeVisible();
+ // A tap steps the green circle to blue.
+ await row.getByRole('button',{name:/^Status for Mind: green\./}).click();
+ await expect(row.getByRole('button',{name:/^Status for Mind: blue\./})).toBeVisible();
  await page.getByRole('link',{name:/Assistant/}).click();
  await expect(page.getByText('Local test · simulated replies')).toBeVisible();
  // Page 27, fix 3: the Assistant page shows the user's own initial, and its HTML holds no email.
@@ -56,9 +60,10 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await expect(frame.getByText('A little space to talk.')).toBeVisible();
  await page.reload();
  await expect(frame.getByText('A little space to talk.')).toBeVisible();
+ // Back on the map, the stored phase, Plan, shows again.
  await page.getByRole('link',{name:'← Life map'}).click();
  await page.getByRole('button',{name:'Life',exact:true}).click();
- await expect(row.getByRole('img',{name:/Status: blue/})).toBeVisible();
+ await expect(row.getByRole('button',{name:/^Status for Mind: blue\./})).toBeVisible();
  expect((await report()).writes.filter((w:any)=>w.range==='Daily!E4')).toEqual([expect.objectContaining({value:2})]);
  expect(chat.length).toBeGreaterThan(0);
  for(const body of chat){expect(body).not.toContain(CANARY_ROW);expect(body).not.toContain('Read before bed')}

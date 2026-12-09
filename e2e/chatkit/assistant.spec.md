@@ -7,9 +7,9 @@ sequenceDiagram
     participant T as Test
     participant M as Life map
     participant A as Assistant page
-    T->>M: sign in, expand Life, set A1's Status to Blue (written to the tracker)
+    T->>M: sign in, open the day, reach Plan, expand Life, tap A1's green Status to blue (written to the tracker)
     T->>A: open Assistant, greeting, follow-up, offline draft, New chat, reload
-    T->>M: back to the map: A1 still shows blue, from the tracker
+    T->>M: back to the map at the stored phase, Plan: A1 still shows blue, from the tracker
 ```
 
 *Figure: The journey. The browser gate starts the Python server, so this test now runs instead of skipping.*

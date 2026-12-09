@@ -1,19 +1,19 @@
 # Tracker linking and isolation browser tests
 
-[Source: tracker.spec.ts](tracker.spec.ts) checks linking, ownership, the open day and named problems in Chromium against the simulated Drive and Sheets.
+[Source: tracker.spec.ts](tracker.spec.ts) checks linking, ownership, the open day and named problems in Chromium against the simulated Drive and Sheets. `toPlan` reaches the map through New day, Open today, Feel and the check-in; `loaded` waits for any daily-cycle screen.
 
 | Test | Criteria |
 | --- | --- |
-| A user with no tracker sees numbered steps (`list-style-type: decimal`), the address once and what sharing grants; linking a sheet without the LifeBuckets tab adds it with Open day in A1 | AC01, AC16 |
+| A user with no tracker sees numbered steps (`list-style-type: decimal`), the address once and what sharing grants; linking a sheet without the LifeBuckets tab adds it with the ten labels and revision 0, and opens no day | S006-AC01, AC16; S009-AC01, AC20 |
 | A non-sheet link and four ownership failures are refused with their message, and the page still names the address once; nothing is written and the other user's sheet is never read | AC01, AC10, AC16 |
 | Copy, with clipboard access granted, is at least 32 px high with 14 px text, reads "Copied", and puts the address on the clipboard | AC16 |
 | `owner` sees O (from the email) and `other` sees Z (from "Zoë Example"); neither page's HTML holds an email | AC17 |
 | "Assistant ↗" shows for `owner`, and hides when the answer says no, on the trusted offline copy while online, and offline; it returns online | AC18 |
 | An unverified email cannot use a tracker and causes no Google call | AC01, AC09 |
 | Two users see only their own tracker; one cannot link the other's; no request from one reaches the other's sheet | AC10 |
-| In Kiritimati (UTC+14) the local date opens and is stored; two days later, and on a second browser, the same day shows; after Close day in that browser, a square change in the first is refused with no write | AC06 |
-| An unshared tracker ends the link and shows the link form, with no rows | AC12 |
-| A changed header, a lost Daily tab and an unreadable open day are named, with no rows and no write | AC12 |
+| In Kiritimati (UTC+14), Open today opens and stores the local date; in Toronto the same day shows at the same phase, labelled Planned ahead; after Close day there, a tap in the first browser writes nothing and it shows Closed | S009-AC01, AC02, AC04, AC10 |
+| An unshared tracker ends the link and shows the link form, with no rows | S006-AC12 |
+| A changed header, a lost Daily tab, an unreadable open day and an unreadable phase (`bad_cycle`) are named, with no rows and no write | S006-AC12, S009-AC12 |
 | A lost LifeBuckets tab asks for the link again, which restores the tab | AC12 |
 | No API answer carries the canary token, and an untrusted device keeps no canary row | AC11 |
 
