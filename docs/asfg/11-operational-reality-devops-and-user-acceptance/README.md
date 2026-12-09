@@ -2,8 +2,7 @@
 
 This folder covers how LifeBuckets runs outside a developer's computer. It describes the personal production environment and the releases made to it in September 2026, then how to release and roll back safely. It also separates what was checked live from what the owner still had to check, and lists the operational risks open today.
 
-**Baseline.** Sources were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was deployed, built, run or inspected live for this work.
-**Status.** ASFG-11 (Operations) proposes these pages, migrated from the old records, for review. No human has reviewed or accepted them.
+**Baseline.** Sources were read at commit `5737a9b` on branch `asfg/team/001` on 30 November 2026. Nothing was deployed, built, run or inspected live for this work. **Status.** ASFG-11 (Operations) proposes these pages, migrated from the old records, for review. No human has reviewed or accepted them.
 
 ## Two deployment limits
 
@@ -46,18 +45,16 @@ flowchart LR
 | [Sprint 006 deployment checklist](10-sprint-006-deployment-checklist.md) | Superseded on 1 December 2026 by page 16, when Pablo closed the Drive sprint unfinished. Pages 10 to 15 stay as history |
 | [Sprint 006 tracker release](16-sprint-006-tracker-release.md) | Release 1 of 2 December 2026 as 00 reports it, the release steps, rollback, and the AC15 record so far |
 | [Sprint 006 screen-fix release](17-sprint-006-screen-fix-release.md) | The release-state decision, rollback to release 1, and the hosted checks for AC16 to AC19. Proposed; not run |
-| [Push-to-deploy for dev and production](18-push-to-deploy.md) | The shortcut plan: Cloud Run continuous deployment and the Firebase Hosting GitHub action, so a push to `dev` deploys dev and a push to `main` deploys production with no approval click (Pablo, 6 December). Proposed; not run |
+| [Push-to-deploy plan (superseded)](18-push-to-deploy.md) | The 6 December plan and Pablo's decision that a push is the approval. Superseded by page 20 on 8 December 2026 |
 | [Sprint 007 dev release 1](19-sprint-007-dev-release-1.md) | LifeBuckets Dev live on 8 December 2026: revision, Hosting release, checks, the IAM retry, the network block on the MacBook Air, and what's still open |
-| [Push-to-deploy runbook](20-push-to-deploy-runbook.md) | Set up push-to-deploy from scratch in any project: questions for the human, commands for each phase, checks, production steps, rollback and the lessons from the first dev setup |
+| [Push-to-deploy: GitHub to Google Cloud and Firebase](20-push-to-deploy-runbook.md) | The single current CI/CD guide, in [eight pages](20-push-to-deploy/): set it up from scratch in any project, with the keyless website deploy, every role, the checks, rollback and lessons. Dev: PASS on 8 December 2026. Production: deferred by Pablo |
 | [Browser testing with Claude in Chrome](21-browser-testing-with-claude-in-chrome.md) | Recommended setup: install and pair the official extension so an agent can run hosted checks in the owner's signed-in Chrome; what it can and can't check, rules, a check script, and the first results |
 | [Methodology drafts](methodology-drafts/README.md) | General stage 11 guides for any project (cloud environments, push-to-deploy, browser acceptance testing), waiting for ASFG Admin to install them in `asfg/11-…/docs/` |
 
 ## How to read the claims
 
-- **Records report**: stated in the September 2026 records and not re-checked. Every cloud fact falls here.
-- **Code shows**: read directly in the source at the baseline commit.
+- **Records report**: stated in the September 2026 records and not re-checked. Every cloud fact falls here. **Code shows**: read directly in the source at the baseline commit.
 - **Owner reports**: seen by Pablo and shared with the team, not inspected by Operations, such as the screenshots of 30 November 2026.
-- **Inferred**: reasoned from the above, and said so where it appears.
-- **Unknown**: no evidence available, including what is live today.
+- **Inferred**: reasoned from the above, and said so where it appears. **Unknown**: no evidence available, including what is live today.
 
 Past releases are history, not the current live state. Old sources are cited by path at commit `5737a9b`, because the old folders may be deleted; read one with `git show 5737a9b:<path>`. Evidence files the pages rely on are copied into `evidence/`, starting with the [R1 build log](evidence/r1-2026-09-11/build.log.txt).

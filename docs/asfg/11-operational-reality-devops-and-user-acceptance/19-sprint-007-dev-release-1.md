@@ -39,4 +39,4 @@ There is no earlier dev release to go back to. To take dev offline, disable Host
 - **S007-AC05:** Pablo signs in once on dev with his main account, then `backend` is rerun to open the Assistant to that account.
 - **S007-AC07 and AC08:** Pablo's hosted checks on dev (sign-in with the test account, tracker, map, color change, and the screen fixes). Not started.
 - **Network finding:** a Cisco Meraki web filter on the network Pablo's MacBook Air uses blocks `lifebuckets-dev.web.app` (category `bs_037`). It resets HTTPS and redirects HTTP to its block page. Production isn't blocked. The office desktop reaches dev normally.
-- **Push-to-deploy:** [page 18](18-push-to-deploy.md) is the plan; nothing in it is set up yet.
+- **Push-to-deploy:** this hand-run release was dev's first. Since 8 December 2026, pushes to `dev` deploy automatically; see [page 20](20-push-to-deploy-runbook.md).
