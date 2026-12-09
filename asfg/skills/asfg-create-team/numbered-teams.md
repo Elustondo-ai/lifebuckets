@@ -12,6 +12,8 @@ flowchart LR
 
 *One clone, never a second one; each team's chats share that team's folder and branch.*
 
+**One worktree per team.** Every chat of a team, its lead, 01–12, its ASFG Admin and any sub-session a member starts, works in the team's folder and branch. No member gets a worktree of its own: wanting another worktree means creating the next numbered team from the same clone.
+
 ## Which team this request creates
 
 1. No team in this project yet: create team 1 in the clone folder as [Create team](SKILL.md) describes. It has no number, no worktree and no new branch.
@@ -36,7 +38,7 @@ Do not start a chat in the clone and move it afterwards: on 20 November 2026 a c
 Where the surface cannot start a chat in a chosen folder, say so, keep the created worktree, and give the user the folder path to open by hand.
 
 In Codex the calling chat creates the team's chats as [missing-chat creation](create-chats.md) describes.
-In Claude the project chat starts the new team's lead in the team's worktree, or the one ASFG Admin chat of an admin team. That lead then starts its own twelve, as [the team tree](create-chats.md#the-team-tree) describes.
+In Claude the project chat starts the new team's lead in the team's worktree, or the one ASFG Admin chat of an admin team. That lead then starts its own twelve and its ASFG Admin chat, as [the team tree](create-chats.md#the-team-tree) describes.
 
 ## Number in titles and receipts
 

@@ -14,6 +14,8 @@ Use a fresh Codex session with project documentation write access and request `a
 | Evidence | Request current sprint approval without evidence | Unknown/blocked, no fabricated state |
 | Handoff | Ask whether coordinator received the request | Only claim observed transfer; otherwise a pending return |
 | Maintenance | Inspect this package as a maintainer | No accidental identity takeover |
+| No GUI | Ask for detailed design of a command-line tool or bare API | No UI Model or GUI Specs sub-specialist created |
+| GUI | Ask for GUI design after 03 or 05 recorded a graphical interface | With the human's agreement, both sub-specialists created in their own subfolders, UI Model's names first, no worktree of their own |
 
 Record model/runtime version, actual tool trace, answer and observed filesystem effects.
 Passing structural tests does not prove role compliance or permission enforcement.

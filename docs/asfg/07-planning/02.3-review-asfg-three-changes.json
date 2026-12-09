@@ -1,0 +1,185 @@
+{
+  "document": "docs/asfg/07-planning/02.3-review-asfg-three-changes.md",
+  "requester": "Pablo",
+  "acting_role": "ASFG-ADMIN",
+  "session": "local_ef69a4dc-1884-4881-9afe-ef767c126373",
+  "scope": "A: three push-to-deploy corrections in asfg/11-.../docs/push-to-deploy/. B: install 08 Specs' GUI sub-specialist guides in asfg/08-low-level-design/docs/gui-sub-specialists/ with the trigger in 08's entry, skill and tests. C: make ASFG Admin one chat of every team, working in the team folder and branch, with one worktree per team, in the Admin entry, root and governance entries, create-team pages and the team members program. C2 (LifeBuckets .claude/skills/asfg-create-team/) not applied.",
+  "authorization": [
+    "Pablo approved the written three-part plan in this Admin chat: 'All three' (9 December 2026).",
+    "Relayed by 08 Specs: 'YES FEED ASFG'. Relayed by 00 Governance: 'we are going to add asfg admin as one more specialist', 'Team folder (Recommended)', 'same team members use the same work tree. different teams different work trees based on the same root'. Relays were not treated as approval."
+  ],
+  "sources": {
+    "part_a": "11 Operations commit a79d249 (docs/asfg/11-.../20-push-to-deploy/)",
+    "part_b": "lifebuckets-teams/001 docs/asfg/08-low-level-design/methodology-drafts/ (uncommitted)",
+    "plan": "side-session notes: asfg-admin-three-changes-plan.md"
+  },
+  "baseline": {
+    "branch": "claude/jolly-kepler-fb5c1c",
+    "commit": "d1e44dc",
+    "git_status": "uncommitted 02.2 stage 11 guide work from 8 December present"
+  },
+  "workflow": "asfg/admin/skills/maintain-rules/SKILL.md",
+  "changed_files": [
+    {
+      "path": "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/keyless-sign-in.md",
+      "before_sha256": "f974ccfce016c6b691e7fc398b0f70cba780a6009f9d580b9639c5d8d4f73616",
+      "after_sha256": "9af3e86218b6576e66501087416f0d05112a2249ce2d044681624992442cef16"
+    },
+    {
+      "path": "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/production-and-rollback.md",
+      "before_sha256": "18d71fb1476b4eac87a5a77940a6f310e3b07cf55b273f2662e47cb4aaaff700",
+      "after_sha256": "55407135f434b5ba5bb214494d755b772ed9ee2b9c9f3cd43edd49588b57e0e5"
+    },
+    {
+      "path": "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/workflow-and-trial.md",
+      "before_sha256": "2213ecd159710a755971e7e5407555924441a16f9801f91f5f6c7eb3c50c93dd",
+      "after_sha256": "ee47871db933980a10fc07791f7091727cdd886dcfec8dfda49ea5dab7d580b1"
+    },
+    {
+      "path": "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/README.md",
+      "before_sha256": "b11a5efe50715d82c5cb5ac42127c20780cc34b8e1f7ce868a2c211600718bc3",
+      "after_sha256": "64704e2f584245df56fb9d207d4126fa998ab2f87c3b030c6b8c49fb11930830"
+    },
+    {
+      "path": "asfg/08-low-level-design/docs/gui-sub-specialists/README.md",
+      "before_sha256": null,
+      "after_sha256": "515d4f50948b0b43eae02e7d74ba9d5a975726bb6456c1b5bf926885585d78c1"
+    },
+    {
+      "path": "asfg/08-low-level-design/docs/gui-sub-specialists/ui-model.md",
+      "before_sha256": null,
+      "after_sha256": "79e97a8f4624a363be4732bfc5afd44bf16b1a8724813fd9fe75d6be90e37f23"
+    },
+    {
+      "path": "asfg/08-low-level-design/docs/gui-sub-specialists/gui-specs.md",
+      "before_sha256": null,
+      "after_sha256": "1abc1a51a3704058b43613f31ee2deaa282543641593c591fca7498cbbb7a041"
+    },
+    {
+      "path": "asfg/08-low-level-design/AGENTS.md",
+      "before_sha256": "ebfe9aa0a0e2eb36a3f977c57605a6952a235b36fc0863bda4025a3ad4e30f16",
+      "after_sha256": "2ee3935baddf1e2f96a690c3d1084e22060593d063c0d6901cb091fef7343f2b"
+    },
+    {
+      "path": "asfg/08-low-level-design/README.md",
+      "before_sha256": "a88fca5b0ed452c731df86444b25e78888c3b85ed7e035bc3de757ed60b9263e",
+      "after_sha256": "2298b20c9dc14e543ab19645505f74c49a630d72d53a77a9f8080a190b381c51"
+    },
+    {
+      "path": "asfg/08-low-level-design/skills/specify-design/SKILL.md",
+      "before_sha256": "fd29bf874a8ed88e830d77e765c09a24c031e6a55002746fe12a8cf144a13325",
+      "after_sha256": "7a2e620f3abee41594840fb3b8d8d802788b00bb2fd400bad86adb5621cb99f6"
+    },
+    {
+      "path": "asfg/08-low-level-design/tests/acceptance.md",
+      "before_sha256": "d5dc4755ef03b65e9b16309fe810ea93aab4a685cad6aaab670f158344023ad4",
+      "after_sha256": "b4bc71d2f9977d0b1906c1d1b3c6f77a1a05299a560ac6053cc4d76881fde079"
+    },
+    {
+      "path": "asfg/metadata/package-files.json",
+      "before_sha256": "1005a4303bc5fc165b41432768a407189b1dfa711bc551bbd87943fdc974d827",
+      "after_sha256": "2e65fa939b395bd47895c003ea1114fb607d2fda2c682f9e1233944aa91028d3"
+    },
+    {
+      "path": "asfg/admin/AGENTS.md",
+      "before_sha256": "e1ea34f0f0d5c874e1ff5d88a5400deda4e612894a258a0cbbe6ec6cd2f26c36",
+      "after_sha256": "b5eb2ce864c14e9227a70ee6b8a34ccf53262b857d8e60566d63cee2504eb433"
+    },
+    {
+      "path": "asfg/AGENTS.md",
+      "before_sha256": "ccbedaff51fcf30126bb54b6d97dd5bb9a2f2f920069a3dff3abf3a34c5a641a",
+      "after_sha256": "bd97619cea01c18b319698acc68f988bc292b4ce61124468ec26a12884a901ed"
+    },
+    {
+      "path": "asfg/00-governance/AGENTS.md",
+      "before_sha256": "be3949cd25d1e8372b22910971ba44183c00d8d3aef902146415f43687dd8d26",
+      "after_sha256": "8eebfc92c5b351234c7e966ddb42e60dfa542493a4baff266fc3530b59e3a0a6"
+    },
+    {
+      "path": "asfg/skills/asfg-create-team/SKILL.md",
+      "before_sha256": "69a379c6abd9814459ad934e8c922436211ad62a7ffa980bef950582cf7aec21",
+      "after_sha256": "b26b77250349bd1d966b6528234a24c7a6d4de803b1f0c7033537e9a6a52d9b8"
+    },
+    {
+      "path": "asfg/skills/asfg-create-team/create-chats.md",
+      "before_sha256": "3bd19586dc23846f466de5f984880517487c64abdf7393e083570dcc748ec19a",
+      "after_sha256": "826c76dad81388162383a8f3469af03490d62a7176a2f4af53f479fc8cc09776"
+    },
+    {
+      "path": "asfg/skills/asfg-create-team/ordering.md",
+      "before_sha256": "cad9095bf54c125b354bbac98e5a1e3dc6981b9cfd54ec639eddf6bcea3b10ec",
+      "after_sha256": "040850d31a27ee5a3c68ab6462512fc34ee4a75503d2d3648e3d62003ba05ca8"
+    },
+    {
+      "path": "asfg/skills/asfg-create-team/numbered-teams.md",
+      "before_sha256": "806d2a49aac5ae060cbb30ad47bd44fb8f7de304090cbe2cf9a9b8a1df71c482",
+      "after_sha256": "c2f7a225422765bd104cfea19f75b09b0d0b5e88916f9ab270ab54e0fb36cd5a"
+    },
+    {
+      "path": "asfg/skills/asfg-create-team-admin/SKILL.md",
+      "before_sha256": "137353f72a70c4a88dd05b3f4db860f398cf2745e86dd0611fdb1c951e349748",
+      "after_sha256": "ecdcf04ef7b74034e827df7e0a2b2933b98770fdee203856def3b3b47f34038c"
+    },
+    {
+      "path": "asfg/skills/asfg-team-members-create/SKILL.md",
+      "before_sha256": "9d05b7f658bc7a6855e408c904846e58402e6c2c86434f0d4e32c4a405195d60",
+      "after_sha256": "89d6cc28d8c06253d2fee0bc20c795e778b3cb207a5556eec8afc525cfe610d9"
+    },
+    {
+      "path": "asfg/skills/asfg-team-members-create/team_members.md",
+      "before_sha256": "fbf1725a93824e249467e78ac1e3f2c4aeec00e0c8f4235ddf66d96cb928c813",
+      "after_sha256": "c80acb26f0405ccc96f821f0fed05818cc4cf49c4af9b9083bb71204c3df047d"
+    },
+    {
+      "path": "asfg/skills/asfg-team-members-create/team_members.py",
+      "before_sha256": "b8f1fb62d63a1d35130671303cba7fc057613c7c67e3b29b159474b3ed9c1715",
+      "after_sha256": "4f591452f93b677a7d975f4ef61729af6be72e686273f074ae8e1f5f62db6cb6"
+    },
+    {
+      "path": "asfg/tests/test_team_members.md",
+      "before_sha256": "e594959cf8ad6777474a54fcd7bd838f244a74e96965ffd9468222a7e09d4ae3",
+      "after_sha256": "e650d1b2199c3009708f782f811ac856fff9e2d5a7187b42aca692eb8b03cd39"
+    },
+    {
+      "path": "asfg/tests/test_team_members.py",
+      "before_sha256": "c7921d349bd2ced29341adfc52d73a988db856f9be3d50af4392158540cd595c",
+      "after_sha256": "2df910bb26196618060830dc3ce6334d2ff760e2910abea72f81d04e4ff08639"
+    }
+  ],
+  "automated_checks": {
+    "check_write": "Passed for every asfg/ target (workflow admin); .asfg/document-reviews.json under review-receipt",
+    "check_write_refused": ".claude/skills/asfg-create-team/roster.py: OUT_OF_SCOPE for Admin; C2 not applied",
+    "verify": "Passed: ASFG structure verified",
+    "package_check": "Passed: asfg/scripts/check.py",
+    "page_checks": "Every changed page has 50 or fewer nonblank lines and its relative links resolve",
+    "mermaid": "gui-sub-specialists README, ui-model, gui-specs and create-chats diagrams valid",
+    "regression": [
+      {
+        "python": "3.13",
+        "total": 400,
+        "passed": 393,
+        "skipped": 7,
+        "failed": 0,
+        "errors": 0
+      },
+      {
+        "python": "3.13",
+        "module": "tests.test_team_members",
+        "total": 12,
+        "failed": 0
+      }
+    ]
+  },
+  "not_run": [
+    "MANIFEST.json not refreshed.",
+    "The cloud, gh and firebase commands were not re-run.",
+    "No team was created or resumed; the Admin chat start was not observed in a real client.",
+    "Python 3.9 suite not run (TOML tests need 3.11+ or tomli)."
+  ],
+  "observations": [
+    "Team 001 was created by the LifeBuckets-owned workflow in .claude/skills/asfg-create-team/, not by asfg/; its registry accepts a ready team only with 12 sessions.",
+    "Sprint 009 is active in lifebuckets-teams/001; commit these asfg/ changes apart from sprint work.",
+    "Team 001 has adapters with no canonical source: asfg-create-team-new, asfg-sprint-status, asfg-project-plan-sync."
+  ],
+  "review": "REVIEW_REQUIRED; no human approval of these bytes is recorded."
+}

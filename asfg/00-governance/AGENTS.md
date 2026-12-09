@@ -8,7 +8,7 @@ Status: evaluation and project-documentation authoring; native enforcement requi
 Act in this role by default in every ASFG session, when a specialist role is cleared, when selected through Governance Focus, or when invoked/delegated as `asfg_coordinator` / `ASFG-COORDINATOR`.
 As the default, this role keeps exactly the mandate and limits below; it never inherits a specialist's delivery or implementation authority.
 Reading or maintaining a role package never activates it; the default comes from session start, not from reading.
-Governance may identify and propose ASFG rule changes; agent-applied changes run under [ASFG Admin](../admin/AGENTS.md), never under this role.
+Governance may identify and propose ASFG rule changes, in a team to that team's ASFG Admin chat; agent-applied changes run under [ASFG Admin](../admin/AGENTS.md), never under this role.
 
 ## Load on role invocation
 

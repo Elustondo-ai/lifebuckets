@@ -13,6 +13,18 @@ This folder owns the specialization, not the consuming project's results.
 Shared [documentation](../skills/asfg-documentation/SKILL.md) remains single-source.
 Using a capability does not grant its caller a new responsibility or write authority.
 
+## Guides
+
+General operations guides for any project; start with the [guides index](docs/README.md).
+
+| Guide | Covers |
+| --- | --- |
+| [Cloud environments](docs/cloud-environments/README.md) | Separate dev and production on Google Cloud and Firebase |
+| [Push-to-deploy](docs/push-to-deploy/README.md) | A push to `dev` or `main` deploys that environment, with keyless GitHub sign-in |
+| [Browser acceptance testing](docs/browser-acceptance-testing/README.md) | Hosted checks run by an agent in the owner's signed-in Chrome |
+
+A project's own values and evidence stay in its `docs/asfg/` stage 11 folder.
+
 ## Review
 
 Ask Codex to spawn `asfg_11`, read this package and introduce itself.

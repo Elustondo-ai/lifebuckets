@@ -1,18 +1,19 @@
 # Team members tests
 
-These tests check [team_members.py](../skills/asfg-team-members-create/team_members.md), the program that tells a team lead the one next step in creating its twelve role chats.
+These tests check [team_members.py](../skills/asfg-team-members-create/team_members.md), the program that tells a team lead the one next step in creating its thirteen chats, 01 to 12 and ASFG Admin.
 
 | Test | What it shows |
 | --- | --- |
-| `test_a_chat_the_human_typed_into_starts_all_twelve_in_order_without_waiting` | With no cap the program hands out 01 to 12 in order, with no wait and no card, and reports 12 of 12 |
-| `test_a_capped_chat_waits_for_working_chats_then_leaves_cards_for_the_rest` | Against an app that allows five working and ten in total, a refusal makes it wait, a second refusal after the wait turns 11 and 12 into cards, and it reports 10 of 12 |
+| `test_a_chat_the_human_typed_into_starts_all_thirteen_in_order_without_waiting` | With no cap the program hands out 01 to 12 and then ASFG Admin in order, with no wait and no card, and reports 13 of 13 |
+| `test_a_capped_chat_waits_for_working_chats_then_leaves_cards_for_the_rest` | Against an app that allows five working and ten in total, a refusal makes it wait, a second refusal after the wait turns 11, 12 and ASFG Admin into cards, and it reports 10 of 13 |
 | `test_a_denied_start_is_never_retried_and_becomes_the_last_card` | A start the app's permission check denies is handed out once only, and ends as a card after the others |
 | `test_two_denials_in_a_row_turn_the_rest_into_cards` | After two denials in a row no further start is tried; every remaining role becomes a card |
-| `test_typing_the_command_again_starts_only_what_is_missing` | A new run keeps the ten that exist and starts only 11 and 12 |
+| `test_typing_the_command_again_starts_only_what_is_missing` | A new run keeps the ten that exist and starts only 11, 12 and ASFG Admin |
+| `test_admin_starts_only_with_the_human_request_and_joins_an_older_team` | Without `--request` the Admin chat is not started and the report says why; a saved twelve-chat run gains Admin and starts only it |
 | `test_a_start_counts_only_when_its_chat_is_in_the_list` | A start the lead reports but the app's list does not show is reported as not seen, and counts once the list shows it |
 | `test_an_unreported_start_is_settled_from_the_list_not_repeated_blindly` | A step nobody reported on is repeated only if its chat is absent from the list; a result with no step waiting is refused |
-| `test_titles_names_and_arguments_are_fixed_by_the_program` | Titles, short names and call arguments for team 1 and later teams, the fixed prompt, the card form, and `cwd` only when the team's folder is not the lead's |
-| `test_role_table_matches_focus_choices_and_the_catalogue` | The program's twelve roles equal the short labels in Focus choices and the catalogue's stages |
+| `test_titles_names_and_arguments_are_fixed_by_the_program` | Titles, short names and call arguments for team 1 and later teams, the fixed prompts including Admin's quoted request, the card form, and `cwd` only when the team's folder is not the lead's |
+| `test_role_table_matches_focus_choices_and_the_catalogue` | The program's twelve roles equal the short labels in Focus choices and the catalogue's stages, and its Admin entry equals the Admin registration |
 | `test_the_team_folder_comes_from_git` | Team 1 is the clone and team N the one worktree on a branch ending `-N` under `.claude/worktrees`; a missing or unrelated branch is refused |
 | `test_command_line_keeps_progress_per_team_and_prints_one_action` | Each command prints exactly one action, keeps one progress file per team in `.asfg/cache/`, which setup's ignore rules cover, and exits 2 on an unknown result or a run that never began |
 

@@ -24,6 +24,7 @@ Read broadly; write within [role ownership and exceptions](../00-governance/docs
 Specify concrete interfaces, contracts, behavior, edge cases, and executable design evidence.
 Split each approved story into tasks and own the content of every task; only this role changes what a task is.
 Answer the issues and blockers that 09 signals on a task, under [plan roles](../00-governance/docs/plan-roles.md).
+When 03's use cases or 05's architecture establish a graphical interface, create the UI Model and GUI Specs sub-specialists as the [GUI sub-specialists guide](docs/gui-sub-specialists/README.md) says; a product without a GUI gets none.
 
 ## Explicit exclusions
 

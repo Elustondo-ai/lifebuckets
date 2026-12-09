@@ -13,6 +13,7 @@ A non-owning caller may inspect the method, but must not use it to bypass role b
 ## Procedure
 
 1. Read governing architecture and the affected component responsibilities.
+   Before specifying screens or UI state, check whether 03's use cases or 05's architecture record a graphical interface; if they do, follow the [GUI sub-specialists guide](../../docs/gui-sub-specialists/README.md), and if neither says, ask the coordinator.
 2. Specify inputs, outputs, invariants, error cases and collaborator expectations.
 3. Use a fitting notation, including Markdown; do not mandate a programming language.
 4. Return low-level design proposals and review questions without changing production code.

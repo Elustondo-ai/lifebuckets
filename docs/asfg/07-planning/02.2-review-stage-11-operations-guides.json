@@ -1,0 +1,79 @@
+{
+  "document": "docs/asfg/07-planning/02.2-review-stage-11-operations-guides.md",
+  "requester": "Pablo",
+  "acting_role": "ASFG-ADMIN",
+  "session": "local_ef69a4dc-1884-4881-9afe-ef767c126373",
+  "scope": "Install three general stage 11 operations guides (cloud environments, push-to-deploy, browser acceptance testing) in asfg/11-operational-reality-devops-and-user-acceptance/docs/, add a Guides table to that folder's README.md, and list the new pages in asfg/metadata/package-files.json.",
+  "authorization": [
+    "Pablo approved the exact install plan in this Admin chat: 'Yes, install' (8 December 2026).",
+    "Pablo approved adding the pages to the package index after the first test run: 'Yes, add them' (8 December 2026).",
+    "11 Operations relayed Pablo's original request; the relay was not treated as approval."
+  ],
+  "source_drafts": {
+    "path": "docs/asfg/11-operational-reality-devops-and-user-acceptance/methodology-drafts/",
+    "commit": "d1e44dc"
+  },
+  "baseline": {
+    "branch": "claude/jolly-kepler-fb5c1c",
+    "commit": "d1e44dc",
+    "git_status": "clean"
+  },
+  "workflow": "asfg/admin/skills/maintain-rules/SKILL.md",
+  "changed_files": {
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/README.md": "79659368df1bb29cf56d34254dfb18ed3a17ca4e4758e6488b13df2d6d87f307",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/cloud-environments/README.md": "b0aaad0da6fca7696157d6de2a33c8fbe7b160956f512cee0eb3f5b3167c2c52",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/cloud-environments/setup.md": "0dcd77253de858140e7f8133accf3c0d2c22c32ba87bd68cb37f758befaf2a65",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/README.md": "b11a5efe50715d82c5cb5ac42127c20780cc34b8e1f7ce868a2c211600718bc3",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/backend-trigger.md": "6e3516aea393bb7942ea3fb4a85e1c4f3b7cdbc7de21e265dda68fd5605a5e5e",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/keyless-sign-in.md": "f974ccfce016c6b691e7fc398b0f70cba780a6009f9d580b9639c5d8d4f73616",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/workflow-and-trial.md": "2213ecd159710a755971e7e5407555924441a16f9801f91f5f6c7eb3c50c93dd",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/push-to-deploy/production-and-rollback.md": "18d71fb1476b4eac87a5a77940a6f310e3b07cf55b273f2662e47cb4aaaff700",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/browser-acceptance-testing/README.md": "dabf2596c82824d39612cb1788f30215f3624ec429fe2c8b6e55b133755e44e7",
+    "asfg/11-operational-reality-devops-and-user-acceptance/docs/browser-acceptance-testing/checks.md": "9ab65cc0769e521842f811e09cf1c51186cb07c204104c074db5acc29db9b8bd",
+    "asfg/11-operational-reality-devops-and-user-acceptance/README.md": "9a16eb6314538d0b9f6365e055dfc7ca19daec30e20b2ead4d00ebea55d646c9",
+    "asfg/metadata/package-files.json": "1005a4303bc5fc165b41432768a407189b1dfa711bc551bbd87943fdc974d827"
+  },
+  "automated_checks": {
+    "check_write": "Passed for every target (workflow admin; review-receipt for .asfg/document-reviews.json)",
+    "verify": "Passed: ASFG structure verified",
+    "package_check": "Passed: asfg/scripts/check.py (references, 50-line limit, Python 3.9 syntax)",
+    "page_checks": "Every page has 50 or fewer nonblank lines, its relative links resolve, and it contains no email address except service-account patterns",
+    "mermaid": "The three new diagrams passed a syntax and rendering check",
+    "regression": [
+      {
+        "python": "3.13",
+        "run": "after package index change",
+        "total": 399,
+        "passed": 392,
+        "skipped": 7,
+        "failed": 0,
+        "errors": 0
+      },
+      {
+        "python": "3.13",
+        "run": "before package index change",
+        "total": 399,
+        "errors": 16,
+        "cause": "Link missing from package: stage 11 README.md links to unlisted pages"
+      },
+      {
+        "python": "3.9.6",
+        "run": "before package index change",
+        "total": 399,
+        "failures": 34,
+        "errors": 17,
+        "cause": "16 from the same missing links; the rest report UNSUPPORTED_TOML (Python 3.11+ or tomli needed), an environment limit"
+      }
+    ]
+  },
+  "not_run": [
+    "Package integrity against MANIFEST.json was not refreshed or run; MANIFEST.json is unchanged.",
+    "The cloud, gh and firebase commands in the guides were not re-run.",
+    "No behaviour was observed in a real client session."
+  ],
+  "observations": [
+    "The standalone source (asdg2, main 1af248f) ships the product as asdg/ under its own maintainer rules; upstreaming is a separate task.",
+    "The stale sprint banner lesson was left out of the guides; it is an ASFG tooling issue tracked as a separate Admin candidate."
+  ],
+  "review": "REVIEW_REQUIRED; no human approval of these bytes is recorded."
+}

@@ -9,6 +9,7 @@ This folder owns the specialization, not the consuming project's results.
 | [types](types/contract.md) | Input/output contract; no mandated type language |
 | [tests](tests/acceptance.md) | Role interview and negative-boundary acceptance cases |
 | [local skill](skills/specify-design/SKILL.md) | Bounded procedure, explicitly loaded by this agent |
+| [GUI sub-specialists](docs/gui-sub-specialists/README.md) | When and how 08 creates UI Model and GUI Specs for a product with a GUI |
 
 Shared [documentation](../skills/asfg-documentation/SKILL.md) remains single-source.
 Using a capability does not grant its caller a new responsibility or write authority.
