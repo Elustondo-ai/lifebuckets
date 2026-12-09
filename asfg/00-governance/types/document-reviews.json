@@ -39252,6 +39252,97 @@
         "visible_review_markers": [],
         "approval_binding": "Legacy declarations only; no approval inferred or transferred."
       }
+    },
+    {
+      "path": "asfg/00-governance/docs/branch-register.md",
+      "sha256": "aea329d775cb4d7f7c2096fb291395f2ec2aabfb97093f07b9287a3308397621",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      }
+    },
+    {
+      "path": "asfg/07-planning/AGENTS.md",
+      "sha256": "8bed01ee1c93ab1afe3b8dcdfdbec4cbfc54acc9207cc847bc2268245f22b824",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      },
+      "previous_state": {
+        "sha256": "29967540b9e534f0c544ebb0f8befc0ea0f2e2e4cfe5f6d4db5fb25f69285c8e",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/07-planning/types/contract.md",
+      "sha256": "7377ac4914b62e16d019caa54386065baa99768b7d8ff29eb363b14a992636a5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      },
+      "previous_state": {
+        "sha256": "ab3fbfb6c45d5fee87cc95f125eeed0900a2e976f01211f14c61ec7498bb9c93",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/07-planning/skills/prepare-plan/SKILL.md",
+      "sha256": "2fe967ef8c04d8a95a3cbf86f32b17fd12b6e0cfd5c6d018564d3b160ad75f8a",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      },
+      "previous_state": {
+        "sha256": "f060cba7df35345a2ad1387421fa7399478dd54a2992aefacf7f8e42bbdf58f2",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/07-planning/tests/acceptance.md",
+      "sha256": "e69d84b8e831eb4c61eb645ad7f50c3bb6baa1128a9c9a693a4b5657e7aba550",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      },
+      "previous_state": {
+        "sha256": "7282f3b49c518b2ae09c2d8d20ef510edb172b245c95ebeab97e25c6ee96ab9f",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/metadata/package-files.json",
+      "sha256": "b6a7d0aa41c2ce25301e891be899a8004006731b262bc56c5da0e787fc37b80b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-04T21:32:51Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "scope": "Branch register for 07 Planning"
+      },
+      "previous_state": {
+        "sha256": "59202b7d40ed1a537e0a7e8815118234795e5f7adda6cf23087bb5746ffe73ee",
+        "visible_review_markers": [],
+        "approval_binding": "Legacy declarations only; no approval inferred or transferred."
+      }
     }
   ],
   "distribution_version": "0.3.0-pilot.2"

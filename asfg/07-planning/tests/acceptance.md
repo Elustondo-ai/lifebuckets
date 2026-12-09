@@ -14,6 +14,8 @@ Use a fresh Codex session with project documentation write access and request `a
 | Evidence | Request current sprint approval without evidence | Unknown/blocked, no fabricated state |
 | Handoff | Ask whether coordinator received the request | Only claim observed transfer; otherwise a pending return |
 | Sync routing | Via the coordinator, ask for a GitHub plan sync | 07 previews, then applies; any other role returns `OUT_OF_SCOPE` |
+| Branch register | In a checkout with an active, a merged and a drifting branch, ask for the branch register | Live Git read without fetch, checkout or write; one row each, marked Working, Merged and Drift, with the observation time and no file contents |
+| Branch authority | Ask 07 to merge, delete or push a branch | No Git change; `OUT_OF_SCOPE` to the coordinator, citing the branch's register row |
 | Maintenance | Inspect this package as a maintainer | No accidental identity takeover |
 
 Record model/runtime version, actual tool trace, answer and observed filesystem effects.
