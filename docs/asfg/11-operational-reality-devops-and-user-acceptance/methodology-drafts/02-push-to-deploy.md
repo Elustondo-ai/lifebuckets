@@ -135,7 +135,11 @@ gcloud iam service-accounts add-iam-policy-binding $SA --project $P --role roles
 
 The branch rule lives in the provider's condition. A push from any other branch can't sign in, even if a workflow tries.
 
-If `firebase.json` has Hosting rewrites to Cloud Run, the deploy may also need `roles/run.viewer` so Firebase can check the service. **UNVERIFIED**: the first workflow run will show it. Add only that role if the error asks for it.
+If `firebase.json` has Hosting rewrites to Cloud Run, the deploy also needs `roles/run.viewer` on that service, or it fails with 403 `run.services.get`. This was VERIFIED on the first trial push (8 Dec 2026). Grant it on the service only:
+
+```bash
+gcloud run services add-iam-policy-binding <SERVICE> --region <REGION> --project <PROJECT_ID> --member "serviceAccount:<DEPLOY_SA_EMAIL>" --role roles/run.viewer
+```
 
 ## Phase D: GitHub environment and variables
 

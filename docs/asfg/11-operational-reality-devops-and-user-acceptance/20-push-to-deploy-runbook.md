@@ -137,7 +137,11 @@ gcloud iam service-accounts add-iam-policy-binding $SA --project $P --role roles
 
 The branch rule lives in the provider's condition. A push from any other branch can't sign in, even if a workflow tries.
 
-If `firebase.json` has Hosting rewrites to Cloud Run (LifeBuckets does), the deploy may also need `roles/run.viewer` so Firebase can check the service. **UNVERIFIED**: the first workflow run will show it. Add only that role if the error asks for it.
+If `firebase.json` has Hosting rewrites to Cloud Run, the deploy also needs `roles/run.viewer` on that service, or it fails with 403 `run.services.get`. This was VERIFIED on the first trial push (8 Dec 2026). Grant it on the service only:
+
+```bash
+gcloud run services add-iam-policy-binding <SERVICE> --region <REGION> --project <PROJECT_ID> --member "serviceAccount:<DEPLOY_SA_EMAIL>" --role roles/run.viewer
+```
 
 ## Phase D: GitHub environment and variables
 
@@ -258,7 +262,8 @@ A rollback doesn't undo the commit: the next push deploys again. Revert the comm
 | First good revision from it | `lifebuckets-chat-00003-xt7`, 100%; settings unchanged against the baseline |
 | Checks | health 200; anonymous `/api/chatkit` and `/api/tracker` 401 |
 | Keyless sign-in | pool `github`, provider `lifebuckets`, condition repository ID and `refs/heads/dev` |
-| Deploy identity | `github-hosting-deploy`: `firebasehosting.admin`, `serviceusage.serviceUsageConsumer` |
+| Deploy identity | `github-hosting-deploy`: `firebasehosting.admin`, `serviceusage.serviceUsageConsumer`; `run.viewer` on `lifebuckets-chat` only |
+| Dev trial push | 77b0877: build b075b892 SUCCESS, revision 00004-cht, Hosting release "dev 77b0877" (after the run.viewer grant and a rerun), health 200, anonymous 401s. PASS |
 | GitHub | environment `dev`, branch `dev` only, 10 variables (names above), no secrets |
 | Workflow | `.github/workflows/deploy-dev-hosting.yml` written by 09 on `codex/sprint-008-push-to-deploy`; not merged or run yet |
 | Owner test | Pablo signed in, linked his DEV tracker copy, set B26 to blue; the sheet shows it (S007-AC07) |
