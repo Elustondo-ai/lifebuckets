@@ -2,7 +2,8 @@ import {useEffect,useState,useSyncExternalStore} from 'react';
 import {Link} from 'react-router';
 import '../features/assistant/assistant.css';
 import OfflineShell from '../shell/OfflineShell';
-import LifeMap,{LinkTracker,loadedAt} from '../features/life-map/LifeMap';
+import {LinkTracker,loadedAt} from '../features/life-map/LifeMap';
+import DailyCycle from '../features/daily-cycle/DailyCycle';
 import type {State} from '../data/client';
 type Client=typeof import('../data/client');
 const initial:State={phase:'loading',trusted:false};
@@ -45,8 +46,9 @@ function Connected({client}:{client:Client}) {
    <label className="trust"><input type="checkbox" name="trusted"/>Remember data on this trusted device</label>
    <button className="primary" disabled={busy}>{busy?'Signing in…':client.signInMethod==='google'?'Sign in with Google':'Sign in'}</button></form>
    {!client.hosted&&<p className="fine">Local review · synthetic accounts only</p>}
-  </section>:state.phase==='ready'&&state.view?<LifeMap key={state.uid} view={state.view} offline={state.offline} notice={state.notice}
-    shareWith={shareWith} initial={state.initial} onSignOut={signOut} onEdit={client.setColor} onCloseDay={client.closeDay} onLink={client.linkTracker}/>:
+  </section>:state.phase==='ready'&&state.view?<DailyCycle key={state.uid} view={state.view} offline={state.offline} notice={state.notice}
+    pending={state.pending} unsaved={state.unsaved} shareWith={shareWith} initial={state.initial} onSignOut={signOut}
+    onLink={client.linkTracker} actions={client}/>:
   state.phase==='link'?<section className="state-panel"><h1>LifeBuckets</h1>
    <LinkTracker key={state.code} shareWith={state.shareWith} message={state.message} onLink={client.linkTracker}/>
    <button className="plain-button" onClick={signOut}>Sign out and clear this device</button></section>:

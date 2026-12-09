@@ -1,9 +1,10 @@
 import {useEffect,useId,useRef,useState} from 'react';
-import {displayDay,type Bucket,type CellColor,type ColorEdit,type MapRow,type MapView} from '../../data/model';
+import {type Bucket,type CellColor,type ColorEdit,type MapRow,type MapView} from '../../data/model';
 import './map.css';
-import ColorPicker,{meaningOf,type IndicatorKind} from './ColorPicker';
+import ColorPicker,{meaningOf,type IndicatorKind,type Step} from './ColorPicker';
 
 type Edit=(edit:ColorEdit)=>Promise<void>;
+interface Marks {onStep:Step;onEdit:Edit;readOnly:boolean}
 export function StatusIndicator({value,kind,available=true}:{value:CellColor;kind:IndicatorKind;available?:boolean}) {
  const label=kind+': '+meaningOf(value,available);
  return <span role="img" aria-label={label} title={label}
@@ -45,22 +46,29 @@ export function LinkTracker({shareWith,message,onLink,onCancel}:{shareWith?:stri
   {error&&<p role="alert" className="link-error">{error}</p>}
  </form>;
 }
-function RowLine({row,onEdit,readOnly,toggle}:{row:MapRow;onEdit:Edit;readOnly:boolean;toggle?:{open:boolean;controls:string;onToggle:()=>void}}) {
+/** One lucket row of the Plan tree (GUI page 13): two 44 px tap areas, the code, the name and Current Focus. A failed
+ *  tap names the color the tracker still holds, under the row. */
+function RowLine({row,marks,toggle}:{row:MapRow;marks:Marks;toggle?:{open:boolean;controls:string;onToggle:()=>void}}) {
+ const [failed,setFailed]=useState<{status?:boolean;action?:boolean}>({});
+ const notSaved=(value:CellColor)=><p className="row-error" role="alert">Not saved. Your tracker shows {meaningOf(value)}. Try again.</p>;
  return <div className={'lucket-row'+(row.level==='sub-bucket'?' sub-bucket':'')} data-code={row.itemId} data-level={row.level}>
-  <ColorPicker itemId={row.itemId} name={row.name} kind="Status" value={row.status} readOnly={readOnly} onEdit={onEdit}/>
-  <ColorPicker itemId={row.itemId} name={row.name} kind="Action" value={row.actionStatus} available={row.actionAvailable} readOnly={readOnly} onEdit={onEdit}/>
+  <ColorPicker itemId={row.itemId} name={row.name} kind="Status" value={row.status} readOnly={marks.readOnly}
+   onStep={marks.onStep} onEdit={marks.onEdit} onFailure={f=>setFailed(old=>({...old,status:f}))}/>
+  <ColorPicker itemId={row.itemId} name={row.name} kind="Action" value={row.actionStatus} available={row.actionAvailable}
+   readOnly={marks.readOnly} onStep={marks.onStep} onEdit={marks.onEdit} onFailure={f=>setFailed(old=>({...old,action:f}))}/>
   <span className="row-code">{row.itemId}</span>
   {toggle?<button className="row-name bucket-toggle" aria-expanded={toggle.open} aria-controls={toggle.controls} onClick={toggle.onToggle}>
     {row.name}<span className="chevron" aria-hidden="true">{toggle.open?' ▾':' ▸'}</span></button>:<span className="row-name">{row.name}</span>}
   <span className="row-focus">{row.currentFocus}</span>
+  {failed.status&&notSaved(row.status)}{failed.action&&notSaved(row.actionStatus)}
  </div>;
 }
-function BucketItem({bucket,onEdit,readOnly}:{bucket:Bucket;onEdit:Edit;readOnly:boolean}){
+function BucketItem({bucket,marks}:{bucket:Bucket;marks:Marks}){
  const [open,setOpen]=useState(false),id=useId();
  const subs=bucket.subBuckets;
  return <li className="bucket-item">
-  <RowLine row={bucket} onEdit={onEdit} readOnly={readOnly} toggle={subs.length?{open,controls:id,onToggle:()=>setOpen(!open)}:undefined}/>
-  {subs.length>0&&<ul className="sub-rows" id={id} hidden={!open}>{subs.map(row=><li key={row.id}><RowLine row={row} onEdit={onEdit} readOnly={readOnly}/></li>)}</ul>}
+  <RowLine row={bucket} marks={marks} toggle={subs.length?{open,controls:id,onToggle:()=>setOpen(!open)}:undefined}/>
+  {subs.length>0&&<ul className="sub-rows" id={id} hidden={!open}>{subs.map(row=><li key={row.id}><RowLine row={row} marks={marks}/></li>)}</ul>}
  </li>;
 }
 function summary(row:MapRow){return row.itemId+' '+row.name+': status '+meaningOf(row.status)+'; action '+meaningOf(row.actionStatus,row.actionAvailable)+'.'}
@@ -68,51 +76,28 @@ function summary(row:MapRow){return row.itemId+' '+row.name+': status '+meaningO
 export function Avatar({initial,className,...props}:{initial?:string}&React.ButtonHTMLAttributes<HTMLButtonElement>){
  return <button className={'avatar'+(className?' '+className:'')} aria-label="Account" {...props}>{initial||''}</button>;
 }
-export default function LifeMap({view,offline,notice,shareWith,initial,onSignOut,onEdit,onCloseDay,onLink}:{
- view:MapView;offline?:string;notice?:string;shareWith?:string;initial?:string;onSignOut:()=>void;onEdit:Edit;
- onCloseDay:()=>Promise<void>;onLink:(link:string)=>Promise<void>;
-}) {
+/** The whole map, which only Plan shows (S009-AC18): categories with their bucket strip, collapsed at first, then
+ *  buckets and their sub-buckets. Every mark asks for the next color on a tap, and opens the palette on a long press. */
+export default function LifeMap({view,readOnly,onStep,onEdit}:{view:MapView;readOnly:boolean;onStep:Step;onEdit:Edit}) {
  const [expanded,setExpanded]=useState<Set<string>>(new Set());
- const [menu,setMenu]=useState(false),[linking,setLinking]=useState(false),[closing,setClosing]=useState(false),[error,setError]=useState('');
- const readOnly=!!offline;
+ const marks={onStep,onEdit,readOnly};
  function toggle(id:string){setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next})}
- async function closeDay(){
-  if(!view.openDay||!window.confirm('Close '+displayDay(view.openDay)+'? This erases today\'s action colors, the Day column in your tracker, and they are not saved. A new day opens on your next visit.'))return;
-  setClosing(true);setError('');
-  try{await onCloseDay();setMenu(false)}catch(e){setError(e instanceof Error?e.message:'Close day did not finish.')}finally{setClosing(false)}
- }
- return <section className="life-map" aria-label="Life map">
-  <header className="compact-header">
-   <h1>LifeBuckets</h1>
-   <Avatar initial={initial} aria-expanded={menu} aria-controls="account-panel" onClick={()=>setMenu(!menu)}/>
-   {view.openDay&&<time dateTime={view.openDay}>{displayDay(view.openDay)}</time>}
-  </header>
-  {menu&&<div className="account-panel" id="account-panel">
-   <button className="plain-button" disabled={readOnly} onClick={()=>setLinking(true)}>Link a different tracker</button>
-   {view.openDay&&<button className="plain-button" disabled={readOnly||closing} onClick={()=>void closeDay()}>{closing?'Closing day…':'Close day'}</button>}
-   <button className="plain-button" onClick={onSignOut}>Sign out and clear this device</button>
-  </div>}
-  {linking&&!readOnly&&<LinkTracker shareWith={shareWith} onLink={async link=>{await onLink(link);setLinking(false)}} onCancel={()=>setLinking(false)}/>}
-  {offline&&<p className="notice" role="status">Offline · loaded {loadedAt(offline)} · read-only</p>}
-  {error&&<p className="notice error" role="alert">{error}</p>}
-  {notice&&notice!==error&&<p className="notice error" role="alert">{notice}</p>}
-  {!view.openDay&&<p className="notice">No day is open. A new day opens on your next visit.</p>}
-  {view.groups.length===0?<p className="notice">Your tracker's Daily tab has no rows yet.</p>:<div className="category-list">
-   {view.groups.map(({category,buckets})=>{
-    const open=expanded.has(category.id);
-    return <section className={'category-group '+(open?'expanded':'')} key={category.id}>
-      <button className="category-row" data-code={category.itemId} aria-label={category.name} aria-expanded={open} aria-describedby={'summary-'+category.id} aria-controls={'rows-'+category.id} onClick={()=>toggle(category.id)}>
-       <span>{category.itemId}</span><span>{category.name}</span>
-       {buckets.length>10?<span className="matrix-overflow">More than 10 buckets · expand to view all</span>:
-        <span className="category-matrix" aria-hidden="true">{buckets.map(row=><span className="matrix-column" key={row.id} data-lucket={row.itemId}>
-         <StatusIndicator kind="Status" value={row.status}/>
-         <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable}/>
-        </span>)}</span>}
-      </button>
-      <span className="matrix-description" id={'summary-'+category.id}>{buckets.length===0?'No buckets.':buckets.map(summary).join(' ')}</span>
-      <ul id={'rows-'+category.id} hidden={!open}>{buckets.map(bucket=><BucketItem key={bucket.id} bucket={bucket} onEdit={onEdit} readOnly={readOnly}/>)}</ul>
-    </section>
-   })}
-  </div>}
- </section>;
+ if(view.groups.length===0)return <p className="notice">Your tracker's Daily tab has no rows yet.</p>;
+ return <div className="category-list life-map" aria-label="Life map">
+  {view.groups.map(({category,buckets})=>{
+   const open=expanded.has(category.id);
+   return <section className={'category-group '+(open?'expanded':'')} key={category.id}>
+     <button className="category-row" data-code={category.itemId} aria-label={category.name} aria-expanded={open} aria-describedby={'summary-'+category.id} aria-controls={'rows-'+category.id} onClick={()=>toggle(category.id)}>
+      <span>{category.itemId}</span><span>{category.name}</span>
+      {buckets.length>10?<span className="matrix-overflow">More than 10 buckets · expand to view all</span>:
+       <span className="category-matrix" aria-hidden="true">{buckets.map(row=><span className="matrix-column" key={row.id} data-lucket={row.itemId}>
+        <StatusIndicator kind="Status" value={row.status}/>
+        <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable}/>
+       </span>)}</span>}
+     </button>
+     <span className="matrix-description" id={'summary-'+category.id}>{buckets.length===0?'No buckets.':buckets.map(summary).join(' ')}</span>
+     <ul id={'rows-'+category.id} hidden={!open}>{buckets.map(bucket=><BucketItem key={bucket.id} bucket={bucket} marks={marks}/>)}</ul>
+   </section>
+  })}
+ </div>;
 }

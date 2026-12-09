@@ -1,21 +1,37 @@
 import {useEffect,useId,useRef,useState} from 'react';
-import {colors,type Color,type ColorEdit,type CellColor} from '../../data/model';
+import {colors,nextColor,type Color,type ColorEdit,type ColorField,type CellColor} from '../../data/model';
 
 export type IndicatorKind='Status'|'Action';
+export type Step=(itemId:string,field:ColorField,shown:CellColor)=>Promise<unknown>;
 export function meaningOf(value:CellColor,available=true){return !available?'no day open':value==='unknown'?'unknown value':value}
+const LONG_PRESS_MS=500;
 
-/** The circle (Status) or square (Action Status - Day) of one row, and the palette that writes it to the tracker. */
-export default function ColorPicker({itemId,name,kind,value,available=true,readOnly,onEdit}: {
+/** A mark's accessible name (GUI page 02): the color now and the one a tap asks for. A blue square is done; a blue
+ *  circle is only blue, because a Status never means done (02's A-DCY1). */
+export function markLabel(kind:IndicatorKind,name:string,value:CellColor,available=true){
+ const what=kind+' for '+name;
+ if(!available)return what+': no day open.';
+ if(value==='unknown')return what+': unknown value.';
+ const next=nextColor(value);
+ return next===null?what+': '+value+(kind==='Action'?', done.':'.'):what+': '+value+'. Tap for '+next+'.';
+}
+
+/** One row's circle (Status) or square (Action Status - Day). A tap asks for the next color; a long press, Shift+Enter
+ *  or the hidden "More colors" button opens the palette, the backup that sets any color. The mark changes only once the
+ *  tracker has the new color; until then it keeps its color in a busy ring and takes no tap. */
+export default function ColorPicker({itemId,name,kind,value,available=true,readOnly,onStep,onEdit,onFailure}:{
  itemId:string;name:string;kind:IndicatorKind;value:CellColor;available?:boolean;readOnly?:boolean;
- onEdit:(edit:ColorEdit)=>Promise<void>;
+ onStep:Step;onEdit:(edit:ColorEdit)=>Promise<void>;onFailure?:(failed:boolean)=>void;
 }){
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null);
- const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const timer=useRef<ReturnType<typeof setTimeout>>(undefined),pressed=useRef(false);
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const id=useId();
+ const field:ColorField=kind==='Status'?'status':'actionStatusDay';
  const meaning=meaningOf(value,available);
- const label=kind+': '+meaning;
- const unknown=value==='unknown',noDay=kind==='Action'&&!available;
- const title=readOnly?'Offline · read-only':unknown?'Change this value in the tracker.':noDay?'No day is open. A new day opens on your next visit.':label;
+ const locked=!!readOnly||!available||value==='unknown';
+ const title=readOnly?'Offline · read-only':value==='unknown'?'Change this value in the tracker.':!available?'No day is open.':undefined;
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{
   if(!open)return;
   const node=dialog.current!,anchor=trigger.current!.getBoundingClientRect();
@@ -27,32 +43,48 @@ export default function ColorPicker({itemId,name,kind,value,available=true,readO
   window.addEventListener('resize',position);
   return()=>{window.removeEventListener('resize',position);node.close()};
  },[open]);
- function close(){if(busy)return;dialog.current?.close();setOpen(false);trigger.current?.focus()}
+ function palette(){if(locked||busy)return;setError('');setOpen(true)}
+ async function tap(){
+  if(pressed.current){pressed.current=false;return}   // a long press already opened the palette
+  if(busy||locked||nextColor(value)===null)return;    // blue and unknown values send nothing
+  setBusy(true);onFailure?.(false);
+  try{await onStep(itemId,field,value)}catch{onFailure?.(true)}finally{setBusy(false)}
+ }
+ function press(){
+  pressed.current=false;clearTimeout(timer.current);
+  if(!locked&&!busy)timer.current=setTimeout(()=>{pressed.current=true;palette()},LONG_PRESS_MS);
+ }
+ const release=()=>clearTimeout(timer.current);
+ function close(){if(saving)return;dialog.current?.close();setOpen(false);trigger.current?.focus()}
  async function select(color:Color){
   if(value==='unknown')return;
-  setBusy(true);setError('');
-  try{await onEdit({itemId,field:kind==='Status'?'status':'actionStatusDay',expected:value,color});dialog.current?.close();setOpen(false);trigger.current?.focus()}
+  setSaving(true);setError('');
+  try{await onEdit({itemId,field,expected:value,color});onFailure?.(false);dialog.current?.close();setOpen(false);trigger.current?.focus()}
   catch(e){setError(e instanceof Error&&e.message?e.message:'Your change was not saved.')}
-  finally{setBusy(false)}
+  finally{setSaving(false)}
  }
  return <>
-  <button ref={trigger} className="color-trigger" disabled={readOnly||unknown||noDay}
-   aria-label={'Edit '+kind.toLowerCase()+' for '+name+': '+meaning} aria-haspopup="dialog" aria-expanded={open}
-   title={title} onClick={()=>{setError('');setOpen(true)}}>
-   <span role="img" aria-label={label} className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')}/>
+  <button ref={trigger} type="button" className={'color-trigger'+(busy?' busy':'')} aria-label={markLabel(kind,name,value,available)}
+   aria-busy={busy||undefined} aria-disabled={locked||undefined} title={title} onClick={()=>void tap()}
+   onPointerDown={press} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
+   onContextMenu={e=>{if(!locked)e.preventDefault()}}
+   onKeyDown={e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();palette()}}}>
+   <span aria-hidden="true" className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')}/>
   </button>
-  {open&&<dialog ref={dialog} className="color-palette" aria-labelledby={id} aria-busy={busy}
+  <button type="button" className="more-colors" aria-label={'More colors, '+kind.toLowerCase()+' for '+name}
+   aria-disabled={locked||busy||undefined} onClick={palette}>More colors</button>
+  {open&&<dialog ref={dialog} className="color-palette" aria-labelledby={id} aria-busy={saving}
    onCancel={e=>{e.preventDefault();close()}}
    onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
    <h2 id={id}>{kind==='Status'?'Status':'Action today'} · {name}</h2>
    <div className="color-choices" role="group" aria-label="Choose a color">
-    {colors.map(color=><button key={color} type="button" disabled={busy} aria-pressed={value===color}
+    {colors.map(color=><button key={color} type="button" disabled={saving} aria-pressed={value===color}
      onClick={()=>void select(color)}><span aria-hidden="true" className={'swatch '+color+(kind==='Status'?' circle':'')}/>
      <span>{color[0].toUpperCase()+color.slice(1)}</span><span aria-hidden="true">{value===color?'✓':''}</span></button>)}
    </div>
-   <p className="palette-note" role="status">{busy?'Saving to your tracker…':'Your choice is written to your tracker.'}</p>
+   <p className="palette-note" role="status">{saving?'Saving to your tracker…':'Your choice is written to your tracker.'}</p>
    {error&&<p className="palette-error" role="alert">{error} The tracker shows {meaning}.</p>}
-   <button className="palette-cancel" disabled={busy} onClick={close}>Cancel</button>
+   <button className="palette-cancel" disabled={saving} onClick={close}>Cancel</button>
   </dialog>}
  </>;
 }

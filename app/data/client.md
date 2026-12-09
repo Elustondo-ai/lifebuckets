@@ -26,9 +26,8 @@ sequenceDiagram
 | `subscribe`, `snapshot` | The `State` store for `useSyncExternalStore`. Phases: `signed-out`, `loading`, `link` (`not_linked`, `link_ended`, `tab_missing`), `ready`, `error` and `cleanup`. `ready` carries `view`, whose `cycle` is set only by a read, and, offline, `offline`, the saved copy's time. `pending` counts writes in flight; `unsaved` lists cells whose latest color write failed. Errors carry the server's `message`, `code` and `shareWith`. Signed-in states carry `initial`; `ready` from the server also carries `assistant`. |
 | `moveDay(move)` | The one cycle action: `open` with a date, `next` (with `checkIn` from Feel), `back` with `to`, `cancel`, `review` or `close`. Adds `shown`, posts `/api/tracker/cycle`, then reads again. A 409 `changed` reads with the notice `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`; nothing is retried or queued. |
 | `setColor(edit)`, `stepColor(itemId, field, shown)` | `setColor` posts `{itemId, field, expected, color}`, plus `openDay` for squares, then reads again; a failure throws `ActionError` and adds the cell to `unsaved` until that cell saves or the page reloads. `stepColor` asks for `nextColor(shown)` and sends nothing for blue or unknown values, answering false. |
-| `reload()` | Try again: reads and lets earlier failures go. |
+| `reload()`, `refresh()` | `reload` is Try again: it reads and lets earlier failures go. `refresh` reads but keeps them, and answers the view now shown, for Close's check that a fresh read matches its counts. |
 | `linkTracker(link)` | Posts the trimmed link, then reads. A refusal is thrown as the server's message, and the earlier link stays. |
-| `closeDay()` | Temporary: `moveDay({event: 'close'})`, kept until T3's Close screen replaces the account panel's item. |
 | `boot()`, `login()`, `logout()`, `getChatToken()` | Unchanged session handling. `logout` first deletes every saved tracker and the old local colors, then clears the old Firestore cache, with no network request. |
 
 ## Behavior worth knowing

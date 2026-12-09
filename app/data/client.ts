@@ -184,6 +184,12 @@ export async function getChatToken():Promise<string>{
 }
 /** Reads the tracker again, for Try again. The page then shows what is stored, so earlier failed writes are let go. */
 export async function reload():Promise<void>{const {r,user,token}=session();r.unsaved=[];await read(r,user,token)}
+/** A fresh read that keeps the list of failed writes, for Close's check that the numbers match the tracker. It answers
+ *  the view now shown, or undefined if the read could not show one. */
+export async function refresh():Promise<MapView|undefined>{
+ const {r,user,token}=session();await read(r,user,token);
+ return state.phase==='ready'&&!state.offline?state.view:undefined;
+}
 /** Links the pasted spreadsheet, then reads it. A refusal keeps the earlier link and is thrown as the server's message. */
 export async function linkTracker(link:string):Promise<void>{
  const {r,user,token}=session();
@@ -229,10 +235,7 @@ export async function moveDay(move:CycleMove):Promise<void>{
  const message=answer==='offline'?UNREACHABLE:code==='changed'?CHANGED_ELSEWHERE:answer.body.error||NOT_SAVED;
  await read(r,user,token,code==='changed'?CHANGED_ELSEWHERE:undefined);
  throw new ActionError(message,code);
-}
-/** Until T3's Close screen replaces the account panel's item: Close day as a cycle event, refused outside Close. */
-export const closeDay=()=>moveDay({event:'close'});
-export async function logout(){
+}export async function logout(){
  // Persistent epoch invalidates suspended tabs even after the cleanup marker is removed.
  localStorage.setItem(CLEANUP,'pending');localStorage.setItem(EPOCH,crypto.randomUUID());
  emit({phase:'cleanup',trusted:false,message:'Clearing personal data from this device…'});
