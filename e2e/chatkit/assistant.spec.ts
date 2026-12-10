@@ -14,17 +14,23 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  await page.getByLabel('Remember data').check();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
- // The map is only on Plan: open the day, then pass Feel and the check-in.
+ // Open the day as a person does, through Awareness, Feel and the overview, then the tree view from the menu.
  await page.getByRole('button',{name:/^Open today/}).click();
- await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
- await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
- await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Life',exact:true}).click();
+ await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();
+ await page.getByRole('button',{name:'Start planning',exact:true}).click();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
+ const menu=async()=>{await page.getByRole('button',{name:'Menu',exact:true}).click();return page.getByRole('dialog',{name:'Menu'})};
+ await (await menu()).getByRole('button',{name:/LifeBuckets tree/}).click();
+ await page.locator('.category-row[aria-label="Life"]').click();
  const row=page.locator('[data-code="A1"]');
- // A tap steps the green circle to blue.
+ // A tap steps the green circle to blue at once; the batch saves it.
  await row.getByRole('button',{name:/^Status for Mind: green\./}).click();
- await expect(row.getByRole('button',{name:/^Status for Mind: blue\./})).toBeVisible();
- await page.getByRole('link',{name:/Assistant/}).click();
+ await expect(row.getByRole('button',{name:/^Status for Mind: blue,/})).toBeVisible();
+ await expect(page.locator('.sync-chip')).toHaveAttribute('data-state','saved',{timeout:15_000});
+ // The header's Assistant link moved into the menu as "Assistant, full page" (GUI pages 02 and 22).
+ await expect(page.getByRole('link',{name:/^Assistant/}).filter({hasNot:page.locator('dialog')})).toHaveCount(0);
+ const full=(await menu()).getByRole('link',{name:/^Assistant, full page/});
+ await page.goto((await full.getAttribute('href'))!);
  await expect(page.getByText('Local test · simulated replies')).toBeVisible();
  // Page 27, fix 3: the Assistant page shows the user's own initial, and its HTML holds no email.
  await expect(page.locator('.assistant-avatar')).toHaveText('O');
@@ -60,11 +66,11 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await expect(frame.getByText('A little space to talk.')).toBeVisible();
  await page.reload();
  await expect(frame.getByText('A little space to talk.')).toBeVisible();
- // Back on the map, the stored phase, Plan, shows again.
+ // Back on the map, the stored phase, Plan, shows again at its first step.
  await page.getByRole('link',{name:'← Life map'}).click();
- await page.getByRole('button',{name:'Life',exact:true}).click();
- await expect(row.getByRole('button',{name:/^Status for Mind: blue\./})).toBeVisible();
- expect((await report()).writes.filter((w:any)=>w.range==='Daily!E4')).toEqual([expect.objectContaining({value:2})]);
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
+ const mind=(await report()).sheets['sim-owner-tracker-sheet'].tabs.Daily.find((r:any[])=>r[0]==='A1');
+ expect(mind[4]).toBe(2);
  expect(chat.length).toBeGreaterThan(0);
  for(const body of chat){expect(body).not.toContain(CANARY_ROW);expect(body).not.toContain('Read before bed')}
 });

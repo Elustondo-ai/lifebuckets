@@ -1,13 +1,13 @@
 # Map browser tests
 
-[Source: app.spec.ts](app.spec.ts) checks the life map journey in Chromium against the simulated tracker, through the full local stack. `toPlan` reaches the map as a person does, through New day, Open today, Feel and the check-in; `loaded` waits for any daily-cycle screen.
+[Source: app.spec.ts](app.spec.ts) checks the life map journey in Chromium against the simulated tracker, through the full local stack. `toPlan` reaches Plan as a person does, through New day, Open today, Awareness, Feel and Start planning, to the overview; `toTree` opens the whole map, the tree view, from the menu; `loaded` waits for any daily-cycle screen.
 
 | Test | Criteria |
 | --- | --- |
-| The Daily tab in sheet order: 7 categories and 49 buckets matching the taxonomy, each row's marks with their hidden "More colors", collapsible sub-buckets, no Firestore request, only the two LifeBuckets block writes of Open today and Plan, no horizontal scroll at 320 and 1440 pixels | S006-AC02, AC03; S009-AC02 |
+| The tree is the Daily tab in sheet order: 7 categories and 49 buckets matching the taxonomy, each row's two marks with their hidden "More colors", its code and a name that opens its page, sub-buckets behind their own toggle, nothing to type into, no Firestore request, only the two `LifeBuckets!A1:B13` writes of Open today and Start planning, no horizontal scroll at 320 and 1440 pixels | S006-AC02, AC03; S010-AC02, AC32 |
 | A change made in the sheet appears after a reload, at the stored phase | S006-AC02, S009-AC05 |
 | A session-only sign-in ends at reload and keeps no tracker row on the device | S006-AC08 |
-| A trusted device opens the last tracker offline at its saved phase, Plan, read-only, with its load time; every mark and Next is `aria-disabled`, Close day is no longer in the panel; nothing is written; sign-out leaves no canary row or token | S006-AC08, AC11; S009-AC11 |
+| A trusted device opens the last tracker offline at its saved phase, Plan's overview, with the offline banner; Back to Feel is `aria-disabled` while marks in the tree still work and queue; Close day is not in the panel; nothing is written; sign-out leaves no canary row or token | S006-AC08, AC11; S010-AC11, AC27 |
 | An unreachable server with no saved copy says so and shows no rows | AC12 |
 | Sign-out clears every tab and another account can sign in | AC08 |
 | An old tab blocking the old cache clear: the saved tracker is already gone, and retry finishes | AC08 |

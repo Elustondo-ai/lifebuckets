@@ -1,29 +1,36 @@
-# Daily cycle screen scenarios
+# Daily cycle screens: marks and what each screen lists
 
-[Source: screens.spec.ts](screens.spec.ts) runs the GUI specs' scenarios GS-01, GS-02 and GS-04 to GS-14 (pages 15 and 16) in Chromium: tapping marks, the palette, tap areas, and what each screen lists. GS-03, the next-color rule, is a unit test in `app/data/model.test.ts`.
+[Source: screens.spec.ts](screens.spec.ts) runs GUI pages 15 and 16's scenarios GS-01, GS-02, GS-04 to GS-14 and GS-28 for v2.1 against the simulated tracker. GS-03, the next-color rule, is a unit test in `app/data/model.test.ts`; the queue's GS-15 to GS-19 are in [queue.spec.md](queue.spec.md), and v2.1's new screens in [guided.spec.md](guided.spec.md) and [help.spec.md](../chatkit/help.spec.md).
 
 ```mermaid
 flowchart LR
-    f["Fixture: F-NEW, F-PLAN, F-MARKS,<br/>F-FOUR or F-RED30"] -->|"setTabs('owner')"| sim["SimulatedTracker"]
-    sim --> p["The owner's page at 375 × 812, UTC, noon"]
-    p -->|"taps, long presses, Done"| sim
-    t["Test"] -->|"screen text + exact Daily writes"| p & sim
+    f["Fixture: F-NEW, F-PLAN, F-MARKS,<br/>F-FOUR or F-RED30"] --> p["Page at 375 × 812,<br/>UTC, noon"]
+    p -->|"tap, long press,<br/>Shift+Enter, More colors"| q["Queue on the device"]
+    q -->|"POST /api/tracker/changes"| sim["SimulatedTracker"]
+    t["Test"] -->|"captures each batch's changes"| q
+    t -->|"reads the stored cells"| sim
 ```
 
-*Figure: Each scenario loads one of GUI page 14's fixtures, acts on the screen, then compares the screen with the exact list of Daily writes.*
+*Figure: Each test drives one screen and checks both what the page shows and what each batch carried.*
 
-| Test | Criteria |
-| --- | --- |
-| GS-01, GS-02: a tap asks for the next color, which shows once the tracker confirms; a circle plans nothing | S009-AC06, AC07 |
-| GS-04: with the answer held for 2 seconds, the mark keeps its color in a busy ring and a second tap sends nothing | S009-AC04, AC06 |
-| GS-05: a tap on blue, or on an unknown value, sends nothing and opens no palette | S009-AC06 |
-| GS-06: a long press, Shift+Enter and the hidden "More colors" each open the palette with all five colors | S009-AC06 |
-| GS-07: every mark and Done button is at least 44 × 44 px, Done at least 72 px wide, no two marks overlap, and nothing scrolls sideways at 375 px | S009-AC06 |
-| GS-08: after Open today, Plan shows the tree collapsed, every square white and Next enabled; the moves wrote only the block, with no check-in answers | S009-AC01, AC07, AC16 |
-| GS-09: the counter follows each confirmed tap and palette choice | S009-AC07 |
-| GS-10: Next with nothing planned works, and Do says nothing is planned | S009-AC07, AC08 |
-| GS-11: Feel lists all 30 reds in map order, never trimmed, with nothing to press | S009-AC07 |
-| GS-12, GS-13: Do lists the four colored luckets in map order with Current Focus; Done writes blue and the progress follows | S009-AC08 |
-| GS-14: with LifeBuckets set to each phase in turn, only Plan shows categories, and each screen lists only its own luckets | S009-AC18 |
+## Setup
 
-An unknown mark is `aria-disabled`, so the test forces its click, as a person's tap would arrive. Screenshots go to Playwright's output folder. Run with `npm run test:e2e`.
+GUI page 14's fixtures: F-BASE Daily rows and a LifeBuckets tab in v2.1's thirteen-row layout; F-RED30 builds 30 red buckets and 5 green ones. The page signs in trusted, with its clock fixed at noon UTC, and opens a step or view through the address, such as `/?step=planning&category=a` or `/?view=tree`. `batches(page)` records the changes of every `POST /api/tracker/changes` and `events(page)` every cycle event, so a test checks what was sent as well as the stored cells. Rows are found by `.lucket-row[data-code]`, marks by their accessible names from GUI page 02, a queued mark by `data-waiting`, and the sync chip by `.sync-chip[data-state]`.
+
+| Test | Shows | Criteria |
+| --- | --- | --- |
+| GS-01 | A white square turns yellow at once with the dot and "1 waiting", A's heading says 1 planned, and one batch saves it | S010-AC06, AC27 |
+| GS-02 | A red circle steps to yellow and plans nothing | S010-AC06, AC30 |
+| GS-04 | Two taps within 2 s merge into one change, sent once while the chip goes waiting, syncing, saved | S010-AC27 |
+| GS-05 | Blue and unknown marks send nothing | S010-AC06 |
+| GS-06 | A long press, Shift+Enter and More colors each open the five-color palette; Red queues at once | S010-AC06 |
+| GS-07 | Every mark, category row, toggle and Done button is at least 44 × 44 px (Done 72 × 44) on the overview, A to G, the tree and Do, none overlapping, and nothing scrolls sideways at 375 px | S010-AC06 |
+| GS-08 | After Open today: Awareness, Feel with four unset sliders, an overview with two category rows, no lucket rows and only white squares, then A to G at A with A2's "0 of 1 planned ›"; Start planning sends every slider and the note as null | S010-AC01, AC21, AC22, AC23 |
+| GS-09 | The planned counts follow each tap on A to G, and the overview line counts the plan | S010-AC23 |
+| GS-10 | With nothing planned, detailed thinking and Do say so; one cycle event, plan to do | S010-AC08, AC24 |
+| GS-11 | Awareness counts all 30 reds by category and its drill-down lists every one, untrimmed and read-only | S010-AC21 |
+| GS-12, GS-13 | Do lists only the colored luckets in map order with progress and Current Focus; Done writes blue at once, in at most two batches | S010-AC08 |
+| GS-14 | Each phase lists only its rows; the tree is a view, editable only in Plan, and the menu leaves it out with no day open | S010-AC32 |
+| GS-28 | A blue circle is the best condition and changes no planned count | S010-AC30 |
+
+Run with `npm run test:e2e`.

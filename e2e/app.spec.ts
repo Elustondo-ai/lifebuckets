@@ -12,19 +12,26 @@ async function login(page:Page,owner='owner',trusted=false){
 }
 /** The tracker has answered: the footer names its load time, whichever daily-cycle screen shows. */
 async function loaded(page:Page){await expect(page.getByText(/^Tracker loaded /)).toBeVisible()}
-/** The whole map, which only Plan shows: from New day through Open today, Feel and the check-in (S009-AC18). */
+/** Plan's overview, reached as a person does: Open today, Awareness, Feel and Start planning (S010-AC01, AC21, AC22). */
 async function toPlan(page:Page){
  await loaded(page);
  await page.getByRole('button',{name:/^Open today/}).click();
- await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
- await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
+ await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();
+ await page.getByRole('button',{name:'Start planning',exact:true}).click();
  await ready(page);
 }
-/** Plan, with its map, as a reload of a stored Plan shows it. */
+/** Plan's overview, as a reload of a stored Plan shows it. */
 async function ready(page:Page){
- await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
  await loaded(page);
 }
+/** The whole map, which v2.1 shows only as the tree view, from the menu (S010-AC32, GUI page 23). */
+async function toTree(page:Page){
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.getByRole('dialog',{name:'Menu'}).getByRole('button',{name:/LifeBuckets tree/}).click();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','tree');
+}
+const category=(page:Page,name:string)=>page.locator('.category-row[aria-label="'+name+'"]');
 /** A persistent profile's launch options, in the project's browser channel when it sets one. */
 const browserOptions=(info:TestInfo)=>({headless:true,baseURL:'http://127.0.0.1:4173',channel:(info.project.use as {channel?:string}).channel});
 async function shell(page:Page){
@@ -55,31 +62,33 @@ async function deviceText(page:Page,context:BrowserContext){
 }
 test.beforeEach(async()=>{await resetTracker();await resetLinks()});
 
-test('the map is the Daily tab in sheet order, five parts per row, with collapsible buckets',async({page},info)=>{
+test('the tree is the Daily tab in sheet order, with its marks, code and name per row, and collapsible buckets',async({page},info)=>{
  const firestore:string[]=[];page.on('request',r=>{if(/firestore|:8080/.test(r.url()))firestore.push(r.url())});
- await login(page,'owner');await toPlan(page);
+ await login(page,'owner');await loaded(page);
+ await expect(page.locator('h2 time')).toHaveAttribute('datetime',/^\d{4}-\d{2}-\d{2}$/);
+ await toPlan(page);await toTree(page);
  await page.setViewportSize({width:420,height:920});
  await page.screenshot({path:info.outputPath('collapsed-420.png'),fullPage:true});
  const taxonomy=JSON.parse(await readFile(TAXONOMY,'utf8'));
  expect(await page.locator('.category-row').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')))).toEqual(taxonomy.categories.map((c:any)=>c.name));
- for(const name of taxonomy.categories.map((c:any)=>c.name))await page.getByRole('button',{name,exact:true}).click();
+ for(const name of taxonomy.categories.map((c:any)=>c.name))await category(page,name).click();
  const buckets=page.locator('.lucket-row[data-level="bucket"]');
  await expect(buckets).toHaveCount(49);
  expect(await buckets.locator('.row-code').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.code)));
- expect(await buckets.locator('.row-name').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name+(r.code==='A1'?' ▸':''))));
- // Each row: circle, square, code, name, Current Focus, and no control but the two marks, each with its hidden
- // "More colors" button, and a bucket's own toggle.
- const parts=await page.locator('[data-code="A1"]').evaluate(row=>Array.from(row.children).map(c=>c.className.split(' ')[0]+(c.querySelector('.indicator')?':'+c.querySelector('.indicator')!.className.split(' ')[1]:'')));
- expect(parts).toEqual(['color-trigger:circle','more-colors','color-trigger:square','more-colors','row-code','row-name','row-focus']);
- await expect(page.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
- expect(await page.locator('.life-map input, .life-map textarea, .life-map [contenteditable]').count()).toBe(0);
+ expect((await buckets.locator('.row-name').allTextContents()).map(t=>t.trim())).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name)));
+ // Each row has its circle and square, each with its hidden "More colors" button, then its code and its name, which
+ // opens the bucket's page; nothing to type into (GUI page 23).
+ const row=page.locator('[data-code="A1"]');
+ await expect(row.locator('.color-trigger')).toHaveCount(2);await expect(row.locator('.more-colors')).toHaveCount(2);
+ await expect(row.getByRole('button',{name:"Open A1 Mind's page"})).toBeVisible();
+ expect(await page.locator('.cycle-screen input, .cycle-screen textarea, .cycle-screen [contenteditable]').count()).toBe(0);
  const subRows=page.locator('[data-level="sub-bucket"]');
  await expect(subRows.first()).toBeHidden();
- const mind=page.getByRole('button',{name:'Mind',exact:true});
+ // The toggle's name follows its state: Show, then Hide (GUI page 23).
+ const mind=row.getByRole('button',{name:/^(Show|Hide) A1 Mind's \d+ sub-buckets/});
  await mind.click();await expect(mind).toHaveAttribute('aria-expanded','true');
  await expect(subRows).toHaveText([/Morning pages/,new RegExp(CANARY_ROW)]);
  await mind.click();await expect(subRows.first()).toBeHidden();
- await expect(page.locator('time')).toHaveAttribute('datetime',/^\d{4}-\d{2}-\d{2}$/);
  for(const width of [320,1440]){
   await page.setViewportSize({width,height:1000});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -88,18 +97,19 @@ test('the map is the Daily tab in sheet order, five parts per row, with collapsi
  }
  expect(firestore).toEqual([]);
  // Loading wrote nothing to the Daily tab; the only writes were Open today and the move to Plan.
- expect((await report()).writes.map((w:any)=>w.range)).toEqual(['LifeBuckets!A1:B10','LifeBuckets!A1:B10']);
+ expect((await report()).writes.map((w:any)=>w.range)).toEqual(['LifeBuckets!A1:B13','LifeBuckets!A1:B13']);
 });
 test('a change made in the sheet appears after a reload, at the stored phase',async({page})=>{
- await login(page,'owner',true);await toPlan(page);
- await page.getByRole('button',{name:'Life',exact:true}).click();
+ await login(page,'owner',true);await toPlan(page);await toTree(page);
+ await category(page,'Life').click();
  await expect(page.locator('[data-code="A2"]').getByRole('button',{name:/^Status for .+: white\./})).toBeVisible();
  const tabs:any=await trackerTabs();
  tabs.Daily.find((r:any[])=>r[0]==='A2')[4]=-2;
  tabs.LifeBuckets=(await report()).sheets['sim-owner-tracker-sheet'].tabs.LifeBuckets;
  await setTabs('owner',tabs);
- await page.reload();await ready(page);
- await page.getByRole('button',{name:'Life',exact:true}).click();
+ // The tree is a view in the address, so a reload keeps it, at the stored phase's rules.
+ await page.reload();await loaded(page);await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','tree');
+ await category(page,'Life').click();
  await expect(page.locator('[data-code="A2"]').getByRole('button',{name:/^Status for .+: red\./})).toBeVisible();
 });
 test('session-only sign-in does not survive reload and keeps nothing on the device',async({page,context})=>{
@@ -108,7 +118,7 @@ test('session-only sign-in does not survive reload and keeps nothing on the devi
  await page.reload();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
 });
-test('a trusted device opens the last tracker offline, read-only, with its load time',async({},info)=>{
+test('a trusted device opens the last tracker offline at its phase, with phase events disabled',async({},info)=>{
  const profile=info.outputPath('profile');
  let context=await chromium.launchPersistentContext(profile,{...browserOptions(info)});
  try{
@@ -118,14 +128,13 @@ test('a trusted device opens the last tracker offline, read-only, with its load 
   const writes=(await report()).writes.length;
   context=await chromium.launchPersistentContext(profile,{...browserOptions(info),offline:true});
   const offline=await context.newPage();await offline.goto('/');
-  // The saved copy holds the day and its phase, so the offline page opens at Plan (S009-AC11).
-  await expect(offline.getByRole('button',{name:'Life',exact:true})).toBeVisible();
-  await expect(offline.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
-  await expect(offline.getByRole('button',{name:'Next: Do',exact:true})).toHaveAttribute('aria-disabled','true');
-  await offline.getByRole('button',{name:'Life',exact:true}).click();
-  const triggers=offline.locator('.color-trigger');
-  expect(await triggers.count()).toBeGreaterThan(0);
-  expect(await triggers.evaluateAll(nodes=>nodes.every(n=>n.getAttribute('aria-disabled')==='true'))).toBe(true);
+  // The saved copy holds the day and its phase, so the offline page opens at Plan's overview (S010-AC11).
+  await expect(offline.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
+  await expect(offline.getByText("You're offline. Your changes are kept on this device and go to your tracker when you're back. A dot marks each one.")).toBeVisible();
+  await expect(offline.getByRole('button',{name:'Back to Feel',exact:true})).toHaveAttribute('aria-disabled','true');
+  // Marks still work on a trusted device and queue (Pablo, 10 December); the tree opens from the saved copy.
+  await toTree(offline);await category(offline,'Life').click();
+  await expect(offline.locator('[data-code="A1"] .color-trigger').first()).not.toHaveAttribute('aria-disabled','true');
   await offline.getByRole('button',{name:'Account',exact:true}).click();
   await expect(offline.getByRole('button',{name:'Close day'})).toHaveCount(0);
   await expect(offline.getByRole('button',{name:'Link a different tracker'})).toBeDisabled();
@@ -161,8 +170,7 @@ test('a new release shows after one reload while another tab stays open',async({
   await ready(first);
   await expect(second.getByText(NOTICE)).toBeVisible({timeout:15000});
   await expect(second.getByRole('button',{name:'Reload',exact:true})).toBeVisible();
-  await second.getByRole('button',{name:'Life',exact:true}).click();
-  await expect(second.locator('[data-code="A1"]')).toBeVisible();
+  await expect(second.locator('.category-row').first()).toBeVisible();
   await expect(first.getByText(NOTICE)).toHaveCount(0);
   for(const page of [first,second])expect(await page.locator('body').innerText()).not.toMatch(asksToCloseTabs);
   await second.screenshot({path:info.outputPath('release-notice.png'),fullPage:true});
@@ -170,8 +178,8 @@ test('a new release shows after one reload while another tab stays open',async({
   await context.setOffline(true);
   await first.reload();
   await expect(first.locator('#release-marker')).toHaveText('Release two');
-  await expect(first.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
-  await expect(first.getByRole('button',{name:'Life',exact:true})).toBeVisible();
+  await expect(first.getByText(/^You're offline\./)).toBeVisible();
+  await expect(first.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
  }finally{
   await context.close();
   for(const f of files)await writeFile(root+'/'+f,backup[f]);

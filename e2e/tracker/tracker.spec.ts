@@ -12,16 +12,29 @@ const linkField=(page:Page)=>page.getByLabel("Paste your tracker's link");
 async function link(page:Page,url:string){await linkField(page).fill(url);await page.getByRole('button',{name:'Link',exact:true}).click()}
 /** The tracker has answered, whichever daily-cycle screen shows. */
 async function loaded(page:Page){await expect(page.getByText(/^Tracker loaded /)).toBeVisible()}
-/** The whole map, which only Plan shows: from New day through Open today, Feel and the check-in. */
+/** Plan's overview, reached as a person does: Open today, Awareness, Feel and Start planning. */
 async function toPlan(page:Page){
  await loaded(page);
  await page.getByRole('button',{name:/^Open today/}).click();
- await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
- await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
+ await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();
+ await page.getByRole('button',{name:'Start planning',exact:true}).click();
  await ready(page);
 }
-async function ready(page:Page){await expect(page.getByRole('button',{name:'Life',exact:true})).toBeVisible()}
-const LABELS=['Open day','Phase','Revision','Changed at','Opened at','Last closed day','Closed at','Energy','Moods','Note'];
+async function ready(page:Page){await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');await loaded(page)}
+/** The whole map: the tree view, from the menu, with the Life category open (GUI page 23). */
+async function lifeTree(page:Page){
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.getByRole('dialog',{name:'Menu'}).getByRole('button',{name:/LifeBuckets tree/}).click();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','tree');
+ await page.locator('.category-row[aria-label="Life"]').click();
+}
+/** A1 Mind's workspace, a view with its Current Focus (GUI page 20). */
+async function mindFocus(page:Page){
+ await page.goto('/?view=workspace&item=A1');await loaded(page);
+ return page.getByRole('region',{name:'Current Focus'});
+}
+const LABELS=['Open day','Phase','Revision','Changed at','Opened at','Last closed day','Closed at','Energy','Mood','Stress',
+ 'Motivation','Note','Reflections'];
 const ADDRESS='lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com';
 /** How many times the page's visible text names the share address. */
 const addressCount=async(page:Page)=>(await page.locator('body').innerText()).split(ADDRESS).length-1;
@@ -41,7 +54,7 @@ test('a user with no tracker sees how to link one, and linking adds the LifeBuck
  await page.screenshot({path:info.outputPath('link-form.png'),fullPage:true});
  await link(page,sheetLink('notab'));
  await loaded(page);
- // The new tab holds the ten labels and revision 0 (S009-AC20), and loading opens no day (S009-AC01).
+ // The new tab holds the thirteen labels and revision 0 (S010-AC20), and loading opens no day (S010-AC01).
  await expect(page.getByRole('button',{name:/^Open today/})).toBeVisible();
  const writes=(await report()).writes.filter((w:any)=>w.sheet===sheetId('notab'));
  expect(writes).toHaveLength(1);
@@ -89,30 +102,35 @@ test('the avatar shows each user’s own initial and never the email',async({bro
   }finally{await context.close()}
  }
 });
-test('the Assistant link shows only to an allowed user, and only online',async({page,context})=>{
- const entry=page.getByRole('link',{name:'Assistant ↗'});
+test('the round microphone and the full assistant page show only to an allowed user, and the microphone only online',async({page,context})=>{
+ // The header's Assistant link gave way to the round microphone and the menu's full page (GUI pages 02, 12 and 22).
+ const mic=page.getByRole('button',{name:'Ask the assistant',exact:true});
+ const fullPage=async()=>{
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  const count=await page.getByRole('dialog',{name:'Menu'}).getByRole('link',{name:/^Assistant, full page/}).count();
+  await page.keyboard.press('Escape');return count;
+ };
  // Local runs set no owner, so the server answers yes for owner.
  await login(page,'owner',true);await loaded(page);
- await expect(entry).toBeVisible();
+ await expect(mic).toBeVisible();expect(await fullPage()).toBe(1);
  // The server answers no.
  await context.route('**/api/tracker',async route=>{const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),assistant:false}})});
  await page.reload();await loaded(page);
- await expect(entry).toHaveCount(0);
+ await expect(mic).toHaveCount(0);expect(await fullPage()).toBe(0);
  await context.unroute('**/api/tracker');
- // The server cannot be reached: the trusted offline copy shows without the link, though the browser is online.
+ // The server cannot be reached: the trusted offline copy shows without the microphone, though the browser is online.
  await context.route('**/api/tracker',route=>route.abort());
- await page.reload();
- await expect(page.getByText(/^Offline · loaded .+ · read-only$/).first()).toBeVisible();
+ await page.reload();await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','new-day');
  expect(await page.evaluate(()=>navigator.onLine)).toBe(true);
- await expect(entry).toHaveCount(0);
+ await expect(mic).toHaveCount(0);
  await context.unroute('**/api/tracker');
  await page.reload();await loaded(page);
- await expect(entry).toBeVisible();
+ await expect(mic).toBeVisible();
  // The connection drops, then returns.
  await context.setOffline(true);
- await expect(entry).toHaveCount(0);
+ await expect(mic).toHaveCount(0);
  await context.setOffline(false);
- await expect(entry).toBeVisible();
+ await expect(mic).toBeVisible();
 });
 test('a sign-in without a verified email cannot use a tracker',async({page})=>{
  await login(page,'unverified');
@@ -127,19 +145,18 @@ test('two users see only their own trackers, and linking the other one’s is re
  const owner=await browser.newContext(),other=await browser.newContext();
  try{
   const a=await owner.newPage(),b=await other.newPage();
-  await login(a,'owner');await toPlan(a);await login(b,'other',true);await toPlan(b);
-  await a.getByRole('button',{name:'Life',exact:true}).click();await b.getByRole('button',{name:'Life',exact:true}).click();
-  await expect(a.locator('[data-code="A1"] .row-focus')).toHaveText('Read before bed');
-  await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
+  await login(a,'owner',true);await toPlan(a);await login(b,'other',true);await toPlan(b);
+  await expect(await mindFocus(a)).toContainText('Read before bed');
+  await expect(await mindFocus(b)).toContainText('Only in the other tracker');
   const before=(await sheetCalls('owner')).length;
   await b.getByRole('button',{name:'Account',exact:true}).click();
   await b.getByRole('button',{name:'Link a different tracker'}).click();
   await link(b,sheetLink('owner'));
   await expect(b.getByRole('alert')).toContainText('LifeBuckets could not link that spreadsheet.');
-  await b.reload();await ready(b);await b.getByRole('button',{name:'Life',exact:true}).click();
-  await expect(b.locator('[data-code="A1"] .row-focus')).toHaveText('Only in the other tracker');
+  await b.goto('/');await ready(b);
+  await expect(await mindFocus(b)).toContainText('Only in the other tracker');
   expect((await sheetCalls('owner')).length).toBe(before);
-  expect((await report()).writes.filter((w:any)=>w.sheet===sheetId('owner')).every((w:any)=>w.range==='LifeBuckets!A1:B10')).toBe(true);
+  expect((await report()).writes.filter((w:any)=>w.sheet===sheetId('owner')).every((w:any)=>w.range==='LifeBuckets!A1:B13')).toBe(true);
  }finally{await owner.close();await other.close()}
 });
 test('Open today opens the device’s own date, another device shows that day and phase, and a mark after it closed elsewhere is refused',async({browser})=>{
@@ -155,23 +172,28 @@ test('Open today opens the device’s own date, another device shows that day an
  const second=await browser.newContext({timezoneId:'America/Toronto'});
  try{
   const page=await first.newPage();await page.clock.setFixedTime(noon);
-  await login(page,'owner',true);await toPlan(page);
-  await expect(page.locator('h2 time')).toHaveAttribute('datetime',local);
+  await login(page,'owner',true);await loaded(page);await expect(page.locator('h2 time')).toHaveAttribute('datetime',local);
+  await toPlan(page);
   expect((await report()).sheets[sheetId('owner')].tabs.LifeBuckets[0][1]).toBe(local);
-  // In Toronto it is still the UTC date: the same day shows at the same phase, labelled as planned ahead.
-  const other=await second.newPage();await other.clock.setFixedTime(noon);await login(other,'owner');await ready(other);
+  // In Toronto it is still the UTC date: the same day shows at the same phase, and Do, which names the day, says it
+  // is planned ahead.
+  const other=await second.newPage();await other.clock.setFixedTime(noon);await login(other,'owner',true);await ready(other);
+  // This tracker has planned buckets, so detailed thinking starts with the first one; Skip leads to Start Do.
+  await other.goto('/?step=thinking');await loaded(other);
+  await other.getByRole('button',{name:/^Start: /}).click();
+  await other.getByRole('button',{name:'Skip the rest and see the list',exact:true}).click();
+  await other.getByRole('button',{name:'Start Do',exact:true}).click();
   await expect(other.locator('h2 time')).toHaveAttribute('datetime',local);
-  await expect(other.getByText('Planned ahead')).toBeVisible();
-  await other.getByRole('button',{name:'Next: Do',exact:true}).click();
-  await other.getByRole('button',{name:'Next: Close',exact:true}).click();
-  const close=other.getByRole('button',{name:/^Close \w+day, /});
+  await expect(other.getByText('Planned ahead').first()).toBeVisible();
+  await other.getByRole('button',{name:'Go to Close',exact:true}).click();
+  const close=other.getByRole('button',{name:/^Close day, /});
   await expect(close).not.toHaveAttribute('aria-disabled','true');await close.click();
-  await expect(other.locator('.cycle-screen')).toHaveAttribute('data-screen','day-closed');
-  // The first device still shows Plan; its mark is refused, nothing is written, and it then shows Closed.
+  await expect(other.locator('.cycle-screen')).toHaveAttribute('data-screen','closed');
+  // The first device still shows Plan; its queued mark is refused, nothing is written, and it then shows Closed.
   const writes=(await report()).writes.length;
-  await page.getByRole('button',{name:'Life',exact:true}).click();
+  await lifeTree(page);
   await page.locator('[data-code="A1"]').getByRole('button',{name:/^Action for /}).click();
-  await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','day-closed');
+  await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','closed',{timeout:15_000});
   expect((await report()).writes.length).toBe(writes);
  }finally{await first.close();await second.close()}
 });
@@ -208,8 +230,8 @@ test('a lost LifeBuckets tab asks for the link again, which restores it',async({
 test('no Google token reaches the browser, and the canary row stays out of storage on an untrusted device',async({page,context})=>{
  const bodies:string[]=[];
  page.on('response',async r=>{if(new URL(r.url()).pathname.startsWith('/api/')&&!r.url().includes('/simulated'))bodies.push(await r.text().catch(()=>''))});
- await login(page,'owner');await toPlan(page);
- await page.getByRole('button',{name:'Life',exact:true}).click();await page.getByRole('button',{name:'Mind',exact:true}).click();
+ await login(page,'owner');await toPlan(page);await lifeTree(page);
+ await page.locator('[data-code="A1"]').getByRole('button',{name:/^Show A1 Mind's \d+ sub-buckets/}).click();
  await expect(page.getByText(CANARY_ROW)).toBeVisible();
  expect(bodies.length).toBeGreaterThan(0);
  expect(bodies.join('\n')).not.toContain(CANARY_TOKEN);

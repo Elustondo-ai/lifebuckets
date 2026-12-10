@@ -1,10 +1,10 @@
 # Category matrix browser test
 
-[Source: matrix.spec.ts](matrix.spec.ts) gives the `matrix` account a tracker with four categories of 0, 1, 10 and 11 buckets, plus one sub-bucket, and checks the collapsed category matrix on Plan, which it reaches through New day, Open today, Feel and the check-in.
+[Source: matrix.spec.ts](matrix.spec.ts) gives the `matrix` account a tracker with four categories of 0, 1, 10 and 11 buckets, plus one sub-bucket, and checks the collapsed category matrix in the tree view, which the menu opens in Plan, reached through Open today, Awareness, Feel and the overview.
 
 | Check | Expected |
 | --- | --- |
-| Where the map shows | None on New day; the four categories on Plan (S009-AC18) |
+| Where the map shows | None on New day; the four categories in the tree view (S010-AC32) |
 | Columns per category | 0, 1, 10, and none for 11, which shows "More than 10 buckets" |
 | Sub-buckets | Never counted in the matrix; shown under their bucket |
 | Colors | Blank and 0 white, text unknown, -2 red, 2 blue, 1 green |

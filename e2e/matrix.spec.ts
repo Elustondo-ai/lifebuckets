@@ -15,11 +15,16 @@ test('matrix boundaries, semantic states, ordering and responsive alignment',asy
  }
  await setTabs('matrix',{Daily:daily,LifeBuckets:[['Open day']]});
  await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('matrix@example.test');await page.getByLabel('Password',{exact:true}).fill(PASSWORD);await page.getByRole('button',{name:'Sign in',exact:true}).click();
- // The map is only on Plan: open the day, then pass Feel and the check-in.
+ // The whole map is the tree view, which the menu opens in Plan: open the day, pass Awareness and Feel, then the
+ // overview, and open the tree (S010-AC32). Its category rows carry page 13's strip.
  await expect(page.locator('.category-row')).toHaveCount(0);
  await page.getByRole('button',{name:/^Open today/}).click();
- await page.getByRole('button',{name:'Next: Check in',exact:true}).click();
- await page.getByRole('button',{name:'Next: Plan',exact:true}).click();
+ await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();
+ await page.getByRole('button',{name:'Start planning',exact:true}).click();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','overview');
+ await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.getByRole('dialog',{name:'Menu'}).getByRole('button',{name:/LifeBuckets tree/}).click();
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-screen','tree');
  await expect(page.locator('.category-row')).toHaveCount(4);
  for(const [code,count] of [['A',0],['B',1],['C',10],['D',0]] as const)await expect(page.locator('.category-row[data-code="'+code+'"] .matrix-column')).toHaveCount(count);
  await expect(page.locator('.matrix-overflow')).toContainText('More than 10 buckets');
