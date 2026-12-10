@@ -1,7 +1,7 @@
 # Daily-cycle criteria: S009-AC01 to AC20
 
 These are 04's criteria for the proposed daily-cycle sprint, in which a day is opened with a tap and moves through New day, Feel, Plan, Do and Close, all stored in the user's own tracker. They adopt Planning's draft on [page 25](../07-planning/25-daily-cycle-sprint-criteria.md) with 04's eight amendments from the [first pass](15-daily-cycle-align-first-pass.md), Pablo's answers of 8 and 9 December 2026 as 00 relayed them, and 05's History and check-in design on its [page 20](../05-high-level-design-and-architecture/20-daily-cycle-close-backup-and-check-in.md).
-**Status.** ASFG-04, 9 December 2026, for the align's correction round, updated the same day for the History tab. Not reviewed, not approved, and no sprint uses them yet. S009 is a placeholder prefix; Pablo approves the list at the sprint start.
+**Status.** ASFG-04, 9 December 2026, for the align's correction round, updated the same day for the History tab. Not reviewed. SPRINT-009 stores these 20 criteria as written. For GUI v2.1, [page 17](17-daily-cycle-v2.1-criteria.md) adds AC21 to AC33 and [page 18](18-sprint-009-rows-restated-for-v2.1.md) restates fourteen of these rows and retires AC07 and AC18. Pablo chose on 10 December to close Sprint 009 and start SPRINT-010, whose 31 criteria are on [page 19](19-sprint-010-criteria.md).
 
 ```mermaid
 flowchart TB
@@ -45,7 +45,7 @@ flowchart TB
 
 - S009-AC01, AC02, AC04 and AC05 replace S006-AC06, which Pablo explicitly reversed: no day opens by itself. AC09 and AC17 replace S006-AC07: Pablo reversed its no-snapshot rule, so Close day now keeps the day in History.
 - Restated: S006-AC01 as AC20, AC08 as AC11, AC09's date rule as AC10 (its other clauses also bind the cycle route), AC12 within AC12, and AC19's reload within AC12. S006-AC15's day steps are retired in favour of AC14, as Pablo decided.
-- S006-AC02 to AC05, AC10, AC11 and AC16 to AC19 still hold, and their tests run under AC13.
+- S006-AC02 to AC05, AC10, AC11 and AC16 to AC19 still hold, and their tests run under AC13, apart from what pages 17 and 18 replace, such as the Assistant clause of AC11 for read-only help.
 
 ## Assumptions and open points
 

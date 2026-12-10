@@ -52,6 +52,6 @@ Pablo answered in 00's chat, as the lead relayed: opening by tap is confirmed; t
 - **The History tab.** Pablo chose one History tab, adopting the existing one in Pablo's tracker, over a tab per day. 05's [design](../05-high-level-design-and-architecture/20-daily-cycle-close-backup-and-check-in.md) (`900fd0fc44fb`) meets page 09's conditions: rows in the User's own tracker, no new file or scope, append only, and one atomic request with the reset.
 - **The switchover** closes a day left open from before the update at the first Open today, silently, after appending it to History. It happens once, starts from the User's tap and loses nothing.
 - **No check-in off switch** ("as it is"): every question stays skippable, as page 09 requires.
-- **Downstream:** 03 keeps the Assistant out of every scenario. 04 adds a criterion that tracker and check-in data never reach the Assistant, before the bar arrives.
+- **Downstream:** 03 keeps the Assistant out of every scenario. 04 adds a criterion that tracker and check-in data never reach the Assistant, before the bar arrives. For GUI v2.1, Pablo's choice of 10 December replaces that criterion with [page 10](10-assistant-help.md)'s terms.
 
 Verdict: `ALIGNED`

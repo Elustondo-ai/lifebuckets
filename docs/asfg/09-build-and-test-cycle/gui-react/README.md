@@ -7,3 +7,5 @@ This folder belongs to the GUI — React sub-specialist of ASFG-09. It focuses o
 | Document | What it holds |
 | --- | --- |
 | [FOCUS.md](FOCUS.md) | The persistent focus that the session loads after the ASFG-09 role: its source-code ownership, the sources to study, its responsibilities and its limits |
+| [v2 review](v2-review.md) | Whether the app can build ASFG-08's v2 storyboard: the verdict, what depends on what, and a build order |
+| [v2 screen by screen](v2-review-screens.md) | Each v2 screen against today's code, and the questions for 08 Specs before coding |

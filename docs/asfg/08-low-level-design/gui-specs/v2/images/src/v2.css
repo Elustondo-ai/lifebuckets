@@ -1,0 +1,91 @@
+/* LifeBuckets v2 proposal mockups, 9 December 2026. MOCKUP ONLY: not the live app.
+   Builds on ../../../images/src/mock.css, whose tokens copy the app's base.css and map.css. */
+body{width:390px;background:#d1d5db}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;position:relative}
+.sbar{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fef3c7;border-bottom:2px solid #d97706;font:700 11px/1 system-ui;letter-spacing:.08em;color:#92400e}
+.sbar span:last-child{letter-spacing:0;color:#374151;font-weight:600}
+.hdr{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 4px 4px}
+.burger{width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:#374151}
+.hdr h1{font-size:20px;font-weight:500;margin:0;flex:1}
+.hdr .back{font-size:17px;font-weight:600;flex:1;display:flex;align-items:center;min-height:44px}
+.sync{display:flex;align-items:center;gap:5px;font-size:12px;color:#4b5563;padding:4px 8px;border-radius:12px;background:#eef0f2;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:#53992c;display:inline-block}
+.sync.pend i{background:#e8ba0a}.sync.off i{background:#9ca3af}.sync.err i{background:#d94643}
+.av{width:40px;height:40px;border-radius:50%;background:#9ca3af;display:grid;place-items:center;font-size:19px}
+.body{flex:1;overflow:hidden;padding:0 12px;position:relative}
+.foot{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px 14px;box-shadow:0 -6px 14px #0000000f}
+.foot .btns{display:flex;gap:10px}.foot .btn{min-height:48px}
+.foot .ask{margin-top:8px;min-height:46px}
+.steps2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 0}
+.steps2 div{min-height:36px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-bottom:3px solid var(--grey);color:#9ca3af}
+.steps2 .seen{color:#374151;text-decoration:underline;border-color:var(--muted)}.steps2 .now{color:var(--ink);border-color:var(--ink)}
+.sub{display:flex;gap:6px;justify-content:center;font-size:12.5px;color:#6b7280;margin:6px 0 4px}
+.sub b{color:var(--ink)}.sub .ok{color:#15803d}
+.title{font-size:26px;font-weight:500;margin:10px 0 4px}.title.s{font-size:22px}
+.lead{font-size:15px;color:#4b5563;margin:0 0 10px;line-height:1.4}
+.tag{display:inline-block;font:700 10.5px/1 system-ui;letter-spacing:.06em;padding:4px 7px;border-radius:5px;vertical-align:middle}
+.t-conf{background:#dcfce7;color:#166534}.t-prop{background:#dbeafe;color:#1e40af}.t-open{background:#fef3c7;color:#92400e}.t-def{background:#e5e7eb;color:#374151}
+.slider{margin:12px 0 4px}.slider .lab{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+.slider .lab small{font-weight:400;color:#6b7280;font-size:13px}
+.track{position:relative;height:30px;margin-top:6px}
+.track .rail{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px}
+.track .knob{position:absolute;top:1px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 1px 4px #0003;margin-left:-14px}
+.track.unset .rail{background:repeating-linear-gradient(90deg,#d1d5db 0 8px,transparent 8px 14px)!important}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280}
+.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;margin-top:10px}
+.note small{display:block;color:#6b7280;font-size:12px;margin-bottom:4px}
+.crow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;padding:8px 12px;background:#e5e7eb;border-radius:12px;font-size:18px;margin-bottom:6px}
+.mx{display:flex;gap:2px}.mx span{display:flex;flex-direction:column;gap:2px}.mx i{display:block;width:10px;height:10px;border:1px solid #000}.mx i.c{border-radius:50%}
+.chips{display:flex;gap:4px;margin:6px 0}.chips div{flex:1;min-height:36px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:15px;background:#e5e7eb;color:#6b7280}
+.chips .done{background:#dcfce7;color:#166534}.chips .now{background:var(--ink);color:#fff}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;min-height:50px;border-bottom:1px solid #eceef1;font-size:17px}
+.prow .nm small{color:#6b7280;margin-right:6px}
+.pair{display:flex;gap:6px}.pill{min-width:70px;min-height:40px;border-radius:20px;display:grid;place-items:center;font-size:14px;font-weight:600;border:1.5px solid #9ca3af;background:#fff;color:#374151}
+.pill.cy{border-color:var(--yellow)}.pill.ca{border-color:var(--green)}
+.pill.cy.on{background:var(--yellow);color:#1f2937;border-color:#a37f00}.pill.ca.on{background:var(--green);color:#fff;border-color:#3b6f1f}
+.kid{font-size:13px;color:#316cda;font-weight:600;margin-left:6px}
+.card2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card2 h3{margin:0 0 6px;font-size:15px;color:#374151}
+.muted{color:#6b7280}.small{font-size:13px}
+.ta{min-height:64px;border:1px solid #9ca3af;border-radius:10px;padding:8px 10px;font-size:15px;color:#1f2937;background:#fff;position:relative}
+.ta .m{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts div{min-height:40px;padding:0 12px;border:1.5px solid #9ca3af;border-radius:20px;display:flex;align-items:center;font-size:14px;background:#fff}
+.opts .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dim2{position:absolute;inset:0;background:#11182766}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:300px;background:#fff;box-shadow:6px 0 24px #0004;padding:0 0 10px;display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;font-size:16px}
+.mi.cur{background:#eef2ff;font-weight:700;border-left:4px solid var(--ink);padding-left:12px}
+.msec{font:700 11px/1 system-ui;letter-spacing:.1em;color:#6b7280;padding:14px 16px 6px}
+.legend2{display:flex;gap:14px;font-size:12.5px;color:#4b5563;margin:4px 2px 8px}
+.hit{outline:none}.hdr .hback{font-size:17px;font-weight:600;flex:1;display:flex;align-items:center;min-height:44px}
+/* v2.1 additions, 9 December 2026: one action bar with the assistant's microphone, the color key,
+   squares with their meaning, unset sliders as buttons, and the dot for a change not yet in the tracker. */
+.bar21{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px 16px;box-shadow:0 -6px 14px #0000000f;display:flex;gap:8px;align-items:center}
+.bar21 .btn{min-height:50px;font-size:16px;padding:0 12px}
+.bar21 .btn.back{min-width:0;flex:0 0 auto}.bar21 .btn.back.wide{flex:1}
+.amic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 2px 6px #316cda55}
+.amic.on{background:var(--red);box-shadow:0 0 0 6px #d9464333}
+.fmic{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:10px;border:1.5px solid #9ca3af;background:#fff;display:grid;place-items:center}
+.fmic.on{border-color:var(--red);background:#fee2e2}
+.key{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:12px;color:#374151;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:4px 0 6px}
+.key span{display:inline-flex;align-items:center;gap:4px}.key i{width:11px;height:11px;border:1px solid #000;display:inline-block}.key i.c{border-radius:50%}
+.key b{font-weight:700}
+.rrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;min-height:48px;border-bottom:1px solid #eceef1;font-size:17px}
+.rrow .nm small{color:#6b7280;margin-right:6px}.rrow.kid2{padding-left:18px;font-size:16px}
+.mean{font-size:12.5px;color:#4b5563;text-align:right;padding-right:2px}.mean.dim{color:#9ca3af}
+.wd{position:relative}.wd::after{content:'';position:absolute;top:-5px;right:-5px;width:10px;height:10px;border-radius:50%;background:#111827;border:2px solid #fff}
+.uns{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:10px 0 4px;padding:0 14px;border:1.5px dashed #9ca3af;border-radius:12px;background:#fff;font-size:16px;font-weight:600}
+.uns small{font-weight:400;color:#6b7280;font-size:13px}
+.setv{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;margin-top:12px}
+.setv .x{width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:#6b7280}
+.setv small{font-weight:400;color:#374151;font-size:14px;margin-left:auto;margin-right:4px}
+.crumb{font-size:13px;color:#6b7280;margin:2px 2px 6px}
+.olist{list-style:none;margin:6px 0;padding:0}.olist li{display:grid;grid-template-columns:28px minmax(0,1fr) 26px;align-items:center;min-height:42px;border-bottom:1px solid #eceef1;font-size:16px}
+.olist li.k{padding-left:20px}.olist li.p{color:#9ca3af;font-size:14px;grid-template-columns:28px 1fr}.olist .no{color:#6b7280;font-size:13px}
+.olist .mark{width:18px;height:18px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px #0004;padding:12px 14px 16px}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 8px}
+.bubble{background:#eef2ff;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4;margin:8px 0}
+.bubble.me{background:#f3f4f6;margin-left:30px}
+.banner{background:#f3f4f6;border:1px solid #9ca3af;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.35;margin:4px 0 6px}
+.t-exist{background:#e0f2fe;color:#075985}

@@ -1,34 +1,39 @@
-# Check-in: how the user feels, in under a minute
+# Feel: how the user is arriving today
 
-The check-in is the second screen of Feel, and Feel always asks it after Open today, with no setting to turn it off: "more measures of feeling are better than less" (Pablo, 9 December). Pablo asked for a couple of mood questions: how energetic the user is, whether they are sad, how they feel. Two taps are enough and every question can be skipped. The answers are saved in the user's own tracker for that day, so they come back after Back and on another device.
+Feel is the second step of the Opening group, after [Awareness](17-awareness.md). It puts the person first: "How am I arriving today?" The user can set up to four sliders, write or dictate a few words, or do neither. Words or voice alone are enough. The answers go to the tracker with Start planning, so they come back after Back and on another device.
 
-**Status.** GUI Specs proposal, ASFG-08, 8 December 2026, from Pablo's description that day and [storyboard screen 4](../28-daily-cycle-storyboard.md); updated on 9 December, when Pablo placed the answers in the tracker (07's D1, S009-AC16). Not reviewed; nothing is built. Where in the tracker they live is the [UI model's](../ui-model/README.md): LifeBuckets rows 8 to 10, still to be agreed with 05.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choice 5 of that day: four optional sliders, each "Not set" until touched ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version, energy 1 to 5 and six mood chips; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built. 05's [page 22](../../05-high-level-design-and-architecture/22-v2.1-check-in-and-reflections.md) stores them in LifeBuckets rows 8 to 11, with the note in row 12.
 
-<a href="images/06-check-in.png"><img src="images/06-check-in.png" width="320" alt="MOCKUP. Header, steps bar with Feel current, the heading How are you today?, an Energy card with buttons 1 to 5 and 3 selected, labelled Drained and Full of energy, a Mood card with six chips where Calm and Tired are selected, an optional text box under Anything weighing on you?, and an action bar with ← Back and Next: Plan."></a>
+<a href="v2/images/03-feel.png"><img src="v2/images/03-feel.png" width="300" alt="MOCKUP. Steps bar with Opening current and the line Awareness ✓ · Feel: how I arrive; the heading How am I arriving today?; Energy 4 of 10 and Mood 6 of 10 set, each with a clear button; Stress and Motivation not set, as buttons; a text field In your own words with its own small microphone; and the action bar with ‹ Awareness, Start planning and the round microphone."></a>
 
-*Figure: MOCKUP, not the live app. Static HTML at 390 px, rendered in Chrome on 9 December 2026. The selections are samples.*
+*Figure: MOCKUP, not the live app, rendered in Chrome on 9 December 2026. The values are samples.*
 
 ## Elements
 
 | # | Element | Exact text | Accessible name | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Heading, `<h2>` | How are you today? | The same | Not "this morning": the check-in may happen at any hour |
-| 2 | Energy, single choice | Energy · 1 2 3 4 5 · Drained … Full of energy | Radio group "Energy, from 1 drained to 5 full of energy"; options "1, drained" to "5, full of energy" | Five buttons about 62 × 48 px; tapping the chosen one again clears it |
-| 3 | Mood, any number | Mood · pick any · Calm, Happy, Tired, Anxious, Sad, Irritated | Group "Mood"; each a toggle with `aria-pressed` | Chips 44 px tall, wrapping |
-| 4 | Note, optional | Anything weighing on you? (optional) · placeholder "A few words…" | Label is the question | Up to 280 characters; three lines tall |
-| 5 | Back | ← Back | "Back to Feel" | Shows Feel's first screen. No event; choices not yet sent stay on screen |
-| 6 | Next | Next: Plan → | "Next: Plan" | Sends `checkIn` = {energy 1 to 5 or null, moods, note or null} with the move to Plan (`next`, T2); a skipped question goes as null or an empty list. Always enabled |
+| 1 | Heading, `<h2>` | How am I arriving today? | The same | Under it, 14 px grey: "Set only what fits; words or voice alone are enough. Not set means not answered." |
+| 2 | Unset slider, a button 48 px tall | Energy · Not set, with "Tap to set" under it | "Energy, not set" (role button) | A tap, Enter or an arrow key sets it to 5 and shows the slider, focused |
+| 3 | Set slider, `input type="range"` | Energy, "4 of 10", and the ends "Exhausted" … "Energized" | "Energy"; `aria-valuetext` "4 of 10" | 0 to 10, steps of 1; the thumb has a 44 px hit area |
+| 4 | Clear, beside a set slider | × | "Clear Energy" | 44 × 44 px. Makes it unset again; focus goes back to its button |
+| 5 | The four sliders, in order | Energy (Exhausted … Energized) · Mood (Sad … Happy) · Stress (Calm … Very stressed) · Motivation (None … Very motivated) | As 2 and 3 | All start unset every day. An unset slider saves nothing |
+| 6 | Text field, three lines growing to eight | Label "In your own words"; placeholder "Write or dictate…" | The label | Up to 280 characters, row 12. A counter "{n} of 280" shows from 250; dictation stops adding words at the limit |
+| 7 | Field microphone, small and square, inside the field | (icon) | "Dictate into In your own words" | Types into this field only, never the assistant ([page 25](25-dictation.md)). Help text: "The small microphone types into this field. It is saved with your check-in." |
+| 8 | Back slot | ‹ Awareness | "Back to Awareness" | A `step`; answers not yet sent stay on screen |
+| 9 | Forward, dark | Start planning | "Start planning" | Sends `next` with `checkIn`: {energy, mood, stress, motivation: 0 to 10 or null; note or null}. Always enabled, even with nothing answered |
+| 10 | Round microphone | (icon) | "Ask the assistant" | [Page 12](12-assistant-bar.md) |
 
-Choices are screen-only until Next; the saved answers are model data ([UI model page 10](../ui-model/10-component-architecture.md)).
+The names and the 0 to 10 scale are the UI model's and 05's: rows 8 to 11 hold a whole number or blank, and row 12 the note. Close day copies them to History's check-in row and blanks them. Sprint 009's moods go.
 
 ## States
 
 | State | What changes |
 | --- | --- |
-| First visit, or every question skipped | Nothing selected and the note empty; the two look the same, by design |
-| Answered before | Coming back from Plan, or on another device, shows `cycle.checkIn` as read from the tracker; answering again replaces it |
-| Saving | Next reads "Saving…"; the choices are disabled until the tracker answers |
-| Not saved | Any failure, including 400 `invalid_request`: "Your check-in was not saved. Try again." The choices stay on screen, and the phase stays Feel |
-| Offline | Today's offline notice; the saved answers show read-only; choices, note and Next are disabled, with "Saving a check-in needs a connection." |
+| First visit, or nothing answered | Four unset buttons and an empty field; the two look the same, by design |
+| Answered before | Coming back from the overview, or on another device, shows `cycle.checkIn` as read from the tracker; Start planning sends it again and replaces it |
+| Saving | Start planning reads "Saving…"; the sliders and the field are disabled until the tracker answers |
+| Not saved | Any failure, including 400 `invalid_request`: "Your check-in was not saved. Try again." The answers stay on screen, and the phase stays `feel` |
+| Offline | Today's offline notice. Sliders and the field still work and stay on screen; Start planning is disabled with "Saving a check-in needs a connection." |
+| An unreadable stored value | Shows as Not set, never as an error, as Sprint 009 reads its rows |
 
-Pablo confirmed the questions on 8 December ([GQ-01](11-open-questions.md)). The Assistant is deferred to a later sprint and does not use the answers in this one.
+When asked, the assistant reads this screen, the check-in not yet sent included, and keeps nothing ([page 12](12-assistant-bar.md)).

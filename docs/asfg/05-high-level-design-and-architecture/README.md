@@ -10,7 +10,7 @@ This folder explains how that is built and why, and keeps the ideas that are sti
 ```mermaid
 flowchart TB
     built["<b>Built: described from the code</b><br/>01 At a glance · 17 Tracker sheet design<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
-    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration"]
+    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration<br/>21 to 23 v2.1 design"]
     records["<b>Records</b><br/>02 Life map before Sprint 006<br/>08 Documented versus built<br/>09 Migration record · decisions/"]
     built -->|"may grow toward"| proposed
     built -->|"checked and traced in"| records
@@ -40,6 +40,9 @@ flowchart TB
 | [Sprint 006 sign-in token option](16-sprint-006-sign-in-token-option.md) | Pablo's Firebase sign-in idea, compared with the stored-token design; considered and not chosen |
 | [Sprint 006 tracker sheet design](17-sprint-006-tracker-sheet-design.md) | Rescope: each user links their own tracker sheet, which the chat service reads and writes as the map's source; supersedes pages 10 to 16 and the Drive access decision; built in Sprint 006 and running as release 1 |
 | [Daily-cycle sprint align, first pass](18-daily-cycle-alignment-review.md) | Whether the proposed cycle route, block write and guards hold, with a correction round; final verdict ALIGNED, with commitments and sources on page 19 and the Close history and check-in on page 20 |
+| [Background saving: timing and retries](21-background-save-timing-and-retries.md) | v2.1's batch route, retry and conflict defaults, recorded after Pablo chose to queue marks on the device; and how to tell our rate limit from Google's |
+| [v2.1 check-in and reflections](22-v2.1-check-in-and-reflections.md) | Where Feel's four measures and reflection text are kept, History at 20 columns, and the move from Sprint 009's cells |
+| [v2.1 assistant route](23-v2.1-assistant-route.md) | Why read-only help in the bottom bar needs `POST /api/chatkit/ask`, and what Pablo's whole-screen choice sends to OpenAI |
 
 ## Decisions
 

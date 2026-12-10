@@ -1,43 +1,49 @@
-# Navigation: the steps bar, Back and Next
+# Navigation: the steps bar, the action bar and Return
 
-While a day is open, the LifeBuckets user moves through it with two controls: a steps bar at the top that shows where they are, and an action bar fixed to the bottom with Back and Next. This page specifies both, for every screen. The moves themselves, and what they write to the tracker, are the [UI model's events](../ui-model/01-phases-states-and-events.md): `open`, `next`, `back`, `cancel`, `review` and `close`.
+While a day is open, the LifeBuckets user can always see where they are and what moves the day. A steps bar at the top names the four groups, and a line under it lists the current group's steps. A sticky action bar at the bottom holds a back button, a forward button and the assistant's round microphone. Only dark buttons move the day. What each one sends is named on [UI model page 11](../ui-model/11-v2.1-phase-events-and-navigation.md): six phase events, plus `step`, `view` and `return`.
 
-**Status.** GUI Specs proposal, ASFG-08, 8 December 2026. Not reviewed; nothing is built.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
 
-<a href="images/01-navigation.png"><img src="images/01-navigation.png" width="320" alt="MOCKUP. A steps bar on Do: Feel and Plan underlined as visited, Do current, Close grey. Below it six action bars: ready with Back and Next: Close; saving with both greyed and Saving…; a red Not saved message above the buttons; a greyed Close Tuesday, Dec 8 with its reason; offline with both greyed; and New day's single Open today button."></a>
+<a href="v2/images/17-navigation.png"><img src="v2/images/17-navigation.png" width="640" alt="MOCKUP. Top: eight boxes for the guided day, each with its buttons, dark for phase events and outlined for steps. Bottom left: direct entry, a view and Return. Bottom right: the six phase events and their buttons."></a>
 
-*Figure: MOCKUP, not the live app. Static HTML at 390 px, rendered in Chrome on 8 December 2026. Callouts ① to ⑧ match the table.*
+*Figure: MOCKUP, not the live app. v2.1's navigation sheet, rendered in Chrome on 9 December 2026.*
 
 ## Elements
 
 | # | Element | Exact text | Accessible name | Behaviour |
 | --- | --- | --- | --- | --- |
-| 1 | Steps bar, `<nav>` with an ordered list of four buttons | Feel · Plan · Do · Close | Nav "Day steps"; "Go back to Feel"; current: "Do, current step"; later: "Close, not reached yet" | Earlier phases send `back` with `to`. The current and later phases do nothing |
-| 2 | Back button | ← Back | "Back to Plan", naming the destination | Sends `back` to the previous phase; on Feel, `cancel` |
-| 3 | Next button | Next: Close → | "Next: Close" | Sends `next`. Labels per screen are below |
-| 4 | Busy | Saving… | Main region `aria-busy="true"` | Both buttons and the steps bar are disabled until the answer |
-| 5 | Write failed | Not saved. Your tracker still shows Do. Try again. | `role="alert"` | Shown above the buttons; the buttons work again |
-| 6 | Blocked reason | e.g. Resolve the 2 open luckets to close the day. | Linked by `aria-describedby` | Shown when Next is disabled for a reason |
-| 7 | Offline | Offline · read-only. Moving between steps needs a connection. | Same | Every event is disabled ([UI model page 05](../ui-model/05-devices-and-offline.md)) |
-| 8 | Single action | Open today → | "Open today" | New day and Closed have no Back |
+| 1 | Steps bar, a `<nav>` with four buttons, each at least 44 px tall | Opening · Plan · Do · Close | Nav "Day steps"; "Go back to Opening"; "Plan, current group"; "Do, not reached yet" | An earlier group sends `back` with `to` and lands on that group's first step. The current and later groups do nothing. Opening's stored phase is `feel` |
+| 2 | Steps line, 13 px grey | The group's steps, such as "Overview ✓ · A–G planning · Detailed thinking" | Each step is a button: "Overview, done"; "A–G planning, current step" | An earlier step sends `step`; later steps aren't tappable. ✓ marks a step already passed. Do and Close have one step, so they show no line |
+| 3 | Back slot, outlined, 96 px or wider | Per screen, below | Names where it goes | A phase event or a `step`, per the table |
+| 4 | Forward slot, the rest of the row, 52 px tall | Per screen, below | The label, plus the day for `open`, `review` and `close` | **Dark** (filled near-black) for a phase event. **Outlined**, 2 px near-black, for a step |
+| 5 | Round microphone, 52 px, blue, at the right end | (icon) | "Ask the assistant" | Opens the assistant ([page 12](12-assistant-bar.md)). It's missing for users without the assistant |
+| 6 | Busy, during a phase event | Saving… | The main region has `aria-busy="true"` | Both slots and the steps bar are disabled until the tracker answers. Marks never wait ([page 24](24-sync-chip.md)) |
+| 7 | Event failed | Not saved. Your tracker still shows {phase}. Try again. | `role="alert"` | Shown above the buttons, which work again |
+| 8 | Offline | Moving the day needs a connection. | Linked to the dark button by `aria-describedby` | Only dark buttons are disabled. Steps, views and Return still work, because they write nothing |
 
-## Back and Next on each screen
+## Back and forward on each screen
 
-| Screen | Back | Next |
+| Screen, step name | Back slot | Forward slot |
 | --- | --- | --- |
-| [New day](03-new-day.md) | none | Open today → (`open`) |
-| [Older day open](04-new-day-older-day-open.md) | ← Dec 5 (shows that day, writes nothing) | Review and close Dec 5 → (`review`) |
-| [Feel](05-feel.md) | ← Back (`cancel`, only while no Day cell is colored) | Next: Check in → (no event) |
-| [Check-in](06-check-in.md) | ← Back (to Feel's first screen, no event) | Next: Plan → (`next`) |
-| [Plan](07-plan.md) · [Do](08-do.md) | ← Back (`back`) | Next: Do → · Next: Close → (`next`) |
-| [Close](09-close.md) | ← Back (`back` to Do) | Close Tuesday, Dec 8 (`close`, once every check passes) |
-| [Closed](10-closed.md) | none | Plan Wednesday, Dec 9 now (`open` for tomorrow) |
+| [Before opening](03-new-day.md), `new-day` | none | **Open today** (`open`, the device's date) |
+| [An older day open](04-new-day-older-day-open.md) | ‹ Dec 5 (`step` to its stored phase's first step, no write) | **Review and close Dec 5** (`review`) |
+| [Awareness](17-awareness.md), `awareness` | Undo opening (`cancel`, only while no Day cell is colored) | Continue: Feel (`step` to `check-in`) |
+| [Feel](06-check-in.md), `check-in` | ‹ Awareness (`step`) | **Start planning** (`next`, with the check-in) |
+| [Overview](18-overview.md), `overview` | **‹ Back to Feel** (`back`, lands on `check-in`) | Continue: A–G (`step` to `planning`, category `a`) |
+| [A to G](19-planning-a-to-g.md), `planning` | ‹ Overview at A; ‹ A · Life at B, and so on | Next: B · Things … then Continue: Detailed thinking after G |
+| [Detailed thinking](21-detailed-thinking.md), `thinking` | ‹ A–G planning, then ‹ Previous | Start: A0 Awareness, Next: A21 Fasting …, then **Start Do** (`next`) |
+| [Do](08-do.md), `do` | **‹ Back to Plan** (`back`, lands on `thinking`) | **Go to Close** (`next`) |
+| [Close](09-close.md), `close` | **‹ Back to Do** (`back`) | **Close day** (`close`, once every check passes) |
+| [Closed](10-closed.md) | none | **Plan Wednesday, Dec 9 now** (`open` for tomorrow) |
+| Any view ([page 22](22-menu-views-and-return.md)) | ‹ Return to {origin}, the slot's full width (`return`) | none |
+
+Bold labels are dark buttons. The phone mockups draw every forward button filled; where they differ, this page wins.
 
 ## Rules
 
-- The steps bar shows only while a day is open. Each step and button is at least 44 px tall; the bar is about 85 px per step at 390 px.
-- The action bar is sticky at the bottom, with `env(safe-area-inset-bottom)` padding; content scrolls under it. The [Assistant bar](12-assistant-bar.md), deferred to a later sprint, will sit under it. Back is 96 px or wider, Next fills the rest, both 52 px tall.
-- A disabled button uses `aria-disabled="true"`, stays focusable and announces its reason, never colour alone.
-- After a move, focus goes to the screen's heading and a polite live region announces the step, for example "Plan".
-- A 409 `changed` reads the tracker again and shows the stored phase with this notice: "Your tracker changed elsewhere. This is where your day stands now."
-- One tap sends one event. A double tap or retry is refused by the server's revision check, so the page never retries by itself.
+- The action bar is sticky, about 72 px plus `env(safe-area-inset-bottom)`, and content scrolls under it. It is the only bar at the bottom ([page 32](../32-v2-answers-for-gui-react.md), answer 8).
+- A disabled button uses `aria-disabled="true"`, stays focusable and announces its reason, never by color alone.
+- After a move, focus goes to the screen's heading and a polite live region names the step, for example "A–G planning, B · Things".
+- A step is kept in the URL, so a reload returns to it; another device opens the stored phase's first step.
+- A 409 `changed` reads the tracker again and shows the stored phase, with "Your tracker changed elsewhere. This is where your day stands now."
+- One tap sends one event. The server's revision check refuses a double tap, so the page never retries a phase event by itself.

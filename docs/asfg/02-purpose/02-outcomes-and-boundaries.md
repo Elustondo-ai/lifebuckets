@@ -14,7 +14,7 @@ flowchart TB
         a6["Move each day through<br/>Feel, Plan, Do and Close"]:::dec
     end
     subgraph open["Undecided: needs a Purpose decision"]
-        u1["AI Assistant"]
+        u1["AI Assistant beyond<br/>read-only help"]
         u2["Reminders and<br/>other Drive writes"]
         u3["Using check-in answers<br/>beyond their day"]
     end
@@ -49,7 +49,7 @@ The intent also lists "a manageable opportunity for hands-on contemporary React 
 
 ## Constraints
 
-- **Personal.** Each user's life map and check-in answers are theirs alone. Sharing is a future possibility at most.
+- **Personal.** No other user sees a user's life map or check-in answers; only the owner's read-only help sends them to OpenAI ([page 10](10-assistant-help.md)). Sharing is a future possibility at most.
 - **Same names.** The existing category and lucket codes, names and order are kept; see the [taxonomy](../../08-low-level-design/taxonomy.json).
 - **Nothing by inference.** Colors, opening and closing change only by the User's own tap, under Pablo's decisions on pages 07 and 09; history beyond the day's backup waits for [a decision](../07-planning/05-open-decisions.md).
 - **Only what the User approves.** LifeBuckets reads Drive resources the User approved ([D2](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)), reads and writes the tracker each user linked, and backs up its day at Close day. Other Drive writes are undecided.
@@ -57,5 +57,5 @@ The intent also lists "a manageable opportunity for hands-on contemporary React 
 ## Non-goals and assumptions
 
 The intent excludes other views, automatic synchronization with existing tools, AI automation, native packaging and broader collaboration.
-Decision D2 narrows the synchronization exclusion: reading approved Drive resources and reading and writing the User's own tracker on demand are not background sync. For Reminders and other Drive writes the exclusion still stands, as the AI exclusion does while the Assistant is undecided; see [the old intent versus the code](04-old-intent-versus-code.md).
+Decision D2 narrows the synchronization exclusion: reading approved Drive resources and reading and writing the User's own tracker on demand are not background sync. For Reminders and other Drive writes the exclusion still stands, as the AI exclusion does for anything beyond the Assistant's read-only help; see [the old intent versus the code](04-old-intent-versus-code.md).
 Assumed: the September documents are the latest statement of intent, except where Pablo's dated decisions on pages 07 and 09 replace them.

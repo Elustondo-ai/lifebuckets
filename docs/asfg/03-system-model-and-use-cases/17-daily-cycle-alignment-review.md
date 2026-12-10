@@ -58,4 +58,6 @@ Pablo answered in 00's chat on 8 and 9 December, as 00 relayed it. Finding 1: th
 
 First-pass verdict, 8 December: NEEDS_DECISION, on three questions that Pablo has now answered.
 
+**Since, 10 December:** Pablo approved GUI v2.1. It adds Awareness and Feel's sliders, a bucket workspace (UC-16), views with Return, and saving color marks on the device first, which reverses DCY-OFFLINE and DCY-REQUEST-ONLY for marks. Answer 4 stands: New day and Closed show no tree, and outside Plan the tree is a read-only view. [SC-01](03-scenario-morning-review.md) and [SC-10](18-scenario-plan-the-day.md) follow v2.1.
+
 **Verdict: ALIGNED.** Pablo's answers settle every decision 03 raised, and 03's pages now follow them. 05, 08 and 04 have since specified the History tab and the switchover, and 03's pages follow them; neither changes who does what.

@@ -18,7 +18,7 @@ flowchart TB
     class a,b,c,a2,b2,c2 opt
 ```
 
-*Figure: The three answers this draft can see for decision D1. Only the User can choose; another answer is equally possible.*
+*Figure: The three answers this draft saw for decision D1. On 10 December the User chose part of B: read-only help that may see the screen ([page 10](10-assistant-help.md)).*
 
 ## Acceptance questions
 
@@ -39,13 +39,13 @@ Question 5 rests on the colors Pablo set for [OD-01](../07-planning/05-open-deci
 
 | ID | Decision | Status |
 | --- | --- | --- |
-| D1 | Is the GPT Assistant part of the purpose, and on what terms? | Open. The intent excludes AI automation, yet two sprints built a chat with GPT. |
+| D1 | Is the GPT Assistant part of the purpose, and on what terms? | **Decided in part** ([page 10](10-assistant-help.md)): the owner's read-only help may see the whole screen. Actions, cards and its wider role are open. |
 | D2 | Is connecting Drive, Sheets or Reminders part of the purpose? | **Decided** for Drive read (below), the User's own tracker ([page 07](07-sprint-006-rescope.md)) and the day's backup ([page 09](09-daily-cycle-purpose.md)). Reminders and other Drive writes are open. |
 | D3 | Are recording changes and closing a day part of the purpose? | **Decided** for the daily cycle ([page 09](09-daily-cycle-purpose.md)): color edits, opening by tap, and Close day with a backup. History beyond the backup is open. |
 | D4 | Does the builder's learning outcome stay in the purpose? | Open. The intent lists it beside User outcomes. |
 | D5 | Is collaboration still a future possibility, or out? | Open. The old context calls it future; the intent excludes it. |
 
-In this draft's assessment, D1 blocks readiness for acceptance: until it is settled, the purpose and the product disagree. The open parts of D2, and D3 to D5, can stay documented as open without blocking a first baseline.
+In this draft's assessment, D1's open part blocks readiness for acceptance: the purpose doesn't yet say what the Assistant is for beyond read-only help. The open parts of D2, and D3 to D5, can stay documented as open without blocking a first baseline.
 Planning numbers its own sprint decisions D1 to D4 on its [page 26](../07-planning/26-daily-cycle-sprint-open-items.md); those are different decisions, such as the check-in decision, and Purpose names them by subject.
 
 ## D2 for Google Drive, decided 30 November 2026

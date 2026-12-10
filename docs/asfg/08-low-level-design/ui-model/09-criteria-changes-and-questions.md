@@ -1,54 +1,45 @@
-# Daily cycle model: changes to the criteria, and Pablo's answers
+# Daily cycle model: criteria, use cases and Pablo's answers
 
-The daily cycle changes how a day opens and closes, so two Sprint 006 criteria no longer describe what LifeBuckets should do. This page proposes their new wording to 04, which owns criteria, and the use case changes to 03. 07 has since built S009-AC01 to AC16 from it ([page 25](../../07-planning/25-daily-cycle-sprint-criteria.md)), for 04 to adopt. It ends with Pablo's answers to its questions.
+The daily cycle changed how a day opens and closes, and v2.1 changes how changes are saved and what Feel asks. 04 owns the acceptance criteria and 03 the use cases. This page maps 04's v2.1 criteria to the model's pages and scenarios, proposes the use case changes to 03, and ends with Pablo's answers and what is still open.
 
-**Status.** ASFG-08's UI Model proposal of 8 December 2026, updated on 9 December for Pablo's answers. Not reviewed. 04's [page 14](../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md) and 03's use cases are unchanged until their owners decide.
+**Status.** ASFG-08's UI Model proposal of 8 December 2026, updated on 9 December for Pablo's answers. Updated on 10 December for v2.1, on Pablo's seven choices of that day ([decisions](../gui-specs/v2/06-decisions.md)), and for 04's S010-AC21 to AC33 on its [page 17](../../04-benchmarks-and-eval-strategy/17-daily-cycle-v2.1-criteria.md). Sprint 009 built the earlier version, last at `d237d84`; SPRINT-009 keeps AC01 to AC20 as stored. Not reviewed.
 
 ```mermaid
 flowchart LR
-    subgraph now["S006-AC06 and AC07 today"]
-        n1["No day open"] --> n2["The app opens the<br/>device's date by itself"]
-        n3["Close day,<br/>any time"] --> n4["Next visit opens<br/>today by itself"]
+    subgraph now["Sprint 009: a tap waits"]
+        n1["Tap"] --> n2["POST /status,<br/>then GET"] --> n3["The screen changes"]
     end
-    subgraph prop["Proposed"]
-        p1["No day open"] --> p2["New day: the user<br/>taps Open today"]
-        p3["Close day, from Close,<br/>once checks pass"] --> pb["History rows and Day column<br/>reset, in one request"] --> p4["New day or day-closed;<br/>nothing opens by itself"]
+    subgraph v21["v2.1: a tap shows at once"]
+        p1["Tap"] --> p2["The screen changes,<br/>with a dot"] --> p3["Queue on the device"] --> p4["One batch:<br/>saved, or Not saved"]
     end
 ```
 
-*Figure: What changes. Opening becomes a tap, and Close day becomes the end of the Close phase, keeping the day in History.*
+*Figure: The largest change for the criteria. Phase events still wait for the tracker, as in Sprint 009.*
 
-## S006-AC06, for 04
+## SPRINT-010's v2.1 criteria, and where the model has them
 
-- **Replace** its first sentence, "the app opens the current local date": when no day is open, the app shows New day and writes nothing. A day opens only when the user taps Open today, and it opens at Feel.
-- **Keep** the rest: the open day is stored in the LifeBuckets tab, stays open across reloads, devices and later dates until Close day, and a Day color is refused when the day shown is no longer the open day.
-- **Add**: the phase is stored with the day, and another device resumes at it. A transition from a device whose day, phase or revision is out of date writes nothing and answers 409.
-- **Test change**: the fake-clock test must record no write on load. See [page 08](08-test-scenarios.md)'s DC-02, DC-06 and DC-07.
+| Criterion | What it covers | Model page | Scenarios |
+| --- | --- | --- | --- |
+| AC21, AC22 | Awareness first, then the four optional sliders and the note | [01](01-phases-states-and-events.md), [03](03-tracker-layout.md) | DC-20, DC-23 |
+| AC23, AC24 | A to G with the square, and detailed thinking with reflections that write no color | [02](02-transitions-and-back.md), [03](03-tracker-layout.md) | DC-30 |
+| AC25, AC26 | One workspace per bucket; phase events, steps, views and Return | [01](01-phases-states-and-events.md), [06](06-what-opens-on-load.md) | DC-24 |
+| AC27, AC28 | The queue, batches, retries, the 60 s wait and conflicts | [05](05-devices-and-offline.md), [07](07-api-proposal.md) | DC-25, DC-26, DC-28, DC-29 |
+| AC29 | Close sends the queue, reads again, then checks | [02](02-transitions-and-back.md) | DC-27 |
+| AC30 to AC32 | A blue circle; the assistant; what each phase lists, with the tree only as a view | [01](01-phases-states-and-events.md), [02](02-transitions-and-back.md) | DC-23, DC-24 |
+| AC13 | The suites run DC-01 to DC-31 | [08](08-test-scenarios.md) | All |
 
-## S006-AC07, for 04
-
-- **Add**: Close day is allowed only from the Close phase, once every check passes.
-- **Keep**: it blanks every Day cell below the header, then ends the open day; a failed clear leaves the day open.
-- **Replace** "no snapshot is taken": Close day appends the day to a History tab in the same atomic request that blanks the Day column and ends the day, so a failure leaves everything as it was (Pablo's "Yes, History tab", 9 December; 05's [page 20](../../05-high-level-design-and-architecture/20-daily-cycle-close-backup-and-check-in.md)). Nothing else changes apart from the LifeBuckets tab and History.
-- **Replace** the last sentence: the next visit shows New day, or `day-closed` if the day was closed today, with every action square white. Nothing opens by itself.
-
-## Smaller changes, for 04
-
-AC08: the saved copy includes the phase, and every event needs a connection. AC09: a date opens a day only when none is open, from 1 day before to 2 days after the server's UTC date. AC12: an unreadable phase or revision is a named problem, `bad_cycle`, and an old tab's open day reads as no day open, closed silently by the first open. AC19: an old page asks for a reload through 410 `reload_needed`. S006-AC15's day steps are retired; S009-AC14, a full day on dev, replaces them. AC01's one structural change becomes: create the LifeBuckets tab, create History once or fix its header while no rows are under it, and append rows to it (05).
+One difference for 04: refusing Undo opening once a reflection is kept, which 05 confirmed (DC-11), has no criterion yet.
 
 ## For 03
 
-UC-07 (choose the first open day) becomes opening the day from New day, including the evening before. UC-08 (close the day) takes the Close phase, its checks and `day-left-open`. SC-03 still holds, and now the phase stays put too. SC-07's stale device is answered by the 409 rule; nothing is queued offline, so UC-09 stays out. Page 29's new use cases remain: start the day, check in, work the plan, and now go back to an earlier phase.
+UC-07 and UC-08 stay as Sprint 009 has them. SC-07's device that is behind gets 409 for events, and for marks and reflections the tracker wins, with "Not saved". UC-09, changes made offline, comes back for marks and reflections on trusted devices. New use cases: notice what needs attention (Awareness), open a bucket for a look and return, and reflect on a bucket.
 
 ## Pablo's answers
 
-All six are settled, by the GUI specs' answers of 8 December and Pablo's "Accept all" to the defaults on 9 December (07's D4).
+- **Sprint 009, 8 and 9 December.** Back from Feel undoes the opening while the day has no marks. A day planned ahead resumes where it was left. A day open at the switchover closes silently. An older open day passes the same Close checks. Close day is final, and keeps the day in History. The check-in is saved in the tracker.
+- **v2.1, 10 December**, the recommendation each time: (1) planning keeps the square, with no Concern or Act; (2) only Done for today writes blue; (3) marks queue on trusted devices, and phase events stay online; (4) Awareness is Feel's first step; (5) four optional sliders; (6) a blue circle is the best condition, never done; (7) the bottom bar, with read-only help for now. Added the same day: "Yes, queue offline" on trusted devices; the assistant reads the whole screen, the check-in included on Feel, and keeps nothing; and the sync chip shows at the top of every screen while changes wait, with their count.
 
-1. **Back from Feel.** It undoes the opening, and shows only while the day has no marks (GQ-08).
-2. **Planning ahead.** The next morning resumes where the evening left off. Pablo added no rule against starting Do early, so the model has none.
-3. **An already open day.** Replaced on 9 December: it is closed silently, with no checks, and the app starts at New day ("start the next day from scratch clean"). The first Open today saves it to History first (page 03).
-4. **An old day left open.** It must pass the same Close checks.
-5. **Offline.** Only the last saved phase shows, read-only.
-6. **After Close day.** Close day is final, "close is close": only tomorrow can open, and the day's History rows remain (GQ-09).
+## Still open
 
-Page 29's questions 4 and 5 are answered too. The check-in's answers are saved in the tracker for that day, in LifeBuckets rows 8 to 10 ([page 03](03-tracker-layout.md)), as 05 agreed. Close day appends the day to the History tab in the same atomic request that resets the Day column. For Action squares, white is not planned, red, yellow and green are planned and still open, and blue is done; Status circles share only the tap order and keep their condition meaning (02's A-DCY1). "Not today" writes green, and only red and yellow block Close day ([GQ-06 and GQ-15](../gui-specs/11-open-questions.md)). The Assistant bar waits for a later sprint. Nothing here waits on Pablo or 05; Pablo's precursor History tab is fixed by the first close, as he asked. 06 still has to try Close day's batch on the dev copy and check prod's History tab.
+- **With Pablo: the release order.** If Sprint 009 reaches production before v2.1, its History tab needs one rename at the first v2.1 close (05's page 22).
+- **For 06 on the dev copy:** Sprint 009's checks still apply, plus timing a 25-change batch under the lock.

@@ -29,7 +29,7 @@ flowchart LR
 
 ## The check-in lives in rows 8 to 10 of the LifeBuckets tab
 
-Row 8 Energy (1 to 5 or blank), row 9 Moods (the chosen labels joined by ", ", such as `Calm, Tired`) and row 10 Note (up to 280 characters), as 08's UI model page 03 lays them out; 05 and 08 agreed on 9 December. Feel's `next` carries them in the A1:B10 block write, `RAW`, and nothing is logged. At Close they become History's check-in row and B8:B10 are blanked.
+Row 8 Energy (1 to 5 or blank), row 9 Moods (the chosen labels joined by ", ", such as `Calm, Tired`) and row 10 Note (up to 280 characters), as 08's UI model page 03 lays them out; 05 and 08 agreed on 9 December. Feel's `next` carries them in the A1:B10 block write, `RAW`, and nothing is logged. At Close they become History's check-in row and B8:B10 are blanked. **v2.1 replaces this check-in** with four 0-to-10 measures and a note in rows 8 to 12, adds reflections below, and widens History to 20 columns ([page 22](22-v2.1-check-in-and-reflections.md)).
 
 ## Also from Pablo's answers
 

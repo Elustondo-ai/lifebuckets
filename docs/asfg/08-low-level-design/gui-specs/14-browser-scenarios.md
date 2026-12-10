@@ -1,18 +1,18 @@
 # Browser scenarios for the daily-cycle screens: fixtures and coverage
 
-04's criteria S009-AC06, AC07, AC08 and AC18 say what the screens must do; 09 needs concrete browser tests to prove it. This page gives the fixture trackers and maps each criterion to its scenarios. The scenarios themselves, numbered GS-01 onward, are on [page 15](15-scenarios-marks.md) (tapping marks) and [page 16](16-scenarios-screens.md) (what each screen lists). The UI model's DC scenarios cover the server.
+04's criteria say what the screens must do, and 09 needs concrete browser tests to prove it. This page gives the fixture trackers and maps each criterion to its scenarios. The scenarios, numbered GS-01 onward, are on [page 15](15-scenarios-marks.md) (marks and the queue) and [page 16](16-scenarios-screens.md) (what each screen shows). The UI model's DC scenarios cover the server.
 
-**Status.** GUI Specs proposal, ASFG-08, 9 December 2026, from 04's [page 16](../../04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md), whose test methods they follow word for word where those are specific. Not reviewed; no test exists yet.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version from 04's [page 16](../../04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md); Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and no v2.1 test exists. 04 gave v2.1's criteria, S010-AC21 to AC33, on its [page 17](../../04-benchmarks-and-eval-strategy/17-daily-cycle-v2.1-criteria.md); AC01 to AC20 stand as Sprint 009 stored them.
 
 ```mermaid
 flowchart LR
-    a6["S009-AC06<br/>tap-to-step, palette, 44 px"] --> g1["GS-01 to GS-07"]
-    a7["S009-AC07<br/>Plan's tree and counter,<br/>Feel's red list"] --> g2["GS-08 to GS-11"]
-    a8["S009-AC08<br/>Do"] --> g3["GS-12, GS-13"]
-    a18["S009-AC18<br/>the map only in Plan"] --> g4["GS-14"]
+    a6["AC06, AC27, AC30<br/>tap-to-step, palette, 44 px"] --> g1["GS-01 to GS-07, GS-28"]
+    a32["AC08, AC21, AC23, AC24, AC32<br/>what each screen lists"] --> g2["GS-08 to GS-14"]
+    q["AC27, AC28, AC29<br/>the queue and Close's wait"] --> g3["GS-15 to GS-19"]
+    v["AC21 to AC26, AC31<br/>v2.1 screens"] --> g4["GS-20 to GS-27, GS-29"]
 ```
 
-*Figure: Which scenarios prove which criterion.*
+*Figure: Which scenarios prove which of 04's criteria.*
 
 ## Fixtures
 
@@ -26,18 +26,25 @@ Daily rows use today's 13-column header through `setTabs`. Values: 2 blue, 1 gre
 | F-MARKS | F-PLAN, but A1's Day 2 (blue) and B1's Status `x` (unknown) | As F-PLAN |
 | F-FOUR | F-BASE, but Day: A1 −2, A2 −1, A21 1, B1 2, B2 blank; A1's Current Focus "Call the bank" | Open day today, phase `do` |
 | F-RED30 | R R-Red with buckets R01 to R30, Status −2; S S-Other with S01 to S05, Status 1; every Day blank | Open day today, phase `feel` |
+| F-V21 | v2.1's example A-Life, names stored as DEV stores them ("A-Life", "A1-Mind"): A0 to A8 with Status −1, −2, −1, −1, −1, −1, −1, −1, 0; A21 Fasting −1, A22 Walk 1, A23 Yoga 1 under A2; A31 Lelia −2, A34 Family −1 under A3; every Day blank | Open day today, phase `plan` |
+| F-V21P | F-V21 with today's plan, Day: A0 1, A1 −1, A3 −1, A4 1, A21 −1, A22 1, A34 1 | As F-V21 |
 
-**Setup for every scenario:** viewport 375 × 812, the simulated Google, a signed-in fixture account and a device not marked trusted. "Today" is the real UTC date, because the test server has no clock hook and `open` accepts only 1 day before to 2 days after it. The browser runs in UTC with its clock fixed at that day's 12:00 by `page.clock.setFixedTime`, as `e2e/tracker/tracker.spec.ts` does. Fixture dates, today and yesterday, are relative to it. "Writes" means the simulated tracker's record of cell writes.
-**Test hooks:** every lucket row on any screen carries the class `lucket-row` and `data-code` with its Item ID, as today's map rows do; tests count luckets with `.lucket-row[data-code]`. Category rows carry `.category-row`, and also `data-code`, so `[data-code]` alone counts both.
+**Setup for every scenario:** viewport 375 × 812, the simulated Google, and a signed-in fixture account. The device isn't marked trusted, except where a scenario says "trusted". "Today" is the real UTC date. The browser runs in UTC, with its clock fixed at that day's 12:00 by `page.clock`, as `e2e/tracker/tracker.spec.ts` does. "Writes" lists the changes inside the simulated tracker's batch requests, and "requests" counts every call to the server. The simulated tracker needs 05's batch route ([05 page 21](../../05-high-level-design-and-architecture/21-background-save-timing-and-retries.md)).
+**Test hooks**, as in Sprint 009: every lucket row carries `.lucket-row` and `data-code`; category rows carry `.category-row`. v2.1 adds `.sync-chip` with `data-state` (`saved`, `waiting`, `syncing`, `offline`, `paused`), and `data-waiting` on a mark in the queue.
 
-## Gaps with 04's wording, settled on 9 December
+## Criteria and scenarios
 
-04 proposed how to settle each gap and changed its own wording; these pages follow.
-1. **Unknown values:** a tap on an unknown value sends nothing, carrying over S006-AC04. [Page 02](02-shared-layout-and-states.md) now says so beside blue; GS-05 tests it.
-2. **"More colors":** AC06 now names the action screen readers reach after each mark. Page 02 makes it a visually hidden button, found by its accessible name in GS-06.
-3. **The collapsed tree:** AC07 now says the tree starts collapsed, as today's map does, with every row reached by expanding it, as in GS-08.
-4. **Order:** AC08 now says map order, the order in the Plan tree. GS-11 and GS-12 say map order too.
-5. **Close:** AC18 now says Close lists only luckets whose Day cell is red or yellow, as [page 09](09-close.md) does; its counts still include green.
-6. **Width:** unchanged. Tests run at 375 px, as [page 13](13-map-row-layout.md) and the setup say; the 390 px mockups only illustrate.
+| Criterion, 04's page 19 (SPRINT-010) | Covers | Scenarios |
+| --- | --- | --- |
+| S010-AC06, with AC27 replacing its confirm-first clause | Tap-to-step, the palette, 44 px | GS-01 to GS-07 |
+| S010-AC08 | Do | GS-12, GS-13 |
+| S010-AC21 | Awareness first, its drill-down, Undo opening | GS-08, GS-11, GS-29 |
+| S010-AC22 | Four sliders and the note | GS-08, GS-20 |
+| S010-AC23 | The overview and A to G, words, "n of m planned", the key | GS-08, GS-09, GS-24, GS-25 |
+| S010-AC24, AC25 | Detailed thinking; workspaces | GS-10, GS-22, GS-23; GS-21 |
+| S010-AC26 | Phase events, steps in the address, Return | GS-21, GS-22 |
+| S010-AC27, AC28, AC29 | The queue, retries, Paused, conflicts; Close's wait | GS-01, GS-04, GS-15 to GS-18; GS-19 |
+| S010-AC30, AC31, AC32 | The blue circle; the bar and the assistant; what each screen lists | GS-28; GS-26, GS-27; GS-14 |
+| S010-AC33 | Pablo's check on dev | None: Pablo's walk-through, which 11 records |
 
-**Feel's red list stands.** Pablo decided it on 8 December ([GQ-02](11-open-questions.md)) and confirmed it on 9 December, after his rule that only marked luckets show outside Plan: "the reds are reality, and we need to test feeling based on reality". 04 agrees.
+**Wording for 04 to align.** AC29 says Close reads the tracker again; the UI model uses the fresh rows the batch answer carries, to the same effect. AC21 hides Undo opening once a Day cell is colored; the UI model also hides it once a reflection is kept, and GS-29 tests the colored case.

@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-10T17:55:17Z",
+  "sprint_sha256": "be9889b855ac6f1aaa99be8c6b561d54a6ed108e47649bd01e2ae280d6a5a69e",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-009",
+    "objective": "A signed-in user opens each day with a tap and moves it through Feel, Plan, Do and Close, stored in their own tracker, planning and finishing luckets by tapping their colors and closing the day, after appending it to the tracker's History tab, only when no planned lucket is left red or yellow, with every device showing the day, phase and colors the tracker holds.",
+    "scope": [
+      "server/tracker.py",
+      "server/tracker.md",
+      "server/app.py",
+      "server/app.md",
+      "server/tests/test_tracker.py",
+      "server/tests/test_tracker.md",
+      "app/data/client.ts",
+      "app/data/client.md",
+      "app/data/model.ts",
+      "app/data/model.md",
+      "app/data/model.test.ts",
+      "app/data/model.test.md",
+      "app/data/tracker-cache.ts",
+      "app/data/tracker-cache.md",
+      "app/data/tracker-cache.test.ts",
+      "app/data/tracker-cache.test.md",
+      "app/routes/home.tsx",
+      "app/routes/home.md",
+      "app/features/README.md",
+      "app/features/life-map/README.md",
+      "app/features/daily-cycle/README.md",
+      "app/features/daily-cycle/DailyCycle.tsx",
+      "app/features/daily-cycle/DailyCycle.md",
+      "app/features/daily-cycle/NewDay.tsx",
+      "app/features/daily-cycle/NewDay.md",
+      "app/features/daily-cycle/Feel.tsx",
+      "app/features/daily-cycle/Feel.md",
+      "app/features/daily-cycle/Plan.tsx",
+      "app/features/daily-cycle/Plan.md",
+      "app/features/daily-cycle/DoList.tsx",
+      "app/features/daily-cycle/DoList.md",
+      "app/features/daily-cycle/CloseDay.tsx",
+      "app/features/daily-cycle/CloseDay.md",
+      "app/features/daily-cycle/cycle.css",
+      "app/features/daily-cycle/cycle.test.ts",
+      "app/features/daily-cycle/cycle.test.md",
+      "app/features/life-map/LifeMap.tsx",
+      "app/features/life-map/LifeMap.md",
+      "app/features/life-map/ColorPicker.tsx",
+      "app/features/life-map/ColorPicker.md",
+      "app/features/life-map/map.css",
+      "app/features/life-map/map.test.ts",
+      "app/features/life-map/map.test.md",
+      "e2e/README.md",
+      "e2e/daily-cycle/cycle.spec.ts",
+      "e2e/daily-cycle/cycle.spec.md",
+      "e2e/daily-cycle/screens.spec.ts",
+      "e2e/daily-cycle/screens.spec.md",
+      "e2e/tracker/tracker.spec.ts",
+      "e2e/tracker/tracker.spec.md",
+      "e2e/app.spec.ts",
+      "e2e/app.spec.md",
+      "e2e/colors.spec.ts",
+      "e2e/colors.spec.md",
+      "e2e/matrix.spec.ts",
+      "e2e/matrix.spec.md",
+      "e2e/chatkit/assistant.spec.ts",
+      "e2e/chatkit/assistant.spec.md"
+    ],
+    "acceptance_criteria": [
+      "S009-AC01: With no day open, loading the app on any device shows New day and writes nothing, even after reloads and on a second device. A day opens only when the user taps Open today, which opens the current local date of the device, at Feel.",
+      "S009-AC02: Rows 1 to 10 of the LifeBuckets tab hold the open day, its phase, a revision, the other cycle values and the check-in answers of AC16. Each move other than Close day writes that block in one request, raises the revision by one and writes no Daily cell. Another device shows the same phase on load, when it comes back online and when its page is shown again.",
+      "S009-AC03: Next moves one phase forward. Back and the steps bar reach any earlier phase from Feel to Do. Back from Feel cancels the day only while no Day cell holds a color, and otherwise answers 409 with no write. Any other move answers 400 and writes nothing. No move changes a Daily cell, and the page shows a new phase only after the tracker confirms the write.",
+      "S009-AC04: A move from a device whose shown day, phase or revision is out of date writes nothing and answers 409, and that device then shows what the tracker holds, saying Your tracker changed elsewhere. A repeated or double-tapped move is refused the same way, and so is a Day color for a day that is no longer open. If the server cannot confirm a move, the page says so, reads the tracker again and shows what it holds, and never retries on its own. Nothing is merged or queued.",
+      "S009-AC05: On load, the stored day and phase choose the page: New day; Closed, when the day closed is today; the stored phase for today; an older day still open, with how long ago, where today cannot open until that day is closed; or a day planned ahead, which resumes at its stored phase. Apart from the one-time upgrade of AC12, no day opens or closes on load, and missed days are not created.",
+      "S009-AC06: On every map screen, a tap on an Action square or a Status circle asks for the next color: white to yellow, yellow to green, green to blue and red to yellow. A tap on blue or on an unknown value sends nothing. A long press, Shift+Enter, or the More colors action that screen readers reach after each mark opens the palette, which sets any of the five colors. The mark changes only after the tracker confirms, and every mark has a tap area of at least 44 by 44 px.",
+      "S009-AC07: Plan shows the full tree, collapsed at first as the map is today, with every Daily row reached by expanding it, every Action square white on a new day, and a count of planned luckets by color that never blocks Next. Feel lists every lucket with a red Status, read-only and never trimmed.",
+      "S009-AC08: Do lists only the luckets whose Day cell is red, yellow, green or blue, in map order, the order they have in the Plan tree, with Current Focus and d of n done, where d counts blue and n counts the listed luckets. Done writes blue from any color.",
+      "S009-AC09: Close shows planned, done and still-open counts, where still open means red, yellow or green. Done writes blue and Not today writes green. Close day is enabled only on Close, when no Day cell is red or yellow, no write is pending or failed, and a fresh read matches the counts. It asks no browser confirmation and is gone from the account panel. The server answers 409 with still_open while any Day cell is red or yellow, for an older day too, and changes nothing.",
+      "S009-AC10: After Close day the page shows Closed, with when it closed, and offers to open tomorrow, which opens at Feel labelled Planned ahead. The server opens a date only when no day is open, from 1 day before to 2 days after its UTC date, and otherwise answers 400 with invalid_date.",
+      "S009-AC11: On a device marked trusted at sign-in, the saved copy includes the day and its phase. Offline, the page shows only the saved phase, read-only, with its load time, every move, mark and check-in control is disabled, and nothing is queued. Back online, it shows the stored phase. Signing out removes the saved copy, and a device not marked trusted keeps no cycle, check-in or row data.",
+      "S009-AC12: An old LifeBuckets tab with only A1 and B1 is upgraded once, to all the labels of AC02. If it holds no open day, the app shows New day. If it holds a day opened before the update, that day is ended silently, with no checks, no Close screen and no still_open refusal, even with red or yellow Day cells: the app shows New day, not Plan or an older open day, and the first Open today, in one request, appends that day to History as one row per Daily item with no check-in row, blanks every Day cell below the Daily header and opens today, even when the ended day has the same date. Nothing else in the tracker changes, and no day opened after the upgrade is ever ended this way. A tab without check-in labels still reads. An unreadable phase or revision is named as bad_cycle, and nothing is written. The old day routes answer 410 with reload_needed, and a page from before the update asks for a reload.",
+      "S009-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and clock and no live Google call. They cover each of DC-01 to DC-22 at the level 08 names for it, and every test behind the S006 criteria that still hold. Any skipped test is listed with its reason.",
+      "S009-AC14: On dev, after the merge into dev, Pablo, with a dev copy of the tracker, taps Open today, answers the check-in, plans luckets by tapping, finishes them in Do and closes the day from Close. History then holds the day, every Day cell and check-in answer is blank, and the version history shows only LifeBuckets rows 1 to 10, Day cells and History changed. A second device shows the same phase, a day left open overnight shows the next morning as an older open day, and the closed day cannot be opened again.",
+      "S009-AC15: Production gets the change only by merging dev into main after AC14 passes. The record names the commit, revision, release, date, device and browser, with no email address or token.",
+      "S009-AC16: After Open today, Feel always asks the check-in, with no setting to turn it off: energy, mood and a note. The move from Feel to Plan writes the answers into LifeBuckets rows 8 to 10, as plain text and never as a formula, and a reload or another device shows them. Close day appends them to History as its check-in row and blanks them. They go to no log and no other store, apart from the saved copy of a trusted device, and never to the Assistant.",
+      "S009-AC17: Close day keeps the day in the History tab of the tracker and resets it, in one all-or-nothing request. Under a header of Day, Closed at, the 13 Daily columns, Energy, Moods and Note, it appends one row per Daily item with its Daily values and one row with the check-in answers, each with the closed date and the close time. The first close creates History, or writes that header into row 1 while no data row lies below it, replacing any other header there. Then it blanks every Day cell below the Daily header and the check-in answers, and ends the day. Nothing else in the tracker changes. If row 1 holds a header whose fixed headings differ, with data rows below it, the server answers 422 with history_layout, the page names the problem, and nothing changes. If the request fails, nothing changes, the day stays open and the page says Close day did not finish, and a retry after an unconfirmed close never appends the day twice.",
+      "S009-AC18: Only Plan shows the full tree of categories, buckets and sub-buckets. Feel lists only luckets with a red Status, Do only luckets whose Day cell is not white, Close only those whose Day cell is red or yellow, and New day and Closed list none.",
+      "S009-AC19: A closed day is final. On every device, the server refuses with 409 to open the closed date or any earlier date, and writes nothing. After Close day the page offers only tomorrow.",
+      "S009-AC20: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header. If the tracker has no LifeBuckets tab, the server then creates it with the labels of AC02 and revision 0. Otherwise it refuses, says why, and stores and creates nothing. Apart from creating that tab, and at Close day creating the History tab once, widening it to 18 columns and appending rows to it, the server never adds, removes or renames a tab, never inserts or deletes a row or column of the Daily or LifeBuckets tab, and reads no other tab except rows 1 and 2 of History at Close day."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-10T17:45:00Z",
+    "revision": "d237d84",
+    "working_tree": "75 uncommitted changes, all documentation outside the sprint scope (GUI v2.1 specs and planning). Scope code is identical at d237d84 and dev's d62254a; T1 to T4 changed 57 of 58 scope paths from start commit 7f418e0, none after 45b4882. origin/dev holds T1 to T4; origin/main does not.",
+    "criteria": [
+      {
+        "criterion": "S009-AC01: With no day open, loading the app on any device shows New day and writes nothing, even after reloads and on a second device. A day opens only when the user taps Open today, which opens the current local date of the device, at Feel.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Python and browser DC-02 tests; unit test for the device's local date",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run; not observed on dev"
+      },
+      {
+        "criterion": "S009-AC02: Rows 1 to 10 of the LifeBuckets tab hold the open day, its phase, a revision, the other cycle values and the check-in answers of AC16. Each move other than Close day writes that block in one request, raises the revision by one and writes no Daily cell. Another device shows the same phase on load, when it comes back online and when its page is shown again.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1064-1115 writes A1:B10 and raises the revision",
+          "Python DC-01, DC-09; browser DC-06, DC-07",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run; second device not observed on dev"
+      },
+      {
+        "criterion": "S009-AC03: Next moves one phase forward. Back and the steps bar reach any earlier phase from Feel to Do. Back from Feel cancels the day only while no Day cell holds a color, and otherwise answers 409 with no write. Any other move answers 400 and writes nothing. No move changes a Daily cell, and the page shows a new phase only after the tracker confirms the write.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1088-1108 next, back, cancel and 400 branches",
+          "Python DC-10, DC-11; browser DC-09, DC-11",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC04: A move from a device whose shown day, phase or revision is out of date writes nothing and answers 409, and that device then shows what the tracker holds, saying Your tracker changed elsewhere. A repeated or double-tapped move is refused the same way, and so is a Day color for a day that is no longer open. If the server cannot confirm a move, the page says so, reads the tracker again and shows what it holds, and never retries on its own. Nothing is merged or queued.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1072 409 changed",
+          "Python DC-07, DC-08, DC-17; browser DC-06, DC-07, DC-17, unconfirmed-move test",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC05: On load, the stored day and phase choose the page: New day; Closed, when the day closed is today; the stored phase for today; an older day still open, with how long ago, where today cannot open until that day is closed; or a day planned ahead, which resumes at its stored phase. Apart from the one-time upgrade of AC12, no day opens or closes on load, and missed days are not created.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Unit test of 08's what-opens-on-load cases; Python DC-04, DC-05; browser DC-03 to DC-05",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC06: On every map screen, a tap on an Action square or a Status circle asks for the next color: white to yellow, yellow to green, green to blue and red to yellow. A tap on blue or on an unknown value sends nothing. A long press, Shift+Enter, or the More colors action that screen readers reach after each mark opens the palette, which sets any of the five colors. The mark changes only after the tracker confirms, and every mark has a tap area of at least 44 by 44 px.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Browser GS-01 to GS-07; unit GS-03",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently",
+          "Dev, 9 Dec (11's logs, relayed): 15 color writes succeeded; 2 refusals from LifeBuckets' own 30-a-minute limit, none from Google"
+        ],
+        "gap": "No independent run; 44 px measured only in 09's run; tap rate limit is a usability problem"
+      },
+      {
+        "criterion": "S009-AC07: Plan shows the full tree, collapsed at first as the map is today, with every Daily row reached by expanding it, every Action square white on a new day, and a count of planned luckets by color that never blocks Next. Feel lists every lucket with a red Status, read-only and never trimmed.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Browser GS-08, GS-10, GS-11; unit tests",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC08: Do lists only the luckets whose Day cell is red, yellow, green or blue, in map order, the order they have in the Plan tree, with Current Focus and d of n done, where d counts blue and n counts the listed luckets. Done writes blue from any color.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Browser GS-12, GS-13; unit test",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC09: Close shows planned, done and still-open counts, where still open means red, yellow or green. Done writes blue and Not today writes green. Close day is enabled only on Close, when no Day cell is red or yellow, no write is pending or failed, and a fresh read matches the counts. It asks no browser confirmation and is gone from the account panel. The server answers 409 with still_open while any Day cell is red or yellow, for an older day too, and changes nothing.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1104 409 still_open; Python DC-22; unit tests for Close and the account panel; no confirm( call in app/",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC10: After Close day the page shows Closed, with when it closed, and offers to open tomorrow, which opens at Feel labelled Planned ahead. The server opens a date only when no day is open, from 1 day before to 2 days after its UTC date, and otherwise answers 400 with invalid_date.",
+        "result": "FAIL",
+        "evidence": [
+          "server/tracker.py:1108 answers 400 invalid_request when a day is already open",
+          "server/tests/test_tracker.py:369-370 asserts invalid_request",
+          "Date window, Closed and tomorrow built and tested (DC-05)"
+        ],
+        "gap": "The criterion says invalid_date; code and test say invalid_request. Pablo, 10 Dec: opening a new day while one is open is banned; S010-AC10 is reworded to match the code"
+      },
+      {
+        "criterion": "S009-AC11: On a device marked trusted at sign-in, the saved copy includes the day and its phase. Offline, the page shows only the saved phase, read-only, with its load time, every move, mark and check-in control is disabled, and nothing is queued. Back online, it shows the stored phase. Signing out removes the saved copy, and a device not marked trusted keeps no cycle, check-in or row data.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Browser DC-12, DC-13; unit tests for the saved copy",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC12: An old LifeBuckets tab with only A1 and B1 is upgraded once, to all the labels of AC02. If it holds no open day, the app shows New day. If it holds a day opened before the update, that day is ended silently, with no checks, no Close screen and no still_open refusal, even with red or yellow Day cells: the app shows New day, not Plan or an older open day, and the first Open today, in one request, appends that day to History as one row per Daily item with no check-in row, blanks every Day cell below the Daily header and opens today, even when the ended day has the same date. Nothing else in the tracker changes, and no day opened after the upgrade is ever ended this way. A tab without check-in labels still reads. An unreadable phase or revision is named as bad_cycle, and nothing is written. The old day routes answer 410 with reload_needed, and a page from before the update asks for a reload.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1084-1087 switchover; Python DC-14, DC-15, DC-18; browser switchover test",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and clock and no live Google call. They cover each of DC-01 to DC-22 at the level 08 names for it, and every test behind the S006 criteria that still hold. Any skipped test is listed with its reason.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Every DC scenario tested at 08's named level at 45b4882; S006 tests present; one skipped test (hosted.spec.ts, opt-in) listed",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run; Node version not recorded; browser suite ran through a temporary Playwright setup with installed Chrome, no logs kept"
+      },
+      {
+        "criterion": "S009-AC14: On dev, after the merge into dev, Pablo, with a dev copy of the tracker, taps Open today, answers the check-in, plans luckets by tapping, finishes them in Do and closes the day from Close. History then holds the day, every Day cell and check-in answer is blank, and the version history shows only LifeBuckets rows 1 to 10, Day cells and History changed. A second device shows the same phase, a day left open overnight shows the next morning as an older open day, and the closed day cannot be opened again.",
+        "result": "UNVERIFIED",
+        "evidence": [],
+        "gap": "Not run: no walk-through record or screenshots; no 11 record of 45b4882 or d62254a reaching dev"
+      },
+      {
+        "criterion": "S009-AC15: Production gets the change only by merging dev into main after AC14 passes. The record names the commit, revision, release, date, device and browser, with no email address or token.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "main does not contain the sprint's code; production unchanged"
+        ],
+        "gap": "Waits for AC14; Pablo, 10 Dec: Sprint 009 reaches production only together with v2.1"
+      },
+      {
+        "criterion": "S009-AC16: After Open today, Feel always asks the check-in, with no setting to turn it off: energy, mood and a note. The move from Feel to Plan writes the answers into LifeBuckets rows 8 to 10, as plain text and never as a formula, and a reload or another device shows them. Close day appends them to History as its check-in row and blanks them. They go to no log and no other store, apart from the saved copy of a trusted device, and never to the Assistant.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1090-1093 writes the check-in on Feel to Plan; text-not-formula test; Python DC-20; note-never-logged test; browser DC-20, DC-21; Assistant route reads no tracker data",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC17: Close day keeps the day in the History tab of the tracker and resets it, in one all-or-nothing request. Under a header of Day, Closed at, the 13 Daily columns, Energy, Moods and Note, it appends one row per Daily item with its Daily values and one row with the check-in answers, each with the closed date and the close time. The first close creates History, or writes that header into row 1 while no data row lies below it, replacing any other header there. Then it blanks every Day cell below the Daily header and the check-in answers, and ends the day. Nothing else in the tracker changes. If row 1 holds a header whose fixed headings differ, with data rows below it, the server answers 422 with history_layout, the page names the problem, and nothing changes. If the request fails, nothing changes, the day stays open and the page says Close day did not finish, and a retry after an unconfirmed close never appends the day twice.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Close day sends one batch; Python DC-16, DC-21; browser DC-21 and unfinished-close test",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC18: Only Plan shows the full tree of categories, buckets and sub-buckets. Feel lists only luckets with a red Status, Do only luckets whose Day cell is not white, Close only those whose Day cell is red or yellow, and New day and Closed list none.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Unit test and browser GS-14",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC19: A closed day is final. On every device, the server refuses with 409 to open the closed date or any earlier date, and writes nothing. After Close day the page offers only tomorrow.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "server/tracker.py:1082 409 already_closed; Python DC-05; browser DC-05, DC-21",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      },
+      {
+        "criterion": "S009-AC20: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header. If the tracker has no LifeBuckets tab, the server then creates it with the labels of AC02 and revision 0. Otherwise it refuses, says why, and stores and creates nothing. Apart from creating that tab, and at Close day creating the History tab once, widening it to 18 columns and appending rows to it, the server never adds, removes or renames a tab, never inserts or deletes a row or column of the Daily or LifeBuckets tab, and reads no other tab except rows 1 and 2 of History at Close day.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "Linking tests from S006; Python DC-19; test that no other tab, row or column changes",
+          "09's own reported run at 45b4882 (T4 commit message): Python 292, unit 64, rules 4, production configuration 5, typecheck and build pass, browser 62 passed and 1 skipped; never repeated independently"
+        ],
+        "gap": "No independent run"
+      }
+    ],
+    "limitations": [
+      "Read-only closeout review by ASFG-10 (AI agent that neither designed nor built Sprint 009); Pablo decides whether that counts as independent",
+      "Not an R1 review: server day-cycle code, error table and test assertions read; client code not read line by line; dev not opened",
+      "Test evidence rests on 09's own report only, with no logs and no Node version",
+      "08's test levels used as committed at 45b4882; the working copy has since been rewritten for v2.1",
+      "No R1 review exists; T1 to T4 went to dev without the R1 that 07's page 35 planned",
+      "No 11 record of the 45b4882 or d62254a dev deploys; 11's push-to-deploy record ends at Hosting release dev 77b0877"
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "GUI v2.1 as SPRINT-010, approved by Pablo on 10 December (07 pages 36 to 39)",
+    "AC10 mismatch: reworded as S010-AC10 to match the code, per Pablo's 10 December rule that opening a day while one is open is banned",
+    "Independent R1 run of every suite with the Node version recorded; SPRINT-010's R1 reviews v2.0 and v2.1 together against all 31 criteria",
+    "11 record of the dev deploys of 45b4882 and d62254a",
+    "Pablo's dev test (AC14), replaced by S010-AC14 and S010-AC33 on the dev copy with 06's checks",
+    "AC15 and production: Sprint 009 reaches main only together with v2.1; production push-to-deploy (S008-AC04) still deferred",
+    "Tap rate limit (two requests per tap against 30 a minute), addressed by v2.1's change queue",
+    "06's checks O1, O2 and O4 restated for v2.1; UI Model's two proposals with 05",
+    "GitHub Project: S009-T1 to T4 stay In Progress until final tests; R1 to R4 move to SPRINT-010 at the next Project Plan Sync Pablo requests"
+  ],
+  "human_decision": "Pablo, 10 December 2026, in 00's chat: \"Close 009, start 010\", chosen over having Admin add a sprint amend command, after approving the v2.1 scope change",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-10T17:55:26Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}

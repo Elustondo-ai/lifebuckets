@@ -44,6 +44,7 @@ The browser picks its message from the status code alone, in [`AssistantChat.tsx
 
 - Only message text crosses to OpenAI: the 20 most recent thread items, as user and assistant turns. No owner ID, token or life map data is sent.
 - Model, instructions, a 256-token output limit, a 30-second timeout, no retries and `store=False` are fixed on the server. The instructions tell the model it cannot see the owner's map.
+- **GUI v2.1 changes this.** On 10 December 2026 Pablo chose that the assistant's help may read the whole screen ([choice 7](gui-specs/v2/06-decisions.md)). A new read-only route, `POST /api/chatkit/ask`, sends OpenAI what the screen shows: tracker rows and, on Feel, the check-in ([05 page 23](../05-high-level-design-and-architecture/23-v2.1-assistant-route.md)). This page still describes the built chat until v2.1 is built.
 - An empty reply ends with "No reply received. Please try again." Provider failures become generic messages; provider error bodies are never shown or logged.
 - Dictation uses `gpt-4o-mini-transcribe`. An empty transcript, or one over 2,000 characters, counts as a failure.
 - The simulated provider returns fixed replies and a fixed transcript, so local tests never call OpenAI.

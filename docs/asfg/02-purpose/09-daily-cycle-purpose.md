@@ -30,8 +30,8 @@ flowchart LR
 
 Before planning, the check-in lets the User notice their energy and mood, so the plan fits the day they actually have. A tired day can then be planned lightly and still count, as page 01 asks: rest is success, not failure. On these conditions:
 - The answers are part of that day's record: saved in the User's own tracker, kept in the day's backup and reset with the day. Nothing carries them into the next day.
-- They belong to the User alone. No other user sees them, and they never reach the Assistant or its model provider while D1, Purpose's Assistant decision, is open.
-- LifeBuckets doesn't score, chart or interpret them. Any later use, such as trends or the Assistant's advice, needs its own decision.
+- They belong to the User alone: no other user sees them. Since 10 December, the owner's read-only help on Feel may send them to OpenAI for one answer, kept nowhere ([page 10](10-assistant-help.md)).
+- LifeBuckets doesn't score, chart or interpret them. Any other use, such as trends or advice beyond that help, needs its own decision.
 
 ## The History tab at Close day
 

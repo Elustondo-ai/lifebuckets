@@ -1,40 +1,48 @@
-# Daily cycle model: several devices, and offline
+# Daily cycle model: several devices, the queue, and offline
 
-A user may move through the day on a phone and a laptop, with an old tab still open somewhere. The tracker holds the only cycle state, and every device sends back what it showed. A transition from a device that is behind is refused, never merged. Offline, a trusted device shows its saved copy read-only and changes nothing. The write itself is on [page 04](04-writing-a-transition.md).
+A user may move through the day on a phone and a laptop, with an old tab still open somewhere. The tracker holds the only cycle state, and every device sends back what it showed. A transition from a device that is behind is refused, never merged. Color marks and reflections are kept in a queue on the device and sent in batches, and when a cell changed elsewhere the tracker wins. Offline, a trusted device shows its saved copy: events are disabled, while marks and reflections still work and queue. The write itself is on [page 04](04-writing-a-transition.md).
 
-**Status.** ASFG-08's UI Model proposal of 8 December 2026, updated on 9 December for Pablo's answers. Not reviewed; nothing is built.
+**Status.** ASFG-08's UI Model proposal of 8 December 2026, updated on 9 December for Pablo's answers. Updated on 10 December for v2.1, on Pablo's choice 3 ([decisions](../gui-specs/v2/06-decisions.md)): queue on the device, on trusted devices, with phase events still online. That replaces "nothing is queued" (DCY-OFFLINE). The queue comes from [page 13](13-v2.1-saving-at-once.md), and its timing from 05's [page 21](../../05-high-level-design-and-architecture/21-background-save-timing-and-retries.md). Pablo added "Yes, queue offline" the same day, for the subway, where the connection drops and comes back. Sprint 009 built the earlier version, last at `d237d84`. Not reviewed; v2.1 is not built.
 
 ```mermaid
 sequenceDiagram
     participant P as Phone
     participant S as Server and tracker
     participant L as Laptop
-    P->>S: GET: Dec 8, plan, revision 4
-    L->>S: GET: Dec 8, plan, revision 4
-    L->>S: next, shown Dec 8, plan, 4
-    S-->>L: 200: do, revision 5
-    P->>S: next, shown Dec 8, plan, 4
-    S-->>P: 409 changed, nothing written
-    P->>S: GET: Dec 8, do, revision 5
-    Note over P: Shows Do, with today's changed message
+    Note over P: Mind's square yellow to green: shown at once, queued, then the connection drops
+    L->>S: batch: Mind's square yellow to blue
+    S-->>L: saved, fresh rows
+    Note over P: Back online
+    P->>S: batch: Mind's square yellow to green
+    S-->>P: refused: the cell holds blue, fresh rows
+    Note over P: Shows blue, and Mind's row says Not saved
 ```
 
-*Figure: Two devices on the same day. The laptop's Next lands; the phone's later Next is refused because the revision moved, and the phone then shows Do.*
+*Figure: A queued mark meets a change made elsewhere. The tracker wins, nothing merges, and the phone says which change was not applied.*
 
 ## Stale transitions are refused
 
-- Every event carries the open day, phase and revision the device showed. If any differs from the tab after the fresh read, the answer is 409 `changed` and nothing is written. The device reads again and shows the stored phase, with today's `changed` message; its wording for phases is the [GUI specs'](../gui-specs/README.md).
-- Comparing all three catches a hand edit of the tab, which leaves the revision alone, and a day closed and reopened elsewhere, which may bring back the same day and phase.
-- A double tap or a retry carries the old revision, so it is refused the same way.
-- Color marks keep today's check of the cell and the open day, not the phase. A mark from a device one phase behind still lands. A mark after another device closed the day is refused, as S006-AC06 requires today.
-- Devices are not told of changes. A device reads again on load, when it comes back online, after every write, and, proposed here, when the page becomes visible again, so a phone left on Plan shows Do once it is unlocked. 05 asks to skip that read when the last one is only seconds old, to spare the shared read quota.
+- Every event carries the open day, phase and revision the device showed. If any differs from the tab after the fresh read, the answer is 409 `changed` and nothing is written. The device reads again and shows the stored phase, with the [GUI specs'](../gui-specs/README.md) `changed` message.
+- Comparing all three catches a hand edit of the tab, which leaves the revision alone, and a day closed and reopened elsewhere. A double tap or a retry carries the old revision, so it is refused the same way.
+- Phase events are never queued. They wait for the server, and need a connection.
+- Devices are not told of changes. A device reads again on load, when it comes back online, after every write or batch, and when the page becomes visible again, unless its last read is only seconds old (05).
 - Two writes to one sheet never interleave, because the server's lock is per sheet and Cloud Run runs one instance (05).
+
+## Changes queue, and the tracker wins
+
+- **At once.** A tap changes the mark on screen and adds it to the queue, and so does a reflection's text. The screen shows the tracker as last read with the queue laid over it, and a dot on each mark not yet saved.
+- **One entry per cell or reflection**: the Item ID, Status, Day or reflection, the value the tracker showed (`from`), the value wanted (`to`), the open day for a Day cell or a reflection, and the time. More taps on that cell change only `to`; if `to` returns to `from`, the entry goes.
+- **Durable.** The queue is saved with the trusted device's tracker copy after every tap, so a closed tab or a restarted phone loses nothing.
+- **Batches**, with 05's defaults: 2 s after the last tap and no later than 5 s after the oldest entry, up to 25 entries, one batch in flight and at least 4 s between starts. Sync now, coming back online, opening the app after its first read, leaving the app, and Close day send at once.
+- **Conflicts.** The server writes an entry only if its cell still holds `from`; a cell that already holds `to` counts as saved, so a resend is harmless. Otherwise the entry is refused and leaves the queue: the tracker's color shows, the row says "Not saved", and the chip counts it. A refused reflection's text stays on the phone, marked Not saved, until the user keeps or discards it. A Day entry is refused too once its day has closed elsewhere. Nothing merges, and a refused entry is never retried.
+- **Failures.** A network error, 502 or 503 retries the same batch after 5, 10, 20, 40 and 80 s, then pauses. A 429 waits 60 s and pauses after three in a row. A 401 refreshes the sign-in once, then pauses with "Sign in again". A 400 or 422 pauses with the server's message. Paused never retries by itself; Sync now, reopening the app or coming back online resumes it. The queue is never dropped silently, and signing out sends it first or asks.
+- **The sync chip.** Pablo requires it at the top of every screen whenever the device holds changes the tracker does not have, with their count, and a dot on each unsaved mark. Its states are Saved, Waiting, Syncing, Offline and Paused ([page 13](13-v2.1-saving-at-once.md)).
+- **A device not marked trusted**, by 08's rule: it stores no queue. While online it batches changes in memory, sends at once on leaving the app and at Close day, and warns before closing while changes wait. Offline it makes no marks, keeps nothing, and shows today's "cannot reach the server".
 
 ## Offline
 
-- Only a device marked trusted at sign-in keeps the last tracker answer (S006-AC08). Its saved copy now includes the cycle: open day, phase, revision, times and the check-in's answers. The answers are personal, so an untrusted device never keeps them.
-- Offline, the page makes [page 06](06-what-opens-on-load.md)'s decision from the saved copy and shows it read-only with its read time. Every event needs a connection, like a color change, so Next, Back, open, cancel, review and Close day are all disabled, and the check-in is read-only. Only the last saved phase shows, as Pablo accepted on 9 December.
-- Nothing is queued. When the device is online again, it reads the tracker and decides the page afresh, which may show a later phase set on another device.
-- The device's date still applies offline, so a day left open can show as `day-left-open`, read-only.
+- Only a device marked trusted at sign-in keeps the last tracker answer (S006-AC08). Its saved copy includes the cycle, the check-in's answers and the queue. They are personal, so an untrusted device never keeps them.
+- Offline, the page makes [page 06](06-what-opens-on-load.md)'s decision from the saved copy, with its read time. Next, Back, open, cancel, review and Close day are disabled, and the check-in is read-only. Taps on squares and circles, and reflections, still work and queue, as Pablo chose ("Yes, queue offline") and S010-AC11 now says; they go once the device is back online. Only the last saved phase shows, as Pablo accepted on 9 December.
+- Back online, the device sends the queue at once, or reads if it is empty. The fresh rows decide the page afresh, which may show a later phase set on another device.
+- The device's date still applies offline, so a day left open can show as `day-left-open`.
 - If a transition was sent just as the connection dropped, it may or may not have landed. The device never assumes either; its next successful read shows the truth.
-- A device not marked trusted keeps nothing. Offline it shows today's "cannot reach the server" message.

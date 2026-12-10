@@ -1,37 +1,40 @@
-# The Assistant bar: type or speak on every screen (deferred)
+# The assistant: the round microphone on every screen
 
-Some LifeBuckets users, Pablo first, would rather talk to the Assistant than tap through screens. So every screen carries a thin bar at the bottom, under Back and Next, with a text field and a microphone, like a chat app's input. The user can say or type something at any moment without leaving the day. The full Assistant page stays, behind the "Assistant ↗" link, for a longer chat.
+Some LifeBuckets users, Pablo first, would rather ask than tap through screens. The round blue microphone at the end of every action bar opens the assistant over the current screen. The user speaks or types, checks the words, and sends them. The assistant then answers about what is on that screen. For now it only helps: it never changes a mark or moves the day.
 
-**Status.** Deferred to a later sprint. Pablo decided the bar on 8 December 2026 ([GQ-11](11-open-questions.md)), then on 9 December decided that it and the Assistant's cards wait (07's D2, [page 24](../../07-planning/24-daily-cycle-sprint-proposal.md)). This sprint's screens use their "No Assistant" state and do not show the bar. The details below are kept for that later sprint; nothing is reviewed or built. How speech becomes text, and how the bar reaches the Assistant, are for 05.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choice 7 of that day: the bottom bar with the round microphone, read-only help now, actions later ([v2 page 06](v2/06-decisions.md)). Sprint 009 deferred the earlier bar; Git keeps that page, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built. Pablo also chose that it reads the whole screen and keeps nothing. The route is 05's `POST /api/chatkit/ask` ([05 page 23](../../05-high-level-design-and-architecture/23-v2.1-assistant-route.md)), and how speech becomes text is 05's too.
 
-<a href="images/12-assistant-bar.png"><img src="images/12-assistant-bar.png" width="320" alt="MOCKUP. Five states of a rounded bar under Back and Next: ready, with the placeholder Ask or tell the Assistant… and a blue round mic button; typing, with a dark send arrow; listening, with a live transcript and a red stop button; a reply card over the screen with Open full chat ↗ and Close; and offline, greyed with The Assistant needs a connection, plus a note for a blocked microphone."></a>
+<a href="v2/images/12a-assistant-listening.png"><img src="v2/images/12a-assistant-listening.png" width="200" alt="MOCKUP. A to G under a sheet titled Assistant · about Daily planning, A-Life, showing the words as they are heard, Listening… tap the red button to stop., and Or type here…"></a> <a href="v2/images/12b-assistant-transcript.png"><img src="v2/images/12b-assistant-transcript.png" width="200" alt="MOCKUP. The same sheet: Check what was heard. Fix any word, then Send. An editable field with the question, and Discard and Send."></a> <a href="v2/images/12c-assistant-answer.png"><img src="v2/images/12c-assistant-answer.png" width="200" alt="MOCKUP. The answer under the question: A5 Spirits, A6 Look and A7 LifeBuckets; their squares are white. I read this screen only and change nothing. Then: Close, or leave this screen, and the conversation is gone. A Close button."></a>
 
-*Figure: MOCKUP, not the live app. Static HTML at 390 px, rendered in Chrome on 8 December 2026. The messages are invented. This sprint's screen mockups do not show the bar.*
+*Figure: MOCKUP, not the live app. Listen, check the words, read the answer; rendered in Chrome on 9 December 2026.*
 
 ## Elements
 
 | # | Element | Exact text | Accessible name | Behaviour |
 | --- | --- | --- | --- | --- |
-| 1 | Text field, one line growing to four | Placeholder: Ask or tell the Assistant… | Label "Message the Assistant" | Enter sends; Shift+Enter adds a line |
-| 2 | Mic button, round, blue, 44 × 44 px | (icon) | "Speak to the Assistant" | Always at the bottom right, in thumb reach. A tap starts listening |
-| 3 | Send button, replaces the mic while the field has text | ↑ | "Send" | Sends the text; the mic comes back when the field is empty |
-| 4 | Listening | Listening… then the words as they are heard | Mic button "Stop listening", `aria-pressed="true"` | Red stop button. A tap, or a pause, ends it and sends the words |
-| 5 | Reply card, over the screen | Your words, the reply, Open full chat ↗, Close | Dialog "Assistant reply" | Pablo's choice, 8 December ([GQ-16](11-open-questions.md)). The screen under it keeps its place. Close or Esc hides it; Open full chat goes to the Assistant page |
-| 6 | Offline | The Assistant needs a connection. | The same | Field and mic disabled |
-| 7 | Microphone blocked | Allow the microphone in your browser settings, or type instead. | `role="status"` | The field still works |
+| 1 | Round microphone, 52 px, blue, the action bar's right end | (icon) | "Ask the assistant" | Opens the sheet and starts listening. Shown only to users who have the assistant, today the owner ([page 27](../27-sprint-006-screen-fixes.md)), and only online. Others see no microphone, and the forward slot widens (S010-AC31) |
+| 2 | Sheet, over the lower 60% of the screen, with a grab handle | Assistant · about {screen}, such as "Assistant · about Daily planning, A-Life" | Dialog "Assistant", `aria-modal="true"` | The screen under it keeps its place. Esc, Close, or a swipe down closes it, and focus returns to the microphone |
+| 2a | Privacy line, under the title, 12 px grey | Your question and this screen go to OpenAI to answer. Nothing is kept. | Linked to Send by `aria-describedby` | Confirmed by Pablo, 10 December. Always shown, in every state before the answer, with no dialog |
+| 3 | Listening | Listening… tap the red button to stop. Then the words, in quotes, as they are heard | The microphone becomes "Stop listening", `aria-pressed="true"`, red with a white square | A tap, or the browser's end of speech, stops it and goes to element 5. Nothing is sent |
+| 4 | Type instead, a one-line field | Placeholder: Or type here… | "Type your question" | Typing stops listening and goes to element 5 with the typed words |
+| 5 | Check the words, an editable field | Check what was heard. Fix any word, then Send. | Label "Your question" | The words as heard, editable like typed text |
+| 6 | Discard, outlined | Discard | "Discard this question" | Clears the words and closes the sheet; nothing was sent |
+| 7 | Send, dark | Send | "Send to the assistant" | Sends the queue first, then the words with the screen's name, step and the Item IDs it shows; on Feel, also the check-in not yet sent. The server reads those rows itself and sends nothing else. Disabled while the field is empty |
+| 8 | Answer | Your words in quotes, then the answer. Under it: "Close, or leave this screen, and the conversation is gone. Nothing is kept." | Live region, polite | Read-only. Asked to act, it answers: "I can't change anything yet. Tap the square yourself." |
+| 9 | Close | Close | "Close the assistant" | Ends the conversation. Opening it again starts fresh |
 
-## Placement
-
-- The bar is the last row of the sticky bottom area, under the [action bar](01-navigation.md), with 10 px between them and the safe-area inset below. Together they take about 140 px at 390 px.
-- While the on-screen keyboard is open, the bar sits on top of it.
-- It shows on every screen, for users who have the Assistant: today the owner, online ([page 27](../27-sprint-006-screen-fixes.md)). Other users see no bar.
-- For now the Assistant only answers: speaking never taps Next or changes a color (Pablo, 8 December, [GQ-17](11-open-questions.md)).
+The full assistant page stays for longer chats, as "Assistant, full page ↗" in the menu ([page 22](22-menu-views-and-return.md)).
 
 ## States
 
 | State | What changes |
 | --- | --- |
-| Sending | The send button spins; the field keeps the text until the Assistant answers |
-| Not sent | "Not sent. Try again." above the bar; the text stays |
-| No speech support | The browser can't turn speech into text: the mic is hidden, the field stays |
-| Reply loading | The reply card shows the user's words and placeholder bars |
+| Sending | Send reads "Sending…"; the field keeps the words |
+| Answer loading | The sheet shows the words and three grey placeholder lines |
+| Not sent | "Not sent. Try again." above the buttons; the words stay |
+| Offline | The microphone is hidden, and an open sheet shows "The assistant needs a connection." with Close |
+| Microphone blocked | The sheet opens at element 4: "Allow the microphone in your browser settings, or type instead." (`role="status"`) |
+| No speech support | The sheet opens at element 4, with no listening |
+| Leaving the screen | A step, view or phase event closes the sheet, and the conversation is gone |
+
+**Two microphones, two jobs.** This round microphone asks the assistant. The small square microphone inside a text field types into that field and never reaches the assistant ([page 25](25-dictation.md)). It keeps nothing once the sheet closes (Pablo, 10 December).

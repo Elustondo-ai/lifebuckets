@@ -17,7 +17,7 @@ This document shows who interacts with the system, where its boundary lies, and 
 | **Owner** | Primary, human | The only person who uses LifeBuckets, on a phone or a desktop browser. The same person decides scope and approves releases ([stakeholders](../01-context-and-domain-analysis/03-people-and-stakeholders.md)). |
 | **Firebase Authentication** | Supporting system | Confirms identity at sign-in. The chat service also verifies the owner's ID token on every request. |
 | **Cloud Firestore** | Supporting system | Since Sprint 006, holds only each user's link to their tracker, in the `lifebuckets-links` database. The map no longer reads Firestore, and its copy of 11 September is left unchanged. |
-| **OpenAI** | Supporting system | Writes the Assistant's replies and transcribes dictation. It receives conversation text and audio, never the life map. |
+| **OpenAI** | Supporting system | Writes the Assistant's replies and transcribes dictation. Today it receives conversation text and audio, never the life map. Under GUI v2.1, Pablo decided on 10 December that the bottom bar's help may read the whole screen: tracker rows, and on Feel the check-in, may reach OpenAI, and nothing is kept after the sheet closes ([decisions](../08-low-level-design/gui-specs/v2/06-decisions.md), choice 7). For v2.1 this reverses S006-AC11, S009-AC16's "never to the Assistant" and today's "never the life map". |
 | **Google Sheets** | Supporting system, built since Sprint 006 | Holds each user's tracker, which the LifeBuckets server reads and writes under its own identity for UC-11. The proposed daily cycle also keeps the day's phase, the check-in answers and the History tab that Close day appends to there. |
 
 ## The system boundary

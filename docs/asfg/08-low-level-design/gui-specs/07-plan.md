@@ -1,37 +1,44 @@
-# Plan: choose today's luckets on the full map
+# Plan: three steps from the whole life to each bucket
 
-Plan is the one deliberately demanding screen of the day, and the only one that shows the whole map. The LifeBuckets user sees every category and lucket, where every Action square starts white, reads each Status circle, and taps the Action square of each lucket they will attend: one tap makes it yellow, a warning, and a second makes it green, worth doing but fine to miss. Red, for bad consequences if missed, is rare and set from the palette. A counter at the top says how many are planned.
+Plan is the day's one deliberately demanding phase. In Sprint 009 it was a single screen with the whole map. In v2.1 it has three steps. The [whole-life overview](18-overview.md) shows every category at a glance. [Daily planning A to G](19-planning-a-to-g.md) then goes through the categories one at a time, so the user can choose where to put attention. [Detailed thinking](21-detailed-thinking.md) finally visits each selected bucket. The full [tree](23-tree-view.md) remains, as a view the menu opens. All of these show the same values from the same data.
 
-**Status.** GUI Specs proposal, ASFG-08, 8 December 2026, from Pablo's description that day and [storyboard screen 5](../28-daily-cycle-storyboard.md); updated on 9 December for his decisions as 07 records them ([page 24](../../07-planning/24-daily-cycle-sprint-proposal.md)). Not reviewed; nothing is built. The map itself is today's, [page 02](../02-screen-and-rows.md); this page lists only what Plan changes. Taps follow [the shared color progression](02-shared-layout-and-states.md).
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)): A to G keeps the 8 December square (choice 1). Sprint 009 built the earlier version, one map screen with a counter; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
 
-<a href="images/07-plan.png"><img src="images/07-plan.png" width="320" alt="MOCKUP. Steps bar with Feel visited and Plan current; a dark bar reading 5 planned today, 1 red · 3 yellow · 1 green; category A-Life expanded with rows A0 Awareness, A1 Mind, A2 Body with A21 Fasting and A22 Walk, and A3 We, each with a circle and a square inside dashed 44 px boxes; categories B-Things and C-Work collapsed; and an action bar with ← Back and Next: Do."></a>
+<a href="v2/images/20-journey-children.png"><img src="v2/images/20-journey-children.png" width="640" alt="MOCKUP. Journey 1, planning through children: the overview, A to G at A-Life with Body's 2 of 3 planned, Body's workspace with its three children, back to A to G, then the ordered list of 12 selected buckets in detailed thinking."></a>
 
-*Figure: MOCKUP, not the live app. Static HTML at 390 px, rendered in Chrome on 9 December 2026. Dashed boxes mark the 44 px tap areas and are not drawn in the app. Colors are samples.*
+*Figure: MOCKUP, not the live app. v2.1's journey 1 through Plan's three steps, rendered in Chrome on 9 December 2026.*
 
-## Elements
+## The steps
 
-| # | Element | Exact text | Accessible name | Notes |
-| --- | --- | --- | --- | --- |
-| 1 | Counter bar, dark | **{n} planned today** · {r} red · {y} yellow · {g} green · {b} done | `role="status"`, polite: read when the count changes | Counts Action squares that are red, yellow, green or blue; zero parts are left out. Never blocks Next |
-| 2 | Category row | Code, name, matrix, as today | As today | Unchanged; its matrix shows the planned squares |
-| 3 | Status circle button | (mark only) | "Status for Mind: red. Tap for yellow." | 44 × 44 px hit area; the mark stays 23 px (19 px below 400 px). Steps in the same order as a square but keeps its condition meaning: it is never planned or done (02's A-DCY1) |
-| 4 | Action square button | (mark only) | "Action for Mind: yellow. Tap for green." | 44 × 44 px. A tap asks for the next color; the mark changes once the tracker confirms. The palette, on a long press, is the backup |
-| 5 | Bucket toggle | Name and ▾ or ▸ | Name, with `aria-expanded` | Hit area the full row height, 48 px or more |
-| 6 | Back | ← Back | "Back to the check-in" | Sends `back` to Feel and shows the check-in, Feel's last screen; the steps bar's Feel shows its first |
-| 7 | Next | Next: Do → | "Next: Do" | Sends `next` (T3) |
+| Step, as the steps line names it | Step name | Back slot | Forward slot |
+| --- | --- | --- | --- |
+| Overview | `overview` | **‹ Back to Feel** (`back`, lands on Feel) | Continue: A–G (`step` to category `a`) |
+| A–G planning | `planning`, categories `a` to `g` | ‹ Overview at A; then ‹ A · Life, ‹ B · Things … | Next: B · Things … ; after G, Continue: Detailed thinking |
+| Detailed thinking | `thinking` | ‹ A–G planning (to `g`), then ‹ Previous | Start: {first bucket}, Next: {bucket} …; at the end, **Start Do** (`next`) |
 
-Rows follow [page 13](13-map-row-layout.md): two 44 px tap areas, a 36 px code column and the name, which keeps about 209 px at 375 px.
+- **The steps line** reads "Overview · A–G planning · Detailed thinking", with ✓ after each passed step. Tapping an earlier step sends `step`.
+- **Entering Plan** through Start planning, or through the steps bar from Do or Close, lands on the overview. ‹ Back to Plan from Do lands on detailed thinking, at its end.
+- **Every step can color marks.** Circles and squares change at once and queue ([page 02](02-shared-layout-and-states.md)). Nothing in Plan blocks Start Do.
 
-## Counter wording
+## The counter, moved
 
-| Planned | Main line | Second line |
+Sprint 009's dark counter bar on the map moves into the steps. The day's count is the overview's line, the category's count heads each A to G screen, and detailed thinking counts the selected buckets.
+
+| Where | With nothing planned | With the example plan |
 | --- | --- | --- |
-| 0 | Nothing planned yet | Tap a square to plan it: once for yellow, twice for green. |
-| Some | 5 planned today | 1 red · 3 yellow · 1 green |
-| Some done, after Back from Do | 5 planned today | 1 red · 1 yellow · 1 green · 2 done |
+| Overview, under the rows | Nothing planned yet. Tap a category to start planning there. | 12 planned today, 3 of them sub-buckets inside a row. / 5 yellow · 7 green |
+| A to G, after the category's name | 0 planned | 7 planned |
+| Detailed thinking, the list's heading | Nothing is selected for today. | Your 12 selected buckets |
 
-There is no "a good day is" range until its rule exists ([GQ-04](11-open-questions.md)). The Assistant's advice card is deferred to a later sprint (07's D2).
+"Planned" counts Action squares that are red, yellow, green or blue, buckets and sub-buckets alike. Zero parts of the color line are left out, and done squares appear as "· 2 done". The line is `role="status"`, read politely when it changes. There is still no "a good day is" range ([GQ-04](11-open-questions.md)).
 
 ## States
 
-Loading, failure and empty are today's map states. An empty Daily tab shows "Your tracker's Daily tab has no rows yet." and Next still works. A failed tap shows under its row: "Not saved. Your tracker shows {color}. Try again."; a failed palette choice shows today's palette error. Offline, the map is today's dimmed read-only map, and Back and Next are disabled.
+| State | What changes |
+| --- | --- |
+| Loading, failure | Today's map states ([page 02](02-shared-layout-and-states.md)) |
+| Empty Daily tab | "Your tracker's Daily tab has no rows yet." on each step; every button still works |
+| Offline, trusted device | Marks change and queue; steps and views work; ‹ Back to Feel and Start Do are disabled |
+| A mark refused | Under its row: "Not saved. Your tracker shows {color}." |
+
+**Criteria:** S010-AC23 and AC32 replace Sprint 009's AC07 and AC18. The overview and A to G show map rows in Plan, and the tree opens as a view from the menu in any open phase, editable only in Plan ([page 23](23-tree-view.md), [page 14](14-browser-scenarios.md)).

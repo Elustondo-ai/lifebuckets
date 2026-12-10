@@ -44,7 +44,7 @@ flowchart TB
 | [Handoffs and open questions](09-handoffs-and-open-questions.md) | Findings for other stages, and questions for the owner |
 | Superseded: pages [10](10-sprint-006-alignment-review.md), [11](11-sprint-006-drive-criteria.md), [12](12-sprint-006-evidence-methods.md) and [13](13-sprint-006-sign-in-design-criteria.md) | The Drive-read criteria, kept as history after Pablo closed that sprint unfinished on 1 December 2026 |
 | [Sprint 006 tracker criteria](14-sprint-006-tracker-criteria.md) | The rescoped sprint's criteria: each user's own tracker spreadsheet as the life map's source, read and write |
-| Daily-cycle sprint: [align review](15-daily-cycle-align-first-pass.md) and [criteria](16-daily-cycle-criteria.md) | Whether the proposed criteria can be observed and keep what Sprint 006 required, and the corrected list S009-AC01 to AC20 |
+| Daily-cycle sprint: [align review](15-daily-cycle-align-first-pass.md), [criteria](16-daily-cycle-criteria.md), [GUI v2.1 criteria](17-daily-cycle-v2.1-criteria.md) , [restated rows](18-sprint-009-rows-restated-for-v2.1.md) and [SPRINT-010 criteria](19-sprint-010-criteria.md) | Whether the proposed criteria can be observed and keep what Sprint 006 required, the list S009-AC01 to AC20, AC21 to AC33 for GUI v2.1, the fourteen rows v2.1 restates, and the 31 criteria for SPRINT-010 |
 
 ## How claims are labeled
 

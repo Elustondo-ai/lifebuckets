@@ -1,39 +1,38 @@
-# SC-01 Start the day on a phone (proposed)
+# SC-01 Start the day on a phone
 
-The user opens LifeBuckets in the morning to start a new day calmly. They open it with one tap, see what is urgent, say briefly how they feel, and then plan the day on the full map.
-Illustrates the proposed [UC-12 Start the day](02-use-cases.md), [UC-13 Check in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md), now shown in full only in Plan, in the [system model](01-system-model.md). **Status: not built.** It is the daily cycle as Pablo decided it on 8 and 9 December 2026, a proposed sprint (placeholder SPRINT-009). Until it ships, the built app still opens straight onto the full map, as this page's September version described; that version is in Git at `f21ce92`.
+The user opens LifeBuckets in the morning to start a new day calmly. They open it with one tap, see what they should know about today, say briefly how they are arriving, and then look at their whole life before planning.
+Illustrates [UC-12 Start the day](02-use-cases.md), [UC-13 Check in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). **Status:** this is GUI v2.1, which Pablo approved on 10 December 2026; it is not built. The Sprint 009 branch builds the earlier version: New day, Feel with energy, moods and a note, then the full map in Plan. The September version of this page, the built map seen at once, is in Git at `f21ce92`.
 
-| 1 · New day | 2 · Feel | 3 · Check-in | 4 · Plan |
+| 1 · Before opening | 2 · Awareness | 3 · Feel | 4 · Overview |
 | --- | --- | --- | --- |
-| <img src="../08-low-level-design/gui-specs/images/03-new-day.png" width="150" alt="MOCKUP. New day: the date Tuesday, Dec 8, the chip New day · not open yet, an Assistant card, a Before 10:00 commitments card and a dark Open today button"> | <img src="../08-low-level-design/gui-specs/images/05-feel.png" width="150" alt="MOCKUP. Feel: steps bar Feel, Plan, Do, Close; Commitments today; Urgent in your tracker with three red Status luckets; Back and Next: Check in"> | <img src="../08-low-level-design/gui-specs/images/06-check-in.png" width="150" alt="MOCKUP. Check-in: How are you today?, Energy 1 to 5, Mood chips and an optional note, with Back and Next: Plan"> | <img src="../08-low-level-design/gui-specs/images/07-plan.png" width="150" alt="MOCKUP. Plan: the full map with white Action squares, a count of planned luckets, and Next: Do"> |
+| <img src="../08-low-level-design/gui-specs/v2/images/01-before-opening.png" width="150" alt="MOCKUP v2.1. Before opening: today's date, the day not open yet, and Open today"> | <img src="../08-low-level-design/gui-specs/v2/images/02a-awareness-summary.png" width="150" alt="MOCKUP v2.1. Awareness: What should I know about today?, Time-critical today: nothing in your tracker, In poor condition now: 6 areas have a red status, A-Life 2, B-Things 3, C-Work 1, then Show the 6 areas, Undo opening and Continue: Feel"> | <img src="../08-low-level-design/gui-specs/v2/images/03-feel.png" width="150" alt="MOCKUP v2.1. Feel: How am I arriving today?, Energy 4 of 10, Mood 6 of 10, Stress and Motivation not set, In your own words with a small microphone, then Start planning"> | <img src="../08-low-level-design/gui-specs/v2/images/04a-overview-before.png" width="150" alt="MOCKUP v2.1. Whole-life overview before planning: every category with its circles and white squares, and a color key"> |
 
-*Figure: MOCKUPS by 08 Detailed Design, static HTML at 390 px, 8 December 2026; not the live app, with sample data. In this sprint the Assistant card and bar are deferred, and the commitments cards stay hidden until a source exists.*
+*Figure: MOCKUPS by 08 Detailed Design for GUI v2.1, with one set of sample data; not the live app. Every screen shares the menu, the sync chip and the assistant's round microphone in the bottom bar.*
 
 ## Setting
 
-- **Actors:** the user; their tracker in Google Sheets, read and written by the LifeBuckets server; Firebase Authentication.
+- **Actors:** the user; their tracker in Google Sheets, read and written by the LifeBuckets server; Firebase Authentication. The Assistant answers only if asked.
 - **Trigger:** the user opens the app in the morning.
 - **Preconditions:** a tracker is linked, yesterday was closed, so no day is open, and the phone is online.
 
 ## Main flow
 
-1. The user signs in as today. The app reads the tracker and, with no day open, shows New day: "Tuesday, Dec 8", the chip "New day · not open yet" and Open today. Nothing is written, however often the page loads.
-2. The user taps Open today. The tracker now holds 8 December as the open day, at Feel, and the steps bar shows Feel · Plan · Do · Close.
-3. Feel lists every lucket whose Status is red, read-only and never trimmed. The user taps Next.
-4. The check-in asks for energy from 1 to 5, mood chips and an optional note; every question may be skipped. Next saves the answers in rows 8 to 10 of the tracker's LifeBuckets tab and moves to Plan.
-5. Plan is the only phase with the full map: categories open to buckets and sub-buckets, every Action square starts white, and a count shows planned luckets by color. A tap steps a square from white to yellow, green, then blue; a long press opens the palette.
-6. Next moves to Do, which lists only the planned luckets.
+1. The user signs in. With no day open, the page shows today's date, "not open yet" and Open today. Nothing is written, however often it loads.
+2. The user taps Open today. The tracker now holds today as the open day, in its first phase, and the steps bar reads Opening · Plan · Do · Close.
+3. Awareness asks "What should I know about today?". It says plainly that nothing is time-critical, because no deadline source exists yet, and counts the areas in poor condition: "6 areas have a red status". "Show the 6 areas" lists each under its category, with no invented reason or ranking. Red is a poor condition, not a deadline.
+4. The user taps Continue: Feel, which writes nothing. Feel asks "How am I arriving today?". They set Energy to 4 of 10 and Mood to 6, leave Stress and Motivation not set, and say a few words into the field's small microphone.
+5. Start planning saves the check-in with the day and moves to Plan. An unset slider saves nothing, and words alone would have been enough.
+6. Plan opens with the whole-life overview: every category's circles and squares, all squares white before planning, and a color key. Planning continues in [SC-10](18-scenario-plan-the-day.md).
 
 ## Alternatives and failures
 
-- **An older day is still open:** New day names it and how long ago. Today can't open until that day is closed, and missed days are never created ([UC-11 (h)](16-tracker-sheet-life-map.md)).
-- **A day still open from before the update:** the page shows New day, and Open today ends that day silently, sends it to History and starts today clean.
-- **Today was already closed:** the page shows Closed, with its time, and offers only tomorrow. Close is final.
-- **Back from Feel** cancels the opening while no Day cell holds a color, and is not offered afterwards.
-- **Another device moved on:** a move answers "Your tracker changed elsewhere." and the page shows the stored phase. A double tap is refused the same way, and a busy mark takes no second tap.
-- **Offline on a trusted device:** the saved phase shows read-only with its load time, and Open today waits for a connection.
+- **Undo opening**, on Awareness, ends the day while no Day cell holds a color, and is not offered afterwards.
+- **An older day still open:** the page names it and how long ago. Today can't open until it is closed, and missed days are never created ([UC-11 (h)](16-tracker-sheet-life-map.md)). A day open from before the update ends silently at the first Open today, goes to History, and today starts clean.
+- **Today already closed:** the page shows Closed, with its time, and offers only tomorrow. Close is final.
+- **Looking elsewhere:** once the day is open, the menu opens any screen, such as the tree, as a view with Return. A view writes no phase event, and in the Opening group its rows are read-only. Before opening, the menu shows no tree.
+- **Another device moved on, or offline:** a phase event answers "Your tracker changed elsewhere." and shows the stored phase. Phase events always need a connection.
 
 ## Observable outcome
 
-The tracker holds today's date, its phase and the check-in answers. No Daily cell changes before the user marks luckets in Plan. Nowhere but Plan shows the full map; the other phases show only luckets that are not white.
-Commitments shown: DCY-PHASES, DCY-OPEN-BY-TAP, DCY-BACK-KEEPS and DCY-OLDER-DAY; criteria S009-AC01, AC02, AC05, AC07, AC12 and AC16 on 04's [page 16](../04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md) (`c701b4a6ec26`), which Pablo approves at the sprint start.
+The tracker holds today's date, its phase and the check-in values that were set. No Daily cell has changed yet, and nothing on these screens ranked or invented urgency.
+Commitments shown: DCY-PHASES, DCY-OPEN-BY-TAP and DCY-OLDER-DAY; criteria S009-AC01, AC02, AC05, AC12 and AC16 on 04's [page 16](../04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md), which describe the Sprint 009 version. 04 is updating them for v2.1.
