@@ -1,41 +1,45 @@
 # Browser session and tracker client
 
-[Source: client.ts](client.ts) owns sign-in and the life map's data in the browser: the store and the controller of the daily cycle's MVC (UI model page 10). Firebase Auth signs the user in; the map and the cycle come from the server's `/api/tracker`, never from Firestore. Specifications: 08's page 24, and the daily cycle's UI model pages 05, 06 and 10 with GUI page 02.
+[Source: client.ts](client.ts) owns sign-in and the life map's data in the browser: the store and the controller of the daily cycle's MVC (UI model page 10). Firebase Auth signs the user in; the map and the cycle come from the server's `/api/tracker`, never from Firestore. In v2.1 a mark or a reflection shows at once from the [changes queue](queue.md), while a phase event still waits for the tracker. Specifications: 08's page 24, UI model pages 05, 06, 07 and 10, GUI pages 02 and 24.
 
 ```mermaid
 sequenceDiagram
-    participant H as Screens (home.tsx)
+    participant H as Screens
     participant C as client.ts
-    participant S as /api/tracker
-    participant D as tracker-cache
-    H->>C: an event: moveDay, setColor or stepColor
-    C->>S: POST, with the shown day, phase and revision
-    S-->>C: 200, 409 changed, or another coded answer
-    C->>S: GET: read again, whatever the answer
-    C->>D: save the answer (trusted devices only)
-    C-->>H: emit State: the view, with view.cycle
-    Note over C,D: No connection: the saved copy, read-only, every event refused
+    participant Q as queue.ts
+    participant S as Server
+    H->>C: setColor, stepColor or setReflection
+    C->>Q: add the change
+    C-->>H: emit at once: the view with the queue laid over it
+    Q->>S: POST /api/tracker/changes, in batches
+    S-->>C: a result per change, and fresh rows
+    H->>C: moveDay
+    C->>S: POST /api/tracker/cycle, then GET: read again
+    C-->>H: emit: the new phase, only after the tracker holds it
 ```
 
-*Figure: One event's round trip. The screens change only after the read that follows the write.*
+*Figure: Two paths back. A mark changes the screen at once, and its batch's answer settles it; a phase event changes it only after the read.*
 
 ## Public interface
 
 | Name | Contract |
 | --- | --- |
-| `subscribe`, `snapshot` | The `State` store for `useSyncExternalStore`. Phases: `signed-out`, `loading`, `link` (`not_linked`, `link_ended`, `tab_missing`), `ready`, `error` and `cleanup`. `ready` carries `view`, whose `cycle` is set only by a read, and, offline, `offline`, the saved copy's time. `pending` counts writes in flight; `unsaved` lists cells whose latest color write failed. Errors carry the server's `message`, `code` and `shareWith`. Signed-in states carry `initial`; `ready` from the server also carries `assistant`. |
-| `moveDay(move)` | The one cycle action: `open` with a date, `next` (with `checkIn` from Feel), `back` with `to`, `cancel`, `review` or `close`. Adds `shown`, posts `/api/tracker/cycle`, then reads again. A 409 `changed` reads with the notice `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`; nothing is retried or queued. |
-| `setColor(edit)`, `stepColor(itemId, field, shown)` | `setColor` posts `{itemId, field, expected, color}`, plus `openDay` for squares, then reads again; a failure throws `ActionError` and adds the cell to `unsaved` until that cell saves or the page reloads. `stepColor` asks for `nextColor(shown)` and sends nothing for blue or unknown values, answering false. |
-| `reload()`, `refresh()` | `reload` is Try again: it reads and lets earlier failures go. `refresh` reads but keeps them, and answers the view now shown, for Close's check that a fresh read matches its counts. |
-| `linkTracker(link)` | Posts the trimmed link, then reads. A refusal is thrown as the server's message, and the earlier link stays. |
-| `boot()`, `login()`, `logout()`, `getChatToken()` | Unchanged session handling. `logout` first deletes every saved tracker and the old local colors, then clears the old Firestore cache, with no network request. |
+| `subscribe`, `snapshot` | The `State` store for `useSyncExternalStore`. Phases: `signed-out`, `loading`, `link`, `ready`, `error` and `cleanup`. `view` and `reflections` are the tracker as read with the queue laid over it. `offline` is the saved copy's time. `sync` is the chip's state, `queued` the changes still waiting, `unsaved` the refused colors, and `pending` the phase events in flight plus queued changes. During `loading` a trusted device already carries its saved copy. |
+| `setColor(edit)`, `stepColor(itemId, field, shown)` | Queue a color: `from` is the tracker's color as read, or the waiting entry's. Allowed offline on a trusted device only. `stepColor` asks for `nextColor(shown)` and queues nothing for blue or unknown values. |
+| `setReflection(itemId, text)`, `keepReflection`, `discardReflection` | Queue the open day's reflection text, up to 1,000 characters, at every change; it never writes a color. A refused text stays until kept or discarded. |
+| `syncNow()`, `acknowledgeNotSaved()`, `saveNow(timeout)` | Sync now; the panel was opened; send the queue and wait for it, as the assistant does first. |
+| `signInAgain()` | After a 401 pause: Google asks again for the same account, a fresh token is taken, and the queue resumes. |
+| `moveDay(move)` | `open`, `next` (with the four measures and the note), `back`, `cancel`, `review` or `close`. It needs a connection and never queues. Each event first starts sending the queue. `close` waits for it, then stops on a refusal not yet seen with `CLOSE_NOT_SAVED`, marking it seen, so the next attempt checks the fresh rows. Adds `shown`, posts, then reads. A 409 `changed` reads with `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`. |
+| `reload()`, `refresh()` | `reload` is Try again: it reads and lets refused colors go. `refresh` sends the queue, then reads, for Close's checks; it answers undefined when the queue could not be saved. |
+| `logout(options)` | Sends the queue first, waiting up to 15 s. With changes left, it throws `UnsavedChanges(count)`, worded as on GUI page 24; `{discard: true}` signs out anyway. It then deletes every saved tracker and queue. |
+| `linkTracker`, `boot`, `login`, `getChatToken` | As before. |
 
 ## Behavior worth knowing
 
-- **No day opens on load.** A day opens only through `moveDay({event: 'open'})`, from a tap. The screens choose their page with `opening()` in [model.md](model.md).
-- **Reads:** on sign-in, after every write, when back online, and when the page is shown again, unless the last read began under 10 seconds ago. An answer is dropped if the session, account, epoch or a newer read replaced it meanwhile.
-- Only an unreachable server falls back to the saved copy: a network failure, or an answer without a JSON `code`. A coded answer such as 401, 409 or 422 never does.
-- Trusted devices keep Firebase Auth in local persistence and save each successful read, cycle and check-in included; other devices keep nothing.
-- The name and email never enter the state, only the initial. The saved copy holds no `assistant` flag, so the offline map never shows the Assistant link.
+- **Batches** are sent by `queue.ts`: their answer is GET's, so it replaces the tracker as read and saves the copy, with no second read.
+- **Send at once:** after the first read, when back online (which reads only if nothing waits), when the page is hidden or left (`keepalive`), and on Close day. The account's last ID token is kept in memory, so a `keepalive` batch starts its fetch inside `pagehide` without awaiting a token.
+- **Trusted devices** keep the queue with the saved copy after every change. A new page starts with its waiting changes and refused reflections, but not refused colors, which the tracker's colors have replaced. Other devices keep it in memory, and warn before the tab closes while changes wait.
+- **Reads:** on sign-in, after every phase event, when back online, and when the page is shown again, unless the last read began under 10 seconds ago. A newer read or batch wins.
+- Only an unreachable server falls back to the saved copy. The name and email never enter the state, only the initial.
 
-Collaborators: [model.md](model.md), [tracker-cache.md](tracker-cache.md), `local-colors.ts` (only `clearLocalColors`), and the server's [app.md](../../server/app.md).
+Collaborators: [queue.md](queue.md), [model.md](model.md), [tracker-cache.md](tracker-cache.md), [assistant.md](assistant.md), and the server's [app.md](../../server/app.md).

@@ -1,0 +1,38 @@
+# Assistant calls
+
+[Source: assistant.ts](assistant.ts) holds the assistant's two calls in the data layer. `ask` is the read-only question of the round microphone (GUI page 12, 05's page 23, S010-AC31). `transcribe` is dictation, for the small microphone inside a field (GUI page 25) and for the round one. The screens that use them are T8's.
+
+```mermaid
+sequenceDiagram
+    participant V as Sheet or field
+    participant A as assistant.ts
+    participant C as client.ts
+    participant S as Server
+    V->>A: ask(question, screen, step, itemIds, checkIn on Feel)
+    A->>C: saveNow: send the queue first, up to 10 s
+    A->>S: POST /api/chatkit/ask
+    S-->>A: {answer}, or {error}
+    A-->>V: the answer text, or AssistantError
+    V->>A: transcribe(recording)
+    A->>S: POST /api/chatkit, input.transcribe
+    S-->>A: {text}
+    A-->>V: the text, for that field only
+```
+
+*Figure: Asking sends the queue first, so the tracker holds what the screen shows. Dictation only returns text.*
+
+| Name | Contract |
+| --- | --- |
+| `askBody(request)` | `{question, screen, step, itemIds, checkIn?}`. The question is trimmed to 1 to 2,000 characters. Screen and step are lowercase names, such as `feel` or `workspace`, and `step` is null when there is none. Duplicate Item IDs go, and a check-in goes only on `feel`, passing `validCheckIn`. The body stays within 8 KB. Anything else throws before sending. |
+| `ask(request, deps?)` | Offline: "The assistant needs a connection." Otherwise it sends the queue, then the question with a fresh ID token, and answers `answer`. A failed request gives "Not sent. Try again."; a refusal gives the server's `error`; an empty answer "No reply received. Please try again." |
+| `transcribe(audio, deps?)` | `audio/webm`, `audio/ogg` or `audio/mp4`, up to 1 MB, as `{type: 'input.transcribe', params: {audio_base64, mime_type}}`. Answers `text`. Failures give "Dictation isn't available right now. Type instead." or the server's `error`. |
+| `AssistantError` | `message` is what the sheet or field shows; `status` is the server's, when there is one. |
+| `AssistantDeps` | `token`, `saveQueue`, `fetch` and `online`; by default `getChatToken`, `saveNow`, `fetch` and `navigator.onLine`. Tests pass their own. |
+
+## Open points
+
+- **Field names follow T6's server code**, read on 10 December while 09 was building it: 05's page 23 lists what the body carries but not the names. 09 still has to confirm them.
+- **Who may dictate.** `POST /api/chatkit` serves only the owner (`may_use_assistant`), so another user's field microphone gets 403. The screens should show it only where `state.assistant` is true.
+- Nothing is kept: no thread, no answer and no recording stay in the browser after the call.
+
+Tests: [assistant.test.md](assistant.test.md).

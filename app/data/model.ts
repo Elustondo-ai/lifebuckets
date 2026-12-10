@@ -12,17 +12,23 @@ export interface TrackerRow {
 export const phases = ['feel','plan','do','close'] as const;
 export type Phase = typeof phases[number];
 export type CyclePhase = 'new-day' | Phase;
-/** The check-in's six mood labels, in the order the tracker stores them. */
-export const moods = ['Calm','Happy','Tired','Anxious','Sad','Irritated'] as const;
-export type Mood = typeof moods[number];
+/** The check-in's four optional measures (05's page 22), in the tracker's order, rows 8 to 11: each a whole number
+ *  from 0 to 10, or null when not set. Sprint 009's energy and six mood labels are gone. */
+export const measures = ['energy','mood','stress','motivation'] as const;
+export type Measure = typeof measures[number];
+export const MEASURE_MIN = 0, MEASURE_MAX = 10;
+/** The longest note Feel may send. A longer stored note, such as one migrated from Sprint 009, reads as stored. */
 export const MAX_NOTE = 280;
-export interface CheckIn { energy: number | null; moods: Mood[]; note: string | null }
+export interface CheckIn { energy: number | null; mood: number | null; stress: number | null; motivation: number | null; note: string | null }
+/** A reflection's longest text: one LifeBuckets cell (05's page 22, `MAX_CELL`). */
+export const MAX_REFLECTION = 1000;
 /** The LifeBuckets tab's cycle as the server reads it (UI model page 07). Unreadable times read as null. */
 export interface Cycle {
   phase: CyclePhase; revision: number; changedAt: string | null; openedAt: string | null;
   lastClosedDay: string | null; closedAt: string | null; checkIn: CheckIn | null;
 }
-export interface TrackerData { openDay: string | null; cycle: Cycle; rows: TrackerRow[]; readAt: string }
+/** `reflections` maps an Item ID to its reflection text for the open day (UI model page 07); empty with no day open. */
+export interface TrackerData { openDay: string | null; cycle: Cycle; rows: TrackerRow[]; readAt: string; reflections: Record<string,string> }
 /** A row as the map shows it: the square belongs to the open day, so it is editable only while a day is open. */
 export interface MapRow {
   id: string; itemId: string; level: Level; name: string;
@@ -109,14 +115,17 @@ const integer=(value: unknown, low: number, high=Infinity): value is number =>
   typeof value==='number' && Number.isInteger(value) && value>=low && value<=high;
 const timeOrNull=(value: unknown): value is string | null =>
   value===null || (typeof value==='string' && Number.isFinite(Date.parse(value)));
-/** The check-in's answers: energy 1 to 5 or null, distinct moods from the six labels, a note of up to 280 characters. */
-export function validCheckIn(value: unknown): value is CheckIn {
+function checkInShape(value: unknown, noteFits: (note: string) => boolean): value is CheckIn {
   if(!value || typeof value!=='object')return false;
   const answers=value as Record<string,unknown>;
-  return Object.keys(answers).length===3 && (answers.energy===null || integer(answers.energy,1,5)) &&
-    Array.isArray(answers.moods) && answers.moods.every(m=>moods.includes(m as Mood)) &&
-    new Set(answers.moods).size===answers.moods.length &&
-    (answers.note===null || (typeof answers.note==='string' && answers.note.length<=MAX_NOTE));
+  return Object.keys(answers).length===measures.length+1 &&
+    measures.every(m=>answers[m]===null || integer(answers[m],MEASURE_MIN,MEASURE_MAX)) &&
+    (answers.note===null || (typeof answers.note==='string' && noteFits(answers.note)));
+}
+/** What Feel's `next` may send (UI model page 07): the four measures, each 0 to 10 or null, and a note of up to 280
+ *  characters or null. A longer note passes only when it equals the stored one, so a migrated note survives Back. */
+export function validCheckIn(value: unknown, storedNote: string | null = null): value is CheckIn {
+  return checkInShape(value,note=>note.length<=MAX_NOTE || note===storedNote);
 }
 function parseCycle(value: unknown, openDay: string | null): Cycle {
   if(!value || typeof value!=='object')throw Error('Invalid cycle');
@@ -128,11 +137,20 @@ function parseCycle(value: unknown, openDay: string | null): Cycle {
   if(![cycle.changedAt,cycle.openedAt,cycle.closedAt].every(timeOrNull))throw Error('Invalid cycle time');
   if(cycle.lastClosedDay!==null && !validDay(cycle.lastClosedDay))throw Error('Invalid last closed day');
   // The check-in belongs to the open day: none without one, and its answers checked when there is one.
-  if(openDay===null ? cycle.checkIn!==null : !validCheckIn(cycle.checkIn))throw Error('Invalid check-in');
+  if(openDay===null ? cycle.checkIn!==null : !checkInShape(cycle.checkIn,()=>true))throw Error('Invalid check-in');
   const checkIn=cycle.checkIn as CheckIn | null;
   return {phase,revision:cycle.revision as number,changedAt:cycle.changedAt as string|null,openedAt:cycle.openedAt as string|null,
     lastClosedDay:cycle.lastClosedDay as string|null,closedAt:cycle.closedAt as string|null,
-    checkIn:checkIn && {energy:checkIn.energy,moods:[...checkIn.moods],note:checkIn.note}};
+    checkIn:checkIn && {energy:checkIn.energy,mood:checkIn.mood,stress:checkIn.stress,motivation:checkIn.motivation,note:checkIn.note}};
+}
+/** The open day's reflections by Item ID. A missing field reads as none, and there are none with no day open. */
+function parseReflections(value: unknown, openDay: string | null): Record<string,string> {
+  if(value===undefined || value===null)return {};
+  if(typeof value!=='object' || Array.isArray(value))throw Error('Invalid reflections');
+  const entries=Object.entries(value as Record<string,unknown>);
+  if(openDay===null && entries.length)throw Error('Reflections without an open day');
+  if(entries.some(([itemId,text])=>!itemId.trim() || typeof text!=='string'))throw Error('Invalid reflection');
+  return Object.fromEntries(entries) as Record<string,string>;
 }
 /** Checks a server answer, or a saved copy of one, before anything is shown. */
 export function parseTracker(value: unknown): TrackerData {
@@ -150,10 +168,10 @@ export function parseTracker(value: unknown): TrackerData {
       bucket:text(row,'bucket'),subBucket:text(row,'subBucket'),name:text(row,'name',true),
       status:cellColor(row.status),actionStatusDay:cellColor(row.actionStatusDay),currentFocus:text(row,'currentFocus')};
   });
-  return {openDay:data.openDay as string|null,cycle,rows,readAt:data.readAt};
+  return {openDay:data.openDay as string|null,cycle,rows,readAt:data.readAt,reflections:parseReflections(data.reflections,data.openDay as string|null)};
 }
 /** Categories, then buckets, then sub-buckets, each in sheet order; every square belongs to the open day. */
-export function makeMapView(data: TrackerData): MapView {
+export function makeMapView(data: Omit<TrackerData,'reflections'>): MapView {
   const open=data.openDay!==null;
   const row=(r:TrackerRow):MapRow=>({id:r.itemId,itemId:r.itemId,level:r.level,name:r.name,status:r.status,
     actionStatus:r.actionStatusDay,actionAvailable:open,currentFocus:r.currentFocus});
