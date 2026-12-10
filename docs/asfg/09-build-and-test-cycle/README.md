@@ -42,6 +42,7 @@ flowchart TB
 | [Before the old folders go](13-before-the-old-folders-go.md) | Copied evidence, and the code that still writes into the old folders |
 | [Old-folder inventory](14-old-folder-inventory.md) | The decision for each of the 46 old files |
 | [Follow-up: taxonomy path](15-follow-up-taxonomy-path.md) | Open coding item: three callers read a folder that no longer exists |
+| [GUI — React sub-specialist](gui-react/README.md) | The focus of 09's sub-specialist for the React frontend in `app/` |
 
 ## How to read the results
 
