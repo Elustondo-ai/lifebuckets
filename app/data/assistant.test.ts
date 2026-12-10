@@ -34,6 +34,11 @@ describe('asking the assistant',()=>{
   expect(f.calls[0].init).toMatchObject({method:'POST',cache:'no-store',credentials:'same-origin'});
   expect((f.calls[0].init.headers as Record<string,string>).Authorization).toBe('Bearer test-token');
  });
+ it('names the one row whose focus or reflection the screen shows, and keeps it in the Item IDs (10’s R1, M3)',()=>{
+  expect(askBody({question:'Why?',screen:'workspace',item:'A2',itemIds:['A21']})).toEqual({question:'Why?',screen:'workspace',step:null,itemIds:['A2','A21'],item:'A2'});
+  expect(askBody({question:'Why?',screen:'thinking',item:'A21',itemIds:['A21']})).toEqual({question:'Why?',screen:'thinking',step:null,itemIds:['A21'],item:'A21'});
+  expect(()=>askBody({question:'Why?',screen:'workspace',item:' ',itemIds:[]})).toThrow(AssistantError);
+ });
  it('sends no check-in off Feel, and refuses what the server would refuse before sending anything',()=>{
   expect(askBody({question:'Why?',screen:'do',itemIds:['A1']})).toEqual({question:'Why?',screen:'do',step:null,itemIds:['A1']});
   for(const bad of [{question:'   ',screen:'do',itemIds:[]},{question:'x'.repeat(2001),screen:'do',itemIds:[]},

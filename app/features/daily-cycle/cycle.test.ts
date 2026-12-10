@@ -1,8 +1,9 @@
 import {describe,it,expect,afterEach} from 'vitest';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import DailyCycle,{CycleProvider,addressQuery,counts,hasMarks,luckets,parseAddress,shortDay,weekday,
+import DailyCycle,{CycleProvider,addressQuery,askFor,counts,hasMarks,luckets,parseAddress,shortDay,stepWithin,weekday,
  type Address,type CycleActions,type CycleContext} from './DailyCycle';
+import {closeDecision} from './CloseDay';
 import Menu from './Menu';
 import {plannedParts,rowName} from './Plan';
 import {crumbOf,selectedRows} from './Thinking';
@@ -25,7 +26,7 @@ const view=(openDay:string|null,phase:Cycle['phase'],rows=FOUR,extra:Partial<Cyc
  makeMapView({openDay,cycle:cycle(openDay,phase,extra),rows,readAt:'2026-12-08T12:00:00Z'});
 const none=async()=>{},nothing=()=>{};
 const actions:CycleActions={moveDay:none,setColor:none,stepColor:async()=>true,refresh:async()=>undefined,reload:none,
- setReflection:nothing,keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none};
+ setReflection:nothing,keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none,snapshot:()=>({})};
 const render=(v:ReturnType<typeof view>,address:Address|null=null,props:Record<string,unknown>={})=>
  renderToStaticMarkup(createElement(DailyCycle,{view:v,today:TODAY,onSignOut:nothing,onLink:none,actions,address,trusted:true,...props}));
 const sync=(state:SyncStatus['state'],count:number,extra:Partial<SyncStatus>={}):SyncStatus=>({state,count,retryAt:null,pause:null,notSaved:[],lastSavedAt:null,...extra});
@@ -61,6 +62,7 @@ describe('which luckets each screen lists (GS-14)',()=>{
    expect(tree,phase).toContain('aria-label="Open A1 Mind&#x27;s page"');
   }
   expect(render(view(TODAY,'plan'),{screen:'tree',view:true})).toContain('class="color-trigger"');
+  expect(render(view(TODAY,'do'),{screen:'tree',view:true})).toContain('aria-label="Color key"');
   expect(render(view(TODAY,'feel'),{screen:'workspace',view:true,item:'A2'})).not.toContain('class="color-trigger');
  });
  it('counts and orders luckets in map order, leaving categories out',()=>{
@@ -125,6 +127,9 @@ describe('the frame: header, steps, views and the address (GUI pages 01, 02 and 
   const paused=render(view(TODAY,'do'),null,{queued:queued.slice(0,1),sync:sync('paused',1,{pause:{reason:'server'}})});
   expect(paused).toContain('Paused · 1</button>');expect(paused).toContain('Sync is paused. Your changes are kept on this device.');
   expect(render(view(TODAY,'do'),null,{sync:sync('saved',0,{notSaved:[{itemId:'A1',field:'day',to:'green',seen:false}]})})).toContain('1 not saved</button>');
+  // A refusal not yet seen keeps the waiting count beside it (10's R1, L3).
+  const both=render(view(TODAY,'do'),null,{queued:queued.slice(0,2),sync:sync('waiting',2,{notSaved:[{itemId:'B2',field:'day',to:'green',seen:false}]})});
+  expect(both).toContain('aria-label="Sync: 1 change not saved, 2 changes waiting. Show details"');expect(both).toContain('1 not saved · 2 waiting</button>');
  });
 });
 
@@ -232,6 +237,32 @@ describe('the screens (GUI pages 03 to 21)',()=>{
  it('formats short days and weekdays without the device time zone',()=>{
   process.env.TZ='Pacific/Kiritimati';
   expect(shortDay('2026-12-05')).toBe('Dec 5');expect(weekday('2026-12-09')).toBe('Wednesday');
+ });
+});
+
+describe('10’s R1 fixes',()=>{
+ it('M1: Close day closes only when the fresh counts equal those shown at the tap, after any waiting change is sent',()=>{
+  const v=view(TODAY,'close'),shown='4/1/3',moved=view(TODAY,'close',FOUR.map(row=>row.itemId==='A21'?{...row,actionStatusDay:'blue' as const}:row));
+  expect(closeDecision(shown,v,{sync:sync('saved',0),queued:[]})).toBe('close');
+  expect(closeDecision(shown,moved,{sync:sync('saved',0),queued:[]})).toBe('moved');
+  expect(closeDecision(shown,v,{sync:sync('paused',1),queued:[{itemId:'A1',field:'day'}]})).toBe('paused');
+  expect(closeDecision(shown,v,{sync:sync('waiting',1),queued:[{itemId:'A1',field:'day'}]})).toBe('waiting');
+  expect(closeDecision(shown,v,{sync:sync('saved',0,{notSaved:[{itemId:'A2',field:'day',to:'blue',seen:false}]}),queued:[]})).toBe('refused');
+  expect(closeDecision(shown,undefined,{sync:sync('saved',0),queued:[]})).toBe('unread');
+ });
+ it('M2: a step inside a view stays a view and keeps the Return chain; a menu step leaves it',()=>{
+  const chain=[{address:{screen:'thinking',item:'A1'} as Address,scrollY:420,label:'Detailed thinking'}];
+  expect(stepWithin({screen:'awareness',detail:'reds'},true,chain)).toEqual({address:{screen:'awareness',detail:'reds',view:true},stack:chain});
+  expect(stepWithin({screen:'planning',category:'b'},true,chain)).toEqual({address:{screen:'planning',category:'b',view:true},stack:chain});
+  expect(stepWithin({screen:'do'},true,chain,true)).toEqual({address:{screen:'do'},stack:[],last:{screen:'do'}});
+  expect(stepWithin({screen:'overview'},false,[])).toEqual({address:{screen:'overview'},stack:[],last:{screen:'overview'}});
+ });
+ it('M3: the ask names the one row whose focus or reflection the screen shows',()=>{
+  expect(askFor({screen:'workspace',view:true,item:'A2'},['A2','A21'],null)).toEqual({screen:'workspace',step:null,itemIds:['A2','A21'],item:'A2'});
+  expect(askFor({screen:'thinking',item:'A21'},['A21'],null)).toEqual({screen:'thinking',step:null,itemIds:['A21'],item:'A21'});
+  expect(askFor({screen:'thinking'},['A1','A21'],null)).toEqual({screen:'thinking',step:'list',itemIds:['A1','A21']});
+  expect(askFor({screen:'do'},['A1','A2'],null)).toEqual({screen:'do',step:null,itemIds:['A1','A2']});
+  expect(askFor({screen:'check-in'},[],NO_ANSWERS)).toEqual({screen:'feel',step:'check-in',itemIds:[],checkIn:NO_ANSWERS});
  });
 });
 

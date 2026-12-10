@@ -23,7 +23,7 @@ sequenceDiagram
 
 | Name | Contract |
 | --- | --- |
-| `askBody(request)` | `{question, screen, step, itemIds, checkIn?}`. The question is trimmed to 1 to 2,000 characters. Screen and step are lowercase names, such as `feel` or `workspace`, and `step` is null when there is none. Duplicate Item IDs go, and a check-in goes only on `feel`, passing `validCheckIn`. The body stays within 8 KB. Anything else throws before sending. |
+| `askBody(request)` | `{question, screen, step, itemIds, item?, checkIn?}`. `item` names the one row whose Current Focus or reflection the screen shows (a workspace's bucket, a thinking step's) and is added to `itemIds`. The question is trimmed to 1 to 2,000 characters. Screen and step are lowercase names, such as `feel` or `workspace`, and `step` is null when there is none. Duplicate Item IDs go, and a check-in goes only on `feel`, passing `validCheckIn`. The body stays within 8 KB. Anything else throws before sending. |
 | `ask(request, deps?)` | Offline: "The assistant needs a connection." Otherwise it sends the queue, then the question with a fresh ID token, and answers `answer`. A failed request gives "Not sent. Try again."; a refusal gives the server's `error`; an empty answer "No reply received. Please try again." |
 | `transcribe(audio, deps?)` | `audio/webm`, `audio/ogg` or `audio/mp4`, up to 1 MB, as `{type: 'input.transcribe', params: {audio_base64, mime_type}}`. Answers `text`. Failures give "Dictation isn't available right now. Type instead." or the server's `error`. |
 | `AssistantError` | `message` is what the sheet or field shows; `status` is the server's, when there is one. |

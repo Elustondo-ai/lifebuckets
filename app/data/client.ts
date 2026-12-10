@@ -43,6 +43,8 @@ const NOT_DRAINED:Record<Exclude<DrainResult,'saved'>,string>={offline:NEEDS_CON
  paused:'Sync is paused. Your changes are kept on this device.',failed:'Your changes could not be saved yet. Try again.',
  timeout:'Your changes could not be saved yet. Try again.'};
 export const CLOSE_NOT_SAVED='A change was not saved. Check it, then close the day.';
+/** Back online, the queue's batch has this long to answer before a plain read shows the tracker. */
+const BACK_ONLINE_WAIT_MS=15_000;
 /** Signing out waits this long for the queue before asking (GUI page 24). */
 const SIGN_OUT_WAIT_MS=15_000;
 /** Signing out found changes the tracker does not have: the screen asks before `logout({discard: true})`. */
@@ -220,7 +222,15 @@ async function createRuntime(trusted:boolean){
   void read(r,user,token).then(()=>{if(live(r,user,token)&&state.phase==='ready'&&!state.offline)r.sync?.syncNow()});
   // Nothing pushes changes: the page reads again when it is back online, and when it is shown again (UI model page 05).
   // Back online, a waiting queue goes at once instead, and its answer is the fresh read.
-  const online=()=>{if(!live(r,user,token))return;if(r.sync?.entries().length)r.sync.syncNow();else void read(r,user,token)};
+  // If the batch can't save (it fails, or is refused whole and pauses), a read still shows what the tracker holds and
+  // ends the offline copy (S010-AC11).
+  const online=()=>{
+   if(!live(r,user,token))return;
+   const sync=r.sync;
+   if(!sync?.entries().length){void read(r,user,token);return}
+   sync.syncNow();
+   void sync.drain(BACK_ONLINE_WAIT_MS).then(result=>{if(live(r,user,token)&&(result!=='saved'||state.offline))void read(r,user,token)});
+  };
   const offline=()=>{if(live(r,user,token))update(r)};
   const shown=()=>{
    if(!live(r,user,token))return;
@@ -389,7 +399,7 @@ export async function moveDay(move:CycleMove):Promise<void>{
   // A refusal the user hasn't seen stops this attempt at Not saved, and is then shown; the next attempt runs the checks
   // on the fresh rows, where the tracker's value already won (UI model page 13).
   if(r.sync.status().notSaved.some(n=>!n.seen)){r.sync.acknowledge();throw new ActionError(CLOSE_NOT_SAVED,'not_saved')}
- }else if(r.sync?.entries().length)r.sync.syncNow();
+ }else r.sync?.kick();
  const view=state.view;
  if(state.phase!=='ready'||state.offline||!view)throw new ActionError(NEEDS_CONNECTION,'offline');
  const shown={openDay:view.openDay,phase:view.cycle.phase,revision:view.cycle.revision};

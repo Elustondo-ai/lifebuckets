@@ -8,7 +8,7 @@
 
 | Export | Contract |
 | --- | --- |
-| `LifeMap` | `view`, `readOnly` (true outside Plan), `onStep`, `onEdit`, `queued`, `unsaved`, `openCategory` (starts open), `onOpenRow`. Categories are `.category-row` toggles with a strip of pairs; rows are `.lucket-row[data-code]`. |
+| `LifeMap` | Shown under the color key by the tree view. `view`, `readOnly` (true outside Plan), `onStep`, `onEdit`, `queued`, `unsaved`, `openCategory` (starts open), `onOpenRow`. Categories are `.category-row` toggles with a strip of pairs; rows are `.lucket-row[data-code]`. |
 | Row | Grid `44px 44px 36px minmax(0,1fr) 44px` below 400 px: circle, square, code, the name without its code (a button, "Open A1 Mind's page"), and on a parent "▸ {count}" or "▾" ("Show A3 We's 4 sub-buckets"). Current Focus wraps under the name. A refused change: "Not saved. Your tracker shows {color}." |
 | `StatusIndicator` | A mark that is not a button, with `data-waiting` for the dot. |
 | `PlainMark`, `plain` | Where the phase makes rows read-only (the tree in Feel, Do and Close; Opening's views), the marks are `PlainMark`s in the 44 px slot, `role="img"`, named "Action for Mind: red, bad if missed.", not disabled buttons (GUI page 23). |

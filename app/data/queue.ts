@@ -160,11 +160,14 @@ export interface Sync {
  /** Sync now: resumes after a pause, skips a pending retry, and sends as soon as the 4 s spacing allows. During the 60 s
   *  wait after a 429 it waits too. Coming back online, opening the app and asking the assistant use it. */
  syncNow():void;
+ /** A phase event: starts a send soon, without lifting a pause or skipping a retry or 429 wait. */
+ kick():void;
  /** Leaving the app: sends the next batch at once, with `keepalive`, unless one is in flight, the queue is paused or a
   *  429 wait is running. */
  leave():void;
  /** Sends everything now and resolves when the queue is empty and its last batch answered (`saved`), or as soon as a
-  *  batch fails, the device is offline or the time runs out. Close day and signing out use it. */
+  *  batch fails, the device is offline, the queue is paused (it stays paused) or the time runs out. Close day, signing
+  *  out and asking the assistant use it. */
  drain(timeoutMs?:number):Promise<DrainResult>;
  status():SyncStatus;
  entries():Entry[];
@@ -232,8 +235,9 @@ export function createSync(deps:SyncDeps,saved?:SavedQueue|null):Sync{
     const delay=retryDelay(++failures,random);
     if(delay===null)pause={reason:'retries'};else{waitKind='retry';waitUntil=now()+delay}
    }else if(status===429){
+    // The 60 s wait holds even after the third 429 pauses the queue, so Sync now waits it out too (GUI page 24).
+    waitKind='rate';waitUntil=now()+RATE_WAIT_MS;
     if(++rateStreak>=MAX_RATE_LIMITED)pause={reason:'rate-limited',message:answer.message};
-    else{waitKind='rate';waitUntil=now()+RATE_WAIT_MS}
    }else pause={reason:status===401?'sign-in':'server',message:answer.message};
   }
   persist();
@@ -242,8 +246,9 @@ export function createSync(deps:SyncDeps,saved?:SavedQueue|null):Sync{
  }
  function syncNow(){
   if(stopped)return;
-  if(pause){pause=null;failures=0;rateStreak=0;waitKind=null}
-  else if(waitKind==='retry')waitKind=null;
+  if(pause){pause=null;failures=0;rateStreak=0}
+  // A pending retry is skipped; a 429's 60 s wait is kept until it ends.
+  if(waitKind==='retry'||(waitKind==='rate'&&waitUntil<=now()))waitKind=null;
   urgent=entries.length>0;
   schedule();notify();
  }
@@ -256,6 +261,12 @@ export function createSync(deps:SyncDeps,saved?:SavedQueue|null):Sync{
    lastTap=now();persist();schedule();notify();
   },
   syncNow,
+  kick(){
+   // A phase event or a question starts a send, but never lifts a pause or skips a wait (05's page 21).
+   if(stopped||pause||!entries.length)return;
+   if(waitKind===null)urgent=true;
+   schedule();notify();
+  },
   leave(){
    if(stopped||pause||inFlight||!entries.length||waitKind==='rate')return;
    cancelTimer();start(true);
@@ -264,6 +275,9 @@ export function createSync(deps:SyncDeps,saved?:SavedQueue|null):Sync{
    if(stopped)return Promise.resolve<DrainResult>('failed');
    if(!entries.length&&!inFlight)return Promise.resolve<DrainResult>('saved');
    if(!deps.online())return Promise.resolve<DrainResult>('offline');
+   // A paused queue stays paused: Close day and signing out stop and say so; only Sync now, reopening the app or
+   // coming back online resume it.
+   if(pause)return Promise.resolve<DrainResult>('paused');
    return new Promise<DrainResult>(resolve=>{
     let limit:unknown;
     const done=(result:DrainResult)=>{waiters.delete(waiter);if(limit!==undefined)clearTimer(limit);resolve(result)};

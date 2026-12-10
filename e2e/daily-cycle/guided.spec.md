@@ -25,5 +25,8 @@ GUI page 14's fixtures: F-NEW and F-FOUR from F-BASE, and F-V21 and F-V21P, v2.1
 | GS-24 | A · Life shows nine pairs and "7 planned" on the overview and in the tree, within 375 px | S010-AC23 |
 | GS-25 | "A1-Mind" shows as A1 and Mind on A to G, in the tree and in the workspace header; the tracker keeps its name | S010-AC23, AC25 |
 | GS-29 | Undo opening cancels the day; once a square is colored, Awareness no longer offers it; the events are open, cancel, open, next, back | S010-AC21 |
+| DC-30 | A reflection saved from a thinking step shows on a second device; a change refused because the text changed elsewhere keeps the typed text with "Not saved: your tracker no longer takes this reflection.", Keep mine and Discard | S010-AC24, AC28 |
+| R1 M2 | A step inside a view keeps the view and its Return: Awareness's drill-down opened from a thinking step returns to that step, and A to G's B tab opened from Do returns to Do at the same scroll | S010-AC26 |
+| R1 L1 | The tree view shows the color key with all five meanings | S010-AC23 |
 
 Run with `npm run test:e2e`.

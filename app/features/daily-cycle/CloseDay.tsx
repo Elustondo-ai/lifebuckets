@@ -1,5 +1,5 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {displayDay,type MapRow} from '../../data/model';
+import {displayDay,type MapRow,type MapView} from '../../data/model';
 import {ActionBar,DayHeading,Heading,HISTORY_IN_THE_WAY,closeRows,closedTime,counts,useCycle,useShown,weekday,type Wording} from './DailyCycle';
 import {useOutcome} from './DoList';
 import {openWording} from './NewDay';
@@ -11,6 +11,18 @@ const closeWording:Wording=(code,message)=>
  code==='still_open'?'A planned lucket is still red or yellow. Resolve it, then close.':message||undefined;
 type Fresh='checking'|'match'|'changed';
 const tiles=(n:ReturnType<typeof counts>)=>n.planned+'/'+n.done+'/'+n.open;
+const REFUSED='A change was not saved. Check it, then close the day.';
+const MOVED='Your tracker changed elsewhere. Check the new numbers, then close the day.';
+type Snapshot=ReturnType<ReturnType<typeof useCycle>['actions']['snapshot']>;
+/** What Close day does after sending the queue and reading again: `close` only when nothing waits, no refusal is
+ *  unseen, the read worked and its counts equal those shown at the tap (`before`, waiting changes included). */
+export function closeDecision(before:string,read:MapView|undefined,now:Snapshot):'paused'|'waiting'|'refused'|'unread'|'moved'|'close'{
+ if(now.sync?.state==='paused')return 'paused';
+ if((now.queued?.length??0)>0)return 'waiting';
+ if(now.sync?.notSaved.some(n=>!n.seen))return 'refused';
+ if(!read)return 'unread';
+ return tiles(counts(read))===before?'close':'moved';
+}
 const changes=(n:number)=>n===1?'1 change':n+' changes';
 
 function OpenRow({row}:{row:MapRow}){
@@ -31,6 +43,7 @@ export function CloseScreen(){
  const {view,send,offline,busy,unsaved,queued,sync,actions}=useCycle();
  const n=counts(view),open=closeRows(view),day=view.openDay!;
  const [fresh,setFresh]=useState<Fresh>('checking'),[stage,setStage]=useState<{saving?:number;checking?:boolean}>({});
+ const [stopped,setStopped]=useState('');
  const shown=useRef(tiles(n));shown.current=tiles(n);
  const reasonId=useId(),historyId=useId();
  useShown(open.map(r=>r.itemId));
@@ -59,14 +72,23 @@ export function CloseScreen(){
  ];
  const failing=checks.find(c=>!c.ok&&!c.waits);
  const reason=offline?'Closing needs a connection.':failing?.reason;
+ /** One tap (S010-AC29, 10's R1 M1): send what waits, read the fresh rows, and close only if the counts this screen
+  *  showed at the tap, waiting changes included, are still the tracker's. A refusal or a difference stops this attempt
+  *  with the new numbers on screen; the next tap checks again. A paused queue sends nothing. */
  async function closeDay(){
+  setStopped('');
+  const before=shown.current;
   if(waiting){setStage({saving:waiting});try{await actions.saveNow()}catch{}}
   setStage({checking:true});
-  const before=shown.current;let read;
+  let read;
   try{read=await actions.refresh()}catch{read=undefined}
   setStage({});
-  if(read&&tiles(counts(read))!==before&&queued.length===0){setFresh('changed');return}
-  await send({event:'close'},null,closeWording);
+  const decision=closeDecision(before,read,actions.snapshot());
+  // A pause or changes still waiting are named by check 1.
+  if(decision==='refused'){actions.acknowledgeNotSaved();setStopped(REFUSED)}
+  else if(decision==='unread')setFresh('changed');
+  else if(decision==='moved')setStopped(MOVED);
+  else if(decision==='close')await send({event:'close'},null,closeWording);
  }
  const label=stage.saving?'Saving '+changes(stage.saving)+'…':stage.checking?'Checking…':busy?'Saving to History and closing…':'Close day';
  return <>
@@ -91,7 +113,7 @@ export function CloseScreen(){
    back={{label:'‹ Back to Do',name:'Back to Do',dark:true,disabled:offline,onClick:()=>void send({event:'back',to:'do'},{screen:'do'})}}
    next={{label,name:'Close day, '+displayDay(day),dark:true,disabled:offline||!!failing||!!stage.saving||!!stage.checking,describedBy:historyId,
     onClick:()=>void closeDay()}}
-   note={<p className="bar-note" id={historyId}>Close day saves today, with its check-in and reflections, in your tracker's History tab, then clears today's Action squares.</p>}/>
+   note={<>{stopped&&<p className="bar-error" role="alert">{stopped}</p>}<p className="bar-note" id={historyId}>Close day saves today, with its check-in and reflections, in your tracker's History tab, then clears today's Action squares.</p></>}/>
  </>;
 }
 

@@ -227,3 +227,51 @@ test('GS-29: Undo opening shows only while the day has no marks',async({page})=>
  expect(cycle.at(-1).to).toBe('feel');
  expect(sent.flat()).toEqual([{itemId:'A1',field:'day',from:'white',to:'yellow',openDay:TODAY}]);
 });
+
+test('R1 M2: a step taken inside a view keeps the view and its Return, to the screen and scroll it came from',async({page})=>{
+ const menu=async(item:RegExp)=>{await button(page,'Menu').click();await page.getByRole('dialog',{name:'Menu'}).getByRole('button',{name:item}).click()};
+ // From a thinking step, Awareness opens as a view; its drill-down is a step inside that view.
+ await load(page,F_V21P(),'/?step=thinking&item=A1');await shows(page,'thinking');
+ await menu(/^Awareness/);await shows(page,'awareness');
+ await button(page,/^Show the \d+ red areas$/).click();
+ await button(page,'‹ Return to Detailed thinking').click();await shows(page,'thinking');
+ expect(params(page).get('item')).toBe('A1');
+ // From Do, A to G opens as a view; a category tab is a step inside it.
+ await setTabs('owner',F_FOUR());await page.goto('/');await loaded(page);await shows(page,'do');
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ const scrolled=await page.evaluate(()=>window.scrollY);
+ await menu(/^Daily planning A–G/);await shows(page,'planning');
+ await button(page,'B-Things').click();await expect(screen(page)).toHaveAttribute('data-category','b');
+ await expect(button(page,'‹ Return to Do')).toBeVisible();
+ await button(page,'‹ Return to Do').click();await shows(page,'do');
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(scrolled);
+});
+
+test('R1 L1: the tree view shows the color key, as the overview and A to G do',async({page})=>{
+ await load(page,F_V21P(),'/?view=tree');await shows(page,'tree');
+ const key=page.getByRole('list',{name:'Color key'});
+ await expect(key).toBeVisible();
+ for(const word of ['not planned','warning','under control','done','bad if missed'])await expect(key).toContainText(word);
+});
+
+test('DC-30: a reflection reaches a second device, and a refused one keeps its text, marked Not saved',async({page,browser})=>{
+ await load(page,F_V21P(),'/?step=thinking&item=A1');
+ const field=page.getByLabel("Today's engagement with Mind",{exact:true});
+ await field.fill('Wrote a page');
+ await expect(page.locator('.sync-chip')).toHaveAttribute('data-state','saved',{timeout:15_000});
+ const second=await device(browser);
+ try{
+  await second.page.goto('/?step=thinking&item=A1');await loaded(second.page);
+  await expect(second.page.getByLabel("Today's engagement with Mind",{exact:true})).toHaveValue('Wrote a page');
+ }finally{await second.context.close()}
+ // Another device changes the text before this batch lands, so this change is refused.
+ await page.route('**/api/tracker/changes',async route=>{
+  await setTabs('owner',{Daily:F_V21P().Daily,LifeBuckets:[...cycleTab({day:TODAY,phase:'plan'}),['A1','Changed elsewhere']]});
+  await route.continue();
+ },{times:1});
+ await field.fill('Wrote two pages');
+ await expect(page.getByRole('alert').filter({hasText:'Not saved: your tracker no longer takes this reflection.'})).toBeVisible({timeout:15_000});
+ await expect(field).toHaveValue('Wrote two pages');
+ await expect(button(page,'Keep mine')).toBeVisible();await expect(button(page,'Discard')).toBeVisible();
+ expect((await tracker()).LifeBuckets[13]).toEqual(['A1','Changed elsewhere']);
+});

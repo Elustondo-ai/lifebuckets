@@ -16,7 +16,7 @@ export default function Menu({onClose}:{onClose:()=>void}){
   const firstCategory=view.groups[0]?.category.itemId.toLowerCase();
   const target={screen,...(screen==='planning'?{category:address.screen==='planning'?address.category:firstCategory}:{}),
    ...(screen==='tree'&&address.screen==='planning'?{category:address.category}:{})};
-  if(STEP_PHASE[screen]===phase)go(target);else open(target);
+  if(STEP_PHASE[screen]===phase)go(target,true);else open(target);
  }
  return <div className="menu-backdrop" onClick={e=>{if(e.target===e.currentTarget)close()}}>
   <div ref={panel} className="menu-panel" role="dialog" aria-modal="true" aria-label="Menu" data-screen="menu"

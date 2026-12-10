@@ -13,6 +13,6 @@
 | `syncing` | Syncing {n}… | amber |
 | `offline` | Offline · {n}, or Offline | grey |
 | `paused` | Paused · {n} | red |
-| refused, not yet seen | {k} not saved, until the panel is opened | red |
+| refused, not yet seen | {k} not saved, followed by the state's text while changes wait, such as "1 not saved · 2 waiting", until the panel is opened | red |
 
 The chip is `.sync-chip`, a button with a 44 px hit area and names such as "Sync: 3 changes waiting. Show details". A polite live region reads a change at most every 10 s. Its panel lists the waiting changes ("A1 Mind today"), the ones that didn't apply, the pause's reason, a **Sign in again** button after a 401 (`signInAgain`), and Sync now. `SyncBanners` shows the offline banner on a trusted device, today's "cannot reach the server" on any other, and the paused banner with Sync now.

@@ -294,21 +294,42 @@ async def test_ask_reads_the_tracker_itself_and_sends_only_what_the_screen_shows
     assert google.writes == [] and [c["op"] for c in google.calls if c["op"].startswith(("values", "batch"))] == ["values.batchGet"]
 
 
-async def test_ask_sends_focus_reflections_and_the_check_in_only_where_the_screen_shows_them(ask_setup):
+async def test_ask_sends_focus_reflections_and_the_check_in_only_for_the_rows_that_show_them(ask_setup):
+    """10's R1, M3: a workspace's child rows and the thinking list show only names and marks, so the help gets no
+    Current Focus or reflection for them; only the page's or step's own `item` carries them."""
     ask, google, provider = ask_setup
     labels = ["Open day", "Phase", "Revision", "Changed at", "Opened at", "Last closed day", "Closed at", "Energy",
               "Mood", "Stress", "Motivation", "Note", "Reflections"]
-    google.files[simulated_id("owner")]["tabs"]["LifeBuckets"] = [
-        [labels[0], "2026-12-10"], [labels[1], "feel"], [labels[2], 1], *[[label] for label in labels[3:]],
-        ["A1", "Read two chapters"]]
+    tabs = google.files[simulated_id("owner")]["tabs"]
+    tabs["LifeBuckets"] = [[labels[0], "2026-12-10"], [labels[1], "feel"], [labels[2], 1],
+                           *[[label] for label in labels[3:]], ["A1", "Read two chapters"], ["A1a", "Child words"]]
+    tabs["Daily"][3][8] = "Child focus"   # A1a, Morning pages, a child of A1 Mind
     check_in = {"energy": 6, "mood": None, "stress": 2, "motivation": None, "note": "Slept well"}
-    assert (await ask(question(screen="feel", step="check-in", items=("A1",), checkIn=check_in))).status_code == 200
-    assert (await ask(question(screen="do", step=None, items=("A1",)))).status_code == 200
-    assert (await ask(question(screen="thinking", step="a1", items=("A1",)))).status_code == 200
-    feel, do, thinking = (screen for _, screen in provider.asked)
-    assert feel["checkIn"] == check_in and "reflection" not in feel["items"][0] and "currentFocus" not in feel["items"][0]
-    assert do["items"][0]["currentFocus"] == "Read before bed" and "checkIn" not in do and "reflection" not in do["items"][0]
-    assert thinking["items"][0]["reflection"] == "Read two chapters" and feel["phase"] == "feel"
+    family = ("A1", "A1a", "A1b")
+    for body in [question(screen="feel", step="check-in", items=("A1",), checkIn=check_in),
+                 question(screen="do", step=None, items=("A1", "A1a")),
+                 question(screen="workspace", step=None, items=family, item="A1"),
+                 question(screen="thinking", step="list", items=family),
+                 question(screen="thinking", step="a1a", items=("A1a",), item="A1a")]:
+        assert (await ask(body)).status_code == 200
+    feel, do, workspace, listing, step = (screen for _, screen in provider.asked)
+    by_id = lambda screen: {entry["itemId"]: entry for entry in screen["items"]}
+    assert feel["checkIn"] == check_in and set(by_id(feel)["A1"]) == {"itemId", "name", "circle", "square", "place"}
+    assert by_id(do)["A1"]["currentFocus"] == "Read before bed" and by_id(do)["A1a"]["currentFocus"] == "Child focus"
+    assert "reflection" not in by_id(do)["A1"] and "checkIn" not in do
+    own, child = by_id(workspace)["A1"], by_id(workspace)["A1a"]
+    assert own["currentFocus"] == "Read before bed" and own["reflection"] == "Read two chapters"
+    assert "currentFocus" not in child and "reflection" not in child
+    assert all("reflection" not in entry and "currentFocus" not in entry for entry in listing["items"])
+    assert by_id(step)["A1a"]["reflection"] == "Child words" and "currentFocus" not in by_id(step)["A1a"]
+
+
+async def test_ask_refuses_an_item_that_is_not_on_the_screen(ask_setup):
+    ask, google, provider = ask_setup
+    for item in ("B1", 5, ""):
+        response = await ask(question(screen="workspace", items=("A1",), item=item))
+        assert response.status_code == 400
+    assert google.calls == [] and provider.asked == []
 
 
 @pytest.mark.parametrize("body", [question(text=""), question(text="   "), question(text="x" * 2001), question(screen="Plan!"),

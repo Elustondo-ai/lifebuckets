@@ -29,6 +29,11 @@ GUI page 14's fixtures (F-PLAN, F-V21, F-V21P, and F-FOUR at Close). The page si
 | GS-18, DC-28 | A 429 waits 60 s and Sync now waits too; three in a row pause | S010-AC28 |
 | DC-28 | A 401 refreshes the sign-in once, then pauses with Sign in again; a 422 pauses with the server's message and no retry, the change still marked | S010-AC28 |
 | DC-29, GS-17 | A trusted device keeps marking and reflecting offline, keeps the dots through a reload, disables Start Do, and sends all six changes in one batch when it opens online again | S010-AC11, AC27 |
-| AC27 | A device not marked trusted keeps no queue in storage, sends its tap at once on leaving the app, and makes no mark offline | S010-AC27 |
+| AC27 | A device not marked trusted keeps no queue or tracker copy in storage (no `lifebuckets.queue.` or `lifebuckets.tracker-cache.` key, no entries, no Item ID), sends its tap at once on leaving the app, and makes no mark offline | S010-AC27 |
+| R1 M1 | A change made elsewhere while Close day sends the queue stops the close: the tiles show the new counts, no `close` is sent, and the next tap closes | S010-AC09, AC29 |
+| R1 L3 | While a refusal is unseen, the chip shows "1 not saved" and still counts the change waiting, in its text and its name | S010-AC27 |
+| R1 L4 | After the third 429, Sync now still waits out the 60 s; after a 422 pause, a phase move sends nothing and the queue stays paused | S010-AC28 |
+| R1 L5 | Back online, a batch refused whole still ends with a fresh read: the offline banner goes and the page shows the stored phase, Do, with the queue paused | S010-AC11 |
+| R1 L2 | Signing out online sends the queue first; offline it asks "1 change hasn't reached your tracker. Sign out and lose it?", Stay signed in keeps the change, and Sign out and lose it drops it and its saved queue | S010-AC11, AC27 |
 
-AC33's 20 squares in a minute on dev is Pablo's check, not a test. Run with `npm run test:e2e`.
+The R1 rows are the tests for 10's Sprint 010 R1 findings, which Pablo chose to fix on 10 December 2026. AC33's 20 squares in a minute on dev is Pablo's check, not a test. Run with `npm run test:e2e`.

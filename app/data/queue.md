@@ -28,14 +28,14 @@ stateDiagram-v2
 | `settle` | Saved leaves the queue, or keeps a later tap with the saved value as its `from`. Refused leaves the queue as a `NotSaved` with the latest value chosen. An unanswered change goes again. |
 | `overlayRows`, `overlayReflections` | The tracker as read, with the queue laid over it: what the screens draw. |
 | `parseSaved` | A saved queue, or null if any entry fails its check. |
-| `createSync(deps, saved)` | The loop: `add`, `syncNow`, `leave`, `drain`, `status`, `entries`, `acknowledge`, `forget`, `clearRefusedMarks` and `stop`. |
+| `createSync(deps, saved)` | The loop: `add`, `syncNow`, `kick` (a phase event: send soon, never lift a pause or skip a wait), `leave`, `drain`, `status`, `entries`, `acknowledge`, `forget`, `clearRefusedMarks` and `stop`. |
 
 ## Behavior worth knowing
 
 - **One batch in flight**, and at least 4 s between starts, so at most 15 a minute. `leave()` skips the 4 s wait, with `keepalive`, but not a batch in flight, a pause or a 429 wait.
-- **Failures.** A network error, 502, 503 or 504 retries the same batch. A 429 waits 60 s, and `syncNow` waits with it. A 401 refreshes the token once and resends. Anything else pauses with the server's message. Paused never retries until `syncNow`.
+- **Failures.** A network error, 502, 503 or 504 retries the same batch. A 429 waits 60 s, and `syncNow` waits with it, even after the third 429 has paused the queue. A 401 refreshes the token once and resends. Anything else pauses with the server's message. Paused never retries until `syncNow`.
 - **Offline** (`online()` false): nothing is scheduled, and a waiting `drain` ends as `offline`. The client calls `syncNow` when the browser is back online.
-- **`drain`** sends now and resolves `saved` once the queue is empty, or ends at the first failed batch, offline, paused or on its time limit. Close day and signing out use it.
+- **`drain`** sends now and resolves `saved` once the queue is empty, or ends at the first failed batch, offline or on its time limit. A paused queue answers `paused` at once and stays paused. Close day, signing out and the assistant use it.
 - **A saved queue** waits for `syncNow`; client.ts calls it after the first read.
 - `save` runs after every change; on an untrusted device client.ts makes it a no-op, so the queue lives in memory.
 

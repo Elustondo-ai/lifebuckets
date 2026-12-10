@@ -24,7 +24,8 @@ flowchart LR
 | 20 taps in 50 s | Batches at least 4 s apart, at most 15 a minute, one entry per cell, every mark saved. | AC27 |
 | 30 changes | 25, then 5, 4 s later. | AC27 |
 | Network errors | Sends at 2, 7, 17, 37, 77 and 157 s, then Paused until Sync now. | AC28 |
-| 429 | Sync now waits; sends at 2, 62 and 122 s, then Paused. | AC28 |
+| 429 | Sync now waits; sends at 2, 62 and 122 s, then Paused. Sync now after the third still waits until 182 s. | AC28 |
+| Phase events, pauses | `kick` sends soon but never lifts a pause; a paused `drain` sends nothing. | AC28 |
 | 401 | Resent once with a fresh token, then Paused with sign-in; a good second answer saves. | AC28 |
 | 400 and 422 | Paused with the server's message, one send. | AC28 |
 | Offline | Three taps wait as Offline · 3 and go at once when back online. | AC27, AC11 |

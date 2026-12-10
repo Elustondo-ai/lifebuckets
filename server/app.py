@@ -58,11 +58,13 @@ MAX_CHANGES_BYTES = 16_384   # the batch route's limit (05's page 21); the phone
 MAX_ASK_BYTES = 8192         # the ask route's limit (05's page 23)
 ASK_PER_MINUTE = 10          # questions a minute per user, apart from the tracker's 30 requests
 SCREEN_NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
-# Beyond each lucket's name, place, circle and square, what a screen also shows, so the help is sent nothing more:
-# Current Focus on Do and the workspace (GUI pages 08 and 20), reflections on the workspace and detailed thinking
-# (pages 20 and 21), and the check-in only on Feel.
-SHOWS_FOCUS = {"do", "workspace"}
-SHOWS_REFLECTIONS = {"workspace", "thinking"}
+# Beyond each lucket's name, place, circle and square, what a screen also shows, so the help is sent nothing more
+# (10's R1, M3): Current Focus on every row of Do (GUI page 08); on the workspace, Current Focus and the reflection of
+# its own item only, the body's `item`, since its child rows show neither (page 20); on a detailed-thinking step, the
+# reflection of that step's item only, and nothing on the list (page 21); the check-in only on Feel.
+FOCUS_ON_EVERY_ROW = {"do"}
+OWN_FOCUS = {"workspace"}
+OWN_REFLECTION = {"workspace", "thinking"}
 
 
 class AssistantServer(ChatKitServer[str]):
@@ -213,8 +215,9 @@ def valid_cycle(body):
 
 
 def valid_ask(body):
-    """POST /api/chatkit/ask (05's page 23): the question, the screen's name and step, the Item IDs it shows, and on
-    Feel only the check-in not yet sent, in the cycle route's shape."""
+    """POST /api/chatkit/ask (05's page 23): the question, the screen's name and step, the Item IDs it shows, the one
+    `item` whose page or step this is, among them, and on Feel only the check-in not yet sent, in the cycle route's
+    shape."""
     question, screen, step, items = body.get("question"), body.get("screen"), body.get("step"), body.get("itemIds")
     if not isinstance(question, str) or not question.strip() or len(question) > 2000:
         return False
@@ -225,15 +228,18 @@ def valid_ask(body):
     if not isinstance(items, list) or not all(isinstance(i, str) and 0 < len(i) <= 1000 for i in items) or \
             len(set(items)) != len(items):
         return False
+    if "item" in body and (not isinstance(body["item"], str) or body["item"] not in items):
+        return False
     return "checkIn" not in body or (screen == "feel" and valid_check_in(body["checkIn"]))
 
 
 def screen_context(body, state):
     """What the screen shows, read from the tracker by the server itself: the phase, and for each Item ID shown its
-    name, place, circle and square, with Current Focus and reflections only where that screen shows them, and the
+    name, place, circle and square, with Current Focus and a reflection only for the rows that show them, and the
     check-in on Feel. An Item ID the tracker does not hold is left out, and no other row is sent."""
     rows = {row["itemId"]: row for row in state.rows}
-    reflections = state.cycle.kept_reflections() if body["screen"] in SHOWS_REFLECTIONS else {}
+    screen, own = body["screen"], body.get("item")
+    reflections = state.cycle.kept_reflections()
     items = []
     for item in body["itemIds"]:
         row = rows.get(item)
@@ -241,9 +247,9 @@ def screen_context(body, state):
             continue
         entry = {"itemId": item, "name": row["name"], "circle": row["status"], "square": row["actionStatusDay"],
                  "place": " › ".join(part for part in (row["category"], row["bucket"], row["subBucket"]) if part)}
-        if body["screen"] in SHOWS_FOCUS and row["currentFocus"]:
+        if row["currentFocus"] and (screen in FOCUS_ON_EVERY_ROW or (screen in OWN_FOCUS and item == own)):
             entry["currentFocus"] = row["currentFocus"]
-        if reflections.get(item):
+        if reflections.get(item) and screen in OWN_REFLECTION and item == own:
             entry["reflection"] = reflections[item]
         items.append(entry)
     context = {"screen": body["screen"], "step": body["step"], "phase": state.cycle.phase,
@@ -286,7 +292,7 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
             raw.extend(chunk)
             if len(raw) > MAX_ASK_BYTES:
                 return done(started, 413, {"error": "Request is too large."}, "too_large")
-        body = tracker_body(bytes(raw), {"question", "screen", "step", "itemIds"}, {"checkIn"})
+        body = tracker_body(bytes(raw), {"question", "screen", "step", "itemIds"}, {"item", "checkIn"})
         if body is None or not valid_ask(body):
             return done(started, 400, {"error": "Invalid question."}, "invalid_request")
         now = time.monotonic()

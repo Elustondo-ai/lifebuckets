@@ -17,7 +17,7 @@ import {CloseScreen,Closed} from './CloseDay';
 import Menu from './Menu';
 import SyncChip,{SyncBanners} from './SyncChip';
 import {AssistantMic,AssistantSheet} from './AssistantBar';
-import {categoryLabel,findRow,rowName} from './Plan';
+import {ColorKey,categoryLabel,findRow,rowName} from './Plan';
 import './cycle.css';
 
 // ---- What each phase lists, worked out from the view (UI model page 10, rule 6) ------------------------------------
@@ -85,7 +85,12 @@ export function addressQuery(a:Address|null):string{
  return '/?'+q.toString();
 }
 /** One step back for Return: the screen, its scroll, and its name. */
-interface Origin {address:Address;scrollY:number;label:string}
+export interface Origin {address:Address;scrollY:number;label:string}
+/** A step taken on the screen shown: inside a view it stays a view with the same Return chain, unless `asStep`;
+ *  otherwise it is a step of the phase, with no chain, and becomes the phase's current step (10's R1, M2). */
+export function stepWithin(next:Address,isView:boolean,stack:Origin[],asStep=false):{address:Address;stack:Origin[];last?:Address}{
+ return isView&&!asStep?{address:{...next,view:true},stack}:{address:next,stack:[],last:next};
+}
 const sameScreen=(a:Address,b:Address)=>a.screen===b.screen&&!!a.view===!!b.view&&a.category===b.category&&a.item===b.item&&
  a.detail===b.detail&&a.list===b.list;
 
@@ -98,6 +103,8 @@ export interface CycleActions {
  refresh:()=>Promise<MapView|undefined>;reload:()=>Promise<void>;
  setReflection:(itemId:string,text:string)=>void;keepReflection:(itemId:string)=>void;discardReflection:(itemId:string)=>void;
  syncNow:()=>void;acknowledgeNotSaved:()=>void;saveNow:()=>Promise<unknown>;signInAgain:()=>Promise<void>;
+ /** The store as it is now, for checks made after an await, when the last render may be older. */
+ snapshot:()=>{sync?:SyncStatus;queued?:Queued[]};
 }
 /** A failed move's line: the screen's own wording for a code, or undefined for "Not saved. Your tracker still shows …". */
 export type Wording=(code:string|undefined,message:string)=>string|undefined;
@@ -110,8 +117,9 @@ export interface CycleContext {
  draft:CheckIn|null;setDraft:(draft:CheckIn|null)=>void;
  /** The stored phase while a day is open, the address shown, and whether it is a view. */
  phase:Phase|null;address:Address;isView:boolean;
- /** A step within the phase; a view, remembering where Return goes; and Return itself. */
- go:(address:Address)=>void;open:(address:Address)=>void;back:()=>void;returnLabel:string;origin:string;
+ /** A step within the phase (inside a view it stays a view, keeping the Return chain, unless `asStep`, as the menu's
+  *  items of the stored phase are); a view, remembering where Return goes; and Return itself. */
+ go:(address:Address,asStep?:boolean)=>void;open:(address:Address)=>void;back:()=>void;returnLabel:string;origin:string;
  /** Marks are buttons on this screen: the stored phase allows it and the device may queue. `plainMarks`: the phase
   *  makes them read-only here, so they are drawn as marks, not disabled buttons (GUI pages 05 and 23). */
  editable:boolean;plainMarks:boolean;
@@ -136,7 +144,8 @@ export function useShown(ids:string[]){
 /** The screen's heading. After a move it takes focus, so a screen reader starts at the new screen (GUI page 01). */
 export function Heading({children,day,className,aside}:{children:ReactNode;day?:string|null;className?:string;aside?:ReactNode}){
  const {focusTick,today}=useCycle(),ref=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{if(focusTick>0)ref.current?.focus()},[focusTick]);
+ // preventScroll: the screen's scroll is set apart, to the top or, on Return, to where the user was (GUI page 22).
+ useEffect(()=>{if(focusTick>0)ref.current?.focus({preventScroll:true})},[focusTick]);
  return <div className="cycle-heading"><h2 ref={ref} tabIndex={-1} className={className}>{children}</h2>
   {day&&day>today&&<span className="chip">Planned ahead</span>}{aside}</div>;
 }
@@ -262,7 +271,11 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   setError('');setAsking(false);
   if(firstRender.current){firstRender.current=false;return}
   setFocusTick(t=>t+1);setAnnounce(screenTitle(shownAddress,view));
-  if(scrollTo.current!==null&&browser){const y=scrollTo.current;scrollTo.current=null;requestAnimationFrame(()=>window.scrollTo(0,y))}
+  // After the screen's layout, and once more after the heading's focus and late renders, so the page ends where it was.
+  if(scrollTo.current!==null&&browser){
+   const y=scrollTo.current;scrollTo.current=null;
+   requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))});
+  }
  },[screenKey]);
  useEffect(()=>{setDraft(null)},[view.openDay]);
  // The phase moved elsewhere (a 409 changed, or a read after coming back online): show its current step (DC-07, DC-12).
@@ -285,10 +298,13 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   setAddress(next);setStack(nextStack);setLast(keep);writeHistory(next,nextStack,keep,push);
  },[last]);
  /** A step: the same phase's screen, written to the address, with no write to the tracker. */
- const go=useCallback((next:Address)=>{
+ const go=useCallback((next:Address,asStep=false)=>{
   if(next.screen==='thinking'&&screen!=='thinking'&&view.openDay)setThinking({day:view.openDay,ids:thinkingList(view,next.item)});
-  scrollTo.current=0;commit(next,[],false,next);
- },[commit,screen,view]);
+  scrollTo.current=0;
+  // Inside a view, a step such as a category tab or "Show the areas" keeps the view and its chain (10's R1, M2).
+  const step=stepWithin(next,isView,stack,asStep);
+  commit(step.address,step.stack,false,step.last);
+ },[commit,screen,view,isView,stack]);
  /** A view: remembers this screen and its scroll for Return (GUI page 22). */
  const open=useCallback((next:Address)=>{
   const label=screen==='workspace'&&shownAddress.item?rowLabel(view,shownAddress.item):ORIGIN_NAMES[screen];
@@ -378,11 +394,13 @@ const opener={current:(()=>{}) as ()=>void};
 export const openAssistant=()=>opener.current();
 function MicOpener({onOpen}:{onOpen:()=>void}){opener.current=onOpen;return null}
 /** What the assistant is told about this screen (05's page 23): the server's screen names, with Feel as `feel`. */
-function askFor(a:Address,ids:string[],draft:CheckIn|null){
+export function askFor(a:Address,ids:string[],draft:CheckIn|null){
  const screen=a.screen==='check-in'?'feel':a.screen==='day-left-open'?'new-day':a.screen;
  const step=a.screen==='check-in'?'check-in':a.screen==='planning'?a.category??null:a.screen==='awareness'&&a.detail?'reds':
   a.screen==='thinking'&&!a.item?'list':null;
- return {screen,step,itemIds:ids,...(a.screen==='check-in'&&draft?{checkIn:draft}:{})};
+ // The one row whose Current Focus or reflection this screen shows: a workspace's bucket, or a thinking step's.
+ const item=(a.screen==='workspace'||a.screen==='thinking')&&a.item&&ids.includes(a.item)?a.item:undefined;
+ return {screen,step,itemIds:ids,...(item?{item}:{}),...(a.screen==='check-in'&&draft?{checkIn:draft}:{})};
 }
 export function planningCategory(view:MapView,a:Address):string|undefined{
  const group=view.groups.find(g=>g.category.itemId.toLowerCase()===a.category)??view.groups[0];
@@ -405,6 +423,7 @@ function TreeView(){
  useShown(view.groups.flatMap(g=>[g.category.itemId,...g.buckets.map(b=>b.itemId)]));
  return <>
   <Heading>LifeBuckets tree</Heading>
+  <ColorKey/>
   <p className="intro">A view of today's plan, opened from {returnLabel}.{phase&&phase!=='plan'?' Read-only here. Marks change in Plan, or on Do and Close themselves.':''}</p>
   <LifeMap view={view} readOnly={!editable} plain={plainMarks} onStep={actions.stepColor} onEdit={actions.setColor} queued={queued} unsaved={unsaved}
    openCategory={address.category} onOpenRow={itemId=>open({screen:'workspace',item:itemId})}/>

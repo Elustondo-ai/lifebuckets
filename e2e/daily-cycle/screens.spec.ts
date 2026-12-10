@@ -75,6 +75,8 @@ async function expandAll(page:Page){
   await toggle.click();
 }
 async function longPress(page:Page,target:Locator){
+ // Centered first, so neither sticky bar covers the mark under the pointer.
+ await target.evaluate(n=>n.scrollIntoView({block:'center'}));
  const box=(await target.boundingBox())!;
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
  await page.mouse.down();await page.waitForTimeout(650);await page.mouse.up();

@@ -29,7 +29,7 @@ sequenceDiagram
 | `setReflection(itemId, text)`, `keepReflection`, `discardReflection` | Queue the open day's reflection text, up to 1,000 characters, at every change; it never writes a color. A refused text stays until kept or discarded. |
 | `syncNow()`, `acknowledgeNotSaved()`, `saveNow(timeout)` | Sync now; the panel was opened; send the queue and wait for it, as the assistant does first. |
 | `signInAgain()` | After a 401 pause: Google asks again for the same account, a fresh token is taken, and the queue resumes. |
-| `moveDay(move)` | `open`, `next` (with the four measures and the note), `back`, `cancel`, `review` or `close`. It needs a connection and never queues. Each event first starts sending the queue. `close` waits for it, then stops on a refusal not yet seen with `CLOSE_NOT_SAVED`, marking it seen, so the next attempt checks the fresh rows. Adds `shown`, posts, then reads. A 409 `changed` reads with `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`. |
+| `moveDay(move)` | `open`, `next` (with the four measures and the note), `back`, `cancel`, `review` or `close`. It needs a connection and never queues. Each event first starts sending the queue (`kick`), which never lifts a pause. `close` waits for it, then stops on a refusal not yet seen with `CLOSE_NOT_SAVED`, marking it seen, so the next attempt checks the fresh rows. Adds `shown`, posts, then reads. A 409 `changed` reads with `CHANGED_ELSEWHERE`. Failures throw `ActionError(message, code)`. |
 | `reload()`, `refresh()` | `reload` is Try again: it reads and lets refused colors go. `refresh` sends the queue, then reads, for Close's checks; it answers undefined when the queue could not be saved. |
 | `logout(options)` | Sends the queue first, waiting up to 15 s. With changes left, it throws `UnsavedChanges(count)`, worded as on GUI page 24; `{discard: true}` signs out anyway. It then deletes every saved tracker and queue. |
 | `linkTracker`, `boot`, `login`, `getChatToken` | As before. |
@@ -37,7 +37,7 @@ sequenceDiagram
 ## Behavior worth knowing
 
 - **Batches** are sent by `queue.ts`: their answer is GET's, so it replaces the tracker as read and saves the copy, with no second read.
-- **Send at once:** after the first read, when back online (which reads only if nothing waits), when the page is hidden or left (`keepalive`), and on Close day. The account's last ID token is kept in memory, so a `keepalive` batch starts its fetch inside `pagehide` without awaiting a token.
+- **Send at once:** after the first read, when back online (which resumes a pause, and reads as well whenever the batch doesn't save within 15 s, so the offline copy ends), when the page is hidden or left (`keepalive`), and on Close day. The account's last ID token is kept in memory, so a `keepalive` batch starts its fetch inside `pagehide` without awaiting a token.
 - **Trusted devices** keep the queue with the saved copy after every change. A new page starts with its waiting changes and refused reflections, but not refused colors, which the tracker's colors have replaced. Other devices keep it in memory, and warn before the tab closes while changes wait.
 - **Reads:** on sign-in, after every phase event, when back online, and when the page is shown again, unless the last read began under 10 seconds ago. A newer read or batch wins.
 - Only an unreachable server falls back to the saved copy. The name and email never enter the state, only the initial.

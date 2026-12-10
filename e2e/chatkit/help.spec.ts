@@ -89,3 +89,22 @@ test('GS-27: the field microphone types into its own field and never reaches the
  expect(sent.filter(r=>r.path.startsWith('/api/chatkit'))).toEqual([]);
  await expect(page.getByRole('dialog',{name:'Assistant'})).toHaveCount(0);
 });
+
+test('R1 M3: on a workspace the page names its own item, and on the thinking list it names none',async({page})=>{
+ await page.addInitScript(()=>{delete (window as any).SpeechRecognition;delete (window as any).webkitSpeechRecognition});
+ const sent=requests(page);
+ await load(page,F_PLAN(),'/?view=workspace&item=A2');
+ const ask=async()=>{
+  await button(page,'Ask the assistant').click();
+  const sheet=page.getByRole('dialog',{name:'Assistant'});
+  await sheet.getByLabel('Type your question',{exact:true}).fill('What is this?');
+  await button(sheet,'Send to the assistant').click();
+  await expect(sheet).toContainText('simulated answer');await button(sheet,'Close the assistant').click();
+ };
+ await ask();
+ await page.goto('/?step=thinking');await loaded(page);await ask();
+ const [workspace,listing]=sent.filter(r=>r.path==='/api/chatkit/ask').map(r=>r.body);
+ expect(workspace).toMatchObject({screen:'workspace',item:'A2'});
+ expect(workspace.itemIds).toEqual(expect.arrayContaining(['A2','A21']));
+ expect(listing.screen).toBe('thinking');expect(listing).not.toHaveProperty('item');
+});

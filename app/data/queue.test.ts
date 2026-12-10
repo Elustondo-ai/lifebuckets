@@ -164,6 +164,24 @@ describe('the sync loop',()=>{
   expect(h.sent.map(s=>s.at)).toEqual([2000,62000,122000]);
   expect(h.sync.status().pause).toEqual({reason:'rate-limited',message:'Too many requests. Wait a minute and try again.'});
  });
+ it('still waits out the 60 s when Sync now follows the third 429, counting down (10’s R1, L4)',async()=>{
+  let refuse=true;const h=harness({reply:(c,n)=>refuse?status(429)(c,n):fakeTracker().apply(c)});
+  h.tap('A1','yellow');await advance(2000);await advance(60_000);await advance(60_000);
+  expect(h.sync.status().state).toBe('paused');
+  refuse=false;await advance(1000);h.sync.syncNow();
+  expect(h.sync.status()).toMatchObject({state:'waiting',retryAt:182_000});
+  await advance(58_000);expect(h.sent).toHaveLength(3);
+  await advance(1000);expect(h.sent.map(s=>s.at)).toEqual([2000,62000,122000,182000]);
+  expect(h.sync.status()).toMatchObject({state:'saved',count:0});
+ });
+ it('lets a phase event start a send, but never lift a pause; a paused drain sends nothing (10’s R1, L4)',async()=>{
+  const h=harness();h.tap('A1','yellow');h.sync.kick();await advance(0);
+  expect(h.sent.map(s=>s.at)).toEqual([0]);
+  const p=harness({reply:status(422,'Your tracker layout changed.')});p.tap('A1','yellow');await advance(2000);
+  expect(p.sync.status().state).toBe('paused');
+  p.sync.kick();expect(await p.sync.drain()).toBe('paused');await advance(60_000);
+  expect(p.sent).toHaveLength(1);expect(p.sync.status().state).toBe('paused');
+ });
  it('refreshes the sign-in once on a 401, then pauses with Sign in again',async()=>{
   const h=harness({reply:status(401,'Sign in again to use your tracker.')});
   h.tap('A1','yellow');await advance(2000);

@@ -16,8 +16,9 @@ const BAD_RECORDING='Use a supported recording up to 1 MB.';
 
 /** What the page sends with a question: the screen's name and step, the Item IDs it shows, and on Feel only the
  *  check-in not yet sent. The server reads those rows from the tracker itself. Names are lowercase, such as `feel`,
- *  `do`, `workspace` or `thinking`: the server sends Current Focus and reflections only for the screens that show them. */
-export interface AskRequest {question:string;screen:string;step?:string|null;itemIds:string[];checkIn?:CheckIn;storedNote?:string|null}
+ *  `do`, `workspace` or `thinking`. `item` names the one row whose page or step shows its Current Focus or reflection:
+ *  the workspace's own bucket, or a thinking step's; the server sends those for that row only (10's R1, M3). */
+export interface AskRequest {question:string;screen:string;step?:string|null;itemIds:string[];item?:string;checkIn?:CheckIn;storedNote?:string|null}
 /** The server's rule for a screen or step name (T6's `SCREEN_NAME`). */
 const SCREEN_NAME=/^[a-z][a-z0-9-]{0,39}$/;
 /** A question or a recording that was not answered: `message` is what the sheet or the field shows. */
@@ -42,9 +43,11 @@ export function askBody(request:AskRequest):Record<string,unknown>{
  const step=request.step??null;
  if(!SCREEN_NAME.test(request.screen)||(step!==null&&!SCREEN_NAME.test(step)))throw new AssistantError(NOT_SENT);
  if(request.itemIds.some(id=>typeof id!=='string'||!id.trim()))throw new AssistantError(NOT_SENT);
+ if(request.item!==undefined&&(typeof request.item!=='string'||!request.item.trim()))throw new AssistantError(NOT_SENT);
  if(request.checkIn!==undefined&&(request.screen!=='feel'||!validCheckIn(request.checkIn,request.storedNote??null)))
   throw new AssistantError(NOT_SENT);
- const body:Record<string,unknown>={question,screen:request.screen,step,itemIds:[...new Set(request.itemIds)],
+ const ids=[...new Set(request.item?[request.item,...request.itemIds]:request.itemIds)];
+ const body:Record<string,unknown>={question,screen:request.screen,step,itemIds:ids,...(request.item?{item:request.item}:{}),
   ...(request.checkIn?{checkIn:request.checkIn}:{})};
  if(new TextEncoder().encode(JSON.stringify(body)).length>MAX_ASK_BYTES)throw new AssistantError('This screen is too large to ask about.');
  return body;

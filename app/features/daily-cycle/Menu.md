@@ -1,6 +1,6 @@
 # The menu
 
-[Source: Menu.tsx](Menu.tsx) is the panel ☰ opens (GUI page 22). An item of the stored phase is a step; any other opens as a view with Return. It never moves the day.
+[Source: Menu.tsx](Menu.tsx) is the panel ☰ opens (GUI page 22). An item of the stored phase is a step, which leaves any view; any other opens as a view with Return. It never moves the day.
 
 <img src="../../../docs/asfg/08-low-level-design/gui-specs/v2/images/11-menu.png" width="260" alt="MOCKUP. The menu: LifeBuckets, the day and phase, groups Opening, Plan, Do, Close and Exploration, the full assistant page, Later items and the note.">
 

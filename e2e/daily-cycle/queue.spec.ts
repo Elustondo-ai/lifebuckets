@@ -240,8 +240,12 @@ test('AC27: a device not marked trusted keeps no queue, makes no change offline,
  const toPlanning=async()=>{await signIn(page,{trusted:false});await button(page,'Continue to A–G planning').click();await shows(page,'planning')};
  await setTabs('owner',F_PLAN());await toPlanning();
  await tap(page,'A1','Action');
- const stored=await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}));
- expect(stored).not.toContain('"changes"');expect(stored).not.toContain('Mind');
+ // A trusted device saves its queue as lifebuckets.queue.v1.{uid}, with its entries by Item ID; this one keeps no
+ // queue and no tracker copy in any storage (10's R1, L2).
+ const stored=await page.evaluate(()=>({keys:[...Object.keys(localStorage),...Object.keys(sessionStorage)],
+  text:JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})}));
+ expect(stored.keys.filter(k=>k.startsWith('lifebuckets.queue.')||k.startsWith('lifebuckets.tracker-cache.'))).toEqual([]);
+ for(const text of ['"entries"','"itemId":"A1"','"notSaved"','Mind'])expect(stored.text).not.toContain(text);
  // Leaving the app sends the batch at once, without waiting the 2 s.
  await page.goto('about:blank');
  await expect.poll(()=>cell('A1',5),{timeout:5_000}).toBe(-1);
@@ -250,4 +254,116 @@ test('AC27: a device not marked trusted keeps no queue, makes no change offline,
  await expect(page.getByText('LifeBuckets cannot reach the server. Check your connection and try again.')).toBeVisible();
  await expect(button(lucket(page,'A2'),/^Action for /)).toBeDisabled();
  await expect(page.locator('[data-waiting]')).toHaveCount(0);
+});
+
+test('R1 M1: a change made elsewhere while Close day sends the queue stops the close, shows the new counts, and the next tap closes',async({page})=>{
+ const events:string[]=[];
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/tracker/cycle'))events.push(r.postDataJSON().event)});
+ await load(page,F_CLOSE(),'/');await shows(page,'close');
+ await page.route('**/api/tracker/changes',async route=>{
+  // While the batch is on its way, another device turns Fasting's green square blue.
+  await setTabs('owner',{Daily:base({A1:-2,A2:-1,A21:2,B1:2}),LifeBuckets:cycleTab('close')});await route.continue();
+ },{times:1});
+ await button(page,'Mark A1 Mind done').click();await button(page,'Mark A2 Body done').click();
+ await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 3, still open 1');
+ await button(page,/^Close day, /).click();
+ await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 4, still open 0');
+ await shows(page,'close');
+ expect(events).toEqual([]);
+ await button(page,/^Close day, /).click();await shows(page,'closed');
+ expect(events).toEqual(['close']);
+});
+
+test('R1 L3: while a refusal is unseen, the chip still shows how many changes wait',async({page})=>{
+ await load(page,F_V21P(),'/?step=planning&category=a');
+ await page.route('**/api/tracker/changes',async route=>{
+  await setTabs('owner',{Daily:v21({A0:1,A1:2,A3:-1,A4:1}),LifeBuckets:cycleTab('plan')});await route.continue();
+ },{times:1});
+ await tap(page,'A1','Action');
+ await expect(chip(page)).toHaveText(/1 not saved/,{timeout:10_000});
+ await tap(page,'A5','Action');
+ await expect(chip(page)).toHaveText(/1 not saved/);await expect(chip(page)).toHaveText(/1 waiting/);
+ await expect(chip(page)).toHaveAttribute('aria-label',/1 change not saved/);
+ await expect(chip(page)).toHaveAttribute('aria-label',/1 change waiting/);
+});
+
+test('R1 L4: Sync now after the third 429 still waits out the 60 s, and a phase move does not lift a pause',async({page})=>{
+ const sent=batches(page);
+ await load(page,F_PLAN(),'/?step=planning&category=a',{install:true});
+ const limited=(route:Route)=>json(route,429,{error:'Too many requests. Wait a minute and try again.',code:'rate_limited'},{'Retry-After':'60'});
+ await page.route('**/api/tracker/changes',limited,{times:3});
+ await tap(page,'A1','Action');
+ await page.clock.fastForward(3_000);await expect.poll(()=>sent.length).toBe(1);
+ await page.clock.fastForward(61_000);await expect.poll(()=>sent.length).toBe(2);
+ await page.clock.fastForward(61_000);await expect.poll(()=>sent.length).toBe(3);
+ await expect(chip(page)).toHaveAttribute('data-state','paused');
+ await button(await panel(page),'Sync now').click();await closePanel(page);
+ await page.clock.fastForward(30_000);expect(sent).toHaveLength(3);
+ await page.clock.fastForward(31_000);
+ await expect(chip(page)).toHaveAttribute('data-state','saved',{timeout:10_000});
+ expect(sent).toHaveLength(4);
+ // A 422 pauses; Back to Feel, a phase move, sends nothing more and leaves the queue paused.
+ await page.route('**/api/tracker/changes',route=>json(route,422,{error:"Your tracker's layout has changed. Check the Daily headings and the LifeBuckets tab.",code:'layout_changed'}),{times:1});
+ await tap(page,'A2','Action');
+ await page.clock.fastForward(3_000);await expect.poll(()=>sent.length).toBe(5);
+ await expect(chip(page)).toHaveAttribute('data-state','paused');
+ // Reached inside the app: a reload would reopen the app, which rightly resumes the queue (05's page 21).
+ await button(page,'Overview, done').click();await shows(page,'overview');
+ await button(page,'Back to Feel').click();await shows(page,'check-in');
+ await page.clock.fastForward(30_000);
+ expect(sent).toHaveLength(5);await expect(chip(page)).toHaveAttribute('data-state','paused');
+});
+
+test('R1 L5: back online, a batch refused whole still ends with a fresh read, so the page leaves its offline copy',async({browser},info)=>{
+ // Sign-out and the read back online each wait up to 15 s for the queue, so this test gets more time.
+ test.setTimeout(120_000);
+ await setTabs('owner',F_V21P());
+ const channel=(info.project.use as {channel?:string}).channel;
+ const context=await chromium.launchPersistentContext(info.outputPath('profile'),{headless:true,baseURL:BASE_URL,channel,...VIEW});
+ try{
+  const page=await context.newPage();await signIn(page);
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+  await page.goto('/?step=overview');await loaded(page);await shows(page,'overview');
+  await context.setOffline(true);
+  await page.goto('/?step=planning&category=a');await shows(page,'planning');
+  await tap(page,'A5','Action');
+  await expect(page.getByText(/^You're offline\./)).toBeVisible();
+  // Meanwhile the day moves to Do elsewhere, and the batch will be refused whole.
+  await setTabs('owner',{Daily:v21({A0:1,A1:-1,A3:-1,A4:1}),LifeBuckets:cycleTab('do')});
+  await page.route('**/api/tracker/changes',route=>json(route,422,{error:"Your tracker's layout has changed. Check the Daily headings and the LifeBuckets tab.",code:'layout_changed'}));
+  await context.setOffline(false);
+  // The page reads the tracker once the batch hasn't saved within 15 s (client.ts).
+  await expect(page.getByText(/^You're offline\./)).toHaveCount(0,{timeout:25_000});
+  await shows(page,'do');
+  await expect(chip(page)).toHaveAttribute('data-state','paused');
+ }finally{await context.close()}
+});
+
+test('R1 L2: signing out sends the queue first, and asks before losing what it cannot send',async({page,context})=>{
+ // Sign-out and the read back online each wait up to 15 s for the queue, so this test gets more time.
+ test.setTimeout(120_000);
+ await load(page,F_PLAN(),'/?step=planning&category=a');
+ await tap(page,'A1','Action');
+ // Online, sign-out waits for the batch: the change reaches the tracker before the session ends.
+ await button(page,'Account').click();await page.getByRole('button',{name:'Sign out and clear this device'}).click();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ expect(await cell('A1',5)).toBe(-1);
+ // Offline, it can't send, so it asks; Stay signed in keeps the change, Sign out and lose it drops it.
+ await signIn(page);await page.goto('/?step=planning&category=a');await loaded(page);
+ await context.setOffline(true);
+ await tap(page,'A2','Action');
+ await button(page,'Account').click();await page.getByRole('button',{name:'Sign out and clear this device'}).click();
+ // Sign-out first tries to send the queue for up to 15 s, then asks.
+ await expect(page.getByText("1 change hasn't reached your tracker. Sign out and lose it?")).toBeVisible({timeout:25_000});
+ await page.getByRole('button',{name:'Stay signed in',exact:true}).click();
+ await expect(lucket(page,'A2').locator('[data-waiting]')).toHaveCount(1);
+ const signOut=page.getByRole('button',{name:'Sign out and clear this device'});
+ if(!await signOut.isVisible())await button(page,'Account').click();
+ await signOut.click();
+ await page.getByRole('button',{name:/^Sign out and lose/}).click();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('lifebuckets.queue.')))).toEqual([]);
+ await context.setOffline(false);
+ expect(await cell('A2',5)).toBeNull();
 });

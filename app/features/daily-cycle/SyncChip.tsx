@@ -20,13 +20,15 @@ export default function SyncChip(){
  const seconds=useCountdown(sync?.state==='waiting'?sync.retryAt:null);
  const state=sync?.state??(offline?'offline':n?'waiting':'saved');
  let text:string,name:string,dot:string;
- if(unseen&&state!=='syncing'){text=unseen+' not saved';name='Sync: '+many(unseen)+' not saved. Show details';dot='red'}
- else if(state==='syncing'){text='Syncing '+n+'…';name='Sync: saving '+many(n)+'. Show details';dot='amber'}
- else if(state==='paused'){text='Paused · '+n;name='Sync is paused, '+many(n)+' kept on this device. Show details';dot='red'}
- else if(state==='offline'){text=n?'Offline · '+n:'Offline';name='Sync: offline, '+many(n)+' kept on this device. Show details';dot='grey'}
- else if(state==='waiting'&&seconds!==null){text=n+' · retry in '+seconds+' s';name='Sync: '+many(n)+' waiting, retrying in '+seconds+' seconds. Show details';dot='amber'}
- else if(n){text=n+' waiting';name='Sync: '+many(n)+' waiting. Show details';dot='amber'}
- else{text='Saved';name='Sync: everything is saved. Show details';dot='green'}
+ if(state==='syncing'){text='Syncing '+n+'…';name='saving '+many(n);dot='amber'}
+ else if(state==='paused'){text='Paused · '+n;name='paused, '+many(n)+' kept on this device';dot='red'}
+ else if(state==='offline'){text=n?'Offline · '+n:'Offline';name='offline, '+many(n)+' kept on this device';dot='grey'}
+ else if(state==='waiting'&&seconds!==null){text=n+' · retry in '+seconds+' s';name=many(n)+' waiting, retrying in '+seconds+' seconds';dot='amber'}
+ else if(n){text=n+' waiting';name=many(n)+' waiting';dot='amber'}
+ else{text='Saved';name='everything is saved';dot='green'}
+ // A refusal not yet seen comes first, and the waiting count stays beside it (10's R1, L3).
+ if(unseen){text=unseen+' not saved'+(text==='Saved'?'':' · '+text);name=many(unseen)+' not saved'+(n||state!=='saved'?', '+name:'');dot='red'}
+ name=(state==='paused'&&!unseen?'Sync is ':'Sync: ')+name+'. Show details';
  // A polite live region reads a change of state, at most once every 10 s.
  const [spoken,setSpoken]=useState(''),lastSpoken=useRef(0);
  useEffect(()=>{const now=Date.now();if(now-lastSpoken.current>=10_000){lastSpoken.current=now;setSpoken(text)}},[state,unseen]);

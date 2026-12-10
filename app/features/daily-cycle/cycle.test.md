@@ -20,5 +20,6 @@ flowchart LR
 | Plan's steps | Overview line; A to G's heading, meanings, children link, names without codes; thinking's order, crumb, a step kept after Done for today, and Start Do. | GS-08 to GS-10, GS-22, GS-25 |
 | Workspace, Do, Close, Closed | The crumb, Current Focus, reflection; Do's links and Done; Close's waiting and refused checks; Closed's dark button. | GS-12, GS-19, GS-21 |
 | Menu | Groups, current item, no tree with no day open, the full assistant page. | Page 22 |
+| 10's R1 | M1 `closeDecision` in every case; M2 a step inside a view keeps the chain; M3 the ask's `item`; L1 the tree's key; L3 both chip counts. | R1 |
 
 Run with `npm run test:unit`. Interaction, the queue's timing and the network are T9's browser journeys.
