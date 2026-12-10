@@ -6,10 +6,10 @@ import {markLabel} from './ColorPicker';
 import {makeMapView,type TrackerRow} from '../../data/model';
 const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBucket='',extra:Partial<TrackerRow>={}):TrackerRow=>
  ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status:'white',actionStatusDay:'white',currentFocus:'',...extra});
-const rows=[r('A','category','Life'),r('A1','bucket','Life','Mind','',{status:'blue',actionStatusDay:'green',currentFocus:'Read before bed'}),
- r('A1a','sub-bucket','Life','Mind','Pages',{status:'yellow'}),r('A3','bucket','Life','We','',{status:'unknown'})];
+const rows=[r('A','category','Life'),r('A1','bucket','Life','A1-Mind','',{status:'blue',actionStatusDay:'green',currentFocus:'Read before bed'}),
+ r('A1a','sub-bucket','Life','A1-Mind','Pages',{status:'yellow'}),r('A3','bucket','Life','We','',{status:'unknown'})];
 const cycle=(openDay:string|null)=>({phase:openDay?'plan' as const:'new-day' as const,revision:0,changedAt:null,openedAt:null,
- lastClosedDay:null,closedAt:null,checkIn:openDay?{energy:null,moods:[],note:null}:null});
+ lastClosedDay:null,closedAt:null,checkIn:openDay?{energy:null,mood:null,stress:null,motivation:null,note:null}:null});
 const view=(openDay:string|null='2026-12-01',list=rows)=>makeMapView({openDay,cycle:cycle(openDay),rows:list,readAt:'2026-12-01T12:00:00Z'});
 const none=async()=>{};
 function render(props:Record<string,unknown>={}){
@@ -25,19 +25,23 @@ describe('the life map',()=>{
   expect(renderToStaticMarkup(createElement(StatusIndicator,{kind:'Status',value:'unknown'}))).toContain('Status: unknown value');
   expect(renderToStaticMarkup(createElement(StatusIndicator,{kind:'Action',value:'green',available:false}))).toContain('Action: no day open');
  });
- it('names each mark with its color now and the one a tap asks for (GUI page 02)',()=>{
-  expect(markLabel('Action','Mind','yellow')).toBe('Action for Mind: yellow. Tap for green.');
-  expect(markLabel('Action','Mind','red')).toBe('Action for Mind: red. Tap for yellow.');
+ it('names each mark with its color now, a square’s meaning, and the color a tap asks for (GUI page 02)',()=>{
+  expect(markLabel('Action','Mind','yellow')).toBe('Action for Mind: yellow, warning. Tap for green.');
+  expect(markLabel('Action','Mind','white')).toBe('Action for Mind: white, not planned. Tap for yellow.');
+  expect(markLabel('Action','Mind','red')).toBe('Action for Mind: red, bad if missed. Tap for yellow.');
+  expect(markLabel('Action','Mind','green')).toBe('Action for Mind: green, under control. Tap for blue.');
   expect(markLabel('Action','Mind','blue')).toBe('Action for Mind: blue, done.');
   expect(markLabel('Status','Mind','green')).toBe('Status for Mind: green. Tap for blue.');
-  expect(markLabel('Status','Mind','blue')).toBe('Status for Mind: blue.');
+  expect(markLabel('Status','Fasting','blue')).toBe('Status for Fasting: blue, best condition.');
+  expect(markLabel('Action','Mind','yellow',true,true)).toBe('Action for Mind: yellow, warning, not yet saved. Tap for green.');
   expect(markLabel('Status','We','unknown')).toBe('Status for We: unknown value.');
   expect(markLabel('Action','Mind','green',false)).toBe('Action for Mind: no day open.');
  });
- it('shows the circle, the square, the code, the name and Current Focus, in that order',()=>{
-  const row=rowMarkup(render(),'A1');
-  const order=['aria-label="Status for Mind: blue."','aria-label="Action for Mind: green. Tap for blue."','class="row-code">A1',
-   'Mind<span class="chevron"','class="row-focus">Read before bed'].map(t=>row.indexOf(t));
+ it('shows the circle, the square, the code, the name without its code, the toggle and Current Focus, in that order',()=>{
+  const row=rowMarkup(render({onOpenRow:()=>{}}),'A1');
+  const order=['aria-label="Status for Mind: blue, best condition."','aria-label="Action for Mind: green, under control. Tap for blue."',
+   'class="row-code">A1','aria-label="Open A1 Mind&#x27;s page">Mind</button>','aria-label="Show A1 Mind&#x27;s 1 sub-bucket"',
+   'class="row-focus">Read before bed'].map(t=>row.indexOf(t));
   expect(order.every(i=>i>=0)).toBe(true);
   expect([...order].sort((a,b)=>a-b)).toEqual(order);
   expect(row).not.toMatch(/<input|contenteditable/);
@@ -47,12 +51,18 @@ describe('the life map',()=>{
   expect(row).toContain('class="more-colors" aria-label="More colors, status for Mind">More colors</button>');
   expect(row).toContain('class="more-colors" aria-label="More colors, action for Mind">More colors</button>');
  });
- it('collapses a bucket’s sub-buckets behind its own control',()=>{
+ it('collapses a bucket’s sub-buckets behind a 44 px toggle at the row’s end, ▸ with their count (GUI page 23)',()=>{
   const html=render();
-  expect(html).toMatch(/class="row-name bucket-toggle" aria-expanded="false" aria-controls="([^"]+)"/);
-  const id=html.match(/bucket-toggle" aria-expanded="false" aria-controls="([^"]+)"/)![1];
+  expect(html).toMatch(/class="children-toggle" aria-expanded="false" aria-controls="([^"]+)"[^>]*>▸ 1<\/button>/);
+  const id=html.match(/children-toggle" aria-expanded="false" aria-controls="([^"]+)"/)![1];
   expect(html).toContain('<ul class="sub-rows" id="'+id+'" hidden="">');
   expect(rowMarkup(html,'A1a')).toContain('aria-label="Status for Pages: yellow. Tap for green."');
+ });
+ it('opens the category the user came from, and shows the waiting dot and a refusal',()=>{
+  const html=render({openCategory:'a',queued:[{itemId:'A1',field:'day'}],unsaved:[{itemId:'A3',field:'actionStatusDay'}]});
+  expect(html).toContain('class="category-row" data-code="A" aria-label="Life" aria-expanded="true"');
+  expect(rowMarkup(html,'A1')).toContain('data-waiting="true" aria-label="Action for Mind: green, under control, not yet saved. Tap for blue."');
+  expect(html).toContain('Not saved. Your tracker shows white.');
  });
  it('sends nothing for an unknown value and opens no palette for it',()=>{
   const row=rowMarkup(render(),'A3');
@@ -62,11 +72,11 @@ describe('the life map',()=>{
  it('disables the squares when no day is open',()=>{
   const html=render({view:view(null)});
   expect(rowMarkup(html,'A1')).toContain('aria-label="Action for Mind: no day open." aria-disabled="true"');
-  expect(rowMarkup(html,'A1')).not.toContain('aria-label="Status for Mind: blue." aria-disabled');
+  expect(rowMarkup(html,'A1')).not.toContain('aria-label="Status for Mind: blue, best condition." aria-disabled');
  });
- it('is read-only offline',()=>{
+ it('is read-only where the phase says so',()=>{
   const html=render({readOnly:true});
-  expect((html.match(/class="color-trigger"/g)||[]).length).toBe((html.match(/class="color-trigger" aria-label="[^"]*" aria-disabled="true" title="Offline · read-only"/g)||[]).length);
+  expect((html.match(/class="color-trigger"/g)||[]).length).toBe((html.match(/class="color-trigger"[^>]*aria-disabled="true" title="Read-only here"/g)||[]).length);
  });
  it('says when the Daily tab has no rows',()=>{
   expect(render({view:view('2026-12-01',[])})).toContain('Your tracker&#x27;s Daily tab has no rows yet.');
@@ -74,7 +84,7 @@ describe('the life map',()=>{
  it('counts buckets, not sub-buckets, in the category matrix',()=>{
   const many=[r('A','category','Life'),...Array.from({length:11},(_,i)=>r('A'+i,'bucket','Life','B'+i))];
   expect(render({view:view('2026-12-01',many)})).toContain('More than 10 buckets');
-  expect((render().match(/class="matrix-column"/g)||[]).length).toBe(2);
+  expect((render().match(/class="matrix-column pair"/g)||[]).length).toBe(2);
  });
  it('explains how to link a tracker, in numbered steps that name the address once',()=>{
   const address='lifebuckets-chat@demo.iam.gserviceaccount.com';

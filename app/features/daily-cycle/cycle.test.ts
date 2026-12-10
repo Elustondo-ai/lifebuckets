@@ -1,174 +1,255 @@
 import {describe,it,expect,afterEach} from 'vitest';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import DailyCycle,{CycleProvider,counts,hasMarks,luckets,shortDay,weekday,type CycleActions,type CycleContext} from './DailyCycle';
-import {CheckInScreen} from './Feel';
-import {CloseScreen} from './CloseDay';
-import {plannedParts} from './Plan';
+import DailyCycle,{CycleProvider,addressQuery,counts,hasMarks,luckets,parseAddress,shortDay,weekday,
+ type Address,type CycleActions,type CycleContext} from './DailyCycle';
+import Menu from './Menu';
+import {plannedParts,rowName} from './Plan';
+import {crumbOf,selectedRows} from './Thinking';
 import {makeMapView,type Cycle,type CellColor,type TrackerRow} from '../../data/model';
+import type {SyncStatus} from '../../data/queue';
 
 const TODAY='2026-12-08',YESTERDAY='2026-12-07';
 const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBucket='',status:CellColor='white',day:CellColor='white',currentFocus=''):TrackerRow=>
  ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status,actionStatusDay:day,currentFocus});
-/** GUI page 14's F-FOUR: A1 red, A2 yellow, A21 green, B1 blue and B2 white Day cells; A1 and B2 have a red Status. */
-const FOUR=[r('A','category','A-Life'),r('A1','bucket','A-Life','Mind','','red','red','Call the bank'),r('A2','bucket','A-Life','Body','','yellow','yellow'),
+/** GUI page 14's F-FOUR: A1 red, A2 yellow, A21 green, B1 blue and B2 white Day cells; A1 and B2 have a red Status. Names
+ *  are stored as DEV stores them, "A-Life" and "A1-Mind" (F-V21). */
+const FOUR=[r('A','category','A-Life'),r('A1','bucket','A-Life','A1-Mind','','red','red','Call the bank'),r('A2','bucket','A-Life','Body','','yellow','yellow'),
  r('A21','sub-bucket','A-Life','Body','Fasting','green','green'),r('B','category','B-Things'),r('B1','bucket','B-Things','Mastercard','','white','blue'),
  r('B2','bucket','B-Things','EmployInsurance','','red','white','Fill the report')];
 const BLANK=FOUR.map(row=>({...row,actionStatusDay:'white' as const}));
+const NO_ANSWERS={energy:null,mood:null,stress:null,motivation:null,note:null};
 const cycle=(openDay:string|null,phase:Cycle['phase'],extra:Partial<Cycle>={}):Cycle=>({phase,revision:4,changedAt:null,openedAt:null,
- lastClosedDay:YESTERDAY,closedAt:'2026-12-07T22:41:00Z',checkIn:openDay?{energy:null,moods:[],note:null}:null,...extra});
+ lastClosedDay:YESTERDAY,closedAt:'2026-12-07T22:41:00Z',checkIn:openDay?NO_ANSWERS:null,...extra});
 const view=(openDay:string|null,phase:Cycle['phase'],rows=FOUR,extra:Partial<Cycle>={})=>
  makeMapView({openDay,cycle:cycle(openDay,phase,extra),rows,readAt:'2026-12-08T12:00:00Z'});
-const none=async()=>{};
-const actions:CycleActions={moveDay:none,setColor:none,stepColor:async()=>true,refresh:async()=>undefined,reload:none};
-const render=(v:ReturnType<typeof view>,props:Record<string,unknown>={})=>
- renderToStaticMarkup(createElement(DailyCycle,{view:v,today:TODAY,onSignOut:()=>{},onLink:none,actions,...props}));
-const inContext=(screen:(props:any)=>ReturnType<typeof CloseScreen>,extra:Partial<CycleContext>,props={})=>{
- const context:CycleContext={view:view(TODAY,'close'),today:TODAY,offline:false,busy:false,pending:0,unsaved:[],actions,
-  send:async()=>true,error:'',focusTick:0,draft:null,setDraft:()=>{},...extra};
- return renderToStaticMarkup(createElement(CycleProvider,{value:context},createElement(screen,props)));
-};
+const none=async()=>{},nothing=()=>{};
+const actions:CycleActions={moveDay:none,setColor:none,stepColor:async()=>true,refresh:async()=>undefined,reload:none,
+ setReflection:nothing,keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none};
+const render=(v:ReturnType<typeof view>,address:Address|null=null,props:Record<string,unknown>={})=>
+ renderToStaticMarkup(createElement(DailyCycle,{view:v,today:TODAY,onSignOut:nothing,onLink:none,actions,address,trusted:true,...props}));
+const sync=(state:SyncStatus['state'],count:number,extra:Partial<SyncStatus>={}):SyncStatus=>({state,count,retryAt:null,pause:null,notSaved:[],lastSavedAt:null,...extra});
 const codes=(html:string)=>[...html.matchAll(/class="lucket-row[^"]*" data-code="([^"]+)"/g)].map(m=>m[1]);
-const categories=(html:string)=>(html.match(/class="category-row"/g)||[]).length;
+const categories=(html:string)=>(html.match(/class="category-row[^"]*"/g)||[]).length;
+const screenOf=(html:string)=>html.match(/class="cycle-screen" data-screen="([^"]+)"/)?.[1];
 const TZ=process.env.TZ;
 afterEach(()=>{process.env.TZ=TZ});
 
-describe('which luckets each screen lists (GS-14, S009-AC18)',()=>{
- it('shows the map only in Plan, red Status on Feel, planned squares on Do, red and yellow on Close, and none otherwise',()=>{
-  const screens:[string,ReturnType<typeof view>,number,string[]][]=[
-   ['New day',view(null,'new-day'),0,[]],['Feel',view(TODAY,'feel'),0,['A1','B2']],['Plan',view(TODAY,'plan'),2,['A1','A2','A21','B1','B2']],
-   ['Do',view(TODAY,'do'),0,['A1','A2','A21','B1']],['Close',view(TODAY,'close'),0,['A1','A2']],
-   ['Closed',view(null,'new-day',FOUR,{lastClosedDay:TODAY}),0,[]]];
-  for(const [name,v,cats,rows] of screens){const html=render(v);expect([categories(html),codes(html)],name).toEqual([cats,rows])}
+describe('which luckets each screen lists (GS-14)',()=>{
+ it('lists none with no day open, the reds on Awareness, the plan on Plan’s steps, planned squares on Do and the open ones on Close',()=>{
+  const screens:[string,ReturnType<typeof view>,Address|null,string,number,string[]][]=[
+   ['New day',view(null,'new-day'),null,'new-day',0,[]],
+   ['Awareness',view(TODAY,'feel'),null,'awareness',0,[]],
+   ['Drill-down',view(TODAY,'feel'),{screen:'awareness',detail:'reds'},'awareness',0,['A1','B2']],
+   ['Overview',view(TODAY,'plan'),null,'overview',2,[]],
+   ['A to G',view(TODAY,'plan'),{screen:'planning',category:'a'},'planning',0,['A1','A2']],
+   ['Tree',view(TODAY,'plan'),{screen:'tree',view:true},'tree',2,['A1','A2','A21','B1','B2']],
+   ['Do',view(TODAY,'do'),null,'do',0,['A1','A2','A21','B1']],['Close',view(TODAY,'close'),null,'close',0,['A1','A2']],
+   ['Closed',view(null,'new-day',FOUR,{lastClosedDay:TODAY}),null,'closed',0,[]]];
+  for(const [name,v,a,screen,cats,rows] of screens){const html=render(v,a);expect([screenOf(html),categories(html),codes(html)],name).toEqual([screen,cats,rows])}
  });
- it('lists every red Status on Feel, never trimmed, with nothing to press (GS-11)',()=>{
-  const red30=[r('R','category','R-Red'),...Array.from({length:30},(_,i)=>r('R'+String(i+1).padStart(2,'0'),'bucket','R-Red','Red '+(i+1),'','red')),
-   r('S','category','S-Other'),...Array.from({length:5},(_,i)=>r('S0'+(i+1),'bucket','S-Other','Other '+(i+1),'','green'))];
-  const html=render(view(TODAY,'feel',red30));
-  expect(codes(html)).toEqual(Array.from({length:30},(_,i)=>'R'+String(i+1).padStart(2,'0')));
-  const card=html.slice(html.indexOf('class="cycle-card urgent"'),html.indexOf('</section>',html.indexOf('class="cycle-card urgent"')));
-  expect(card).not.toMatch(/<button|<a |<input|<textarea|More colors/);
-  expect(card).toContain('Red 1<span class="sr-only">, Status red</span>');
-  expect(render(view(TODAY,'feel',BLANK.map(row=>({...row,status:'green' as const}))))).toContain('Nothing is red in your tracker.');
+ it('opens no tree and no day screen without an open day; a step of another phase opens as a view',()=>{
+  expect(screenOf(render(view(null,'new-day'),{screen:'tree',view:true}))).toBe('new-day');
+  const asView=render(view(TODAY,'do'),{screen:'planning',category:'b'});
+  expect(screenOf(asView)).toBe('planning');expect(asView).toContain('‹ Return to Do');expect(asView).not.toContain('steps-bar');
+ });
+ it('draws the tree’s marks as plain marks in Feel, Do and Close, and as buttons only in Plan (GS-14)',()=>{
+  for(const phase of ['feel','do','close'] as const){
+   const tree=render(view(TODAY,phase),{screen:'tree',view:true});
+   expect(tree,phase).not.toContain('class="color-trigger');
+   expect(tree,phase).toContain('class="plain-mark"><span role="img" aria-label="Action for Mind: red, bad if missed."');
+   expect(tree,phase).toContain('aria-label="Open A1 Mind&#x27;s page"');
+  }
+  expect(render(view(TODAY,'plan'),{screen:'tree',view:true})).toContain('class="color-trigger"');
+  expect(render(view(TODAY,'feel'),{screen:'workspace',view:true,item:'A2'})).not.toContain('class="color-trigger');
  });
  it('counts and orders luckets in map order, leaving categories out',()=>{
   expect(luckets(view(TODAY,'plan')).map(row=>row.itemId)).toEqual(['A1','A2','A21','B1','B2']);
-  expect(counts(view(TODAY,'plan'))).toEqual({red:1,yellow:1,green:1,blue:1,planned:4,done:1,open:3,unresolved:2});
+  expect(counts(view(TODAY,'plan'))).toEqual({red:1,yellow:1,green:1,blue:1,planned:4,done:1,open:3,unresolved:2,subs:1});
   expect(hasMarks(view(TODAY,'feel',BLANK))).toBe(false);
-  expect(hasMarks(view(TODAY,'feel',BLANK.map(row=>row.itemId==='B'?{...row,actionStatusDay:'unknown' as const}:row)))).toBe(true);
- });
-});
-
-describe('the frame: steps bar, headings and action bar (GUI pages 01 to 04)',()=>{
- it('shows the steps bar only while a day is open, with earlier steps as Back',()=>{
-  const html=render(view(TODAY,'do'));
-  expect(html).toContain('<nav class="steps-bar" aria-label="Day steps">');
-  for(const label of ['aria-label="Go back to Feel"','aria-label="Go back to Plan"','aria-current="step" aria-label="Do, current step"',
-   'aria-disabled="true" aria-label="Close, not reached yet"'])expect(html).toContain(label);
-  for(const v of [view(null,'new-day'),view(null,'new-day',FOUR,{lastClosedDay:TODAY}),view(YESTERDAY,'do')])expect(render(v)).not.toContain('steps-bar');
- });
- it('New day offers only Open today, for the device’s date, and Close day is no longer in the account panel',()=>{
-  const html=render(view(null,'new-day'));
-  expect(html).toContain('<time dateTime="2026-12-08">Tuesday, Dec 8</time>');
-  expect(html).toContain('New day · not open yet');
-  expect(html).toContain('aria-label="Open today, Tuesday, Dec 8"');
-  expect(html).not.toContain('bar-back');
-  for(const v of [view(null,'new-day'),view(TODAY,'plan'),view(TODAY,'close')])expect(render(v)).not.toMatch(/>Close day</);
- });
- it('says an older day is still open, and how long ago',()=>{
-  const html=render(view('2026-12-05','plan'));
-  expect(html).toContain('aria-label="Saturday, Dec 5 is still open"');
-  expect(html).toContain('<strong>Saturday, Dec 5 is still open.</strong> That was 3 days ago.');
-  expect(html).toContain('aria-label="Go back to Saturday, Dec 5">← Dec 5</button>');
-  expect(html).toContain('aria-label="Review and close Saturday, Dec 5">Review and close Dec 5 →</button>');
-  expect(codes(html)).toEqual([]);
-  expect(render(view(YESTERDAY,'do'))).toContain('That was yesterday.');
- });
- it('labels a day planned ahead',()=>{
-  expect(render(view('2026-12-09','feel'))).toContain('Planned ahead');
-  expect(render(view(TODAY,'feel'))).not.toContain('Planned ahead');
- });
- it('is read-only offline: every move and mark is disabled, with the reason',()=>{
-  const offline='2026-12-08T12:05:00Z';
-  expect(render(view(null,'new-day'),{offline})).toMatch(/Opening a day needs a connection\.[^]*aria-label="Open today, Tuesday, Dec 8" aria-disabled="true"/);
-  const plan=render(view(TODAY,'plan'),{offline});
-  expect(plan).toContain('Offline · loaded ');
-  expect((plan.match(/class="color-trigger"/g)||[]).length).toBe((plan.match(/class="color-trigger" aria-label="[^"]*" aria-disabled="true" title="Offline · read-only"/g)||[]).length);
-  expect(plan).toContain('aria-label="Go back to Feel" aria-disabled="true"');
-  expect(render(view(TODAY,'do'),{offline})).toContain('aria-label="Mark A1 Mind done" aria-disabled="true"');
- });
- it('shows a notice from the controller, such as a change made elsewhere',()=>{
-  expect(render(view(TODAY,'do'),{notice:'Your tracker changed elsewhere. This is where your day stands now.'}))
-   .toContain('role="status">Your tracker changed elsewhere. This is where your day stands now.</p>');
- });
-});
-
-describe('the phase screens (GUI pages 05 to 10)',()=>{
- it('Feel offers Back only while no Day cell holds a color',()=>{
-  expect(render(view(TODAY,'feel',BLANK))).toContain('aria-label="Back to New day; today will not be open"');
-  const marked=render(view(TODAY,'feel'));
-  expect(marked).not.toContain('Back to New day');
-  expect(marked).toContain('<span class="bar-back" aria-hidden="true"></span>');
-  expect(marked).toContain('aria-label="Next: Check in">Next: Check in →</button>');
- });
- it('the check-in shows the saved answers, and is read-only offline',()=>{
-  const v=view(TODAY,'feel',FOUR,{checkIn:{energy:3,moods:['Calm','Tired'],note:'Slept badly'}});
-  const html=inContext(CheckInScreen,{view:v},{onBack:()=>{}});
-  expect(html).toContain('How are you today?');
-  expect(html).toContain('role="radiogroup" aria-label="Energy, from 1 drained to 5 full of energy"');
-  expect(html).toContain('role="radio" aria-checked="true" aria-label="3"');
-  expect(html).toContain('aria-label="1, drained"');expect(html).toContain('aria-label="5, full of energy"');
-  expect((html.match(/aria-pressed="true"/g)||[]).length).toBe(2);
-  expect(html).toContain('maxLength="280" placeholder="A few words…"');
-  expect(html).toContain('>Slept badly</textarea>');
-  const offline=inContext(CheckInScreen,{view:v,offline:true},{onBack:()=>{}});
-  expect(offline).toContain('Saving a check-in needs a connection.');
-  expect(offline).toMatch(/<textarea[^>]*disabled=""/);
- });
- it('Plan counts the planned squares by color and never blocks Next',()=>{
-  const html=render(view(TODAY,'plan'));
-  expect(html).toContain('<strong>4 planned today</strong><span>1 red · 1 yellow · 1 green · 1 done</span>');
-  expect(html).toContain('aria-label="Next: Do">Next: Do →</button>');
-  expect(render(view(TODAY,'plan',BLANK))).toContain('<strong>Nothing planned yet</strong><span>Tap a square to plan it: once for yellow, twice for green.</span>');
   expect(plannedParts({...counts(view(TODAY,'plan')),red:0,yellow:2})).toBe('2 yellow · 1 green · 1 done');
  });
- it('Do lists the planned luckets with Current Focus and how many are done (GS-12)',()=>{
-  const html=render(view(TODAY,'do'));
-  expect(html).toContain('<p>1 of 4 done</p>');
-  expect(html).toContain('role="progressbar" aria-label="Done today" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"');
-  expect(html).toContain('class="lucket-row do-card done" data-code="B1"');
-  expect(html).toMatch(/data-code="B1"[^]*✓ <\/span>Done<\/span>/);
-  expect(html).toContain('Call the bank');
-  expect(html).toContain('aria-label="Mark A1 Mind done"');
-  expect(html).toContain('aria-label="Action for Mind: red. Tap for yellow."');
-  expect(render(view(TODAY,'do',BLANK))).toContain('Nothing is planned for today.');
-  const allDone=FOUR.map(row=>['A1','A2','A21'].includes(row.itemId)?{...row,actionStatusDay:'blue' as const}:row);
-  expect(render(view(TODAY,'do',allDone))).toContain('4 of 4 done · everything planned is done');
+});
+
+describe('the frame: header, steps, views and the address (GUI pages 01, 02 and 22)',()=>{
+ it('keeps the step and the view in the query string of /',()=>{
+  for(const a of [{screen:'planning',category:'b'},{screen:'thinking',item:'A21'},{screen:'workspace',view:true,item:'A1'},{screen:'tree',view:true},
+   {screen:'thinking',list:'end'},{screen:'awareness',detail:'reds'}] as Address[])expect(parseAddress(addressQuery(a).slice(1))).toEqual(a);
+  expect(addressQuery({screen:'planning',category:'b'})).toBe('/?step=planning&category=b');
+  expect(addressQuery({screen:'workspace',view:true,item:'A1'})).toBe('/?view=workspace&item=A1');
+  expect(parseAddress('?step=nowhere')).toBe(null);
  });
- it('Close shows the counts and checks, and keeps Close day disabled until they pass',()=>{
+ it('draws the header with the menu, the sync chip and the account, and the steps bar and line while a day is open',()=>{
+  const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'});
+  expect(html).toContain('aria-label="Menu" aria-expanded="false">☰</button>');
+  expect(html).toContain('class="sync-chip green" data-state="saved" aria-label="Sync: everything is saved. Show details"');
+  expect(html).toContain('aria-label="Go back to Opening"');expect(html).toContain('aria-label="Plan, current group"');
+  expect(html).toContain('aria-label="Overview, done">Overview ✓</button>');
+  expect(html).toContain('aria-label="A–G planning, current step"');expect(html).toContain('aria-label="Detailed thinking, not reached yet"');
+  for(const v of [view(null,'new-day'),view(null,'new-day',FOUR,{lastClosedDay:TODAY}),view(YESTERDAY,'do')])expect(render(v)).not.toContain('steps-bar');
+  expect(html).not.toContain('Assistant ↗');
+ });
+ it('New day offers only Open today, dark, for the device’s date; an older day says how long ago',()=>{
+  const html=render(view(null,'new-day'));
+  expect(html).toContain('<time dateTime="2026-12-08">Tuesday, Dec 8</time>');expect(html).toContain('New day · not open yet');
+  expect(html).toContain('class="bar-next dark" aria-label="Open today, Tuesday, Dec 8">Open today</button>');
+  const older=render(view('2026-12-05','plan'));
+  expect(older).toContain('<strong>Saturday, Dec 5 is still open.</strong> That was 3 days ago.');
+  expect(older).toContain('aria-label="Go back to Saturday, Dec 5">‹ Dec 5</button>');
+  expect(older).toContain('class="bar-next dark" aria-label="Review and close Saturday, Dec 5">Review and close Dec 5</button>');
+  expect(render(view('2026-12-09','feel'))).toContain('Planned ahead');
+ });
+ it('a view shows its name in the header and only Return, which names its origin',()=>{
+  const html=render(view(TODAY,'do'),{screen:'workspace',view:true,item:'A2'});
+  expect(html).toContain('aria-label="Return to Do">‹ A2 Body</button>');
+  expect(html).toContain('class="bar-return outline">‹ Return to Do</button>');
+  expect(html).not.toContain('bar-next');
+ });
+ it('offline, only dark buttons are disabled; a trusted device still queues marks, another makes none',()=>{
+  const offline='2026-12-08T12:05:00Z';
+  const plan=render(view(TODAY,'plan'),{screen:'planning',category:'a'},{offline});
+  expect(plan).toContain('You&#x27;re offline. Your changes are kept on this device and go to your tracker when you&#x27;re back. A dot marks each one.');
+  expect(plan).not.toMatch(/class="color-trigger"[^>]*aria-disabled="true"/);
+  const untrusted=render(view(TODAY,'plan'),{screen:'planning',category:'a'},{offline,trusted:false});
+  expect(untrusted).toContain('LifeBuckets cannot reach the server.');
+  expect(untrusted).toMatch(/class="color-trigger"[^>]*aria-disabled="true"/);
+  expect(render(view(null,'new-day'),null,{offline})).toMatch(/Opening a day needs a connection\.[^]*aria-label="Open today, Tuesday, Dec 8" aria-disabled="true"/);
+ });
+ it('the sync chip says where the changes are, and an unsaved mark shows its dot (GUI page 24)',()=>{
+  const queued=[{itemId:'A1',field:'day' as const},{itemId:'A2',field:'status' as const},{itemId:'B2',field:'day' as const}];
+  const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'},{queued,sync:sync('waiting',3)});
+  expect(html).toContain('data-state="waiting" aria-label="Sync: 3 changes waiting. Show details"');expect(html).toContain('3 waiting</button>');
+  expect(html).toContain('data-waiting="true" aria-label="Action for Mind: red, bad if missed, not yet saved. Tap for yellow."');
+  expect(html).toContain('data-waiting="true" aria-label="Status for Body: yellow, not yet saved. Tap for green."');
+  expect(render(view(TODAY,'do'),null,{queued,sync:sync('offline',3)})).toContain('Offline · 3</button>');
+  const paused=render(view(TODAY,'do'),null,{queued:queued.slice(0,1),sync:sync('paused',1,{pause:{reason:'server'}})});
+  expect(paused).toContain('Paused · 1</button>');expect(paused).toContain('Sync is paused. Your changes are kept on this device.');
+  expect(render(view(TODAY,'do'),null,{sync:sync('saved',0,{notSaved:[{itemId:'A1',field:'day',to:'green',seen:false}]})})).toContain('1 not saved</button>');
+ });
+});
+
+describe('the screens (GUI pages 03 to 21)',()=>{
+ it('Awareness counts every red calmly, offers the drill-down, and Undo opening only before any mark (GS-11, GS-29)',()=>{
+  const html=render(view(TODAY,'feel',BLANK));
+  expect(html).toContain('What should I know about today?');expect(html).toContain('2 areas have a red status.');
+  expect(html).toContain('aria-label="A-Life, 1 red"');expect(html).toContain('aria-label="Show the 2 red areas">Show the 2 areas ›</button>');
+  expect(html).toContain('aria-label="Undo opening; today will not be open">Undo opening</button>');
+  expect(html).toContain('aria-label="Continue to Feel">Continue: Feel</button>');
+  expect(render(view(TODAY,'feel'))).not.toContain('Undo opening');
+  expect(render(view(TODAY,'feel',BLANK),null,{reflections:{A1:'kept'}})).not.toContain('Undo opening');
+  const drill=render(view(TODAY,'feel'),{screen:'awareness',detail:'reds'});
+  expect(drill).toContain('aria-label="Back to the summary">‹ The 2 areas</button>');
+  expect(drill).toContain('aria-label="A1 Mind, status red"');expect(drill).toContain('aria-label="Add a note for A1 Mind"');
+  expect(drill).not.toMatch(/class="color-trigger/);
+ });
+ it('Feel asks four optional measures, each Not set until touched, and a note (GS-08, GS-20)',()=>{
+  const html=render(view(TODAY,'feel'),{screen:'check-in'});
+  expect(html).toContain('How am I arriving today?');
+  for(const name of ['Energy','Mood','Stress','Motivation'])expect(html).toContain('aria-label="'+name+', not set"');
+  expect(html).not.toContain('Calm</button>');
+  expect(html).toContain('class="bar-next dark" aria-label="Start planning">Start planning</button>');
+  const set=render(view(TODAY,'feel',FOUR,{checkIn:{...NO_ANSWERS,energy:6,note:'Slept badly'}}),{screen:'check-in'});
+  expect(set).toContain('aria-valuetext="6 of 10"');expect(set).toContain('aria-label="Clear Energy"');expect(set).toContain('>Slept badly</textarea>');
+ });
+ it('the overview shows each category’s pairs and the day’s count (GS-08, GS-24)',()=>{
+  const blank=render(view(TODAY,'plan',BLANK));
+  expect(blank).toContain('Nothing planned yet. Tap a category to start planning there.');
+  expect(blank).toContain('aria-label="A · Life, 0 planned. Plan A-Life"');
+  const html=render(view(TODAY,'plan'));
+  expect(html).toContain('4 planned today, 1 of them sub-buckets inside a row.<br/>1 red · 1 yellow · 1 green · 1 done');
+  expect(html).toContain('class="bar-back dark" aria-label="Back to Feel">‹ Back to Feel</button>');
+  expect(html).toContain('aria-label="Continue to A–G planning">Continue: A–G</button>');
+ });
+ it('A to G lists one category’s buckets with the square’s meaning in words, names without their code (GS-09, GS-25)',()=>{
+  const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'});
+  expect(html).toContain('data-screen="planning" data-category="a"');
+  expect(html).toContain('A · Life, 1 of 2, 3 planned');expect(html).toContain('3 planned</span>');
+  expect(html).toContain('aria-label="Open A1 Mind&#x27;s page"');expect(html).not.toContain('A1-Mind<');
+  expect(html).toContain('class="meaning red">Bad if missed</span>');expect(html).toContain('class="meaning yellow">Warning</span>');
+  expect(html).toContain('aria-label="Body: 1 of 1 sub-buckets planned. Open Body&#x27;s page">1 of 1 planned ›</button>');
+  expect(html).toContain('aria-label="Back to the overview">‹ Overview</button>');expect(html).toContain('>Next: B · Things</button>');
+  expect(render(view(TODAY,'plan'),{screen:'planning',category:'b'})).toContain('>Continue: Detailed thinking</button>');
+  expect(rowName({itemId:'A1',name:'A1-Mind'})).toBe('Mind');expect(rowName({itemId:'A1',name:'A1-'})).toBe('A1-');
+ });
+ it('detailed thinking lists the selected buckets in map order, a child in its unselected parent’s place (GS-10, GS-22)',()=>{
+  const rows=FOUR.map(row=>row.itemId==='A2'?{...row,actionStatusDay:'white' as const}:row),v=view(TODAY,'plan',rows);
+  expect(selectedRows(v).map(x=>x.itemId)).toEqual(['A1','A21']);
+  const list=render(v,{screen:'thinking'});
+  expect(list).toContain('Your 2 selected buckets');expect(list).toContain('A2 Body · not selected, so not visited');
+  expect(list).toContain('>Start: A1 Mind</button>');
+  expect(crumbOf(v,selectedRows(v)[1],['A1','A21'])).toBe("A-Life › A2 Body › A21 Fasting · Body isn't selected, so Fasting comes in its place");
+  const step=render(v,{screen:'thinking',item:'A21'});
+  expect(step).toContain('Selected bucket 2 of 2');expect(step).toContain('class="bar-next dark">Start Do</button>');
+  expect(step).toContain('What is today&#x27;s engagement?');expect(step).toContain('>Not today</button>');
+  // Done for today made A1 blue: its step stays, at its place in the list, with the Done line (GS-23).
+  const done=render(view(TODAY,'plan',FOUR.map(row=>row.itemId==='A1'?{...row,actionStatusDay:'blue' as const}:row)),{screen:'thinking',item:'A1'});
+  expect(done).toContain('Selected bucket 1 of 3');expect(done).toContain('aria-pressed="true" aria-label="Done for today, Mind">✓ Done for today</button>');
+  expect(done).toContain('Done for today made the square blue. Status stays red');
+  const nothing=render(view(TODAY,'plan',BLANK),{screen:'thinking'});
+  expect(nothing).toContain('Nothing is selected for today.');expect(nothing).toContain('class="bar-next dark">Start Do</button>');
+ });
+ it('the workspace shows its place, its own marks, Current Focus, the reflection and its children (GS-21)',()=>{
+  const html=render(view(TODAY,'plan'),{screen:'workspace',view:true,item:'A2'},{reflections:{A2:'Walk at noon'}});
+  expect(html).toContain('A-Life › A2 Body · opened from ');expect(html).toContain('Nothing recorded.');
+  expect(html).toContain('Within Body');expect(html).toContain('data-code="A21"');
+  expect(html).toContain('>Walk at noon</textarea>');expect(html).toContain('Saved in your tracker');
+  expect(html).toContain('aria-label="Done for today, Body"');
+  const feel=render(view(TODAY,'feel'),{screen:'workspace',view:true,item:'A2'});
+  expect(feel).toContain('You can change today&#x27;s plan once planning starts.');
+  expect(render(view(TODAY,'plan'),{screen:'workspace',view:true,item:'Z9'})).toContain('Z9 isn&#x27;t in your tracker any more.');
+ });
+ it('Do lists the planned luckets with Current Focus, names that open their page, and how many are done (GS-12)',()=>{
+  const html=render(view(TODAY,'do'));
+  expect(html).toContain('<p>1 of 4 done</p>');expect(html).toContain('class="lucket-row do-card done" data-code="B1"');
+  expect(html).toContain('Call the bank');expect(html).toContain('aria-label="Open A1 Mind&#x27;s page"');
+  expect(html).toContain('aria-label="Mark A1 Mind done"');expect(html).toContain('aria-label="Action for Mind: red, bad if missed. Tap for yellow."');
+  expect(html).toContain('class="bar-back dark" aria-label="Back to Plan">‹ Back to Plan</button>');
+  expect(html).toContain('class="bar-next dark" aria-label="Go to Close">Go to Close</button>');
+  expect(render(view(TODAY,'do',BLANK))).toContain('Nothing is planned for today.');
+ });
+ it('Close shows the counts and checks; waiting changes wait, refused ones stop it (GS-19)',()=>{
   const html=render(view(TODAY,'close'));
   expect(html).toContain('Review <time dateTime="2026-12-08">Tuesday, Dec 8</time>');
-  expect(html).toContain('aria-label="Planned 4, done 1, still open 3"');
-  expect(html).toContain('Not yet: Every planned lucket has an outcome.');
-  expect(html).toContain('aria-label="Mark A1 Mind done"');expect(html).toContain('aria-label="A2 Body: not today"');
-  expect(html).toMatch(/aria-disabled="true" aria-describedby="[^"]+ [^"]+">Close Tuesday, Dec 8<\/button>/);
-  expect(html).toContain('Close day saves today in your tracker&#x27;s History tab, then clears today&#x27;s Action squares.');
-  const unsaved=inContext(CloseScreen,{unsaved:[{itemId:'A1',field:'actionStatusDay'}]});
-  expect(unsaved).toContain('Not yet: Your tracker has every change made today.<span class="check-problem"> 1 change was not saved. ');
-  expect(inContext(CloseScreen,{pending:1})).toContain('Checking… Your tracker has every change made today.');
-  const clear=inContext(CloseScreen,{view:view(TODAY,'close',BLANK)});
-  expect(clear).toContain('Nothing was planned today.');expect(clear).toContain('Passed: Every planned lucket has an outcome.');
+  expect(html).toContain('aria-label="Planned 4, done 1, still open 3"');expect(html).toContain('Not yet: Every planned lucket has an outcome.');
+  expect(html).toMatch(/aria-label="Close day, Tuesday, Dec 8" aria-disabled="true"/);
+  expect(html).toContain('Close day saves today, with its check-in and reflections, in your tracker&#x27;s History tab');
+  const queued=[{itemId:'A1',field:'day' as const},{itemId:'A2',field:'day' as const}];
+  expect(render(view(TODAY,'close'),null,{queued,sync:sync('waiting',2)})).toContain('2 changes are waiting. Close day sends them first.');
+  expect(render(view(TODAY,'close'),null,{unsaved:[{itemId:'A1',field:'actionStatusDay'}]})).toContain('1 change was not saved. ');
+  // A refusal already shown no longer stops Close (DC-27). Green may stay, so A2 isn't listed among the open rows.
+  const refused=(seen:boolean)=>render(view(TODAY,'close',FOUR.map(row=>row.itemId==='A1'||row.itemId==='A2'?{...row,actionStatusDay:'green' as const}:row)),null,
+   {unsaved:[{itemId:'A2',field:'actionStatusDay'}],sync:sync('saved',0,{notSaved:[{itemId:'A2',field:'day',to:'blue',seen}]})});
+  expect(refused(false)).toContain('Not yet: Your tracker has every change made today.');
+  expect(refused(true)).toContain('Passed: Your tracker has every change made today.');
+  expect(render(view(TODAY,'close',BLANK))).toContain('Nothing was planned today.');
  });
- it('Closed says when the day closed and offers only tomorrow',()=>{
+ it('Closed says when the day closed and offers only tomorrow, dark',()=>{
   process.env.TZ='America/Toronto';
   const html=render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}));
-  expect(html).toContain('Closed at 22:41');
-  expect(html).toContain('This day is saved in your tracker&#x27;s History tab.');
-  expect(html).toMatch(/aria-describedby="([^"]+)">Plan Wednesday, Dec 9 now<\/button>[^]*id="\1">Or rest\. After midnight this page shows Wednesday as a new day\./);
-  expect(html).not.toContain('steps-bar');expect(html).not.toContain('bar-back');
+  expect(html).toContain('Closed at 22:41');expect(html).toContain('This day is saved in your tracker&#x27;s History tab.');
+  expect(html).toMatch(/class="bar-next dark" aria-describedby="([^"]+)">Plan Wednesday, Dec 9 now<\/button>[^]*id="\1">Or rest\./);
  });
  it('formats short days and weekdays without the device time zone',()=>{
   process.env.TZ='Pacific/Kiritimati';
   expect(shortDay('2026-12-05')).toBe('Dec 5');expect(weekday('2026-12-09')).toBe('Wednesday');
+ });
+});
+
+describe('the menu (GUI page 22)',()=>{
+ const inMenu=(v:ReturnType<typeof view>,extra:Partial<CycleContext>={})=>{
+  const context:CycleContext={view:v,today:TODAY,actions,offline:false,trusted:true,canMark:true,assistant:false,busy:false,pending:0,
+   unsaved:[],queued:[],reflections:{},send:async()=>true,error:'',focusTick:0,draft:null,setDraft:nothing,phase:v.openDay?'plan':null,
+   address:{screen:'overview'},isView:false,go:nothing,open:nothing,back:nothing,returnLabel:'Overview',origin:'Overview',editable:true,plainMarks:false,
+   setShown:nothing,thinkingIds:[],...extra};
+  return renderToStaticMarkup(createElement(CycleProvider,{value:context},createElement(Menu,{onClose:nothing})));
+ };
+ it('lists every screen by group, marks the current one, and leaves the tree out with no day open',()=>{
+  const html=inMenu(view(TODAY,'plan'));
+  expect(html).toContain('data-screen="menu"');expect(html).toContain('aria-label="Whole-life overview, current screen"');
+  expect(html).toContain('>LifeBuckets tree <span aria-hidden="true">›</span></button>');
+  expect(html).toContain('Opening a screen here never moves your day.');
+  const closed=inMenu(view(null,'new-day'),{phase:null,address:{screen:'new-day'}});
+  expect(closed).toContain('No day open');expect(closed).toContain('Awareness · No day is open');expect(closed).not.toContain('LifeBuckets tree');
+  expect(inMenu(view(TODAY,'plan'),{assistant:true})).toContain('Assistant, full page ↗');
  });
 });

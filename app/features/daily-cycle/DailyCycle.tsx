@@ -1,28 +1,41 @@
-import {createContext,useContext,useEffect,useId,useRef,useState,type ReactNode} from 'react';
+import {createContext,useCallback,useContext,useEffect,useId,useMemo,useRef,useState,type ReactNode} from 'react';
 import {displayDay,localDay,opening,phases,type CellColor,type CheckIn,type ColorEdit,type ColorField,type MapRow,
  type MapView,type Phase} from '../../data/model';
-import type {CycleMove,Unsaved} from '../../data/client';
-import {Avatar,LinkTracker,loadedAt} from '../life-map/LifeMap';
+import type {CycleMove,Queued,Unsaved} from '../../data/client';
+import type {ChangeField,SyncStatus} from '../../data/queue';
+import {Avatar,LinkTracker} from '../life-map/LifeMap';
+import LifeMap from '../life-map/LifeMap';
 import {NewDay,OlderDayOpen} from './NewDay';
-import {Feel,CheckInScreen} from './Feel';
-import Plan from './Plan';
+import Awareness from './Awareness';
+import CheckInScreen from './Feel';
+import Overview from './Overview';
+import PlanAtoG from './PlanAtoG';
+import Thinking,{selectedRows} from './Thinking';
+import Workspace from './Workspace';
 import DoList from './DoList';
 import {CloseScreen,Closed} from './CloseDay';
+import Menu from './Menu';
+import SyncChip,{SyncBanners} from './SyncChip';
+import {AssistantMic,AssistantSheet} from './AssistantBar';
+import {categoryLabel,findRow,rowName} from './Plan';
 import './cycle.css';
 
 // ---- What each phase lists, worked out from the view (UI model page 10, rule 6) ------------------------------------
 
-export const PHASE_NAMES:Record<Phase,string>={feel:'Feel',plan:'Plan',do:'Do',close:'Close'};
+/** The four groups of the steps bar (GUI page 01). The stored phase `feel` is shown as Opening. */
+export const PHASE_NAMES:Record<Phase,string>={feel:'Opening',plan:'Plan',do:'Do',close:'Close'};
 /** Red, yellow and green are planned and still open; blue is done; white is not planned (page 29's rule 8). */
 export const planned=(color:CellColor)=>color==='red'||color==='yellow'||color==='green'||color==='blue';
-/** Buckets and sub-buckets in map order, the order of the Plan tree. Categories are not luckets. */
+/** Buckets and sub-buckets in map order. Categories are not luckets. */
 export const luckets=(view:MapView):MapRow[]=>view.groups.flatMap(g=>g.buckets.flatMap(b=>[b,...b.subBuckets]));
 export function counts(view:MapView){
- const n={red:0,yellow:0,green:0,blue:0};
- for(const row of luckets(view))if(planned(row.actionStatus))n[row.actionStatus as keyof typeof n]++;
- return {...n,planned:n.red+n.yellow+n.green+n.blue,done:n.blue,open:n.red+n.yellow+n.green,unresolved:n.red+n.yellow};
+ const n={red:0,yellow:0,green:0,blue:0};let subs=0;
+ for(const g of view.groups)for(const b of g.buckets)for(const row of [b,...b.subBuckets])if(planned(row.actionStatus)){
+  n[row.actionStatus as keyof typeof n]++;if(row.level==='sub-bucket')subs++;
+ }
+ return {...n,planned:n.red+n.yellow+n.green+n.blue,done:n.blue,open:n.red+n.yellow+n.green,unresolved:n.red+n.yellow,subs};
 }
-/** Feel: every red Status, never trimmed. Do: every planned square. Close: only the red and yellow ones (S009-AC18). */
+/** Awareness: every red Status, never trimmed. Do: every planned square. Close: only the red and yellow ones. */
 export const feelRows=(view:MapView)=>luckets(view).filter(r=>r.status==='red');
 export const doRows=(view:MapView)=>luckets(view).filter(r=>planned(r.actionStatus));
 export const closeRows=(view:MapView)=>luckets(view).filter(r=>r.actionStatus==='red'||r.actionStatus==='yellow');
@@ -34,8 +47,47 @@ export const shortDay=utcFormat({month:'short',day:'numeric'});
 export const weekday=utcFormat({weekday:'long'});
 /** The tab's Closed at, in the device's time and 24-hour form. */
 export const closedTime=(iso:string)=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
-export const OFFLINE_MOVES='Offline · read-only. Moving between steps needs a connection.';
+export const NEEDS_CONNECTION='Moving the day needs a connection.';
 export const HISTORY_IN_THE_WAY='Your tracker\'s History tab already holds rows under other headings. Rename that tab, then ';
+
+// ---- Steps, views and the address (GUI pages 01 and 22, UI model page 11) ---------------------------------------------
+
+export type StepName='new-day'|'day-left-open'|'closed'|'awareness'|'check-in'|'overview'|'planning'|'thinking'|'do'|'close';
+export type ScreenName=StepName|'workspace'|'tree';
+/** Where the user is: a step of the stored phase, or a view with Return. Kept in the query string of `/`, such as
+ *  `/?step=planning&category=b`, `/?step=thinking&item=A21` or `/?view=workspace&item=A1`. */
+export interface Address {screen:ScreenName;view?:boolean;category?:string;item?:string;detail?:'reds';list?:'end';focus?:'reflection'}
+export const FIRST_STEP:Record<Phase,StepName>={feel:'awareness',plan:'overview',do:'do',close:'close'};
+export const STEP_PHASE:Partial<Record<ScreenName,Phase>>={awareness:'feel','check-in':'feel',overview:'plan',planning:'plan',
+ thinking:'plan',do:'do',close:'close'};
+/** The name Return and the crumb use for the screen a view was opened from. */
+export const ORIGIN_NAMES:Record<ScreenName,string>={'new-day':'New day','day-left-open':'New day',closed:'Closed',
+ awareness:'Awareness','check-in':'Feel',overview:'Overview',planning:'A–G planning',thinking:'Detailed thinking',do:'Do',
+ close:'Close',workspace:'the bucket page',tree:'LifeBuckets tree'};
+const SCREENS:ScreenName[]=['new-day','day-left-open','closed','awareness','check-in','overview','planning','thinking','do',
+ 'close','workspace','tree'];
+export function parseAddress(search:string):Address|null{
+ const q=new URLSearchParams(search),step=q.get('step'),viewed=q.get('view'),name=(viewed??step) as ScreenName|null;
+ if(!name||!SCREENS.includes(name))return null;
+ const a:Address={screen:name,...(viewed?{view:true}:{})};
+ const category=q.get('category'),item=q.get('item');
+ if(category&&/^[a-z0-9-]{1,40}$/.test(category))a.category=category;
+ if(item&&item.length<=40)a.item=item;
+ if(q.get('detail')==='reds')a.detail='reds';
+ if(q.get('list')==='end')a.list='end';
+ return a;
+}
+export function addressQuery(a:Address|null):string{
+ if(!a)return '/';
+ const q=new URLSearchParams();q.set(a.view?'view':'step',a.screen);
+ if(a.category)q.set('category',a.category);if(a.item)q.set('item',a.item);
+ if(a.detail)q.set('detail',a.detail);if(a.list)q.set('list',a.list);
+ return '/?'+q.toString();
+}
+/** One step back for Return: the screen, its scroll, and its name. */
+interface Origin {address:Address;scrollY:number;label:string}
+const sameScreen=(a:Address,b:Address)=>a.screen===b.screen&&!!a.view===!!b.view&&a.category===b.category&&a.item===b.item&&
+ a.detail===b.detail&&a.list===b.list;
 
 // ---- The shared frame: context, heading, steps bar and action bar ------------------------------------------------------
 
@@ -44,126 +96,320 @@ export interface CycleActions {
  moveDay:(move:CycleMove)=>Promise<void>;setColor:(edit:ColorEdit)=>Promise<void>;
  stepColor:(itemId:string,field:ColorField,shown:CellColor)=>Promise<boolean>;
  refresh:()=>Promise<MapView|undefined>;reload:()=>Promise<void>;
+ setReflection:(itemId:string,text:string)=>void;keepReflection:(itemId:string)=>void;discardReflection:(itemId:string)=>void;
+ syncNow:()=>void;acknowledgeNotSaved:()=>void;saveNow:()=>Promise<unknown>;signInAgain:()=>Promise<void>;
 }
 /** A failed move's line: the screen's own wording for a code, or undefined for "Not saved. Your tracker still shows …". */
 export type Wording=(code:string|undefined,message:string)=>string|undefined;
 export interface CycleContext {
- view:MapView;today:string;offline:boolean;busy:boolean;pending:number;unsaved:Unsaved[];actions:CycleActions;
- send:(move:CycleMove,wording?:Wording)=>Promise<boolean>;error:string;focusTick:number;
+ view:MapView;today:string;actions:CycleActions;
+ /** No connection: dark buttons are disabled. `canMark`: marks and reflections may still be made (a trusted device). */
+ offline:boolean;trusted:boolean;canMark:boolean;assistant:boolean;
+ busy:boolean;pending:number;unsaved:Unsaved[];queued:Queued[];sync?:SyncStatus;reflections:Record<string,string>;
+ send:(move:CycleMove,landing?:Address|null,wording?:Wording)=>Promise<boolean>;error:string;focusTick:number;
  draft:CheckIn|null;setDraft:(draft:CheckIn|null)=>void;
+ /** The stored phase while a day is open, the address shown, and whether it is a view. */
+ phase:Phase|null;address:Address;isView:boolean;
+ /** A step within the phase; a view, remembering where Return goes; and Return itself. */
+ go:(address:Address)=>void;open:(address:Address)=>void;back:()=>void;returnLabel:string;origin:string;
+ /** Marks are buttons on this screen: the stored phase allows it and the device may queue. `plainMarks`: the phase
+  *  makes them read-only here, so they are drawn as marks, not disabled buttons (GUI pages 05 and 23). */
+ editable:boolean;plainMarks:boolean;
+ /** The Item IDs this screen shows, which the assistant may read (S010-AC31). */
+ setShown:(ids:string[])=>void;thinkingIds:string[];
 }
 const Cycle=createContext<CycleContext|null>(null);
 /** Only for tests, to draw one screen with a chosen context; the app gets its context from DailyCycle. */
 export const CycleProvider=Cycle.Provider;
 export function useCycle(){const cycle=useContext(Cycle);if(!cycle)throw Error('Outside the daily cycle');return cycle}
+/** Whether a cell has a change waiting in the queue, for the unsaved dot. */
+export function useWaiting(){
+ const {queued}=useCycle();
+ return (itemId:string,field:ChangeField)=>queued.some(q=>q.itemId===itemId&&q.field===field);
+}
+/** A screen names the Item IDs it shows, so the assistant reads only those. */
+export function useShown(ids:string[]){
+ const {setShown}=useCycle(),key=ids.join(' ');
+ useEffect(()=>{setShown(key?key.split(' '):[])},[key]);
+}
 
 /** The screen's heading. After a move it takes focus, so a screen reader starts at the new screen (GUI page 01). */
-export function Heading({children,day,className}:{children:ReactNode;day?:string|null;className?:string}){
+export function Heading({children,day,className,aside}:{children:ReactNode;day?:string|null;className?:string;aside?:ReactNode}){
  const {focusTick,today}=useCycle(),ref=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{if(focusTick>0)ref.current?.focus()},[focusTick]);
  return <div className="cycle-heading"><h2 ref={ref} tabIndex={-1} className={className}>{children}</h2>
-  {day&&day>today&&<span className="chip">Planned ahead</span>}</div>;
+  {day&&day>today&&<span className="chip">Planned ahead</span>}{aside}</div>;
 }
 export function DayHeading({prefix}:{prefix?:string}){
  const {view}=useCycle(),day=view.openDay!;
  return <Heading day={day} className="day-heading">{prefix}<time dateTime={day}>{displayDay(day)}</time></Heading>;
 }
-export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;outline?:boolean;describedBy?:string}
-/** The sticky bottom bar: a failed move's line, the reason a button is disabled, then Back and Next. A disabled button
- *  stays focusable, with aria-disabled and its reason (GUI page 01). */
+export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string}
+/** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot, the
+ *  forward slot and the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
+ *  Return. A disabled button stays focusable, with aria-disabled and its reason. */
 export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?:BarButton;reason?:string;note?:ReactNode}){
- const {error,busy}=useCycle(),reasonId=useId();
+ const {error,busy,isView,back:goBack,returnLabel}=useCycle(),reasonId=useId();
  const button=(b:BarButton,className:string)=>{
   const off=!!b.disabled||busy;
   const described=[off&&reason?reasonId:'',b.describedBy??''].filter(Boolean).join(' ')||undefined;
-  return <button type="button" className={className} aria-label={b.name} aria-disabled={off||undefined} aria-describedby={described}
-   onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
+  return <button type="button" className={className+(b.dark?' dark':' outline')} aria-label={b.name} aria-disabled={off||undefined}
+   aria-describedby={described} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
  };
  return <div className="action-bar">
-  {error&&<p className="bar-error" role="alert">{error}</p>}
-  {reason&&<p className="bar-reason" id={reasonId}>{reason}</p>}
+  {!isView&&error&&<p className="bar-error" role="alert">{error}</p>}
+  {!isView&&reason&&<p className="bar-reason" id={reasonId}>{reason}</p>}
   <div className="bar-buttons">
-   {back==='empty'?<span className="bar-back" aria-hidden="true"/>:back&&button(back,'bar-back')}
-   {next&&button(next,'bar-next'+(next.outline?' outline':''))}
+   {isView?<button type="button" className="bar-return outline" onClick={goBack}>‹ Return to {returnLabel}</button>:<>
+    {back==='empty'?<span className="bar-back" aria-hidden="true"/>:back&&button(back,'bar-back')}
+    {next&&button(next,'bar-next')}
+   </>}
+   <AssistantMic/>
   </div>
-  {note}
+  {!isView&&note}
  </div>;
 }
+/** The steps bar: Opening · Plan · Do · Close. An earlier group sends `back` and lands on its first step. */
 function StepsBar({phase,onBack}:{phase:Phase;onBack:(to:Phase)=>void}){
  const {busy,offline}=useCycle(),current=phases.indexOf(phase),off=busy||offline;
  return <nav className="steps-bar" aria-label="Day steps"><ol>{phases.map((step,i)=>{
   const name=PHASE_NAMES[step];
   return <li key={step}>{i<current
    ?<button type="button" className="step visited" aria-label={'Go back to '+name} aria-disabled={off||undefined} onClick={()=>{if(!off)onBack(step)}}>{name}</button>
-   :i===current?<button type="button" className="step current" aria-current="step" aria-label={name+', current step'}>{name}</button>
+   :i===current?<button type="button" className="step current" aria-current="step" aria-label={name+', current group'}>{name}</button>
    :<button type="button" className="step later" aria-disabled="true" aria-label={name+', not reached yet'}>{name}</button>}</li>;
  })}</ol></nav>;
+}
+const GROUP_STEPS:Partial<Record<Phase,[StepName,string][]>>={
+ feel:[['awareness','Awareness: what to know today'],['check-in','Feel: how I arrive']],
+ plan:[['overview','Overview'],['planning','A–G planning'],['thinking','Detailed thinking']]};
+/** The steps line under the bar: the group's steps, ✓ after a passed one; an earlier step is a `step`. */
+function StepsLine({phase,screen}:{phase:Phase;screen:ScreenName}){
+ const {go,busy}=useCycle(),steps=GROUP_STEPS[phase];
+ if(!steps)return null;
+ const at=steps.findIndex(([name])=>name===screen);
+ return <ol className="steps-line" aria-label="Steps">{steps.map(([name,label],i)=>{
+  const short=label.split(':')[0];
+  return <li key={name}>{i<at
+   ?<button type="button" className="step-link" aria-label={short+', done'} aria-disabled={busy||undefined}
+     onClick={()=>{if(!busy)go(name==='planning'?{screen:name,category:'g'}:{screen:name})}}>{phase==='feel'?short:label} ✓</button>
+   :i===at?<span className="step-now" aria-current="step" aria-label={short+', current step'}><strong>{label}</strong></span>
+   :<span className="step-later" aria-label={short+', not reached yet'}>{label}</span>}</li>;
+ })}</ol>;
 }
 
 // ---- The cycle --------------------------------------------------------------------------------------------------------
 
-const SCREEN_NAMES:Record<string,string>={'new-day':'New day','day-closed':'Closed','day-left-open':'New day',
- feel:'Feel','check-in':'Check-in',plan:'Plan',do:'Do',close:'Close'};
-
-/** Picks the screen from the stored day and phase (UI model page 06) and draws it in the shared frame. Every move goes
- *  through `send`, which waits for the tracker: a screen changes only when a read brings a new phase. */
-export default function DailyCycle({view,offline,notice,pending=0,unsaved=[],today=localDay(),shareWith,initial,onSignOut,onLink,actions}:{
- view:MapView;offline?:string;notice?:string;pending?:number;unsaved?:Unsaved[];today?:string;shareWith?:string;initial?:string;
- onSignOut:()=>void;onLink:(link:string)=>Promise<void>;actions:CycleActions;
-}){
+const browser=typeof window!=='undefined';
+function readHistory():{address:Address|null;stack:Origin[];last:Address|null}{
+ if(!browser)return {address:null,stack:[],last:null};
+ const kept=(window.history.state as {lb?:{stack?:Origin[];last?:Address}}|null)?.lb;
+ return {address:parseAddress(window.location.search),stack:kept?.stack??[],last:kept?.last??null};
+}
+function writeHistory(address:Address|null,stack:Origin[],last:Address|null,push:boolean){
+ if(!browser)return;
+ const state={...(window.history.state??{}),lb:{stack,last}},url=addressQuery(address);
+ if(push)window.history.pushState(state,'',url);else window.history.replaceState(state,'',url);
+}
+interface Props {
+ view:MapView;offline?:string;online?:boolean;notice?:string;pending?:number;unsaved?:Unsaved[];queued?:Queued[];
+ sync?:SyncStatus;reflections?:Record<string,string>;trusted?:boolean;assistant?:boolean;today?:string;shareWith?:string;
+ initial?:string;onSignOut:()=>void;onLink:(link:string)=>Promise<void>;actions:CycleActions;
+ /** Tests start at an address; the app reads it from the URL. */
+ address?:Address|null;
+}
+/** Picks the screen from the stored day and phase and the address (UI model page 06), and draws it in the shared frame.
+ *  Phase events go through `send`, which waits for the tracker: a new phase shows only when a read brings it, at the
+ *  step the event lands on. Steps and views write nothing. */
+export default function DailyCycle({view,offline:savedAt,online=true,notice,pending=0,unsaved=[],queued=[],sync,reflections={},
+ trusted=false,assistant=false,today=localDay(),shareWith,initial,onSignOut,onLink,actions,address:start}:Props){
+ const first=useMemo(()=>start!==undefined?{address:start,stack:[] as Origin[],last:null}:readHistory(),[]);
+ const [address,setAddress]=useState<Address|null>(first.address),[stack,setStack]=useState<Origin[]>(first.stack);
+ const [last,setLast]=useState<Address|null>(first.last);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[focusTick,setFocusTick]=useState(0),[announce,setAnnounce]=useState('');
- const [feelScreen,setFeelScreen]=useState<'feel'|'check-in'>('feel'),[draft,setDraft]=useState<CheckIn|null>(null);
- const [oldShown,setOldShown]=useState<string|null>(null),[menu,setMenu]=useState(false),[linking,setLinking]=useState(false);
- const readOnly=!!offline,where=opening(view,today);
- // "Go back to it" shows an older open day at its stored phase until the next load asks again (GUI page 04).
+ const [draft,setDraft]=useState<CheckIn|null>(null),[oldShown,setOldShown]=useState<string|null>(null);
+ const [account,setAccount]=useState(false),[linking,setLinking]=useState(false),[menu,setMenu]=useState(false);
+ const [asking,setAsking]=useState(false),[shown,setShown]=useState<string[]>([]);
+ const [thinking,setThinking]=useState<{day:string;ids:string[]}|null>(null);
+ const landing=useRef<Address|null>(null),scrollTo=useRef<number|null>(null);
+ // The stored phase this page last showed: undefined until the first render, so a link opened at another phase's step
+ // still opens as a view (UI model page 06), while a phase moved elsewhere later drops this page's step (GUI page 01).
+ const seenPhase=useRef<Phase|null|undefined>(undefined);
+ const offline=!!savedAt||!online,canMark=!offline||trusted,where=opening(view,today);
+ // "‹ Dec 5" shows an older open day at its stored phase until the next load asks again (GUI page 04).
  const phase:Phase|null=where.view==='resume'||where.view==='planned-ahead'||(where.view==='day-left-open'&&oldShown===where.day)?where.phase:null;
- const screen=phase==='feel'?feelScreen:phase??where.view;
- const first=useRef(true);
+ const noDay:StepName=where.view==='day-closed'?'closed':where.view==='new-day'?'new-day':'day-left-open';
+ // What shows: a landing step once the tracker holds its phase, a step of the stored phase, or a view (UI model page 06).
+ const landed=!!(landing.current&&phase&&STEP_PHASE[landing.current.screen]===phase);
+ const moved=!landed&&!!phase&&!!address&&!address.view&&!!STEP_PHASE[address.screen]&&STEP_PHASE[address.screen]!==phase&&
+  seenPhase.current!==undefined&&seenPhase.current!==phase;
+ const wanted=landed?landing.current:moved?null:address;
+ let shownAddress:Address;
+ if(!phase)shownAddress=wanted?.screen==='workspace'&&wanted.view&&wanted.item?wanted:{screen:noDay};
+ else if(!wanted||!(wanted.screen in STEP_PHASE||wanted.screen==='workspace'||wanted.screen==='tree'))shownAddress={screen:FIRST_STEP[phase]};
+ else if(STEP_PHASE[wanted.screen]===phase&&!wanted.view)shownAddress=wanted;
+ else shownAddress={...wanted,view:true};
+ const isView=!!shownAddress.view,screen=shownAddress.screen;
+ const current=last&&phase&&STEP_PHASE[last.screen]===phase?last:phase?{screen:FIRST_STEP[phase]}:{screen:noDay};
+ const returnLabel=stack.length?stack[stack.length-1].label:ORIGIN_NAMES[current.screen];
+ // Marks are buttons in Plan, Do and Close, never during Opening or with no day open; the tree edits only in Plan.
+ const plainMarks=!phase||phase==='feel'||(screen==='tree'&&phase!=='plan');
+ const editable=canMark&&!plainMarks;
+ const thinkingIds=thinking&&thinking.day===view.openDay?thinking.ids:thinkingList(view,shownAddress.item);
+ const screenKey=addressQuery(shownAddress)+' '+(phase??noDay);
+ const firstRender=useRef(true);
  useEffect(()=>{
-  setError('');
-  if(first.current){first.current=false;return}
-  setFocusTick(t=>t+1);setAnnounce(SCREEN_NAMES[screen]);
- },[screen,view.openDay]);
+  setError('');setAsking(false);
+  if(firstRender.current){firstRender.current=false;return}
+  setFocusTick(t=>t+1);setAnnounce(screenTitle(shownAddress,view));
+  if(scrollTo.current!==null&&browser){const y=scrollTo.current;scrollTo.current=null;requestAnimationFrame(()=>window.scrollTo(0,y))}
+ },[screenKey]);
  useEffect(()=>{setDraft(null)},[view.openDay]);
- async function send(move:CycleMove,wording?:Wording){
-  if(busy||readOnly)return false;
+ // The phase moved elsewhere (a 409 changed, or a read after coming back online): show its current step (DC-07, DC-12).
+ useEffect(()=>{if(moved&&phase)commit({screen:FIRST_STEP[phase]},[],false,{screen:FIRST_STEP[phase]})},[moved]);
+ // A landing shown while an event is answered doesn't count: if the event fails with 409 changed, the step this page
+ // showed before is still from the old phase, and is dropped on the next render (DC-07).
+ useEffect(()=>{if(!landed)seenPhase.current=phase});
+ // Detailed thinking's list is built when thinking is entered, however it was reached, so a bucket colored on the way,
+ // such as Done for today, keeps its place and its step (GUI page 21).
+ useEffect(()=>{
+  if(screen==='thinking'&&view.openDay&&(!thinking||thinking.day!==view.openDay))setThinking({day:view.openDay,ids:thinkingList(view,shownAddress.item)});
+ },[screen,view.openDay]);
+ useEffect(()=>{
+  if(!browser)return;
+  const pop=()=>{const h=readHistory();setAddress(h.address);setStack(h.stack);setLast(h.last)};
+  window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);
+ },[]);
+ const commit=useCallback((next:Address|null,nextStack:Origin[],push:boolean,nextLast?:Address|null)=>{
+  const keep=nextLast===undefined?last:nextLast;
+  setAddress(next);setStack(nextStack);setLast(keep);writeHistory(next,nextStack,keep,push);
+ },[last]);
+ /** A step: the same phase's screen, written to the address, with no write to the tracker. */
+ const go=useCallback((next:Address)=>{
+  if(next.screen==='thinking'&&screen!=='thinking'&&view.openDay)setThinking({day:view.openDay,ids:thinkingList(view,next.item)});
+  scrollTo.current=0;commit(next,[],false,next);
+ },[commit,screen,view]);
+ /** A view: remembers this screen and its scroll for Return (GUI page 22). */
+ const open=useCallback((next:Address)=>{
+  const label=screen==='workspace'&&shownAddress.item?rowLabel(view,shownAddress.item):ORIGIN_NAMES[screen];
+  const origin:Origin={address:shownAddress,scrollY:browser?window.scrollY:0,label};
+  scrollTo.current=0;commit({...next,view:true},[...stack,origin],true);
+ },[commit,screen,shownAddress,stack,view]);
+ /** Return: one step back through the chain of views, or the stored phase's current step. */
+ const back=useCallback(()=>{
+  const previous=stack[stack.length-1];
+  // An origin that was a step of a phase since moved is gone: Return then goes to the stored phase's current step.
+  const gone=previous&&!previous.address.view&&!!STEP_PHASE[previous.address.screen]&&STEP_PHASE[previous.address.screen]!==phase;
+  if(previous&&!gone){scrollTo.current=previous.scrollY;commit(previous.address,stack.slice(0,-1),false)}
+  else{scrollTo.current=0;commit(current,[],false)}
+ },[commit,current,stack,phase]);
+ async function send(move:CycleMove,land?:Address|null,wording?:Wording){
+  if(busy||offline)return false;
   const shows=phase?PHASE_NAMES[phase]:'New day';
-  setBusy(true);setError('');
-  try{await actions.moveDay(move);return true}
-  catch(e){
+  setBusy(true);setError('');landing.current=land??null;
+  try{
+   await actions.moveDay(move);
+   scrollTo.current=0;commit(land??null,[],false,land??null);
+   return true;
+  }catch(e){
    const code=(e as {code?:string}).code,message=e instanceof Error?e.message:'';
-   // A 409 changed already shows the stored phase with its notice; nothing more to say here. A move the server could
-   // not confirm may have landed, so its own message says so rather than "Not saved" (S009-AC04, GUI page 03).
-   if(code==='unconfirmed'||code==='offline')setError(message);
+   // A 409 changed already shows the stored phase with its notice. A move the server could not confirm may have
+   // landed, so its own message says so rather than "Not saved".
+   if(code==='unconfirmed'||code==='offline'||code==='not_saved'||code==='paused'||code==='failed')setError(message);
    else if(code!=='changed')setError(wording?.(code,message)??'Not saved. Your tracker still shows '+shows+'. Try again.');
    return false;
-  }finally{setBusy(false)}
+  }finally{landing.current=null;setBusy(false)}
  }
  let body:ReactNode;
- if(where.view==='new-day')body=<NewDay day={where.day}/>;
- else if(where.view==='day-closed')body=<Closed closedAt={where.closedAt} tomorrow={where.tomorrow}/>;
- else if(where.view==='day-left-open'&&!phase)
+ if(screen==='new-day')body=<NewDay day={where.view==='new-day'?where.day:today}/>;
+ else if(screen==='closed'&&where.view==='day-closed')body=<Closed closedAt={where.closedAt} tomorrow={where.tomorrow}/>;
+ else if(screen==='day-left-open'&&where.view==='day-left-open')
   body=<OlderDayOpen day={where.day} daysAgo={where.daysAgo} phase={where.phase} onShown={()=>setOldShown(where.day)}/>;
- else if(phase==='feel')body=feelScreen==='feel'?<Feel onCheckIn={()=>setFeelScreen('check-in')}/>:<CheckInScreen onBack={()=>setFeelScreen('feel')}/>;
- else if(phase==='plan')body=<Plan onBack={()=>{setFeelScreen('check-in');void send({event:'back',to:'feel'})}}/>;
- else if(phase==='do')body=<DoList/>;
+ else if(screen==='awareness')body=<Awareness/>;
+ else if(screen==='check-in')body=<CheckInScreen/>;
+ else if(screen==='overview')body=<Overview/>;
+ else if(screen==='planning')body=<PlanAtoG/>;
+ else if(screen==='thinking')body=<Thinking/>;
+ else if(screen==='workspace')body=<Workspace/>;
+ else if(screen==='tree')body=<TreeView/>;
+ else if(screen==='do')body=<DoList/>;
  else body=<CloseScreen/>;
- const context:CycleContext={view,today,offline:readOnly,busy,pending,unsaved,actions,send,error,focusTick,draft,setDraft};
+ const context:CycleContext={view,today,actions,offline,trusted,canMark,assistant:assistant&&!offline,busy,pending,unsaved,queued,
+  sync,reflections,send,error,focusTick,draft,setDraft,phase,address:shownAddress,isView,go,open,back,returnLabel,
+  origin:returnLabel,editable,plainMarks,setShown,thinkingIds};
+ const drill=screen==='awareness'&&shownAddress.detail==='reds'&&!isView;
+ const reds=feelRows(view).length;
  return <Cycle.Provider value={context}><section className="daily-cycle" aria-busy={busy||undefined}>
-  <header className="compact-header"><h1>LifeBuckets</h1>
-   <Avatar initial={initial} aria-expanded={menu} aria-controls="account-panel" onClick={()=>setMenu(!menu)}/></header>
-  {menu&&<div className="account-panel" id="account-panel">
-   <button className="plain-button" disabled={readOnly} onClick={()=>setLinking(true)}>Link a different tracker</button>
+  <header className="cycle-header">
+   <button type="button" className="menu-button" aria-label="Menu" aria-expanded={menu} onClick={()=>setMenu(true)}>☰</button>
+   {isView?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label={'Return to '+returnLabel}
+     onClick={back}>‹ {screenTitle(shownAddress,view,true)}</button></>:
+    drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary"
+     onClick={()=>go({screen:'awareness'})}>‹ The {reds} areas</button></>:<h1>LifeBuckets</h1>}
+   <SyncChip/>
+   <Avatar initial={initial} aria-expanded={account} aria-controls="account-panel" onClick={()=>setAccount(!account)}/>
+  </header>
+  {account&&<div className="account-panel" id="account-panel">
+   <button className="plain-button" disabled={offline} onClick={()=>setLinking(true)}>Link a different tracker</button>
    <button className="plain-button" onClick={onSignOut}>Sign out and clear this device</button>
   </div>}
-  {linking&&!readOnly&&<LinkTracker shareWith={shareWith} onLink={async link=>{await onLink(link);setLinking(false)}} onCancel={()=>setLinking(false)}/>}
-  {phase&&<StepsBar phase={phase} onBack={to=>{if(to==='feel')setFeelScreen('feel');void send({event:'back',to})}}/>}
-  {offline&&<p className="notice" role="status">Offline · loaded {loadedAt(offline)} · read-only</p>}
+  {linking&&!offline&&<LinkTracker shareWith={shareWith} onLink={async link=>{await onLink(link);setLinking(false)}} onCancel={()=>setLinking(false)}/>}
+  {phase&&!isView&&<StepsBar phase={phase} onBack={to=>void send({event:'back',to},{screen:FIRST_STEP[to]})}/>}
+  {phase&&!isView&&<StepsLine phase={phase} screen={screen}/>}
+  {phase&&!isView&&view.openDay&&view.openDay>today&&<p className="planned-ahead"><time dateTime={view.openDay}>{displayDay(view.openDay)}</time>
+   <span className="chip">Planned ahead</span></p>}
+  <SyncBanners/>
   {notice&&<p className="notice" role="status">{notice}</p>}
-  {where.view==='day-left-open'&&phase&&<OlderNote day={where.day} daysAgo={where.daysAgo} phase={phase}/>}
-  <div className="cycle-screen" data-screen={screen}>{body}</div>
+  {where.view==='day-left-open'&&phase&&!isView&&<OlderNote day={where.day} daysAgo={where.daysAgo} phase={phase}/>}
+  <div className="cycle-screen" data-screen={screen} data-category={screen==='planning'?planningCategory(view,shownAddress):undefined}>{body}</div>
+  {menu&&<Menu onClose={()=>setMenu(false)}/>}
+  {asking&&<AssistantSheet screen={screenTitle(shownAddress,view)} ask={askFor(shownAddress,shown,draft)} onClose={()=>setAsking(false)}/>}
+  <MicOpener onOpen={()=>setAsking(true)}/>
   <p className="sr-only" aria-live="polite">{announce}</p>
  </section></Cycle.Provider>;
+}
+/** The selected luckets in map order, plus the bucket a thinking step names, so a reload keeps that step. */
+function thinkingList(view:MapView,item?:string){
+ const ids=new Set(selectedRows(view).map(r=>r.itemId));if(item)ids.add(item);
+ return luckets(view).filter(r=>ids.has(r.itemId)).map(r=>r.itemId);
+}
+/** The round microphone, wherever an action bar draws it, opens the one assistant sheet. */
+const opener={current:(()=>{}) as ()=>void};
+export const openAssistant=()=>opener.current();
+function MicOpener({onOpen}:{onOpen:()=>void}){opener.current=onOpen;return null}
+/** What the assistant is told about this screen (05's page 23): the server's screen names, with Feel as `feel`. */
+function askFor(a:Address,ids:string[],draft:CheckIn|null){
+ const screen=a.screen==='check-in'?'feel':a.screen==='day-left-open'?'new-day':a.screen;
+ const step=a.screen==='check-in'?'check-in':a.screen==='planning'?a.category??null:a.screen==='awareness'&&a.detail?'reds':
+  a.screen==='thinking'&&!a.item?'list':null;
+ return {screen,step,itemIds:ids,...(a.screen==='check-in'&&draft?{checkIn:draft}:{})};
+}
+export function planningCategory(view:MapView,a:Address):string|undefined{
+ const group=view.groups.find(g=>g.category.itemId.toLowerCase()===a.category)??view.groups[0];
+ return group?.category.itemId.toLowerCase();
+}
+function rowLabel(view:MapView,itemId:string){const row=findRow(view,itemId);return row?row.itemId+' '+rowName(row):itemId}
+/** A screen's name, for the header of a view, the live region and the assistant's sheet. */
+export function screenTitle(a:Address,view:MapView,header=false):string{
+ if(a.screen==='workspace')return a.item?rowLabel(view,a.item):'Bucket page';
+ if(a.screen==='planning'){
+  const group=view.groups.find(g=>g.category.itemId.toLowerCase()===planningCategory(view,a));
+  return 'Daily planning'+(header?' A–G':', '+(group?categoryLabel(group.category).replace(' · ','-'):'A–G'));
+ }
+ return ({'new-day':'New day','day-left-open':'New day',closed:'Closed',awareness:'Awareness','check-in':'Feel',overview:'Whole-life overview',
+  thinking:'Detailed thinking',do:'Do',close:'Close',tree:'LifeBuckets tree'} as Record<string,string>)[a.screen];
+}
+/** The tree as a view (GUI page 23): the whole map, editable only in Plan, opened from the menu. */
+function TreeView(){
+ const {view,editable,plainMarks,actions,phase,open,returnLabel,address,queued,unsaved}=useCycle();
+ useShown(view.groups.flatMap(g=>[g.category.itemId,...g.buckets.map(b=>b.itemId)]));
+ return <>
+  <Heading>LifeBuckets tree</Heading>
+  <p className="intro">A view of today's plan, opened from {returnLabel}.{phase&&phase!=='plan'?' Read-only here. Marks change in Plan, or on Do and Close themselves.':''}</p>
+  <LifeMap view={view} readOnly={!editable} plain={plainMarks} onStep={actions.stepColor} onEdit={actions.setColor} queued={queued} unsaved={unsaved}
+   openCategory={address.category} onOpenRow={itemId=>open({screen:'workspace',item:itemId})}/>
+  <ActionBar/>
+ </>;
 }
 /** Under the steps bar while an older open day is shown: how old it is, and Review and close (GUI page 04). */
 function OlderNote({day,daysAgo,phase}:{day:string;daysAgo:number;phase:Phase}){
@@ -171,6 +417,7 @@ function OlderNote({day,daysAgo,phase}:{day:string;daysAgo:number;phase:Phase}){
  return <div className="notice older-note" role="status">
   <p>{displayDay(day)} is still open, {daysAgo===1?'1 day':daysAgo+' days'} ago. Close it to start today.</p>
   {phase!=='close'&&<button type="button" className="plain-button" aria-disabled={offline||busy||undefined}
-   onClick={()=>{if(!offline&&!busy)void send({event:'review'},()=>shortDay(day)+' did not move to Close. Try again.')}}>Review and close</button>}
+   onClick={()=>{if(!offline&&!busy)void send({event:'review'},{screen:'close'},()=>shortDay(day)+' did not move to Close. Try again.')}}>Review and close</button>}
  </div>;
 }
+export {sameScreen};

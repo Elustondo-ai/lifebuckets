@@ -1,0 +1,18 @@
+# The bucket workspace
+
+[Source: Workspace.tsx](Workspace.tsx) is every bucket's and sub-bucket's page, opened as a view with Return (GUI page 20, S010-AC25), at `?view=workspace&item=A2`.
+
+<img src="../../../docs/asfg/08-low-level-design/gui-specs/v2/images/07-bucket-page.png" width="260" alt="MOCKUP. A2 Body: the crumb, the condition card with circle and square, Current Focus, Reflection and intentions, For today, and Within Body with its children.">
+
+*Figure: MOCKUP from the GUI specs, not the live app; the code follows the spec page.*
+
+| Part | Behaviour |
+| --- | --- |
+| Header and crumb | "‹ A2 Body"; "A-Life › A2 Body · opened from Do · day: Do". |
+| Condition | Its own circle and square, edited apart from its children; "Done today. {name}'s condition is still {color}…" when the square is blue and the circle red or yellow. |
+| Current Focus | The row's column I, or "Nothing recorded.", read-only. |
+| `ReflectionField` | "Reflection and intentions for {name}", a [dictation field](DictationField.md) up to 1,000 characters; each change queues and writes no color. Under it: "Saved in your tracker", "Waiting to save · kept on this device" or the offline line. A refused text shows "Keep mine" and "Discard". |
+| `TodayChoices` | Done for today (blue) and Still to do today (nothing); in detailed thinking also Not today (green). During Opening: "You can change today's plan once planning starts." |
+| Children | "Within {name}", one [PlanRow](Plan.md) each; a name opens the child's page as a further view. |
+
+No color rolls up from children. A missing Item ID says "{code} isn't in your tracker any more."

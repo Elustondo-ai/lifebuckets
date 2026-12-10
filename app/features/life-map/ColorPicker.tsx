@@ -6,21 +6,25 @@ export type Step=(itemId:string,field:ColorField,shown:CellColor)=>Promise<unkno
 export function meaningOf(value:CellColor,available=true){return !available?'no day open':value==='unknown'?'unknown value':value}
 const LONG_PRESS_MS=500;
 
-/** A mark's accessible name (GUI page 02): the color now and the one a tap asks for. A blue square is done; a blue
- *  circle is only blue, because a Status never means done (02's A-DCY1). */
-export function markLabel(kind:IndicatorKind,name:string,value:CellColor,available=true){
+/** What an Action square's color means today (GUI page 02): the words A to G writes beside each square. */
+export const ACTION_MEANINGS:Record<CellColor,string>={white:'not planned',yellow:'warning',green:'under control',blue:'done',
+ red:'bad if missed',unknown:'unknown value'};
+/** A mark's accessible name (GUI page 02): the color now, a square's meaning, and the color a tap asks for. A blue
+ *  circle is the best condition, never done (02's A-DCY1). A mark still in the queue adds ", not yet saved". */
+export function markLabel(kind:IndicatorKind,name:string,value:CellColor,available=true,waiting=false){
  const what=kind+' for '+name;
  if(!available)return what+': no day open.';
  if(value==='unknown')return what+': unknown value.';
- const next=nextColor(value);
- return next===null?what+': '+value+(kind==='Action'?', done.':'.'):what+': '+value+'. Tap for '+next+'.';
+ const next=nextColor(value),later=waiting?', not yet saved':'';
+ const meaning=kind==='Action'?', '+ACTION_MEANINGS[value]:value==='blue'?', best condition':'';
+ return what+': '+value+meaning+later+(next===null?'.':'. Tap for '+next+'.');
 }
 
 /** One row's circle (Status) or square (Action Status - Day). A tap asks for the next color; a long press, Shift+Enter
- *  or the hidden "More colors" button opens the palette, the backup that sets any color. The mark changes only once the
- *  tracker has the new color; until then it keeps its color in a busy ring and takes no tap. */
-export default function ColorPicker({itemId,name,kind,value,available=true,readOnly,onStep,onEdit,onFailure}:{
- itemId:string;name:string;kind:IndicatorKind;value:CellColor;available?:boolean;readOnly?:boolean;
+ *  or the hidden "More colors" button opens the palette, the backup that sets any color. In v2.1 the change is queued, so
+ *  the mark shows the new color at once; `waiting` adds the unsaved dot (`data-waiting`) until its batch is saved. */
+export default function ColorPicker({itemId,name,kind,value,available=true,readOnly,waiting=false,onStep,onEdit,onFailure}:{
+ itemId:string;name:string;kind:IndicatorKind;value:CellColor;available?:boolean;readOnly?:boolean;waiting?:boolean;
  onStep:Step;onEdit:(edit:ColorEdit)=>Promise<void>;onFailure?:(failed:boolean)=>void;
 }){
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null);
@@ -30,7 +34,7 @@ export default function ColorPicker({itemId,name,kind,value,available=true,readO
  const field:ColorField=kind==='Status'?'status':'actionStatusDay';
  const meaning=meaningOf(value,available);
  const locked=!!readOnly||!available||value==='unknown';
- const title=readOnly?'Offline · read-only':value==='unknown'?'Change this value in the tracker.':!available?'No day is open.':undefined;
+ const title=readOnly?'Read-only here':value==='unknown'?'Change this value in the tracker.':!available?'No day is open.':undefined;
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{
   if(!open)return;
@@ -64,7 +68,8 @@ export default function ColorPicker({itemId,name,kind,value,available=true,readO
   finally{setSaving(false)}
  }
  return <>
-  <button ref={trigger} type="button" className={'color-trigger'+(busy?' busy':'')} aria-label={markLabel(kind,name,value,available)}
+  <button ref={trigger} type="button" className={'color-trigger'+(busy?' busy':'')} data-waiting={waiting||undefined}
+   aria-label={markLabel(kind,name,value,available,waiting)}
    aria-busy={busy||undefined} aria-disabled={locked||undefined} title={title} onClick={()=>void tap()}
    onPointerDown={press} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
    onContextMenu={e=>{if(!locked)e.preventDefault()}}
@@ -82,7 +87,7 @@ export default function ColorPicker({itemId,name,kind,value,available=true,readO
      onClick={()=>void select(color)}><span aria-hidden="true" className={'swatch '+color+(kind==='Status'?' circle':'')}/>
      <span>{color[0].toUpperCase()+color.slice(1)}</span><span aria-hidden="true">{value===color?'✓':''}</span></button>)}
    </div>
-   <p className="palette-note" role="status">{saving?'Saving to your tracker…':'Your choice is written to your tracker.'}</p>
+   <p className="palette-note" role="status">{saving?'Keeping your choice…':'Your choice shows at once and is saved to your tracker.'}</p>
    {error&&<p className="palette-error" role="alert">{error} The tracker shows {meaning}.</p>}
    <button className="palette-cancel" disabled={saving} onClick={close}>Cancel</button>
   </dialog>}

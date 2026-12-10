@@ -1,38 +1,32 @@
-# Daily cycle frame
+# The daily cycle's frame
 
-[Source: DailyCycle.tsx](DailyCycle.tsx) chooses which daily-cycle screen to show and draws the shared frame around it: the header and account panel, the steps bar, notices, and the sticky action bar the screens fill in. Specifications: GUI pages 01 and 02, and the UI model's pages 06 and 10.
+[Source: DailyCycle.tsx](DailyCycle.tsx) chooses the screen and draws the shared frame (GUI pages 01, 02 and 22; UI model pages 06 and 11). The stored day and phase decide the group. The address chooses the step, or a view with Return. Phase events go through `send`, which waits for the tracker and then lands on the event's step.
 
 ```mermaid
-flowchart TB
-    v["view, from client.ts"] --> o["opening(view, today)"]
-    o -- "new-day" --> nd["NewDay"]
-    o -- "day-closed" --> cl["Closed"]
-    o -- "day-left-open" --> od["OlderDayOpen,<br/>or its stored phase after Go back"]
-    o -- "resume, planned-ahead" --> ph{"stored phase"}
-    ph --> fe["Feel, then CheckInScreen"] & pl["Plan"] & dl["DoList"] & cs["CloseScreen"]
-    fe & pl & dl & cs & nd & od & cl -- "send(move)" --> c["actions.moveDay → tracker → read"]
+flowchart LR
+    s["Stored day and phase,<br/>opening(view, today)"] --> rAddress:<br/>?step= or ?view=
+    r -- "a step of the stored phase" --> st["That step, with its phase buttons"]
+    r -- "a view, or another phase's step" --> v["A view: header ‹ name, only Return"]
+    r -- "none or unknown" --> f["The phase's first step"]
+    st -- "send(event, landing)" --> t["client.moveDay"] -- "tracker answers" --> l["The landing step"]
 ```
 
-*Figure: The stored day and phase pick the screen. A screen changes only when the read after a move brings a new phase.*
+*Figure: Steps and views write nothing. A new phase shows only after the tracker holds it.*
+
+## The address
+
+`/?step=planning&category=b`, `/?step=thinking&item=A21`, `/?step=thinking&list=end`, `/?step=awareness&detail=reds`, `/?view=workspace&item=A1`, `/?view=tree`, `/?view=planning&category=c`. Steps use `replaceState` and views use `pushState`. The Return stack (address, scroll and name for each view) is kept in `history.state`, so a reload keeps it. With nothing behind a view, Return goes to the stored phase's current step. A step opened by a link when the day is at another phase is a view (UI model page 06). Once this page has shown a phase, a phase moved elsewhere, seen through a 409 `changed` or a later read, drops its step and opens the stored phase's current step (DC-07, DC-12). A Return origin from the old phase goes there too. No day open shows `new-day`, `closed` or `day-left-open`, plus only a workspace view.
 
 ## Exports
 
-| Name | Responsibility |
+| Name | Contract |
 | --- | --- |
-| `DailyCycle({view, offline?, notice?, pending?, unsaved?, today?, shareWith?, initial?, onSignOut, onLink, actions})` | Picks the screen. Holds what is only presentation: which Feel screen shows, the check-in draft, Go back on an older day, the busy flag and a failed move's line. `today` defaults to `localDay()`. |
-| `CycleActions` | What the screens may call: `moveDay`, `setColor`, `stepColor`, `refresh` and `reload`. In the app this is `client.ts` itself. |
-| `useCycle()`, `CycleProvider` | The context every screen reads: the view, today, offline, busy, pending and unsaved writes, `send` and the draft. `CycleProvider` is exported only for tests. |
-| `send(move, wording?)` | On the context. Refuses while busy or offline, waits for `moveDay`, and on failure shows the screen's own wording or "Not saved. Your tracker still shows {phase}. Try again." A move the server could not confirm (`unconfirmed`, or no connection) shows the server's own message instead, since it may have landed. A 409 `changed` adds nothing: the controller's notice already says so. |
-| `Heading`, `DayHeading`, `ActionBar`, `BarButton` | The heading takes focus after each move, and adds "Planned ahead" for a later day. The action bar shows the failed move's line, then the reason a button is disabled, then Back and Next. Disabled buttons keep focus and use `aria-disabled`. |
-| `luckets`, `counts`, `feelRows`, `doRows`, `closeRows`, `hasMarks`, `planned` | What each phase lists, from the view, in map order (S009-AC18). |
-| `shortDay`, `weekday`, `closedTime`, `PHASE_NAMES` | Labels: "Dec 5", "Wednesday", and "22:41" in the device's time. |
+| `DailyCycle` | Props from home.tsx: `view`, `offline` (saved copy's time), `online`, `notice`, `pending`, `unsaved`, `queued`, `sync`, `reflections`, `trusted`, `assistant`, `initial`, `shareWith`, `onSignOut`, `onLink`, `actions`; tests pass `address`. |
+| `useCycle()`, `CycleProvider` | The context: the view, `phase`, `address`, `isView`, `go` (a step), `open` (a view), `back` (Return), `send`, `editable` (marks are buttons here), `canMark`, `offline`, the queue's state and the actions. |
+| `ActionBar` | Back slot, forward slot (`dark` for a phase event, otherwise outlined) and the round microphone. A view shows only "‹ Return to {origin}". Disabled buttons keep focus and say why. |
+| `Heading`, `DayHeading` | The screen's heading, focused after every screen change. |
+| `useShown(ids)`, `useWaiting()` | A screen names the Item IDs it shows, for the assistant; whether a cell has a change in the queue. |
+| `parseAddress`, `addressQuery`, `FIRST_STEP`, `STEP_PHASE` | The address and the steps of each phase: Awareness, Overview, Do and Close come first. |
+| `counts`, `luckets`, `doRows`, `closeRows`, `feelRows`, `hasMarks` | What each screen lists, from the view with the queue laid over it. |
 
-## Behavior worth knowing
-
-- **Steps bar** while a day is open: earlier steps send `back`, the current one carries `aria-current="step"`, and later ones are not reached yet. Back to Feel shows Feel's first screen; Plan's Back shows the check-in.
-- **After a move**, the new screen's heading takes focus and a polite live region names it.
-- **Offline**, the saved copy shows read-only and every event is disabled with its reason. Nothing is queued.
-- **Close day** is no longer in the account panel, which keeps only Link a different tracker and Sign out.
-- The screen files import the shared pieces from this file, and this file imports the screens. They use each other only while rendering, so the import cycle is safe.
-
-Collaborators: [client.md](../../data/client.md), [model.md](../../data/model.md), [LifeMap.md](../life-map/LifeMap.md). Tests: [cycle.test.md](cycle.test.md).
+**Landings:** Open today lands on Awareness. Start planning lands on the overview. ‹ Back to Feel lands on Feel. Start Do lands on Do. ‹ Back to Plan lands on detailed thinking's end. The steps bar lands on a group's first step. Review and close lands on Close. Undo opening and Close day land on New day or Closed. **Marks** are buttons in Plan, Do and Close, and offline only on a trusted device (`editable`). The tree edits only in Plan. Where the phase makes them read-only (Opening, no day, the tree outside Plan), `plainMarks` draws them as plain marks, not disabled buttons. A landing shown while a failed event is answered doesn't count as the page's phase, so a 409 `changed` from a step drops that step too. The header holds ☰, the title or "‹ {view}", the [sync chip](SyncChip.md) and the account; the steps bar and line show only on a step.

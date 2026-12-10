@@ -1,26 +1,24 @@
-# Daily cycle unit tests
+# Daily cycle tests
 
-[Source: cycle.test.ts](cycle.test.ts) renders the cycle to static HTML with React's server renderer in Vitest, so each screen's markup is checked without a browser. Its fixture is GUI page 14's F-FOUR: Day cells A1 red, A2 yellow, A21 green, B1 blue and B2 white, with a red Status on A1 and B2.
+[Source: cycle.test.ts](cycle.test.ts) renders the screens with fixture rows, in Vitest's Node environment, at a chosen address. GUI page 14's F-FOUR uses DEV-style names ("A1-Mind").
 
 ```mermaid
 flowchart LR
-    f["F-FOUR rows + a cycle"] --> mv["makeMapView"] --> d["renderToStaticMarkup(DailyCycle)"] --> e["Markup assertions"]
-    c["A chosen context"] --> p["CycleProvider + one screen"] --> e
+    f["F-FOUR rows,<br/>a phase, an address"] --> r["renderToStaticMarkup(DailyCycle)"] --> e["expect: screen, rows,<br/>labels, texts"]
 ```
 
-*Figure: Whole-cycle renders pick the screen from the view; one-screen renders set pending writes, unsaved writes, offline or a check-in draft.*
+*Figure: The markup a screen draws is checked against the GUI specs' texts and names.*
 
-| Case | Criterion |
-| --- | --- |
-| Each screen's luckets: none on New day and Closed, A1 and B2 on Feel, the whole map only on Plan, four on Do, A1 and A2 on Close (GS-14) | S009-AC18 |
-| Feel lists 30 reds, never trimmed, with nothing to press (GS-11); "Nothing is red" | S009-AC07 |
-| Map order, counts, and Day marks on a category | S009-AC07 to AC09 |
-| The steps bar only while a day is open, with its labels | S009-AC03 |
-| New day offers only Open today; Close day is gone from every screen's panel | S009-AC01, AC09 |
-| An older open day, "3 days ago" and "yesterday"; Planned ahead | S009-AC05, AC10 |
-| Offline: every move and mark disabled with its reason; the changed notice | S009-AC04, AC11 |
-| Feel's Back only without marks; the check-in's saved answers, and read-only offline | S009-AC03, AC16 |
-| Plan's counter wording; Do's progress, Done and Current Focus (GS-12) | S009-AC07, AC08 |
-| Close's tiles, checks and disabled Close day; Closed's time in the device's zone and only tomorrow | S009-AC09, AC10, AC19 |
+| Case | What it shows | Spec |
+| --- | --- | --- |
+| What each screen lists | New day none; Awareness's drill-down A1 and B2; the overview two categories; A to G A1 and A2; the tree all five; Do, Close and Closed as before. A step of another phase opens as a view. The tree's marks are plain marks in Feel, Do and Close, buttons in Plan. | GS-14 |
+| Address | Steps and views round-trip through the query string. | AC26 |
+| Frame | ☰, the chip, the steps bar and line, dark New day and older-day buttons, Planned ahead; a view's header and Return. | Pages 01, 02, 22 |
+| Offline | The trusted banner and live marks; an untrusted device's disabled marks; disabled dark buttons. | AC11, AC27 |
+| Chip and dots | "3 waiting", "Offline · 3", "Paused · 1", "1 not saved"; `data-waiting` and ", not yet saved". | GS-01, page 24 |
+| Awareness, Feel | Counts, drill-down, Undo opening only before marks or reflections; four Not set sliders and a set one. | GS-11, GS-20, GS-29 |
+| Plan's steps | Overview line; A to G's heading, meanings, children link, names without codes; thinking's order, crumb, a step kept after Done for today, and Start Do. | GS-08 to GS-10, GS-22, GS-25 |
+| Workspace, Do, Close, Closed | The crumb, Current Focus, reflection; Do's links and Done; Close's waiting and refused checks; Closed's dark button. | GS-12, GS-19, GS-21 |
+| Menu | Groups, current item, no tree with no day open, the full assistant page. | Page 22 |
 
-Run with `npm run test:unit`. Taps, long presses, focus, 44 px sizes and the real tracker are the browser journeys' job (GS-01 to GS-14 and the DC scenarios in `e2e/daily-cycle/`).
+Run with `npm run test:unit`. Interaction, the queue's timing and the network are T9's browser journeys.

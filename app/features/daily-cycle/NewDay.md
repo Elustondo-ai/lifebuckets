@@ -1,20 +1,15 @@
-# New day screens
+# New day and an older day still open
 
-[Source: NewDay.tsx](NewDay.tsx) draws the two screens shown while no day is open for today: New day, and New day with an older day still open. Neither shows a map. Specifications: GUI pages 03 and 04.
+[Source: NewDay.tsx](NewDay.tsx) draws the two screens shown with no day open today (GUI pages 03 and 04). Open today is the only way a day opens; once the tracker answers, it lands on [Awareness](Awareness.md).
 
-```mermaid
-flowchart LR
-    nd["NewDay: today's date,<br/>New day · not open yet"] -- "Open today →" --> o["send open(today)"] --> fe["Feel"]
-    od["OlderDayOpen: Saturday, Dec 5<br/>is still open, 3 days ago"] -- "← Dec 5" --> g["its stored phase,<br/>nothing written"]
-    od -- "Review and close Dec 5 →" --> r["send review"] --> cs["Close for Dec 5"]
-```
+<img src="../../../docs/asfg/08-low-level-design/gui-specs/v2/images/01-before-opening.png" width="260" alt="MOCKUP. Before opening: the date, New day · not open yet, Open today and the round microphone.">
 
-*Figure: Open today is the only way a day opens (S009-AC01). An older open day must close before today can open.*
+*Figure: MOCKUP from the GUI specs, not the live app; the code follows the spec page.*
 
-| Export | Responsibility |
+| Export | Shows |
 | --- | --- |
-| `NewDay({day})` | The device's date as a 36 px heading, the grey chip, and Open today, named "Open today, Tuesday, Dec 8". Opening shows "Opening…"; offline it is disabled with "Opening a day needs a connection." |
-| `OlderDayOpen({day, daysAgo, phase, onShown})` | The amber card, "That was yesterday." for one day, then Back (`← Dec 5`, which only shows that day) and Review and close, which sends `review`, or only shows Close when the stored phase is already Close. Offline, Back still works. |
-| `openWording(what)` | A failed `open`: the History tab in the way, "That day is already closed.", the server's own message for `unconfirmed` and `invalid_date`, else "{what} did not open. Try again." Closed uses it too. |
+| `NewDay({day})` | The date, "New day · not open yet" and **Open today** (dark, "Open today, {date}"). Offline it is disabled with "Opening a day needs a connection."; while sending it reads "Opening…". |
+| `OlderDayOpen({day, daysAgo, phase, onShown})` | "**{Day} is still open.** That was {n} days ago." with "‹ Dec 5", a step to that day's first step that writes nothing, and **Review and close Dec 5** (`review`, landing on Close). |
+| `openWording(what)` | A failed `open`: "Today did not open. Try again.", "That day is already closed.", the History-tab message, or the server's own message. |
 
-Collaborators: [DailyCycle.md](DailyCycle.md), [CloseDay.md](CloseDay.md).
+Neither screen shows a map or a steps bar. The menu leaves out the tree here.

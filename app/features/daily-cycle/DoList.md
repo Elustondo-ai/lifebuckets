@@ -1,20 +1,16 @@
 # Do
 
-[Source: DoList.tsx](DoList.tsx) lists only the planned luckets, those whose Day cell is red, yellow, green or blue, in map order, with Current Focus and how many are done (S009-AC08). Specification: GUI page 08.
+[Source: DoList.tsx](DoList.tsx) lists only what was planned, in map order (GUI page 08, S010-AC08).
 
-```mermaid
-flowchart LR
-    row["Do card: square · code · name and Current Focus · Done"] -- "Done" --> w["setColor: expected shown → blue"] --> r["read"] --> d["✓ Done, name struck through"]
-    row -- "tap the square" --> s["stepColor: next color"]
-```
+<img src="../../../docs/asfg/08-low-level-design/gui-specs/v2/images/10-do.png" width="260" alt="MOCKUP. Do: the date, 1 of 4 done with a bar, and cards with square, underlined name, Current Focus and Done or ✓ Done.">
 
-*Figure: Done asks for blue from any color. Done rows stay in place, so nothing moves under the user's thumb.*
+*Figure: MOCKUP from the GUI specs, not the live app; the code follows the spec page.*
 
-| Export | Responsibility |
+| Part | Behaviour |
 | --- | --- |
-| `DoList()` | "{d} of {n} done" and a progress bar (`role="progressbar"`, "Done today"), "· everything planned is done" when all are blue, then one card per planned lucket. "Nothing is planned for today." and "Go back to Plan to choose." when the list is empty. Back sends `back` to Plan; Next sends `next` and is never blocked. |
-| `useOutcome(row)` | One button that asks for a color on the row's square. It waits for the tracker and, on failure, says "Not saved. Your tracker shows {color}. Try again." under the row. Do's Done and Close's Done and Not today share it. |
+| Progress | "{d} of {n} done", a progress bar, and "· everything planned is done" at the end. |
+| Card | The square (a [ColorPicker](../life-map/ColorPicker.md) with the waiting dot), the name as an underlined button that opens the workspace ("Open A1 Mind's page"), Current Focus, and Done ("Mark A1 Mind done"), which queues blue. A blue row is struck through, with "✓ Done". |
+| Empty | "Nothing is planned for today." / "Go back to Plan to choose." |
+| Buttons | **‹ Back to Plan** (landing on detailed thinking's end) and **Go to Close**, both dark and disabled offline. |
 
-Each card is a `.lucket-row` with `data-code`, at least 64 px tall, with a 44 × 44 px square and a Done button at least 72 × 44 px, named "Mark A1 Mind done". Offline, the cards are read-only.
-
-Collaborators: [DailyCycle.md](DailyCycle.md), [ColorPicker.md](../life-map/ColorPicker.md).
+`useOutcome(row)` is the queued Done and Not today that [Close](CloseDay.md) reuses.

@@ -1,20 +1,21 @@
-# Plan
+# Plan's shared pieces
 
-[Source: Plan.tsx](Plan.tsx) is the only screen with the whole map (S009-AC07, AC18). It puts a counter of planned luckets above [the life map](../life-map/LifeMap.md), whose squares and circles step to the next color on a tap. Specification: GUI page 07.
+[Source: Plan.tsx](Plan.tsx) holds what Plan's steps, the workspace, detailed thinking and Do share (GUI pages 02, 07 and 19). The Plan phase itself is three screens: [Overview](Overview.md), [A to G](PlanAtoG.md) and [detailed thinking](Thinking.md).
 
 ```mermaid
-flowchart TB
-    p["Plan"] --> h["DayHeading"]
-    p --> c["Counter, role=status:<br/>4 planned today · 1 red · 1 yellow · 1 green · 1 done"]
-    p --> m["LifeMap: collapsed tree,<br/>tap = next color, long press = palette"]
-    p --> b["ActionBar: ← Back (to the check-in) · Next: Do →"]
+flowchart LR
+    pr["PlanRow"] --> a["A to G rows"] & w["workspace children"] & t["thinking's step"]
+    rn["rowName"] --> all["every screen's names"]
+    k["ColorKey"] --> o["overview, A to G, tree"]
 ```
 
-*Figure: The counter follows every confirmed tap; it never blocks Next.*
+*Figure: One row, one key and one name rule, so every screen draws the same marks the same way.*
 
-| Export | Responsibility |
+| Export | Contract |
 | --- | --- |
-| `Plan({onBack})` | The counter, the map from `useCycle().view`, and the bar. Back sends `back` to Feel and shows the check-in; Next sends `next`. Offline, the map is read-only and both buttons are disabled. |
-| `plannedParts(counts)` | "1 red · 3 yellow · 2 done": planned squares by color, zero parts left out. With nothing planned the counter says "Nothing planned yet" and "Tap a square to plan it: once for yellow, twice for green." |
-
-Collaborators: [DailyCycle.md](DailyCycle.md) for `counts`.
+| `rowName(row)` | A name without its repeated code, on screen only: "A1-Mind" in row A1 shows as "Mind". The tracker is never changed. |
+| `categoryLabel`, `findRow`, `placeOf` | "A · Life"; any row by Item ID; a row's category, parent bucket and children. |
+| `plannedParts`, `categoryPlanned`, `meaningWord` | "1 red · 3 yellow · 2 done"; a category's planned squares, children included; "Warning" and the other meanings. |
+| `ColorKey` | "□ Today: not planned · warning · under control · done · bad if missed ● Status: how the area is", as a list. |
+| `PlanRow({row, subs, onOpen})` | Circle · code and name · meaning · square, each mark a [ColorPicker](../life-map/ColorPicker.md) with the waiting dot (a plain mark where the phase makes it read-only), and "Not saved. Your tracker shows {color}." for a refused change. |
+| `NotSavedLines({row})` | Those lines alone, for Do, Close and the workspace. |

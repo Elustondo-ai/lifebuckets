@@ -1,41 +1,48 @@
 import {useState} from 'react';
 import type {Color,MapRow} from '../../data/model';
-import ColorPicker,{meaningOf} from '../life-map/ColorPicker';
-import {ActionBar,DayHeading,OFFLINE_MOVES,doRows,useCycle} from './DailyCycle';
+import ColorPicker from '../life-map/ColorPicker';
+import {PlainMark} from '../life-map/LifeMap';
+import {ActionBar,DayHeading,NEEDS_CONNECTION,doRows,useCycle,useShown,useWaiting} from './DailyCycle';
+import {NotSavedLines,rowName} from './Plan';
 
-/** One button that asks for a color on a row's square, as Do's Done and Close's Done and Not today do. It waits for
- *  the tracker, then names the color the tracker holds if the write failed. */
+/** One button that asks for a color on a row's square, as Do's Done and Close's Done and Not today do. The change
+ *  queues and shows at once; a refusal shows under the row as "Not saved". */
 export function useOutcome(row:MapRow){
- const {offline,actions}=useCycle();
- const [busy,setBusy]=useState(false),[failed,setFailed]=useState(false);
+ const {editable,actions}=useCycle(),[error,setError]=useState('');
  async function ask(color:Color){
   const shown=row.actionStatus;
-  if(busy||offline||shown==='unknown'||shown===color)return;
-  setBusy(true);setFailed(false);
-  try{await actions.setColor({itemId:row.itemId,field:'actionStatusDay',expected:shown,color})}catch{setFailed(true)}finally{setBusy(false)}
+  if(!editable||shown==='unknown'||shown===color)return;
+  setError('');
+  try{await actions.setColor({itemId:row.itemId,field:'actionStatusDay',expected:shown,color})}
+  catch(e){setError(e instanceof Error?e.message:'Your change was not saved.')}
  }
- const error=failed?<p className="row-error" role="alert">Not saved. Your tracker shows {meaningOf(row.actionStatus)}. Try again.</p>:null;
- return {busy,ask,error,setFailed,locked:busy||offline};
+ const line=error?<p className="row-error" role="alert">{error}</p>:null;
+ return {ask,error:line,locked:!editable};
 }
 
 function DoRow({row}:{row:MapRow}){
- const {offline,actions}=useCycle(),{busy,ask,error,setFailed,locked}=useOutcome(row);
- const done=row.actionStatus==='blue';
- return <li className={'lucket-row do-card'+(done?' done':'')} data-code={row.itemId}>
-  <ColorPicker itemId={row.itemId} name={row.name} kind="Action" value={row.actionStatus} readOnly={offline}
-   onStep={actions.stepColor} onEdit={actions.setColor} onFailure={setFailed}/>
-  <span className="row-code">{row.itemId}</span>
-  <span className="do-name"><span className="row-name">{row.name}</span>{row.currentFocus&&<span className="row-focus">{row.currentFocus}</span>}</span>
-  {done?<span className="done-mark"><span aria-hidden="true">✓ </span>Done</span>:
-   <button type="button" className={'done-button'+(busy?' busy':'')} aria-label={'Mark '+row.itemId+' '+row.name+' done'}
-    aria-busy={busy||undefined} aria-disabled={locked||undefined} onClick={()=>void ask('blue')}>Done</button>}
-  {error}
+ const {editable,plainMarks,actions,open}=useCycle(),waiting=useWaiting(),{ask,error,locked}=useOutcome(row);
+ const done=row.actionStatus==='blue',name=rowName(row);
+ return <li className={'lucket-row do-card'+(done?' done':'')+(row.level==='sub-bucket'?' sub-bucket':'')} data-code={row.itemId}>
+  {plainMarks?<PlainMark kind="Action" name={name} value={row.actionStatus} waiting={waiting(row.itemId,'day')}/>:
+   <ColorPicker itemId={row.itemId} name={name} kind="Action" value={row.actionStatus} readOnly={!editable}
+   waiting={waiting(row.itemId,'day')} onStep={actions.stepColor} onEdit={actions.setColor}/>}
+  <span className="do-name">
+   <button type="button" className="name-link" aria-label={'Open '+row.itemId+' '+name+"'s page"}
+    onClick={()=>open({screen:'workspace',item:row.itemId})}><span className="row-code">{row.itemId}</span> <span className="row-name">{name}</span></button>
+   {row.currentFocus&&<span className="row-focus">{row.currentFocus}</span>}</span>
+  {done?<span className="done-mark" aria-label="Done"><span aria-hidden="true">✓ </span>Done</span>:
+   <button type="button" className="done-button" aria-label={'Mark '+row.itemId+' '+name+' done'}
+    aria-disabled={locked||undefined} onClick={()=>void ask('blue')}>Done</button>}
+  <NotSavedLines row={row}/>{error}
  </li>;
 }
 
-/** Do (GUI page 08): only the planned luckets, in map order, with Current Focus and how many are done. */
+/** Do (GUI page 08): only the planned luckets, in map order, with Current Focus and how many are done. A name opens its
+ *  workspace as a view; Return comes back to the same place in the list. */
 export default function DoList(){
  const {view,send,offline}=useCycle(),rows=doRows(view),n=rows.length,done=rows.filter(r=>r.actionStatus==='blue').length;
+ useShown(rows.map(r=>r.itemId));
  return <>
   <DayHeading/>
   {n===0?<div className="cycle-card"><p>Nothing is planned for today.</p><p>Go back to Plan to choose.</p></div>:<>
@@ -46,8 +53,9 @@ export default function DoList(){
    </div>
    <ul className="do-list">{rows.map(row=><DoRow key={row.id} row={row}/>)}</ul>
   </>}
-  <ActionBar reason={offline?OFFLINE_MOVES:undefined}
-   back={{label:'← Back',name:'Back to Plan',disabled:offline,onClick:()=>void send({event:'back',to:'plan'})}}
-   next={{label:'Next: Close →',name:'Next: Close',disabled:offline,onClick:()=>void send({event:'next'})}}/>
+  <ActionBar reason={offline?NEEDS_CONNECTION:undefined}
+   back={{label:'‹ Back to Plan',name:'Back to Plan',dark:true,disabled:offline,
+    onClick:()=>void send({event:'back',to:'plan'},{screen:'thinking',list:'end'})}}
+   next={{label:'Go to Close',name:'Go to Close',dark:true,disabled:offline,onClick:()=>void send({event:'next'},{screen:'close'})}}/>
  </>;
 }

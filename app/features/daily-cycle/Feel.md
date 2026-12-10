@@ -1,20 +1,17 @@
-# Feel and the check-in
+# Feel: the check-in
 
-[Source: Feel.tsx](Feel.tsx) draws Feel's two screens: the luckets with a red Status, then the check-in. Both are the `feel` phase; which one shows is only presentation. Specifications: GUI pages 05 and 06.
+[Source: Feel.tsx](Feel.tsx) is Opening's second step (GUI page 06, S010-AC22). It asks "How am I arriving today?" with four optional sliders and a note, typed or dictated. Nothing has to be answered.
 
-```mermaid
-flowchart LR
-    f["Feel: Urgent in your tracker,<br/>every red Status, read-only"] -- "Next: Check in →<br/>(no event)" --> c["CheckInScreen:<br/>energy, mood, note"]
-    c -- "← Back (no event)" --> f
-    c -- "Next: Plan →" --> n["send next with checkIn"] --> p["Plan"]
-    f -- "← Back, only while no Day cell is colored" --> x["send cancel"] --> nd["New day"]
-```
+<img src="../../../docs/asfg/08-low-level-design/gui-specs/v2/images/03-feel.png" width="260" alt="MOCKUP. Feel: four sliders, Energy, Mood, Stress and Motivation, a note field with a small microphone, and Start planning.">
 
-*Figure: Only the check-in's Next writes; it sends the answers with the move to Plan.*
+*Figure: MOCKUP from the GUI specs, not the live app; the code follows the spec page.*
 
-| Export | Responsibility |
+| Part | Behaviour |
 | --- | --- |
-| `Feel({onCheckIn})` | Every lucket with a red Status, in map order and never trimmed, each a `.lucket-row` with `data-code`, a red circle that is a mark and not a button, and "Status red" for screen readers. "Nothing is red in your tracker." when there are none. Back sends `cancel` and is shown only while `hasMarks` is false; otherwise its slot stays empty, so Next keeps its place. |
-| `CheckInScreen({onBack})` | Energy as a radio group of five buttons, where tapping the chosen one clears it; six mood toggles with `aria-pressed`; a note of up to 280 characters. It starts from the cycle's saved answers or the draft, and keeps the draft in the frame, so going back to Feel loses nothing. Next sends `{energy, moods in their fixed order, note or null}`; a failure says "Your check-in was not saved. Try again." Offline, everything is read-only. |
+| Unset slider | A button "{Name} · Not set" with "Tap to set" (name "{Name}, not set"). A tap, Enter or an arrow sets 5 and focuses the slider. |
+| Set slider | `input type=range`, 0 to 10, "{v} of 10" as `aria-valuetext`, the ends (Exhausted … Energized, Sad … Happy, Calm … Very stressed, None … Very motivated), and × "Clear {Name}", which unsets it and focuses its button. |
+| Note | "In your own words", a [dictation field](DictationField.md), up to 280 characters, with a counter from 250. |
+| Back slot | "‹ Awareness", a step; answers not yet sent stay on screen (the cycle's `draft`). |
+| Forward | **Start planning** sends `next` with `{energy, mood, stress, motivation, note}` and lands on the overview. Offline it is disabled with "Saving a check-in needs a connection."; a failure says "Your check-in was not saved. Try again." |
 
-Collaborators: [DailyCycle.md](DailyCycle.md), [model.md](../../data/model.md) for `moods` and `MAX_NOTE`.
+Answers read from `cycle.checkIn` come back after Back and on another device. A stored note longer than 280 characters, migrated from Sprint 009, is sent back unchanged.

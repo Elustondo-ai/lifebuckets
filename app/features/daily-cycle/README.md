@@ -1,13 +1,14 @@
 # Daily cycle
 
-This folder draws the LifeBuckets day: New day, Feel with its check-in, Plan, Do, Close and Closed, one component file per group of screens. The stored day and phase in the tracker choose the screen; the screens only send events and show what the tracker answers. Specifications: the GUI specs, pages 01 to 10, in `docs/asfg/08-low-level-design/gui-specs/`.
+This folder draws the LifeBuckets day in GUI v2.1: New day, Opening (Awareness and Feel), Plan's three steps, Do, Close and Closed, the views (the bucket workspace and the tree), the menu, the sync chip and the assistant. The stored day and phase in the tracker choose the group; the step and any view live in the address. Screens only send phase events, queue marks and reflections, and show what the store holds. Specifications: GUI pages 01 to 25 in `docs/asfg/08-low-level-design/gui-specs/`.
 
-Start with the [cycle companion](DailyCycle.md): it shows how a screen is chosen and how every move goes through one controller action. Then open the screen you need:
+Start with the [cycle companion](DailyCycle.md): how a screen is chosen, steps and views in the address, Return, and phase events. Then the screen you need:
 
-- [New day](NewDay.md) and the older-day-open variant, where a day opens.
-- [Feel](Feel.md), the red-Status list and the check-in.
-- [Plan](Plan.md), the only screen with the whole map, which comes from [the life map](../life-map/README.md).
-- [Do](DoList.md), the planned luckets and Done.
-- [Close and Closed](CloseDay.md), the checks, Close day and planning tomorrow.
+- [New day](NewDay.md) and the older day still open, where a day opens.
+- [Awareness](Awareness.md) and [Feel](Feel.md), the Opening group.
+- [Overview](Overview.md), [A to G](PlanAtoG.md) and [detailed thinking](Thinking.md), Plan's steps, with the pieces they share in [Plan](Plan.md).
+- [The workspace](Workspace.md), every bucket's page, and the tree, which is [the life map](../life-map/README.md) shown as a view.
+- [Do](DoList.md), and [Close and Closed](CloseDay.md).
+- [The menu](Menu.md), [the sync chip](SyncChip.md), [the assistant bar](AssistantBar.md) and [field dictation](DictationField.md).
 
-The unit tests are in [cycle.test.md](cycle.test.md); the browser journeys are in `e2e/daily-cycle/`.
+The unit tests are in [cycle.test.md](cycle.test.md); the browser journeys are in `e2e/daily-cycle/`. Styles are in `cycle.css`.

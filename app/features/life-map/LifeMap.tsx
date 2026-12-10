@@ -1,14 +1,31 @@
 import {useEffect,useId,useRef,useState} from 'react';
-import {type Bucket,type CellColor,type ColorEdit,type MapRow,type MapView} from '../../data/model';
+import {type Bucket,type CellColor,type ColorEdit,type ColorField,type MapRow,type MapView} from '../../data/model';
 import './map.css';
-import ColorPicker,{meaningOf,type IndicatorKind,type Step} from './ColorPicker';
+import ColorPicker,{ACTION_MEANINGS,meaningOf,type IndicatorKind,type Step} from './ColorPicker';
 
 type Edit=(edit:ColorEdit)=>Promise<void>;
-interface Marks {onStep:Step;onEdit:Edit;readOnly:boolean}
-export function StatusIndicator({value,kind,available=true}:{value:CellColor;kind:IndicatorKind;available?:boolean}) {
+/** A queued change and a refused one, as client.ts lists them: `day` is the Action square, `status` the circle. */
+interface Cell {itemId:string;field:string}
+interface Marks {onStep:Step;onEdit:Edit;readOnly:boolean;plain?:boolean;queued:Cell[];unsaved:{itemId:string;field:ColorField}[];onOpenRow?:(itemId:string)=>void}
+/** A mark that is not a button: on Awareness, the overview's pairs and the category strip. `waiting` adds the dot. */
+export function StatusIndicator({value,kind,available=true,waiting=false}:{value:CellColor;kind:IndicatorKind;available?:boolean;waiting?:boolean}) {
  const label=kind+': '+meaningOf(value,available);
- return <span role="img" aria-label={label} title={label}
+ return <span role="img" aria-label={label} title={label} data-waiting={waiting||undefined}
    className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')}/>;
+}
+/** A row's mark where the phase makes it read-only: a mark in the 44 px slot, not a button, named like the button
+ *  without its tap ("Action for Mind: yellow, warning."), with the waiting dot (GUI pages 05 and 23). */
+export function PlainMark({kind,name,value,available=true,waiting=false}:{kind:IndicatorKind;name:string;value:CellColor;available?:boolean;waiting?:boolean}){
+ const what=kind+' for '+name+': ';
+ const label=!available?what+'no day open.':value==='unknown'?what+'unknown value.':
+  what+value+(kind==='Action'?', '+ACTION_MEANINGS[value]:value==='blue'?', best condition':'')+'.';
+ return <span className="plain-mark"><span role="img" aria-label={label} title={label} data-waiting={waiting||undefined}
+  className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')}/></span>;
+}
+/** A name without its repeated code, on screen only (GUI page 02): "A1-Mind" in row A1 shows as "Mind". */
+export function shownName(row:{itemId:string;name:string}){
+ const prefix=row.itemId+'-';
+ return row.name.startsWith(prefix)&&row.name.length>prefix.length?row.name.slice(prefix.length):row.name;
 }
 export function loadedAt(value:string){
  return new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
@@ -46,53 +63,60 @@ export function LinkTracker({shareWith,message,onLink,onCancel}:{shareWith?:stri
   {error&&<p role="alert" className="link-error">{error}</p>}
  </form>;
 }
-/** One lucket row of the Plan tree (GUI page 13): two 44 px tap areas, the code, the name and Current Focus. A failed
- *  tap names the color the tracker still holds, under the row. */
-function RowLine({row,marks,toggle}:{row:MapRow;marks:Marks;toggle?:{open:boolean;controls:string;onToggle:()=>void}}) {
- const [failed,setFailed]=useState<{status?:boolean;action?:boolean}>({});
- const notSaved=(value:CellColor)=><p className="row-error" role="alert">Not saved. Your tracker shows {meaningOf(value)}. Try again.</p>;
+/** One row of the tree (GUI pages 13 and 23): two 44 px marks, the code, the name, which opens the bucket's page, and on a
+ *  parent the children toggle. A refused change names the color the tracker holds, under the row. */
+function RowLine({row,marks,toggle}:{row:MapRow;marks:Marks;toggle?:{open:boolean;controls:string;count:number;onToggle:()=>void}}) {
+ const name=shownName(row),waits=(field:string)=>marks.queued.some(q=>q.itemId===row.itemId&&q.field===field);
  return <div className={'lucket-row'+(row.level==='sub-bucket'?' sub-bucket':'')} data-code={row.itemId} data-level={row.level}>
-  <ColorPicker itemId={row.itemId} name={row.name} kind="Status" value={row.status} readOnly={marks.readOnly}
-   onStep={marks.onStep} onEdit={marks.onEdit} onFailure={f=>setFailed(old=>({...old,status:f}))}/>
-  <ColorPicker itemId={row.itemId} name={row.name} kind="Action" value={row.actionStatus} available={row.actionAvailable}
-   readOnly={marks.readOnly} onStep={marks.onStep} onEdit={marks.onEdit} onFailure={f=>setFailed(old=>({...old,action:f}))}/>
+  {marks.plain?<><PlainMark kind="Status" name={name} value={row.status} waiting={waits('status')}/>
+   <PlainMark kind="Action" name={name} value={row.actionStatus} available={row.actionAvailable} waiting={waits('day')}/></>:<>
+  <ColorPicker itemId={row.itemId} name={name} kind="Status" value={row.status} readOnly={marks.readOnly} waiting={waits('status')}
+   onStep={marks.onStep} onEdit={marks.onEdit}/>
+  <ColorPicker itemId={row.itemId} name={name} kind="Action" value={row.actionStatus} available={row.actionAvailable}
+   readOnly={marks.readOnly} waiting={waits('day')} onStep={marks.onStep} onEdit={marks.onEdit}/></>}
   <span className="row-code">{row.itemId}</span>
-  {toggle?<button className="row-name bucket-toggle" aria-expanded={toggle.open} aria-controls={toggle.controls} onClick={toggle.onToggle}>
-    {row.name}<span className="chevron" aria-hidden="true">{toggle.open?' ▾':' ▸'}</span></button>:<span className="row-name">{row.name}</span>}
+  {marks.onOpenRow?<button type="button" className="row-name name-button" aria-label={'Open '+row.itemId+' '+name+"'s page"}
+    onClick={()=>marks.onOpenRow!(row.itemId)}>{name}</button>:<span className="row-name">{name}</span>}
+  {toggle?<button type="button" className="children-toggle" aria-expanded={toggle.open} aria-controls={toggle.controls}
+    aria-label={(toggle.open?'Hide ':'Show ')+row.itemId+' '+name+"'s "+toggle.count+' sub-bucket'+(toggle.count===1?'':'s')}
+    onClick={toggle.onToggle}>{toggle.open?'▾':'▸ '+toggle.count}</button>:<span aria-hidden="true"/>}
   <span className="row-focus">{row.currentFocus}</span>
-  {failed.status&&notSaved(row.status)}{failed.action&&notSaved(row.actionStatus)}
+  {marks.unsaved.filter(u=>u.itemId===row.itemId).map(u=><p key={u.field} className="row-error" role="alert">
+   Not saved. Your tracker shows {meaningOf(u.field==='status'?row.status:row.actionStatus)}.</p>)}
  </div>;
 }
 function BucketItem({bucket,marks}:{bucket:Bucket;marks:Marks}){
  const [open,setOpen]=useState(false),id=useId();
  const subs=bucket.subBuckets;
  return <li className="bucket-item">
-  <RowLine row={bucket} marks={marks} toggle={subs.length?{open,controls:id,onToggle:()=>setOpen(!open)}:undefined}/>
+  <RowLine row={bucket} marks={marks} toggle={subs.length?{open,controls:id,count:subs.length,onToggle:()=>setOpen(!open)}:undefined}/>
   {subs.length>0&&<ul className="sub-rows" id={id} hidden={!open}>{subs.map(row=><li key={row.id}><RowLine row={row} marks={marks}/></li>)}</ul>}
  </li>;
 }
-function summary(row:MapRow){return row.itemId+' '+row.name+': status '+meaningOf(row.status)+'; action '+meaningOf(row.actionStatus,row.actionAvailable)+'.'}
+function summary(row:MapRow){return row.itemId+' '+shownName(row)+': status '+meaningOf(row.status)+'; action '+meaningOf(row.actionStatus,row.actionAvailable)+'.'}
 /** The account button: the user's own initial, or a plain circle when there is none. Always labelled "Account". */
 export function Avatar({initial,className,...props}:{initial?:string}&React.ButtonHTMLAttributes<HTMLButtonElement>){
  return <button className={'avatar'+(className?' '+className:'')} aria-label="Account" {...props}>{initial||''}</button>;
 }
-/** The whole map, which only Plan shows (S009-AC18): categories with their bucket strip, collapsed at first, then
- *  buckets and their sub-buckets. Every mark asks for the next color on a tap, and opens the palette on a long press. */
-export default function LifeMap({view,readOnly,onStep,onEdit}:{view:MapView;readOnly:boolean;onStep:Step;onEdit:Edit}) {
- const [expanded,setExpanded]=useState<Set<string>>(new Set());
- const marks={onStep,onEdit,readOnly};
+/** The tree (GUI page 23): every category, bucket and sub-bucket with its circle and square, collapsed at first except
+ *  the category the user came from. Marks are buttons only where `readOnly` is false, in Plan; names open each page. */
+export default function LifeMap({view,readOnly,plain=false,onStep,onEdit,queued=[],unsaved=[],openCategory,onOpenRow}:{view:MapView;readOnly:boolean;plain?:boolean;
+ onStep:Step;onEdit:Edit;queued?:Cell[];unsaved?:{itemId:string;field:ColorField}[];openCategory?:string;onOpenRow?:(itemId:string)=>void}) {
+ const [expanded,setExpanded]=useState<Set<string>>(()=>new Set(view.groups.filter(g=>g.category.itemId.toLowerCase()===openCategory).map(g=>g.category.id)));
+ const marks={onStep,onEdit,readOnly,plain,queued,unsaved,onOpenRow};
  function toggle(id:string){setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next})}
  if(view.groups.length===0)return <p className="notice">Your tracker's Daily tab has no rows yet.</p>;
+ const waits=(itemId:string,field:string)=>queued.some(q=>q.itemId===itemId&&q.field===field);
  return <div className="category-list life-map" aria-label="Life map">
   {view.groups.map(({category,buckets})=>{
    const open=expanded.has(category.id);
    return <section className={'category-group '+(open?'expanded':'')} key={category.id}>
      <button className="category-row" data-code={category.itemId} aria-label={category.name} aria-expanded={open} aria-describedby={'summary-'+category.id} aria-controls={'rows-'+category.id} onClick={()=>toggle(category.id)}>
-      <span>{category.itemId}</span><span>{category.name}</span>
+      <span>{category.itemId}</span><span>{shownName(category)}</span>
       {buckets.length>10?<span className="matrix-overflow">More than 10 buckets · expand to view all</span>:
-       <span className="category-matrix" aria-hidden="true">{buckets.map(row=><span className="matrix-column" key={row.id} data-lucket={row.itemId}>
-        <StatusIndicator kind="Status" value={row.status}/>
-        <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable}/>
+       <span className="category-matrix" aria-hidden="true">{buckets.map(row=><span className="matrix-column pair" key={row.id} data-lucket={row.itemId}>
+        <StatusIndicator kind="Status" value={row.status} waiting={waits(row.itemId,'status')}/>
+        <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable} waiting={waits(row.itemId,'day')}/>
        </span>)}</span>}
      </button>
      <span className="matrix-description" id={'summary-'+category.id}>{buckets.length===0?'No buckets.':buckets.map(summary).join(' ')}</span>

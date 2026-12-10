@@ -1,0 +1,65 @@
+import {useEffect,useId,useRef,useState} from 'react';
+import type {ChangeField} from '../../data/queue';
+import {useCycle} from './DailyCycle';
+import {findRow,rowName} from './Plan';
+
+const FIELD_WORD:Record<ChangeField,string>={day:'today',status:'status',reflection:'reflection'};
+const time=(ms:number)=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms));
+const many=(n:number)=>n===1?'1 change':n+' changes';
+/** Seconds left until a retry or the 429 wait ends, counting down once a second. */
+function useCountdown(until:number|null){
+ const [now,setNow]=useState(()=>Date.now());
+ useEffect(()=>{if(until===null)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[until]);
+ return until===null?null:Math.max(0,Math.ceil((until-now)/1000));
+}
+/** The sync chip (GUI page 24), in the header of every screen: where the changes are. Tapped, it lists them and offers
+ *  Sync now. It always shows; with changes the tracker doesn't have, it shows their count. */
+export default function SyncChip(){
+ const {sync,queued,offline,view,actions}=useCycle(),[open,setOpen]=useState(false),panelId=useId(),[signIn,setSignIn]=useState('');
+ const n=queued.length,unseen=sync?.notSaved.filter(x=>!x.seen).length??0;
+ const seconds=useCountdown(sync?.state==='waiting'?sync.retryAt:null);
+ const state=sync?.state??(offline?'offline':n?'waiting':'saved');
+ let text:string,name:string,dot:string;
+ if(unseen&&state!=='syncing'){text=unseen+' not saved';name='Sync: '+many(unseen)+' not saved. Show details';dot='red'}
+ else if(state==='syncing'){text='Syncing '+n+'…';name='Sync: saving '+many(n)+'. Show details';dot='amber'}
+ else if(state==='paused'){text='Paused · '+n;name='Sync is paused, '+many(n)+' kept on this device. Show details';dot='red'}
+ else if(state==='offline'){text=n?'Offline · '+n:'Offline';name='Sync: offline, '+many(n)+' kept on this device. Show details';dot='grey'}
+ else if(state==='waiting'&&seconds!==null){text=n+' · retry in '+seconds+' s';name='Sync: '+many(n)+' waiting, retrying in '+seconds+' seconds. Show details';dot='amber'}
+ else if(n){text=n+' waiting';name='Sync: '+many(n)+' waiting. Show details';dot='amber'}
+ else{text='Saved';name='Sync: everything is saved. Show details';dot='green'}
+ // A polite live region reads a change of state, at most once every 10 s.
+ const [spoken,setSpoken]=useState(''),lastSpoken=useRef(0);
+ useEffect(()=>{const now=Date.now();if(now-lastSpoken.current>=10_000){lastSpoken.current=now;setSpoken(text)}},[state,unseen]);
+ const describe=(itemId:string,field:ChangeField)=>{const row=findRow(view,itemId);return (row?row.itemId+' '+rowName(row):itemId)+' '+FIELD_WORD[field]};
+ function toggle(){if(!open&&unseen)actions.acknowledgeNotSaved();setOpen(!open)}
+ const last=sync?.lastSavedAt?' Last saved '+time(sync.lastSavedAt)+'.':'';
+ const refused=sync?.notSaved??[];
+ return <div className="sync-wrap">
+  <button type="button" className={'sync-chip '+dot} data-state={state} aria-label={name} aria-expanded={open} aria-controls={panelId}
+   onClick={toggle}><span className="sync-dot" aria-hidden="true"/>{text}</button>
+  <span className="sr-only" aria-live="polite">{spoken}</span>
+  {open&&<div className="sync-panel" id={panelId} role="dialog" aria-label="Sync"
+   onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
+   <p>{n?many(n)+' waiting: '+queued.map(q=>describe(q.itemId,q.field)).join(', ')+'.'+last:
+    'Everything is in your tracker.'+last}</p>
+   {refused.length>0&&<p>{many(refused.length)} didn't apply: {refused.map(x=>describe(x.itemId,x.field)).join(', ')}.
+    Your tracker had changed, so its color is shown and the row says "Not saved".</p>}
+   {sync?.state==='paused'&&<p>Sync is paused. Your changes are kept on this device.{sync.pause?.reason!=='sign-in'&&sync.pause?.message?' '+sync.pause.message:''}</p>}
+   {sync?.state==='paused'&&sync.pause?.reason==='sign-in'&&<button type="button" className="sync-now"
+    onClick={()=>{setSignIn('');actions.signInAgain().catch(()=>setSignIn('Sign-in did not finish. Try again.'))}}>Sign in again</button>}
+   {signIn&&<p role="alert">{signIn}</p>}
+   <button type="button" className="sync-now" onClick={()=>actions.syncNow()}>Sync now</button>
+   <button type="button" className="plain-button" onClick={()=>setOpen(false)}>Close</button>
+  </div>}
+ </div>;
+}
+/** The banners of GUI page 02: offline on a trusted device, offline on any other, and sync paused. */
+export function SyncBanners(){
+ const {offline,trusted,sync,actions}=useCycle();
+ return <>
+  {offline&&(trusted?<p className="notice offline-banner" role="status">You're offline. Your changes are kept on this device and go to your tracker when you're back. A dot marks each one.</p>:
+   <p className="notice" role="status">LifeBuckets cannot reach the server. Check your connection and try again.</p>)}
+  {sync?.state==='paused'&&<div className="notice paused-banner" role="alert">Sync is paused. Your changes are kept on this device.
+   <button type="button" className="plain-button" onClick={()=>actions.syncNow()}>Sync now</button></div>}
+ </>;
+}
