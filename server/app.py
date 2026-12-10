@@ -25,8 +25,9 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
 from server.auth import FirebaseVerifier, AuthenticationError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
-from server.tracker import (COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_NOTE, MOODS, PHASES, SIMULATED_SHARE_WITH,
-    FirestoreLinkStore, GoogleSheets, MemoryLinkStore, RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
+from server.tracker import (CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
+    MEASURE_HIGH, MEASURES, PHASES, SIMULATED_SHARE_WITH, FirestoreLinkStore, GoogleSheets, MemoryLinkStore,
+    RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
 
 LOG = logging.getLogger("lifebuckets.chat")
 TRACKER_LOG = logging.getLogger("lifebuckets.tracker")
@@ -53,6 +54,15 @@ SUPPORTED_AUDIO = {"audio/webm", "audio/ogg", "audio/mp4"}
 MAX_AUDIO_BYTES = 1_000_000
 MAX_REQUEST_BYTES = 1_400_000
 MAX_TRACKER_BYTES = 4096
+MAX_CHANGES_BYTES = 16_384   # the batch route's limit (05's page 21); the phone ends a batch early rather than pass it
+MAX_ASK_BYTES = 8192         # the ask route's limit (05's page 23)
+ASK_PER_MINUTE = 10          # questions a minute per user, apart from the tracker's 30 requests
+SCREEN_NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
+# Beyond each lucket's name, place, circle and square, what a screen also shows, so the help is sent nothing more:
+# Current Focus on Do and the workspace (GUI pages 08 and 20), reflections on the workspace and detailed thinking
+# (pages 20 and 21), and the check-in only on Feel.
+SHOWS_FOCUS = {"do", "workspace"}
+SHOWS_REFLECTIONS = {"workspace", "thinking"}
 
 
 class AssistantServer(ChatKitServer[str]):
@@ -143,13 +153,43 @@ def whole(value, low, high=None):
 
 
 def valid_check_in(answers):
-    """UI model page 07: energy 1 to 5 or null, distinct moods from the six labels, a note of up to 280 characters."""
-    if not isinstance(answers, dict) or set(answers) != {"energy", "moods", "note"}:
+    """UI model page 07 in v2.1: energy, mood, stress and motivation each a whole number from 0 to 10 or null, and a
+    note or null. The note's 280-character limit is the tracker's check, because a longer note passes only when it
+    equals the stored B12, compared under the lock; here it is only held to a cell's 1,000 characters."""
+    if not isinstance(answers, dict) or set(answers) != {*MEASURES, "note"}:
         return False
-    energy, moods, note = answers["energy"], answers["moods"], answers["note"]
-    return (energy is None or whole(energy, 1, 5)) and isinstance(moods, list) and \
-        all(isinstance(m, str) and m in MOODS for m in moods) and len(set(moods)) == len(moods) and \
-        (note is None or (isinstance(note, str) and len(note) <= MAX_NOTE))
+    note = answers["note"]
+    return all(answers[name] is None or whole(answers[name], 0, MEASURE_HIGH) for name in MEASURES) and \
+        (note is None or (isinstance(note, str) and len(note) <= MAX_CELL))
+
+
+def valid_changes(body):
+    """POST /api/tracker/changes (UI model page 07): 1 to 25 changes, each an Item ID, a field, the value shown and
+    the value chosen, with the open day for a Day color or a reflection and never for a Status color. Two changes
+    for one cell in a batch are refused, because the phone merges them into one."""
+    changes = body.get("changes")
+    if not isinstance(changes, list) or not 0 < len(changes) <= MAX_CHANGES:
+        return False
+    cells = set()
+    for change in changes:
+        if not isinstance(change, dict):
+            return False
+        kind, item = change.get("field"), change.get("itemId")
+        if kind not in CHANGE_FIELDS or not isinstance(item, str) or not 0 < len(item) <= 1000:
+            return False
+        if set(change) != ({"itemId", "field", "from", "to"} | ({"openDay"} if kind != "status" else set())):
+            return False
+        if kind != "status" and real_day(change["openDay"]) is None:
+            return False
+        if kind == "reflection":
+            if not all(isinstance(change[k], str) and len(change[k]) <= MAX_CELL for k in ("from", "to")):
+                return False
+        elif change["from"] not in COLOR_NUMBERS or change["to"] not in COLOR_NUMBERS:
+            return False
+        if (item, kind) in cells:
+            return False
+        cells.add((item, kind))
+    return True
 
 
 def valid_cycle(body):
@@ -172,15 +212,125 @@ def valid_cycle(body):
     return "checkIn" not in body or valid_check_in(body["checkIn"])
 
 
+def valid_ask(body):
+    """POST /api/chatkit/ask (05's page 23): the question, the screen's name and step, the Item IDs it shows, and on
+    Feel only the check-in not yet sent, in the cycle route's shape."""
+    question, screen, step, items = body.get("question"), body.get("screen"), body.get("step"), body.get("itemIds")
+    if not isinstance(question, str) or not question.strip() or len(question) > 2000:
+        return False
+    if not isinstance(screen, str) or not SCREEN_NAME.fullmatch(screen):
+        return False
+    if step is not None and (not isinstance(step, str) or not SCREEN_NAME.fullmatch(step)):
+        return False
+    if not isinstance(items, list) or not all(isinstance(i, str) and 0 < len(i) <= 1000 for i in items) or \
+            len(set(items)) != len(items):
+        return False
+    return "checkIn" not in body or (screen == "feel" and valid_check_in(body["checkIn"]))
+
+
+def screen_context(body, state):
+    """What the screen shows, read from the tracker by the server itself: the phase, and for each Item ID shown its
+    name, place, circle and square, with Current Focus and reflections only where that screen shows them, and the
+    check-in on Feel. An Item ID the tracker does not hold is left out, and no other row is sent."""
+    rows = {row["itemId"]: row for row in state.rows}
+    reflections = state.cycle.kept_reflections() if body["screen"] in SHOWS_REFLECTIONS else {}
+    items = []
+    for item in body["itemIds"]:
+        row = rows.get(item)
+        if row is None:
+            continue
+        entry = {"itemId": item, "name": row["name"], "circle": row["status"], "square": row["actionStatusDay"],
+                 "place": " › ".join(part for part in (row["category"], row["bucket"], row["subBucket"]) if part)}
+        if body["screen"] in SHOWS_FOCUS and row["currentFocus"]:
+            entry["currentFocus"] = row["currentFocus"]
+        if reflections.get(item):
+            entry["reflection"] = reflections[item]
+        items.append(entry)
+    context = {"screen": body["screen"], "step": body["step"], "phase": state.cycle.phase,
+               "openDay": state.cycle.day, "items": items}
+    if "checkIn" in body:
+        context["checkIn"] = body["checkIn"]
+    return context
+
+
+def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_password):
+    """The assistant's read-only help (05's page 23). It calls only the tracker read, holds no write path, sends no
+    cycle event or color, keeps nothing, and logs codes only, never the question or the answer."""
+    asked: dict[str, deque] = {}
+
+    def done(started, status, body, code):
+        LOG.info("ask code=%s duration_ms=%d", code, (time.monotonic() - started) * 1000)
+        headers = {**HEADERS, "Retry-After": "60"} if status == 429 else HEADERS
+        return JSONResponse(body, status_code=status, headers=headers)
+
+    @app.post("/api/chatkit/ask")
+    async def ask(request: Request):
+        started = time.monotonic()
+        if not verifier or tracker is None:
+            return done(started, 503, {"error": "Assistant is not configured."}, "not_configured")
+        authorization = request.headers.get("authorization", "")
+        if not authorization.startswith("Bearer ") or len(authorization) > 8192:
+            return done(started, 401, {"error": "Sign in to use Assistant."}, "signed_out")
+        try:
+            claims = await verifier.claims(authorization[7:])
+        except AuthenticationError:
+            return done(started, 401, {"error": "Sign in again to use Assistant."}, "signed_out")
+        email = verified_email(claims, accept_password)
+        if not email:
+            return done(started, 403, {"error": "Sign in with your Google account to use Assistant."}, "email_unverified")
+        uid = claims["uid"]
+        if not may_use_assistant(uid, allowed_owner):
+            return done(started, 403, {"error": "Assistant is available only to the personal owner."}, "not_owner")
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw.extend(chunk)
+            if len(raw) > MAX_ASK_BYTES:
+                return done(started, 413, {"error": "Request is too large."}, "too_large")
+        body = tracker_body(bytes(raw), {"question", "screen", "step", "itemIds"}, {"checkIn"})
+        if body is None or not valid_ask(body):
+            return done(started, 400, {"error": "Invalid question."}, "invalid_request")
+        now = time.monotonic()
+        for key in list(asked):
+            while asked[key] and asked[key][0] <= now - 60:
+                asked[key].popleft()
+            if not asked[key]:
+                del asked[key]
+        recent = asked.setdefault(uid, deque())
+        if len(recent) >= ASK_PER_MINUTE:
+            return done(started, 429, {"error": "Please wait a minute before asking again."}, "rate_limited")
+        recent.append(now)
+        try:
+            state = await tracker.read(await tracker.linked_sheet(uid, email))
+        except TrackerError as error:
+            status, answer = error.body(tracker.share_with)
+            return done(started, status, answer, error.code)
+        except Exception:
+            return done(started, 503, {"error": "Your tracker is unavailable right now. Try again later."}, "google_unavailable")
+        try:
+            async with asyncio.timeout(30):
+                text = await provider.answer(body["question"], screen_context(body, state))
+        except asyncio.CancelledError:
+            raise
+        except ProviderUnavailable as error:
+            return done(started, 503, {"error": str(error)}, "provider_unavailable")
+        except Exception:
+            return done(started, 503, {"error": "The assistant is unavailable right now. Please try again."}, "provider_unavailable")
+        return done(started, 200, {"answer": text}, "ok")
+
+
 def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None):
-    def answer(op, status, body):
-        TRACKER_LOG.info("tracker op=%s code=%s google=%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-")
-        return JSONResponse(body, status_code=status, headers=HEADERS)
+    def answer(op, status, body, size=None):
+        # The batch route's line also carries its size; no line carries a check-in answer or a reflection.
+        TRACKER_LOG.info("tracker op=%s code=%s google=%s%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-",
+                         "" if size is None else f" size={size}")
+        # A 429 states its wait, which the phone's queue follows (05's page 21).
+        headers = {**HEADERS, "Retry-After": "60"} if status == 429 else HEADERS
+        return JSONResponse(body, status_code=status, headers=headers)
 
-    def fail(op, code, rows=()):
-        return answer(op, *TrackerError(code, rows).body(tracker.share_with if tracker else ""))
+    def fail(op, code, rows=(), size=None):
+        return answer(op, *TrackerError(code, rows).body(tracker.share_with if tracker else ""), size)
 
-    async def call(request, op, work, required=None, optional=(), linking=False):
+    async def call(request, op, work, required=None, optional=(), linking=False, limit=MAX_TRACKER_BYTES):
         # Check order (page 23): setup, sign-in, verified email, limit, body; no Google call before all pass.
         if tracker is None or verifier is None:
             return fail(op, "not_configured")
@@ -204,17 +354,18 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
             raw = bytearray()
             async for chunk in request.stream():
                 raw.extend(chunk)
-                if len(raw) > MAX_TRACKER_BYTES:
+                if len(raw) > limit:
                     return fail(op, "invalid_request")
             body = tracker_body(bytes(raw), required, optional)
             if body is None:
                 return fail(op, "invalid_request")
+        size = len(body["changes"]) if op == "changes" and isinstance(body.get("changes"), list) else None
         try:
-            return answer(op, 200, await work(claims["uid"], email, body))
+            return answer(op, 200, await work(claims["uid"], email, body), size)
         except TrackerError as error:
-            return fail(op, error.code, error.rows)
+            return fail(op, error.code, error.rows, size)
         except Exception:
-            return fail(op, "google_unavailable")
+            return fail(op, "google_unavailable", size=size)
 
     @app.get("/api/tracker")
     async def tracker_read(request: Request):
@@ -248,6 +399,14 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
             return await tracker.cycle(uid, email, body["event"], body["shown"], body.get("date"), body.get("to"),
                                        body.get("checkIn"))
         return await call(request, "cycle", work, {"event", "shown"}, {"date", "to", "checkIn"})
+
+    @app.post("/api/tracker/changes")
+    async def tracker_changes(request: Request):
+        async def work(uid, email, body):
+            if not valid_changes(body):
+                raise TrackerError("invalid_request")
+            return await tracker.changes(uid, email, body["changes"])
+        return await call(request, "changes", work, {"changes"}, limit=MAX_CHANGES_BYTES)
 
     async def retired(uid, email, body):
         # S009-AC12: a page from before the daily cycle would open a day by itself, so it is asked to reload.
@@ -399,6 +558,7 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
             return error(503, "Assistant is unavailable. Please try again.")
 
     app.state.tracker = tracker
+    add_ask_route(app, verifier, tracker, server.provider, allowed_owner, accept_password)
     add_tracker_routes(app, verifier, tracker, limiter or RateLimiter(), accept_password, allowed_owner)
     return app
 

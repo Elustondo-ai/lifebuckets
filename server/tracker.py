@@ -3,6 +3,7 @@ import asyncio
 import contextlib
 import contextvars
 import copy
+import dataclasses
 import logging
 import random
 import re
@@ -19,25 +20,37 @@ DAY_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
 TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 SHEET_MIME = "application/vnd.google-apps.spreadsheet"
 DAILY, LIFEBUCKETS, HISTORY = "Daily", "LifeBuckets", "History"
-DAILY_RANGE, LIFEBUCKETS_RANGE, HISTORY_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:B10", "History!A1:R2"
+# The read takes LifeBuckets rows 1 to 1012; a transition writes only the block of rows 1 to 13 (UI model page 03).
+DAILY_RANGE, LIFEBUCKETS_RANGE, HISTORY_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:B1012", "History!A1:T2"
+BLOCK_RANGE = "LifeBuckets!A1:B13"
 DAILY_HEADER = {0: "Item ID", 1: "Category", 2: "Bucket", 3: "Sub-bucket", 4: "Status", 5: "Action Status - Day", 8: "Current Focus"}
 OPEN_DAY_HEADING = "Open day"
-# UI model page 03: the ten label-and-value rows of the LifeBuckets tab, six for the cycle and three for the check-in.
+# UI model page 03 in v2.1: thirteen label-and-value rows, seven for the cycle, five for the check-in and the
+# Reflections heading, then one row per reflection from row 14 to row 1012.
 CYCLE_LABELS = (OPEN_DAY_HEADING, "Phase", "Revision", "Changed at", "Opened at", "Last closed day", "Closed at",
-                "Energy", "Moods", "Note")
+                "Energy", "Mood", "Stress", "Motivation", "Note", "Reflections")
+BLOCK_ROWS = len(CYCLE_LABELS)
+# Sprint 009's rows 8 to 10, still read on dev trackers until their next transition (05's page 22).
+S009_LABELS = ("Energy", "Moods", "Note")
+REFLECTION_FIRST, REFLECTION_LAST = 14, 1012
 PHASES = ("feel", "plan", "do", "close")
 NEXT_PHASE = {"feel": "plan", "plan": "do", "do": "close"}
-MOODS = ("Calm", "Happy", "Tired", "Anxious", "Sad", "Irritated")
+MEASURES = ("energy", "mood", "stress", "motivation")
+MEASURE_HIGH = 10
+MOODS = ("Calm", "Happy", "Tired", "Anxious", "Sad", "Irritated")   # Sprint 009's labels, read only to migrate them
 MAX_NOTE = 280
-# The History tab's 18 columns: Day, Closed at, Daily's 13, then the check-in. Only these 12 headings are checked;
-# the other six are copied from the user's own Daily row 1 when the header is written.
-HISTORY_WIDTH = 18
+# The History tab's 20 columns: Day, Closed at, Daily's 13, then the check-in's five. Only these 14 headings are
+# checked; the other six are copied from the user's own Daily row 1 when the header is written.
+HISTORY_WIDTH = 20
 HISTORY_FIXED = {0: "Day", 1: "Closed at", **{i + 2: name for i, name in DAILY_HEADER.items()},
-                 15: "Energy", 16: "Moods", 17: "Note"}
+                 15: "Energy", 16: "Mood", 17: "Stress", 18: "Motivation", 19: "Note"}
 CHECK_IN_ITEM = "Check-in"
 TRACKER_COLORS = {2: "blue", 1: "green", 0: "white", -1: "yellow", -2: "red"}
 COLOR_NUMBERS = {color: number for number, color in TRACKER_COLORS.items()}
 FIELD_COLUMNS = {"status": "E", "actionStatusDay": "F"}
+# The batch route's fields (UI model page 07): the two marks by their Daily column index, and a reflection.
+CHANGE_FIELDS = {"status": ("status", 4), "day": ("actionStatusDay", 5), "reflection": None}
+MAX_CHANGES = 25
 MAX_ROWS, MAX_CELL = 1000, 1000
 LINKS_DATABASE = "lifebuckets-links"
 SCOPES = ("https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.metadata.readonly")
@@ -59,7 +72,7 @@ ERRORS = {
     "link_ended": (409, "Your tracker is no longer shared with LifeBuckets, or has a new owner, so it was unlinked. Link it again."),
     "changed": (409, "Your tracker changed. The map now shows its current value."),
     "already_closed": (409, "That day is already closed."),
-    "day_has_marks": (409, "This day already has marks. Close it instead."),
+    "day_has_marks": (409, "This day already has marks or reflections. Close it instead."),
     "still_open": (409, "A planned lucket is still red or yellow. Resolve it, then close."),
     "reload_needed": (410, "LifeBuckets was updated. Reload to continue."),
     "link_refused": (422, "LifeBuckets could not link that spreadsheet. Link a Google Sheet you own, outside shared drives, shared as Editor with the address above."),
@@ -247,13 +260,20 @@ def shown_day(value):
         return None
 
 
-def energy_answer(value):
+def measure_answer(value):
+    """One of the check-in's four sliders, B8 to B11: a whole number from 0 to 10, or None when not set. Anything
+    else reads as not set, never as an error, and is written back as read until a move replaces it."""
+    number = whole_number(value)
+    return number if number is not None and 0 <= number <= MEASURE_HIGH else None
+
+
+def s009_energy(value):
     number = whole_number(value)
     return number if number is not None and 1 <= number <= 5 else None
 
 
-def moods_answer(value):
-    """Moods as stored: the fixed labels joined by ", ". Anything unreadable reads as no answer."""
+def s009_moods(value):
+    """Sprint 009's moods as stored: its fixed labels joined by ", ". Anything unreadable reads as no answer."""
     if blank(value) or not isinstance(value, str):
         return []
     chosen = [part.strip() for part in value.split(",")]
@@ -262,52 +282,87 @@ def moods_answer(value):
     return [mood for mood in MOODS if mood in chosen]
 
 
+def carried_answers(energy, moods):
+    """Sprint 009's energy and moods as words, kept before the note at the first v2.1 move (05's page 22)."""
+    parts = []
+    if s009_energy(energy) is not None:
+        parts.append(f"Energy {s009_energy(energy)} of 5")
+    if s009_moods(moods):
+        parts.append(", ".join(s009_moods(moods)))
+    return " · ".join(parts) or None
+
+
+def with_carried(carried, note):
+    if not carried:
+        return note
+    return f"{carried} · {note}" if not blank(note) else carried
+
+
 def note_answer(value):
-    if blank(value):
-        return None
-    note = text(value)
-    return note if len(note) <= MAX_NOTE else None
+    """B12 as stored, even past 280 characters after the migration; None when blank."""
+    return None if blank(value) else text(value)
 
 
 def check_in_cells(answers):
-    """The check-in as B8 to B10: energy, the moods in their fixed order joined by ", ", and the note."""
-    moods = ", ".join(mood for mood in MOODS if mood in answers["moods"])
-    return [answers["energy"], moods or None, answers["note"] or None]
+    """The check-in as B8 to B12: the four sliders, None where not set, then the note."""
+    return [*(answers[name] for name in MEASURES), answers["note"] or None]
 
 
 @dataclass
 class Cycle:
-    """LifeBuckets!A1:B10 as read. `raw` keeps B1 to B10 as stored, so cells a move doesn't change are written back
-    as they were. On an old A1:B1 tab, no day reads as open and `legacy_day` holds the day B1 still names."""
+    """LifeBuckets!A1:B1012 as read. `raw` keeps B1 to B13 as stored, in v2.1's rows, so cells a move doesn't change
+    are written back as they were; Sprint 009's note sits in B12's place and its other answers in `carried`. On an
+    old A1:B1 tab, no day reads as open and `legacy_day` holds the day B1 still names. `reflections` maps each Item
+    ID to its text and `reflection_rows` to its sheet row, the first row winning; `used_rows` are rows whose A holds
+    anything."""
     day: str | None
     phase: str
     revision: int
-    raw: list = field(default_factory=lambda: [None] * 10)
+    raw: list = field(default_factory=lambda: [None] * BLOCK_ROWS)
     legacy_day: str | None = None
+    carried: str | None = None
+    reflections: dict = field(default_factory=dict)
+    reflection_rows: dict = field(default_factory=dict)
+    used_rows: set = field(default_factory=set)
 
     @property
     def last_closed(self):
         return shown_day(self.raw[5])
 
+    def kept_reflections(self):
+        """The open day's reflections that hold text, by Item ID."""
+        return {} if self.day is None else {item: words for item, words in self.reflections.items() if words}
+
     def public(self):
         return {"phase": self.phase, "revision": self.revision, "changedAt": utc_time(self.raw[3]),
                 "openedAt": utc_time(self.raw[4]), "lastClosedDay": self.last_closed, "closedAt": utc_time(self.raw[6]),
-                "checkIn": None if self.day is None else {"energy": energy_answer(self.raw[7]),
-                    "moods": moods_answer(self.raw[8]), "note": note_answer(self.raw[9])}}
+                "checkIn": None if self.day is None else {**{name: measure_answer(self.raw[7 + i])
+                    for i, name in enumerate(MEASURES)}, "note": note_answer(self.raw[11])}}
 
 
 def parse_lifebuckets(values):
-    """UI model page 03's reading rules for LifeBuckets!A1:B10. Raises layout_changed, bad_open_day or bad_cycle."""
-    labels = [text(cell_at(values, row, 0)) for row in range(10)]
+    """UI model page 03's reading rules for LifeBuckets!A1:B1012. Rows 2 to 13 hold v2.1's labels, Sprint 009's
+    (Energy, Moods and Note in rows 8 to 10, with 11 to 13 blank), only the seven cycle labels, or nothing at all,
+    the old A1:B1 layout. Raises layout_changed, bad_open_day or bad_cycle."""
+    labels = [text(cell_at(values, row, 0)) for row in range(BLOCK_ROWS)]
     if labels[0] != OPEN_DAY_HEADING:
         raise TrackerError("layout_changed")
     old = not any(labels[1:])
-    if not old and (labels[1:7] != list(CYCLE_LABELS[1:7]) or (any(labels[7:]) and labels[7:] != list(CYCLE_LABELS[7:]))):
+    tail = labels[7:]
+    s009 = tail == [*S009_LABELS, "", "", ""]
+    if not old and (labels[1:7] != list(CYCLE_LABELS[1:7]) or (any(tail) and tail != list(CYCLE_LABELS[7:]) and not s009)):
         raise TrackerError("layout_changed")
-    raw = [cell_at(values, row, 1) for row in range(10)]
-    day = open_day(raw[0])
+    stored = [cell_at(values, row, 1) for row in range(BLOCK_ROWS)]
+    day = open_day(stored[0])
     if old:
-        return Cycle(None, "new-day", 0, [raw[0]] + [None] * 9, legacy_day=day)
+        return Cycle(None, "new-day", 0, [stored[0]] + [None] * (BLOCK_ROWS - 1), legacy_day=day)
+    raw, carried = list(stored), None
+    if s009:
+        raw[7:] = [None, None, None, None, stored[9], None]
+        carried = carried_answers(stored[7], stored[8])
+    elif not any(tail):
+        raw[7:] = [None] * (BLOCK_ROWS - 7)
+    raw[12] = None   # the Reflections heading holds no value
     phase = "new-day"
     if day is not None:
         phase = text(raw[1]).lower() or "plan"
@@ -316,25 +371,38 @@ def parse_lifebuckets(values):
     revision = 0 if blank(raw[2]) else whole_number(raw[2])
     if revision is None or revision < 0:
         raise TrackerError("bad_cycle")
-    return Cycle(day, phase, revision, raw)
+    reflections, rows, used = {}, {}, set()
+    for index in range(REFLECTION_FIRST - 1, min(len(values), REFLECTION_LAST)):
+        item = text(cell_at(values, index, 0))
+        if not item:
+            continue
+        used.add(index + 1)
+        if item not in rows:
+            rows[item], reflections[item] = index + 1, text(cell_at(values, index, 1))
+    return Cycle(day, phase, revision, raw, carried=carried, reflections=reflections, reflection_rows=rows, used_rows=used)
 
 
 def cycle_block(values):
-    """The whole block for LifeBuckets!A1:B10, labels included. A blank value is "", which clears its cell."""
+    """The whole block for LifeBuckets!A1:B13, labels included. A blank value is "", which clears its cell."""
     return [[label, "" if blank(value) else value] for label, value in zip(CYCLE_LABELS, values)]
 
 
 def history_header(daily_header):
     names = [text(v) or None for v in list(daily_header[:13]) + [None] * (13 - len(daily_header))]
-    return ["Day", "Closed at", *names, "Energy", "Moods", "Note"]
+    return ["Day", "Closed at", *names, "Energy", "Mood", "Stress", "Motivation", "Note"]
 
 
-def history_rows(daily, rows, day, closed_at, check_in=None):
-    """One History row per Daily row with an Item ID, holding Daily's A to M as stored, then the check-in row."""
-    found = []
+def history_rows(daily, rows, day, closed_at, check_in=None, reflections=None):
+    """One History row per Daily row with an Item ID, holding Daily's A to M as stored and its reflection in Note;
+    a row with only Day, Closed at, Item ID and Note for each reflection whose Item ID has left Daily; then the
+    check-in row."""
+    found, reflections = [], dict(reflections or {})
     for row in rows:
         cells = list(daily[row["_row"] - 1]) + [None] * 13
-        found.append([day, closed_at, *cells[:13], None, None, None])
+        found.append([day, closed_at, *cells[:13], None, None, None, None, reflections.pop(row["itemId"], None) or None])
+    for item, words in reflections.items():
+        if words:
+            found.append([day, closed_at, item, *[None] * 16, words])
     if check_in is not None:
         found.append([day, closed_at, CHECK_IN_ITEM, *[None] * 12, *check_in])
     return found
@@ -914,6 +982,9 @@ class Tracker:
         self.now = now or now_iso
         self.locks: dict[str, asyncio.Lock] = {}
         self.releases: set = set()
+        # Each sheet's tab IDs and grid sizes, which the batch route needs for its one batchUpdate. Kept in memory,
+        # safe on Cloud Run's single instance, and read again when missing, too small, or after Google refuses.
+        self.grids: dict[str, dict] = {}
 
     def lock(self, sheet_id):
         return self.locks.setdefault(sheet_id, asyncio.Lock())
@@ -986,7 +1057,7 @@ class Tracker:
         return sheet_id
 
     async def read(self, sheet_id, titles=None):
-        """One batchGet of Daily and LifeBuckets!A1:B10, then page 25's and UI model page 03's checks."""
+        """One batchGet of Daily and LifeBuckets!A1:B1012, then page 25's and UI model page 03's checks."""
         ranges = [DAILY_RANGE] if titles is not None and LIFEBUCKETS not in titles else [DAILY_RANGE, LIFEBUCKETS_RANGE]
         try:
             found = await self.google.read_ranges(sheet_id, ranges)
@@ -1005,7 +1076,7 @@ class Tracker:
     async def load(self, uid, email):
         sheet_id = await self.linked_sheet(uid, email)
         state = await self.read(sheet_id)
-        return {"openDay": state.cycle.day, "cycle": state.cycle.public(), "rows": public(state.rows), "readAt": now_iso()}
+        return answer_body(state.cycle, state.rows)
 
     async def link(self, uid, email, link):
         match = LINK_PATTERN.fullmatch(link)
@@ -1074,6 +1145,8 @@ class Tracker:
             now, phase, ended = self.now(), stored.phase, None
             values = list(stored.raw)
             values[:4] = [stored.day, phase if stored.day else None, stored.revision + 1, now]
+            # Sprint 009's energy and moods go before the note at the first v2.1 move, so nothing is lost.
+            values[11] = with_carried(stored.carried, values[11])
             day_cells = [cell_at(state.daily, row, 5) for row in range(1, MAX_ROWS)]
             if event == "open" and phase == "new-day":
                 day = real_day(day)
@@ -1083,32 +1156,38 @@ class Tracker:
                     raise TrackerError("already_closed")
                 if not -1 <= (date.fromisoformat(day) - self.today()).days <= 2:
                     raise TrackerError("invalid_date")
-                values[0], values[1], values[4], values[7:10] = day, "feel", now, [None] * 3
+                values[0], values[1], values[4], values[7:12] = day, "feel", now, [None] * 5
                 if stored.legacy_day is not None:
                     # The switchover (S009-AC12): the old tab's day ends silently, with no checks and no check-in row.
-                    ended = (stored.legacy_day, None, "google_unavailable")
+                    ended = (stored.legacy_day, None, "google_unavailable", {})
                     if stored.legacy_day != day:
                         values[5], values[6] = stored.legacy_day, now
             elif event == "next" and phase in NEXT_PHASE and (check_in is not None) == (phase == "feel"):
                 values[1] = NEXT_PHASE[phase]
                 if check_in is not None:
-                    values[7:10] = check_in_cells(check_in)
+                    # A note over 280 characters passes only unchanged from B12, such as a migrated one (05's page 22).
+                    note = check_in["note"]
+                    if note and len(note) > MAX_NOTE and note != note_answer(stored.raw[11]):
+                        raise TrackerError("invalid_request")
+                    values[7:12] = check_in_cells(check_in)
+                    values[11] = with_carried(stored.carried, values[11])
             elif event == "back" and phase in PHASES and to in PHASES and PHASES.index(to) < PHASES.index(phase):
                 values[1] = to
             elif event == "cancel" and phase == "feel":
-                if any(color(v) != "white" for v in day_cells):
+                if any(color(v) != "white" for v in day_cells) or stored.kept_reflections():
                     raise TrackerError("day_has_marks")
-                values[0], values[1], values[4], values[7:10] = None, None, None, [None] * 3
+                values[0], values[1], values[4], values[7:12] = None, None, None, [None] * 5
             elif event == "review" and phase in ("feel", "plan", "do"):
                 values[1] = "close"
             elif event == "close" and phase == "close":
                 if any(color(v) in ("red", "yellow") for v in day_cells):
                     raise TrackerError("still_open")
-                ended = (stored.day, stored.raw[7:10], "close_incomplete")
-                values[0], values[1], values[4], values[5], values[6], values[7:10] = \
-                    None, None, None, stored.day, now, [None] * 3
+                ended = (stored.day, values[7:12], "close_incomplete", stored.kept_reflections())
+                values[0], values[1], values[4], values[5], values[6], values[7:12] = \
+                    None, None, None, stored.day, now, [None] * 5
             else:
                 raise TrackerError("invalid_request")
+            values[12] = None
             block = cycle_block(values)
             if ended is None:
                 await self._write_block(sheet_id, block)
@@ -1117,18 +1196,112 @@ class Tracker:
         result = parse_lifebuckets(block)
         return {"openDay": result.day, "cycle": result.public(), "writtenAt": now}
 
+    async def changes(self, uid, email, changes):
+        """UI model page 04's batch of changes (page 07's POST /api/tracker/changes): under the sheet's lock one
+        fresh read, today's /status check for each change, a reflection's text checked the same way, then one atomic
+        batchUpdate for the accepted ones. Neither the phase nor the revision is checked or changed. The answer
+        carries a result per change and GET's body as read plus these writes, so no second read follows."""
+        sheet_id = await self.linked_sheet(uid, email)
+        async with self.guarded(sheet_id):
+            state = await self.read(sheet_id)
+            cycle, rows = state.cycle, copy.deepcopy(state.rows)
+            by_id = {row["itemId"]: row for row in rows}
+            reflections, places, used = dict(cycle.reflections), dict(cycle.reflection_rows), set(cycle.used_rows)
+            results, marks, notes = [], [], []   # marks: (row, column, number); notes: (row, [Item ID, text] or None)
+            for change in changes:
+                item, kind, saved = change["itemId"], change["field"], False
+                if kind != "status" and (cycle.day is None or change.get("openDay") != cycle.day):
+                    pass   # a Day color or a reflection for a day that is no longer open
+                elif kind == "reflection":
+                    current, chosen = reflections.get(item, ""), change["to"].strip()
+                    row = places.get(item)
+                    if current == chosen:
+                        saved = True
+                    elif current == change["from"].strip() and (item in by_id or row is not None):
+                        if row is None:
+                            row = next((r for r in range(REFLECTION_FIRST, REFLECTION_LAST + 1) if r not in used), None)
+                        if row is not None and chosen:
+                            # A new reflection takes the first row from 14 whose A is blank.
+                            used.add(row)
+                            places[item], reflections[item] = row, chosen
+                            notes.append((row, [item, chosen]))
+                            saved = True
+                        elif row is not None:
+                            # Clearing the text blanks both cells of its row.
+                            used.discard(row)
+                            del places[item], reflections[item]
+                            notes.append((row, None))
+                            saved = True
+                else:
+                    key, column = CHANGE_FIELDS[kind]
+                    row = by_id.get(item)
+                    if row is not None and row[key] == change["to"]:
+                        saved = True
+                    elif row is not None and row[key] == change["from"]:
+                        marks.append((row["_row"], column, COLOR_NUMBERS[change["to"]]))
+                        row[key], saved = change["to"], True
+                results.append({"itemId": item, "field": kind, "outcome": "saved" if saved else "refused",
+                                "code": None if saved else "changed"})
+            if marks or notes:
+                await self._write_changes(sheet_id, marks, notes)
+        after = dataclasses.replace(cycle, reflections=reflections, reflection_rows=places, used_rows=used)
+        return {"results": results, **answer_body(after, rows)}
+
+    async def _grid(self, sheet_id, refresh=False):
+        """The sheet's tab IDs and grid sizes, from memory or one metadata read."""
+        if refresh or sheet_id not in self.grids:
+            try:
+                self.grids[sheet_id] = {tab["title"]: tab for tab in await self.google.sheet_grid(sheet_id)}
+            except GoogleError:
+                raise TrackerError("google_unavailable") from None
+            refresh = True
+        grid = self.grids[sheet_id]
+        if DAILY in grid and LIFEBUCKETS in grid:
+            return grid
+        if not refresh:
+            return await self._grid(sheet_id, refresh=True)
+        raise TrackerError("google_unavailable")
+
+    async def _write_changes(self, sheet_id, marks, notes):
+        grid = await self._grid(sheet_id)
+        deepest = max((row for row, _ in notes), default=0)
+        if deepest > grid[LIFEBUCKETS]["rowCount"]:
+            grid = await self._grid(sheet_id, refresh=True)
+        requests = []
+        if deepest > grid[LIFEBUCKETS]["rowCount"]:
+            # A tab of fewer than 1012 rows grows only as far as a new reflection needs, in the same request.
+            requests.append({"appendDimension": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "dimension": "ROWS",
+                                                 "length": deepest - grid[LIFEBUCKETS]["rowCount"]}})
+        for row, column, number in marks:
+            requests.append({"updateCells": {"range": {"sheetId": grid[DAILY]["sheetId"], "startRowIndex": row - 1,
+                "endRowIndex": row, "startColumnIndex": column, "endColumnIndex": column + 1},
+                "fields": "userEnteredValue", "rows": grid_rows([[number]])}})
+        for row, cells in notes:
+            requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "startRowIndex": row - 1,
+                "endRowIndex": row, "startColumnIndex": 0, "endColumnIndex": 2},
+                "fields": "userEnteredValue", "rows": grid_rows([cells]) if cells else []}})
+        try:
+            await self.google.batch_update(sheet_id, requests)
+        except GoogleError as error:
+            if error.status == 400:
+                self.grids.pop(sheet_id, None)   # a tab may have been replaced: its ID is read again next time
+            raise TrackerError(write_failure(error)) from None
+        if deepest > grid[LIFEBUCKETS]["rowCount"]:
+            grid[LIFEBUCKETS]["rowCount"] = deepest
+
     async def _write_block(self, sheet_id, block):
         try:
-            answer = await self.google.write_range(sheet_id, LIFEBUCKETS_RANGE, block)
+            answer = await self.google.write_range(sheet_id, BLOCK_RANGE, block)
         except GoogleError as error:
             raise TrackerError(write_failure(error)) from None
         # Only updatedRange is checked (05's A2); the labels make Google name the whole block.
-        if answer.get("updatedRange") != LIFEBUCKETS_RANGE:
+        if answer.get("updatedRange") != BLOCK_RANGE:
             raise TrackerError("google_unavailable")
 
-    async def _end_day(self, sheet_id, state, block, day, check_in, failure, closed_at):
+    async def _end_day(self, sheet_id, state, block, day, check_in, failure, reflections, closed_at):
         """UI model page 04, step 6: read the tab IDs and grid sizes, and History's rows 1 and 2 if it exists, then
-        one batchUpdate: create or fix History, append the day, blank Daily F2:F1000 and write A1:B10."""
+        one batchUpdate: create or fix History, append the day with its reflections, blank Daily F2:F1000 and
+        LifeBuckets A14:B1012, and write A1:B13."""
         try:
             grid = {tab["title"]: tab for tab in await self.google.sheet_grid(sheet_id)}
             top = (await self.google.read_ranges(sheet_id, [HISTORY_RANGE]))[0] if HISTORY in grid else None
@@ -1136,8 +1309,9 @@ class Tracker:
             raise TrackerError("google_unavailable") from None
         if DAILY not in grid or LIFEBUCKETS not in grid:
             raise TrackerError("google_unavailable")
+        self.grids[sheet_id] = grid
         header = history_header(state.daily[0] if state.daily else [])
-        rows = history_rows(state.daily, state.rows, day, closed_at, check_in)
+        rows = history_rows(state.daily, state.rows, day, closed_at, check_in, reflections)
         requests = []
         if HISTORY not in grid:
             taken = {tab["sheetId"] for tab in grid.values()}
@@ -1169,14 +1343,27 @@ class Tracker:
         if end > 1:
             requests.append({"updateCells": {"range": {"sheetId": grid[DAILY]["sheetId"], "startRowIndex": 1,
                 "endRowIndex": end, "startColumnIndex": 5, "endColumnIndex": 6}, "fields": "userEnteredValue"}})
+        reflections_end = min(REFLECTION_LAST, grid[LIFEBUCKETS]["rowCount"])
+        if reflections_end >= REFLECTION_FIRST:
+            requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"],
+                "startRowIndex": REFLECTION_FIRST - 1, "endRowIndex": reflections_end, "startColumnIndex": 0,
+                "endColumnIndex": 2}, "fields": "userEnteredValue"}})
         requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "startRowIndex": 0,
-            "endRowIndex": 10, "startColumnIndex": 0, "endColumnIndex": 2}, "fields": "userEnteredValue",
+            "endRowIndex": BLOCK_ROWS, "startColumnIndex": 0, "endColumnIndex": 2}, "fields": "userEnteredValue",
             "rows": grid_rows(block)}})
         try:
             await self.google.batch_update(sheet_id, requests)
         except GoogleError as error:
+            if error.status == 400:
+                self.grids.pop(sheet_id, None)
             code = write_failure(error)
             raise TrackerError(failure if code == "google_unavailable" else code) from None
+
+
+def answer_body(cycle, rows):
+    """GET /api/tracker's body (UI model page 07): the open day, the cycle, the open day's reflections and the rows."""
+    return {"openDay": cycle.day, "cycle": cycle.public(), "reflections": cycle.kept_reflections(),
+            "rows": public(rows), "readAt": now_iso()}
 
 
 def write_failure(error):

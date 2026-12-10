@@ -220,3 +220,161 @@ async def test_timeout_is_recoverable_and_releases_slot():
             assert response.status_code == 200
             assert any(e['type'] == 'error' and 'try again' in e['message'] for e in events(response))
             assert not app.state.active
+
+
+# ---- S010: the assistant's read-only help, POST /api/chatkit/ask (05's page 23, S010-AC31) ---------------------------
+
+from server.app import MAX_ASK_BYTES
+from server.provider import ASK_INSTRUCTIONS
+from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
+
+
+class AskVerifier:
+    """Synthetic ID tokens with the claims the tracker's owner check needs."""
+    accounts = {"owner": ("owner", "owner@example.test", True), "other": ("other", "other@example.test", True),
+                "unverified": ("unverified", "unverified@example.test", False)}
+
+    async def claims(self, token):
+        if token not in self.accounts:
+            raise AuthenticationError()
+        uid, email, verified = self.accounts[token]
+        return {"uid": uid, "email": email, "email_verified": verified, "provider": "google.com"}
+
+    async def verify(self, token):
+        return (await self.claims(token))["uid"]
+
+
+class AskProvider(Provider):
+    def __init__(self):
+        super().__init__()
+        self.asked = []
+
+    async def answer(self, question, screen):
+        self.asked.append((question, screen))
+        return "A1 Mind is blue. I read this screen only and change nothing."
+
+
+@pytest.fixture
+async def ask_setup():
+    google, store = SimulatedTracker(), MemoryLinkStore()
+    await store.link("owner", simulated_id("owner"), "owner@example.test", "2026-12-10T00:00:00Z")
+    await store.link("other", simulated_id("other"), "other@example.test", "2026-12-10T00:00:00Z")
+    tracker = Tracker(google, store, google.share_with)
+    provider = AskProvider()
+    app = create_app(AskVerifier(), provider, tracker=tracker, allowed_owner="owner")
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        async def ask(body, token="owner"):
+            headers = {"Authorization": "Bearer " + token} if token else {}
+            return await client.post("/api/chatkit/ask", json=body, headers=headers)
+        yield ask, google, provider
+
+
+def question(text="What is planned?", screen="plan", step="a-to-g", items=("A1", "B1"), **extra):
+    return {"question": text, "screen": screen, "step": step, "itemIds": list(items), **extra}
+
+
+@pytest.mark.parametrize("token,status", [(None, 401), ("stranger", 401), ("unverified", 403), ("other", 403)])
+async def test_ask_is_owner_only_and_checks_sign_in_before_any_read(ask_setup, token, status):
+    ask, google, provider = ask_setup
+    response = await ask(question(), token)
+    assert response.status_code == status and response.headers["Cache-Control"] == "no-store"
+    assert google.calls == [] and provider.asked == []
+
+
+async def test_ask_reads_the_tracker_itself_and_sends_only_what_the_screen_shows(ask_setup):
+    ask, google, provider = ask_setup
+    response = await ask(question(items=("A1", "B1", "Z9")))
+    assert response.status_code == 200 and response.json() == {"answer": "A1 Mind is blue. I read this screen only and change nothing."}
+    (text, screen), = provider.asked
+    assert text == "What is planned?"
+    assert screen == {"screen": "plan", "step": "a-to-g", "phase": "new-day", "openDay": None, "items": [
+        {"itemId": "A1", "name": "Mind", "circle": "blue", "square": "green", "place": "Life › Mind"},
+        {"itemId": "B1", "name": "Home", "circle": "red", "square": "white", "place": "Things › Home"}]}
+    # Read-only by construction: one tracker read, no write of any kind.
+    assert google.writes == [] and [c["op"] for c in google.calls if c["op"].startswith(("values", "batch"))] == ["values.batchGet"]
+
+
+async def test_ask_sends_focus_reflections_and_the_check_in_only_where_the_screen_shows_them(ask_setup):
+    ask, google, provider = ask_setup
+    labels = ["Open day", "Phase", "Revision", "Changed at", "Opened at", "Last closed day", "Closed at", "Energy",
+              "Mood", "Stress", "Motivation", "Note", "Reflections"]
+    google.files[simulated_id("owner")]["tabs"]["LifeBuckets"] = [
+        [labels[0], "2026-12-10"], [labels[1], "feel"], [labels[2], 1], *[[label] for label in labels[3:]],
+        ["A1", "Read two chapters"]]
+    check_in = {"energy": 6, "mood": None, "stress": 2, "motivation": None, "note": "Slept well"}
+    assert (await ask(question(screen="feel", step="check-in", items=("A1",), checkIn=check_in))).status_code == 200
+    assert (await ask(question(screen="do", step=None, items=("A1",)))).status_code == 200
+    assert (await ask(question(screen="thinking", step="a1", items=("A1",)))).status_code == 200
+    feel, do, thinking = (screen for _, screen in provider.asked)
+    assert feel["checkIn"] == check_in and "reflection" not in feel["items"][0] and "currentFocus" not in feel["items"][0]
+    assert do["items"][0]["currentFocus"] == "Read before bed" and "checkIn" not in do and "reflection" not in do["items"][0]
+    assert thinking["items"][0]["reflection"] == "Read two chapters" and feel["phase"] == "feel"
+
+
+@pytest.mark.parametrize("body", [question(text=""), question(text="   "), question(text="x" * 2001), question(screen="Plan!"),
+    question(step=5), question() | {"itemIds": "A1"}, question(items=("A1", "A1")), question(items=("",)), question() | {"rows": []},
+    question(checkIn={"energy": 6, "mood": None, "stress": None, "motivation": None, "note": None}),
+    question(screen="feel", checkIn={"energy": 11, "mood": None, "stress": None, "motivation": None, "note": None}),
+    {"question": "Hi", "screen": "plan", "itemIds": []}])
+async def test_ask_refuses_any_other_body_before_reading(ask_setup, body):
+    ask, google, provider = ask_setup
+    response = await ask(body)
+    assert response.status_code == 400 and google.calls == [] and provider.asked == []
+
+
+async def test_ask_takes_8_kb_and_10_questions_a_minute(ask_setup):
+    ask, google, provider = ask_setup
+    too_large = await ask(question(items=[f"I{n:04d}" + "x" * 20 for n in range(400)]))
+    assert too_large.status_code == 413 and MAX_ASK_BYTES == 8192 and provider.asked == []
+    for _ in range(10):
+        assert (await ask(question())).status_code == 200
+    limited = await ask(question())
+    assert limited.status_code == 429 and limited.headers["Retry-After"] == "60" and len(provider.asked) == 10
+
+
+async def test_ask_logs_codes_only_and_a_provider_failure_is_sanitized(ask_setup, caplog):
+    ask, google, provider = ask_setup
+    caplog.set_level("DEBUG")
+    assert (await ask(question(text="Canary-Question-5d1e"))).status_code == 200
+
+    async def broken(question, screen):
+        raise RuntimeError("PRIVATE provider payload")
+    provider.answer = broken
+    failed = await ask(question())
+    assert failed.status_code == 503 and "PRIVATE" not in failed.text
+    for secret in ("Canary-Question-5d1e", "A1 Mind is blue", "PRIVATE", "Read before bed", "owner@example.test"):
+        assert secret not in caplog.text
+    assert "ask code=ok" in caplog.text and "ask code=provider_unavailable" in caplog.text
+
+
+async def test_ask_needs_the_assistant_and_the_tracker_configured():
+    app = create_app(Verifier(), AskProvider())
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/api/chatkit/ask", json=question(), headers={"Authorization": "Bearer alice"})
+    assert response.status_code == 503
+
+
+async def test_openai_answer_is_bounded_unstored_and_read_only():
+    class Responses:
+        def __init__(self):
+            self.calls = []
+
+        async def create(self, **kwargs):
+            self.calls.append(kwargs)
+            return type("Response", (), {"status": "completed", "output_text": "  Two luckets are planned.  "})()
+    responses = Responses()
+    provider = OpenAIProvider.__new__(OpenAIProvider)
+    provider.model = "gpt-4.1-mini"
+    provider.client = type("Client", (), {"responses": responses})()
+    screen = {"screen": "plan", "items": [{"itemId": "A1", "name": "Mind"}]}
+    assert await provider.answer("What is planned?", screen) == "Two luckets are planned."
+    (call,) = responses.calls
+    assert call["store"] is False and call["max_output_tokens"] == 256 and call["model"] == "gpt-4.1-mini"
+    assert call["instructions"] == ASK_INSTRUCTIONS and "change nothing" in ASK_INSTRUCTIONS
+    assert call["input"] == [{"role": "user", "content": 'The screen: {"screen": "plan", "items": [{"itemId": "A1", "name": "Mind"}]}'},
+                             {"role": "user", "content": "What is planned?"}]
+    assert "tools" not in call
+
+
+async def test_simulated_answer_is_fixed_text():
+    assert "change nothing" in await SimulatedProvider().answer("Anything?", {})

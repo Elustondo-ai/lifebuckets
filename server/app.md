@@ -1,6 +1,6 @@
 # Chat and tracker server
 
-[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit` and every signed-in user's tracker at `/api/tracker`. Specifications: 08's pages 23 and 27, and the daily cycle's UI model page 07.
+[Source: app.py](app.py) is the FastAPI service on Cloud Run (`lifebuckets-chat`) and locally on port 8001. It serves the owner-only Assistant at `/api/chatkit`, its read-only help at `/api/chatkit/ask`, and every signed-in user's tracker at `/api/tracker`. Specifications: 08's pages 23 and 27, the daily cycle's UI model page 07, and 05's pages 21 to 23 for v2.1.
 
 ```mermaid
 flowchart TB
@@ -12,7 +12,7 @@ flowchart TB
     v -- no --> e403["403 email_unverified"]
     v -- yes --> l{"Under the limits?"}
     l -- no --> e429["429 rate_limited"]
-    l -- yes --> b{"No query, body at most 4 KB,<br/>exactly the listed fields?"}
+    l -- yes --> b{"No query, body at most 4 KB<br/>(16 KB for changes),<br/>exactly the listed fields?"}
     b -- no --> e400["400 invalid_request"]
     b -- yes --> t["Tracker work (tracker.py)"]
 ```
@@ -31,15 +31,18 @@ flowchart TB
 ## Routes
 
 `GET /api/tracker` (page 23's answer with the daily cycle's `cycle` object, plus `"assistant": true|false` for the caller, never the owner's UID), `POST /api/tracker/link {link}` and `POST /api/tracker/status {itemId, field, expected, color, openDay?}`.
-`POST /api/tracker/cycle {event, shown: {openDay, phase, revision}, date?, to?, checkIn?}` asks for one move of UI model page 02. `valid_cycle` checks only the shape: one of the six events, a consistent shown state, `date` exactly with `open`, `to` exactly with `back`, and `checkIn` only with `next`, where `valid_check_in` takes energy 1 to 5 or null, distinct moods from the six labels, and a note of up to 280 characters. Whether the event fits the stored phase is the tracker's check. It answers `{openDay, cycle, writtenAt}`.
+`POST /api/tracker/cycle {event, shown: {openDay, phase, revision}, date?, to?, checkIn?}` asks for one move of UI model page 02. `valid_cycle` checks only the shape: one of the six events, a consistent shown state, `date` exactly with `open`, `to` exactly with `back`, and `checkIn` only with `next`, where `valid_check_in` takes `energy`, `mood`, `stress` and `motivation`, each a whole number from 0 to 10 or null, and a note or null of up to 1,000 characters. The note's 280-character limit, and whether the event fits the stored phase, are the tracker's checks. It answers `{openDay, cycle, writtenAt}`.
+`POST /api/tracker/changes {changes: [...]}` takes 1 to 25 queued changes, each `{itemId, field, from, to}` with `openDay` for a `day` color or a `reflection` and never for a `status` color; colors are named, and a reflection's text is up to 1,000 characters. Two changes for one cell are refused, as is any other field (`valid_changes`). The body may reach 16 KB, it counts once against the limit, and it answers `{results, openDay, cycle, reflections, rows, readAt}`.
 `POST /api/tracker/day/open` and `/day/close` are retired: after sign-in they answer 410 `reload_needed` and call no Google API (S009-AC12).
-Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
+Every answer carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, a 429 also carries `Retry-After: 60`, and every error is `{"error", "code", "shareWith"}`. With the simulated tracker only, `GET` and `POST /api/tracker/simulated` report and control the simulated spreadsheets, without sign-in. They do not exist otherwise.
 
 The Assistant route is unchanged: it still answers 403 for any account other than `CHATKIT_OWNER_UID` in production.
 
+`POST /api/chatkit/ask {question, screen, step, itemIds, checkIn?}` is the bottom bar's read-only help (`add_ask_route`). It answers 503 without the assistant or the tracker set up, 401 without a valid sign-in, 403 for an unverified email or anyone the owner rule refuses, 413 over 8 KB, 400 for any other shape (`valid_ask`: a question of 1 to 2,000 characters, lowercase screen and step names, distinct Item IDs, and `checkIn` only on `feel`, in the cycle's shape), and 429 with `Retry-After: 60` after 10 questions a minute, a limit apart from the tracker's 30. It then reads the caller's tracker through their link, and `screen_context` sends the provider the phase and, for each Item ID the tracker holds, its name, place, circle and square, with Current Focus only on `do` and `workspace`, reflections only on `workspace` and `thinking`, and the check-in only on Feel. It calls no write, keeps nothing, and answers `{answer}`; a provider failure answers 503 with a safe message.
+
 ## Logs
 
-`configure_logging()` sets the `lifebuckets` loggers to INFO with a message-only stderr handler, because uvicorn leaves the root logger at WARNING; Cloud Run collects stderr. The `lifebuckets.tracker` logger writes only `tracker op=<route> code=<code> google=<HTTP status>`, where the status is this request's own (`GOOGLE_STATUS`) and the cycle's op is `cycle`. Chat writes `chat request=<id> duration_ms=<n>`. No line carries a token, sheet ID, email, cell value, check-in answer or Google answer.
+`configure_logging()` sets the `lifebuckets` loggers to INFO with a message-only stderr handler, because uvicorn leaves the root logger at WARNING; Cloud Run collects stderr. The `lifebuckets.tracker` logger writes only `tracker op=<route> code=<code> google=<HTTP status>`, where the status is this request's own (`GOOGLE_STATUS`), the cycle's op is `cycle`, and the batch's op is `changes`, with ` size=<n>` for its number of changes. Chat writes `chat request=<id> duration_ms=<n>`, and the ask route `ask code=<code> duration_ms=<n>`. No line carries a token, sheet ID, email, cell value, check-in answer, reflection, question, answer or Google answer.
 
 ## Example
 

@@ -1,6 +1,18 @@
-"""Text-only provider boundary: no identities, tokens, or lucket data cross it."""
+"""Provider boundary. The chat stays text-only: no identities, tokens, or lucket data cross it. The ask route's
+answer (05's page 23) also sends what the user's current screen shows, as Pablo chose on 10 December 2026, and
+nothing else: never an identity, a token or a row the screen does not show, and nothing is kept."""
 import asyncio
+import json
 from collections.abc import AsyncIterator
+
+# The instructions for the ask route's read-only help. The screen arrives as JSON in its own input message.
+ASK_INSTRUCTIONS = (
+    "You are the LifeBuckets assistant. You help with the one screen described in the JSON message: its phase, "
+    "and the luckets it shows with their circles and squares. A circle is the lucket's condition: blue is the best "
+    "condition, then green, white, yellow and red, the worst; blue never means done. A square is the plan for today: "
+    "white Not planned, red Bad if missed, yellow Warning, green Under control, blue Done. You can read this screen "
+    "only, and you change nothing. If asked to change a color, a phase or anything else, answer: \"I can't change "
+    "anything yet. Tap the square yourself.\" Answer briefly and plainly, in the language of the question.")
 
 
 class ProviderUnavailable(Exception):
@@ -12,6 +24,10 @@ class SimulatedProvider:
 
     async def transcribe(self, data: bytes, mime_type: str) -> str:
         return "Dictated message for local testing."
+
+    async def answer(self, question: str, screen: dict) -> str:
+        """A fixed answer, so tests and local runs never call a model."""
+        return "This is a simulated answer for local testing. I read this screen only and change nothing."
 
     async def reply(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         text = ("Hi! I'm your LifeBuckets assistant. This is a simulated reply for local testing. "
@@ -51,6 +67,32 @@ class OpenAIProvider:
             raise
         except Exception:
             raise ProviderUnavailable("Dictation is unavailable right now. Please type instead.") from None
+
+    async def answer(self, question: str, screen: dict) -> str:
+        """One answer about the screen: fixed model, instructions and output limit, a 30-second limit, no retries,
+        and store=False, so OpenAI keeps no copy. A failure never carries the provider's body."""
+        try:
+            async with asyncio.timeout(30):
+                response = await self.client.responses.create(
+                    model=self.model,
+                    instructions=ASK_INSTRUCTIONS,
+                    input=[{"role": "user", "content": "The screen: " + json.dumps(screen, ensure_ascii=False)},
+                           {"role": "user", "content": question}],
+                    max_output_tokens=256,
+                    store=False,
+                )
+            text = (response.output_text or "").strip()
+            if response.status != "completed" or not text:
+                raise ProviderUnavailable("No answer was received. Please try again.")
+            return text
+        except asyncio.CancelledError:
+            raise
+        except TimeoutError:
+            raise ProviderUnavailable("The answer timed out. Please try again.") from None
+        except ProviderUnavailable:
+            raise
+        except Exception:
+            raise ProviderUnavailable("The assistant is unavailable right now. Please try again.") from None
 
     async def reply(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         try:

@@ -14,8 +14,9 @@ from server.tracker import (CANARY_ROW, CANARY_TOKEN, CYCLE_LABELS, HEADER_ROW, 
 
 TODAY = date(2026, 12, 1)
 NOW = "2026-12-01T21:40:00Z"
-SKIPPED = {"energy": None, "moods": [], "note": None}
-HISTORY_HEADER = ["Day", "Closed at", *HEADER_ROW, "Energy", "Moods", "Note"]
+SKIPPED = {"energy": None, "mood": None, "stress": None, "motivation": None, "note": None}
+HISTORY_HEADER = ["Day", "Closed at", *HEADER_ROW, "Energy", "Mood", "Stress", "Motivation", "Note"]
+BLOCK = "LifeBuckets!A1:B13"
 
 
 def shown(day=None, phase="new-day", revision=0):
@@ -202,7 +203,8 @@ async def test_the_map_is_every_data_row_in_sheet_order_and_loading_writes_nothi
     response = await env.call("GET", "/api/tracker")
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"openDay", "cycle", "rows", "readAt", "assistant"} and body["openDay"] is None
+    assert set(body) == {"openDay", "cycle", "reflections", "rows", "readAt", "assistant"} and body["openDay"] is None
+    assert body["reflections"] == {}
     assert body["cycle"] == {"phase": "new-day", "revision": 0, "changedAt": None, "openedAt": None,
                              "lastClosedDay": None, "closedAt": None, "checkIn": None}
     assert [r["itemId"] for r in body["rows"]] == ["A", "A1", "A1a", "A1b", "A2", "A3", "B", "B1"]
@@ -278,10 +280,19 @@ async def test_a_stale_unknown_or_missing_cell_answers_409_and_writes_nothing(en
 # ---- S009: the daily cycle (UI model pages 02 to 04 and the Python DC scenarios of page 08) -----------------------------
 
 def lifebuckets(day=None, phase=None, revision=0, opened=None, last_closed=None, closed_at=None,
-                energy=None, moods=None, note=None):
-    """A LifeBuckets tab in the ten-row layout. None leaves a value blank."""
-    values = [day, phase, revision, None, opened, last_closed, closed_at, energy, moods, note]
-    return [[label] if value is None else [label, value] for label, value in zip(CYCLE_LABELS, values)]
+                energy=None, mood=None, stress=None, motivation=None, note=None, reflections=()):
+    """A LifeBuckets tab in v2.1's layout: thirteen labelled rows, then (Item ID, text) reflection rows from row 14.
+    None leaves a value blank."""
+    values = [day, phase, revision, None, opened, last_closed, closed_at, energy, mood, stress, motivation, note, None]
+    block = [[label] if value is None else [label, value] for label, value in zip(CYCLE_LABELS, values)]
+    return block + [list(row) for row in reflections]
+
+
+def s009_lifebuckets(day=None, phase=None, revision=0, energy=None, moods=None, note=None):
+    """A dev tracker's tab in Sprint 009's ten-row layout: Energy, Moods and Note in rows 8 to 10."""
+    values = [day, phase, revision, None, None, None, None, energy, moods, note]
+    labels = [*CYCLE_LABELS[:7], "Energy", "Moods", "Note"]
+    return [[label] if value is None else [label, value] for label, value in zip(labels, values)]
 
 
 def put_cycle(env, name="owner", **cells):
@@ -305,7 +316,7 @@ def set_day(env, colors, name="owner"):
             row[5] = colors[row[0]]
 
 
-def pad(row, width=18):
+def pad(row, width=20):
     return list(row) + [None] * (width - len(row))
 
 
@@ -337,14 +348,14 @@ async def test_dc01_a_whole_day_writes_only_the_block_until_close_day(env):
     state = await walk(env, "2026-12-01", state, ("next", {}))
     assert state == shown("2026-12-01", "close", 4)
     moves = [w for w in env.google.writes if w["range"] != "Daily!F6"]
-    assert len(moves) == 4 and all(w["op"] == "update" and w["range"] == "LifeBuckets!A1:B10" for w in moves)
+    assert len(moves) == 4 and all(w["op"] == "update" and w["range"] == BLOCK for w in moves)
     assert [w["values"][2][1] for w in moves] == [1, 2, 3, 4]
     closed = await move(env, "close", state)
     assert closed.status_code == 200 and closed.json()["openDay"] is None and closed.json()["writtenAt"] == NOW
     assert closed.json()["cycle"] | {"checkIn": None} == {"phase": "new-day", "revision": 5, "changedAt": NOW,
         "openedAt": None, "lastClosedDay": "2026-12-01", "closedAt": NOW, "checkIn": None}
     assert env.google.writes[-1] == {"op": "batchUpdate", "sheet": simulated_id("owner"),
-                                     "requests": ["addSheet", "updateCells", "updateCells", "updateCells"]}
+                                     "requests": ["addSheet", "updateCells", "updateCells", "updateCells", "updateCells"]}
     assert all(cell is None for cell in day_cells(env)) and b(env, 1) is None and b(env, 2) is None
     history = tab(env.google, "owner", "History")
     assert history[0] == HISTORY_HEADER
@@ -430,13 +441,13 @@ async def test_dc08_a_repeated_move_is_refused_and_a_timeout_is_unconfirmed(env)
 
 
 async def test_dc09_back_moves_only_the_phase_and_keeps_every_mark_and_the_check_in(env):
-    put_cycle(env, day="2026-12-01", phase="do", revision=6, energy=4)
+    put_cycle(env, day="2026-12-01", phase="do", revision=6, energy=4, reflections=[("A1", "Kept going")])
     set_day(env, {"A1": 2, "B1": 2, "A3": None})
     before = copy.deepcopy(tab(env.google, "owner"))
     response = await move(env, "back", shown("2026-12-01", "do", 6), to="plan")
     assert response.json()["cycle"]["phase"] == "plan" and response.json()["cycle"]["checkIn"]["energy"] == 4
-    assert [(w["op"], w["range"]) for w in env.google.writes] == [("update", "LifeBuckets!A1:B10")]
-    assert tab(env.google, "owner") == before
+    assert [(w["op"], w["range"]) for w in env.google.writes] == [("update", BLOCK)]
+    assert tab(env.google, "owner") == before and tab(env.google, "owner", "LifeBuckets")[13] == ["A1", "Kept going"]
     rows = {r["itemId"]: r for r in (await env.call("GET", "/api/tracker")).json()["rows"]}
     assert rows["A1"]["actionStatusDay"] == rows["B1"]["actionStatusDay"] == "blue"
 
@@ -459,18 +470,23 @@ async def test_dc10_back_reaches_any_earlier_phase_and_every_other_move_answers_
     assert len(env.google.writes) == 1
 
 
-async def test_dc11_cancel_undoes_the_opening_only_while_no_day_cell_is_colored(env):
-    put_cycle(env, day="2026-12-01", phase="feel", revision=1, opened=NOW, energy=2, note="Up early")
+async def test_dc11_cancel_undoes_the_opening_only_while_no_day_cell_is_colored_and_no_reflection_is_kept(env):
+    put_cycle(env, day="2026-12-01", phase="feel", revision=1, opened=NOW, energy=2, mood=7, stress=1, motivation=9,
+              note="Up early", reflections=[("A1", "")])
     set_day(env, {"A1": 0, "A3": None, "B1": None})
     response = await move(env, "cancel", shown("2026-12-01", "feel", 1))
     assert response.status_code == 200 and response.json()["openDay"] is None
     assert response.json()["cycle"]["phase"] == "new-day" and response.json()["cycle"]["revision"] == 2
-    assert [b(env, row) for row in (1, 2, 5, 8, 9, 10)] == [None] * 6 and b(env, 3) == 2
+    assert [b(env, row) for row in (1, 2, 5, 8, 9, 10, 11, 12)] == [None] * 8 and b(env, 3) == 2
     put_cycle(env, day="2026-12-01", phase="feel", revision=1)
     set_day(env, {"A2": -1})
     refused = await move(env, "cancel", shown("2026-12-01", "feel", 1))
     assert refused.status_code == 409 and refused.json()["code"] == "day_has_marks"
-    assert refused.json()["error"] == "This day already has marks. Close it instead." and len(env.google.writes) == 1
+    assert refused.json()["error"] == "This day already has marks or reflections. Close it instead."
+    set_day(env, {"A2": None})
+    put_cycle(env, day="2026-12-01", phase="feel", revision=1, reflections=[("A1", "Wrote a page")])
+    kept = await move(env, "cancel", shown("2026-12-01", "feel", 1))
+    assert kept.status_code == 409 and kept.json()["code"] == "day_has_marks" and len(env.google.writes) == 1
 
 
 async def test_dc14_an_old_tab_reads_as_new_day_and_the_first_open_ends_its_day_silently(env):
@@ -494,7 +510,7 @@ async def test_dc14_an_old_tab_reads_as_new_day_and_the_first_open_ends_its_day_
     assert strip(tab(env.google, "owner")) == strip(before)
     assert tab(env.google, "owner", "LifeBuckets") == [["Open day", "2026-12-09"], ["Phase", "feel"], ["Revision", 1],
         ["Changed at", NOW], ["Opened at", NOW], ["Last closed day", "2026-12-01"], ["Closed at", NOW],
-        ["Energy"], ["Moods"], ["Note"]]
+        ["Energy"], ["Mood"], ["Stress"], ["Motivation"], ["Note"], ["Reflections"]]
     # The upgraded tab is never ended this way again: an open day there is only closed through Close.
     again = await move(env, "open", shown("2026-12-09", "feel", 1), date="2026-12-09")
     assert again.status_code == 400 and len(env.google.writes) == 1
@@ -513,7 +529,7 @@ async def test_dc14_an_old_day_with_the_date_being_opened_still_goes_to_history(
 async def test_dc14_an_old_tab_with_no_day_open_writes_only_the_block(env):
     env.google.files[simulated_id("owner")]["tabs"]["LifeBuckets"] = [["Open day"]]
     opened = await move(env, "open", shown(), date="2026-12-01")
-    assert opened.status_code == 200 and [(w["op"], w["range"]) for w in env.google.writes] == [("update", "LifeBuckets!A1:B10")]
+    assert opened.status_code == 200 and [(w["op"], w["range"]) for w in env.google.writes] == [("update", BLOCK)]
     assert "History" not in env.google.files[simulated_id("owner")]["tabs"] and day_cells(env)[1] == 1
 
 
@@ -546,14 +562,14 @@ async def test_dc15_an_unreadable_phase_revision_or_label_is_named_and_nothing_i
 
 
 async def test_dc15_shown_only_cells_read_as_unknown_and_are_written_back_as_read(env):
-    put_cycle(env, day="2026-12-01", phase="plan", revision=3, opened="yesterday", last_closed="soon", energy=7,
-              moods="Calm, Bored", note="x" * 300)
+    put_cycle(env, day="2026-12-01", phase="plan", revision=3, opened="yesterday", last_closed="soon", energy=11,
+              mood=4.5, stress="calm", motivation=-1, note="x" * 300)
     tab(env.google, "owner", "LifeBuckets")[3] = ["Changed at", "noon"]
     read = (await env.call("GET", "/api/tracker")).json()["cycle"]
     assert read == {"phase": "plan", "revision": 3, "changedAt": None, "openedAt": None, "lastClosedDay": None,
-                    "closedAt": None, "checkIn": {"energy": None, "moods": [], "note": None}}
+                    "closedAt": None, "checkIn": SKIPPED | {"note": "x" * 300}}
     assert (await move(env, "next", shown("2026-12-01", "plan", 3))).status_code == 200
-    assert [b(env, row) for row in (5, 6, 8, 9, 10)] == ["yesterday", "soon", 7, "Calm, Bored", "x" * 300]
+    assert [b(env, row) for row in (5, 6, 8, 9, 10, 11, 12)] == ["yesterday", "soon", 11, 4.5, "calm", -1, "x" * 300]
 
 
 async def test_dc15_a_tab_without_check_in_labels_still_reads(env):
@@ -617,37 +633,42 @@ async def test_dc18_the_old_day_routes_ask_for_a_reload_and_touch_nothing(env, p
     assert env.google.calls == [] and env.google.writes == []
 
 
-async def test_dc20_feel_next_stores_the_check_in_as_text_in_the_same_write(env, caplog):
+async def test_dc20_feel_next_stores_the_four_sliders_and_the_note_as_text_in_the_same_write(env, caplog):
     caplog.set_level(logging.DEBUG)
     put_cycle(env, day="2026-12-01", phase="feel", revision=1)
-    answers = {"energy": 3, "moods": ["Tired", "Calm"], "note": None}
+    answers = SKIPPED | {"energy": 4, "mood": 6, "note": "Slept badly"}
     state = await walk(env, "2026-12-01", shown("2026-12-01", "feel", 1), ("next", {"checkIn": answers}))
     assert len(env.google.writes) == 1 and env.google.writes[0]["values"][1] == ["Phase", "plan"]
-    assert [b(env, row) for row in (8, 9, 10)] == [3, "Calm, Tired", None]
+    assert [b(env, row) for row in (8, 9, 10, 11, 12)] == [4, 6, None, None, "Slept badly"]
     state = await walk(env, "2026-12-01", state, ("back", {"to": "feel"}))
-    for token in ("owner", "owner"):
-        check_in = (await env.call("GET", "/api/tracker", token)).json()["cycle"]["checkIn"]
-        assert check_in == {"energy": 3, "moods": ["Calm", "Tired"], "note": None}
+    for _ in ("first device", "second device"):
+        check_in = (await env.call("GET", "/api/tracker")).json()["cycle"]["checkIn"]
+        assert check_in == answers
+    state = await walk(env, "2026-12-01", state, ("next", {"checkIn": answers | {"energy": None}}))
+    assert b(env, 8) is None and b(env, 9) == 6
+    state = await walk(env, "2026-12-01", state, ("back", {"to": "feel"}), ("next", {"checkIn": SKIPPED | {"note": "Words only"}}))
+    assert [b(env, row) for row in (8, 9, 10, 11, 12)] == [None, None, None, None, "Words only"]
     formula = "=HYPERLINK(\"https://example.test\")"
-    await walk(env, "2026-12-01", state, ("next", {"checkIn": {"energy": None, "moods": ["Calm"], "note": formula}}))
-    assert [b(env, row) for row in (8, 9, 10)] == [None, "Calm", formula]
-    assert env.google.writes[-1]["values"][9] == ["Note", formula]
-    assert "Tired" not in caplog.text and "HYPERLINK" not in caplog.text
+    await walk(env, "2026-12-01", state, ("back", {"to": "feel"}), ("next", {"checkIn": SKIPPED | {"stress": 0, "note": formula}}))
+    assert [b(env, row) for row in (10, 12)] == [0, formula]
+    assert env.google.writes[-1]["values"][11] == ["Note", formula]
+    assert "Slept badly" not in caplog.text and "HYPERLINK" not in caplog.text and "Words only" not in caplog.text
 
 
-@pytest.mark.parametrize("answers", [{"energy": 6, "moods": [], "note": None}, {"energy": 0, "moods": [], "note": None},
-    {"energy": True, "moods": [], "note": None}, {"energy": 2.5, "moods": [], "note": None},
-    {"energy": None, "moods": ["Bored"], "note": None}, {"energy": None, "moods": ["Calm", "Calm"], "note": None},
-    {"energy": None, "moods": "Calm", "note": None}, {"energy": None, "moods": [], "note": "x" * 281},
-    {"energy": None, "moods": [], "note": 5}, {"energy": None, "moods": []}, SKIPPED | {"sleep": 7}])
+@pytest.mark.parametrize("answers", [SKIPPED | {"energy": 11}, SKIPPED | {"energy": -1}, SKIPPED | {"mood": 4.5},
+    SKIPPED | {"stress": True}, SKIPPED | {"motivation": "5"}, SKIPPED | {"note": 5}, SKIPPED | {"note": "x" * 1001},
+    {"energy": None, "mood": None, "stress": None, "note": None}, SKIPPED | {"sleep": 7},
+    {"energy": None, "moods": [], "note": None}])
 async def test_dc20_an_out_of_range_check_in_answers_400_and_writes_nothing(env, answers):
     put_cycle(env, day="2026-12-01", phase="feel", revision=1)
     response = await move(env, "next", shown("2026-12-01", "feel", 1), checkIn=answers)
     assert response.status_code == 400 and response.json()["code"] == "invalid_request" and env.google.calls == []
 
 
-async def test_dc20_a_280_character_note_is_kept(env):
+async def test_dc20_a_280_character_note_is_kept_and_a_new_281_character_one_is_refused(env):
     put_cycle(env, day="2026-12-01", phase="feel", revision=1)
+    refused = await move(env, "next", shown("2026-12-01", "feel", 1), checkIn=SKIPPED | {"note": "n" * 281})
+    assert refused.status_code == 400 and refused.json()["code"] == "invalid_request" and env.google.writes == []
     response = await move(env, "next", shown("2026-12-01", "feel", 1), checkIn=SKIPPED | {"note": "n" * 280})
     assert response.status_code == 200 and response.json()["cycle"]["checkIn"]["note"] == "n" * 280
 
@@ -655,17 +676,23 @@ async def test_dc20_a_280_character_note_is_kept(env):
 async def test_dc21_the_first_close_creates_history_with_the_users_own_headings(env):
     tab(env.google, "owner")[0][6] = "Notes"
     set_day(env, {"A3": 2})
-    put_cycle(env, day="2026-12-01", phase="close", revision=4, energy=4, moods="Calm, Tired", note="Good day")
+    put_cycle(env, day="2026-12-01", phase="close", revision=4, energy=4, mood=6, note="Good day",
+              reflections=[("A1", "Read two chapters"), ("Z9", "An item no longer in Daily"), ("B1", "")])
     closed = await move(env, "close", shown("2026-12-01", "close", 4))
     assert closed.status_code == 200 and closed.json()["cycle"]["closedAt"] == NOW
     history = tab(env.google, "owner", "History")
-    assert history[0] == ["Day", "Closed at", *HEADER_ROW[:6], "Notes", *HEADER_ROW[7:], "Energy", "Moods", "Note"]
-    assert len(history) == 10
+    assert history[0] == ["Day", "Closed at", *HEADER_ROW[:6], "Notes", *HEADER_ROW[7:], "Energy", "Mood", "Stress",
+                          "Motivation", "Note"]
+    assert len(history) == 11
     assert pad(history[1]) == ["2026-12-01", NOW, "A", "Life", None, None, None, None, "Not read", "Not read", None, 3,
-                               "https://example.test", 1, 1, None, None, None]
+                               "https://example.test", 1, 1, None, None, None, None, None]
+    assert pad(history[2])[2] == "A1" and pad(history[2])[19] == "Read two chapters"
     assert pad(history[6])[2:8] == ["A3", "Life", "We", None, "maybe", 2]
-    assert pad(history[-1]) == ["2026-12-01", NOW, "Check-in", *[None] * 12, 4, "Calm, Tired", "Good day"]
-    assert all(cell is None for cell in day_cells(env)) and [b(env, row) for row in (8, 9, 10)] == [None] * 3
+    assert pad(history[8])[2] == "B1" and pad(history[8])[19] is None
+    assert pad(history[9]) == ["2026-12-01", NOW, "Z9", *[None] * 16, "An item no longer in Daily"]
+    assert pad(history[-1]) == ["2026-12-01", NOW, "Check-in", *[None] * 12, 4, 6, None, None, "Good day"]
+    assert all(cell is None for cell in day_cells(env)) and [b(env, row) for row in (8, 9, 10, 11, 12)] == [None] * 5
+    assert all(all(blank is None for blank in row) for row in tab(env.google, "owner", "LifeBuckets")[13:])
 
 
 async def test_dc21_the_precursor_header_is_replaced_and_the_next_close_appends_below(env):
@@ -677,9 +704,10 @@ async def test_dc21_the_precursor_header_is_replaced_and_the_next_close_appends_
     put_cycle(env, day="2026-12-01", phase="close", revision=4)
     set_day(env, {"A3": None})
     state = await walk(env, "2026-12-01", shown("2026-12-01", "close", 4), ("close", {}))
-    assert env.google.writes[-1]["requests"] == ["appendDimension", "updateCells", "appendCells", "updateCells", "updateCells"]
+    assert env.google.writes[-1]["requests"] == ["appendDimension", "updateCells", "appendCells", "updateCells",
+                                                 "updateCells", "updateCells"]
     report = (await env.get("/api/tracker/simulated")).json()["sheets"][simulated_id("owner")]
-    assert report["grid"]["History"] == [1000, 18] and report["tabs"]["History"][0] == HISTORY_HEADER
+    assert report["grid"]["History"] == [1000, 20] and report["tabs"]["History"][0] == HISTORY_HEADER
     await walk(env, "2026-12-02", state, ("open", {"date": "2026-12-02"}), ("next", {"checkIn": SKIPPED}),
                ("next", {}), ("next", {}), ("close", {}))
     history = tab(env.google, "owner", "History")
@@ -687,7 +715,7 @@ async def test_dc21_the_precursor_header_is_replaced_and_the_next_close_appends_
     assert [r[0] for r in history[1:]] == ["2026-12-01"] * 9 + ["2026-12-02"] * 9
 
 
-@pytest.mark.parametrize("existing", [[], [[None, None], [None]], [["Day", "Closed at", *HEADER_ROW, "Energy", "Moods", "Note"]]])
+@pytest.mark.parametrize("existing", [[], [[None, None], [None]], [list(HISTORY_HEADER)]])
 async def test_dc21_an_empty_or_matching_history_tab_takes_the_rows_below_its_header(env, existing):
     env.google.files[simulated_id("owner")]["tabs"]["History"] = copy.deepcopy(existing)
     put_cycle(env, day="2026-12-01", phase="close", revision=4)
@@ -716,7 +744,7 @@ async def test_s009_ac20_a_day_changes_no_other_tab_and_no_row_or_column_of_dail
                ("next", {}), ("next", {}), ("close", {}))
     tabs = env.google.files[simulated_id("owner")]["tabs"]
     assert set(tabs) == {"Daily", "LifeBuckets", "History", "Notes"} and tabs["Notes"] == [["Private", "kept"]]
-    assert len(tabs["Daily"]) == rows and len(tabs["LifeBuckets"]) == 10
+    assert len(tabs["Daily"]) == rows and len(tabs["LifeBuckets"]) == 13
     assert all(len(r) <= 2 for r in tabs["LifeBuckets"])
     batch = [w for w in env.google.writes if w["op"] == "batchUpdate"]
     assert len(batch) == 1 and set(batch[0]["requests"]) <= {"addSheet", "updateCells", "appendCells", "appendDimension"}
@@ -764,6 +792,215 @@ async def test_an_action_change_needs_the_day_still_open(env):
     assert fresh.status_code == 200 and env.google.writes[-1]["range"] == "Daily!F3"
     missing = await env.call("POST", "/api/tracker/status", body=status(field="actionStatusDay", expected="red"))
     assert missing.json()["code"] == "invalid_request"
+
+
+# ---- S010: the batch route, reflections and Sprint 009's cells (UI model pages 03, 04 and 07; DC-25 to DC-31) -------
+
+def change(item, field, old, new, day=None):
+    """One queued change, as the phone sends it: a color by name, or a reflection's text."""
+    return {"itemId": item, "field": field, "from": old, "to": new} | ({"openDay": day} if field != "status" else {})
+
+
+async def send(env, *changes, token="owner"):
+    return await env.call("POST", "/api/tracker/changes", token, {"changes": list(changes)})
+
+
+def sheets_calls(env):
+    return [c["op"] for c in env.google.calls if c["op"] != "drive.files.get"]
+
+
+async def test_dc25_a_batch_is_one_request_one_sheets_read_and_one_write(env):
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    first = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"), change("B1", "status", "red", "yellow"))
+    assert first.status_code == 200
+    body = first.json()
+    assert set(body) == {"results", "openDay", "cycle", "reflections", "rows", "readAt"}
+    assert body["results"] == [{"itemId": "A2", "field": "day", "outcome": "saved", "code": None},
+                               {"itemId": "B1", "field": "status", "outcome": "saved", "code": None}]
+    rows = {r["itemId"]: r for r in body["rows"]}
+    assert rows["A2"]["actionStatusDay"] == "yellow" and rows["B1"]["status"] == "yellow"
+    assert body["cycle"]["revision"] == 2 and body["cycle"]["phase"] == "plan"
+    assert tab(env.google, "owner")[5][5] == -1 and tab(env.google, "owner")[9][4] == -1
+    assert [w["op"] for w in env.google.writes] == ["batchUpdate"] and env.google.writes[0]["requests"] == ["updateCells"] * 2
+    # The tab IDs are read once; every later batch is one Sheets read and one write, however many taps it holds.
+    env.google.calls.clear()
+    taps = [change(item, "day", "white" if item != "A2" else "yellow", "green", "2026-12-01")
+            for item in ("A", "A1a", "A1b", "A2", "B")]
+    second = await send(env, *taps)
+    assert [r["outcome"] for r in second.json()["results"]] == ["saved"] * 5
+    assert sheets_calls(env) == ["values.batchGet", "batchUpdate"]
+    assert b(env, 3) == 2 and [w["op"] for w in env.google.writes] == ["batchUpdate", "batchUpdate"]
+
+
+async def test_dc25_twenty_five_changes_fit_one_batch_and_twenty_six_do_not(env):
+    rows = [list(HEADER_ROW), ["C", "Many"]] + [[f"C{n}", "Many", f"Bucket {n}", "", None, None] for n in range(30)]
+    env.google.files[simulated_id("owner")]["tabs"]["Daily"] = rows
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    batch = [change(f"C{n}", "day", "white", "yellow", "2026-12-01") for n in range(26)]
+    refused = await send(env, *batch)
+    assert refused.status_code == 400 and refused.json()["code"] == "invalid_request" and env.google.calls == []
+    accepted = await send(env, *batch[:25])
+    assert accepted.status_code == 200 and len(accepted.json()["results"]) == 25
+    assert env.google.writes[-1]["requests"] == ["updateCells"] * 25
+
+
+async def test_dc26_a_cell_that_changed_elsewhere_is_refused_and_the_tracker_value_wins(env):
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    set_day(env, {"A2": 2})
+    answer = (await send(env, change("A2", "day", "yellow", "green", "2026-12-01"),
+                         change("A1", "day", "white", "green", "2026-12-01"),
+                         change("Gone", "status", "white", "red"))).json()
+    assert answer["results"] == [{"itemId": "A2", "field": "day", "outcome": "refused", "code": "changed"},
+                                 {"itemId": "A1", "field": "day", "outcome": "saved", "code": None},
+                                 {"itemId": "Gone", "field": "status", "outcome": "refused", "code": "changed"}]
+    assert {r["itemId"]: r["actionStatusDay"] for r in answer["rows"]}["A2"] == "blue"
+    # A1 already held green, so nothing was written at all.
+    assert env.google.writes == [] and tab(env.google, "owner")[5][5] == 2
+
+
+async def test_dc26_a_day_color_or_reflection_for_a_day_no_longer_open_is_refused(env):
+    put_cycle(env, day=None, last_closed="2026-12-01")
+    answer = (await send(env, change("A2", "day", "white", "blue", "2026-12-01"),
+                         change("A2", "reflection", "", "Late words", "2026-12-01"),
+                         change("A2", "status", "white", "green"))).json()
+    assert [r["outcome"] for r in answer["results"]] == ["refused", "refused", "saved"]
+    assert answer["reflections"] == {} and tab(env.google, "owner")[5][4] == 1 and tab(env.google, "owner")[5][5] is None
+    put_cycle(env, day="2026-12-02", phase="do", revision=6)
+    stale = (await send(env, change("A2", "day", "white", "blue", "2026-12-01"))).json()
+    assert stale["results"][0]["code"] == "changed" and len(env.google.writes) == 1
+
+
+async def test_dc26_a_resent_change_that_already_landed_counts_as_saved(env):
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    await env.post("/api/tracker/simulated", json={"fail": "batch_late"})
+    late = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"),
+                      change("A1", "reflection", "", "Started", "2026-12-01"))
+    assert late.status_code == 502 and late.json()["code"] == "unconfirmed"
+    await env.post("/api/tracker/simulated", json={"fail": None})
+    again = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"),
+                       change("A1", "reflection", "", "Started", "2026-12-01"))
+    assert [r["outcome"] for r in again.json()["results"]] == ["saved", "saved"] and len(env.google.writes) == 1
+    assert tab(env.google, "owner", "LifeBuckets")[13] == ["A1", "Started"]
+
+
+async def test_a_rejected_batch_changes_nothing_and_answers_by_how_it_failed(env):
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    before = copy.deepcopy(env.google.files[simulated_id("owner")]["tabs"])
+    await env.post("/api/tracker/simulated", json={"fail": "batch_rejected"})
+    rejected = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"),
+                          change("A1", "reflection", "", "Words", "2026-12-01"))
+    assert rejected.status_code == 502 and rejected.json()["code"] == "google_unavailable"
+    assert env.google.files[simulated_id("owner")]["tabs"] == before and env.tracker.grids == {}
+    await env.post("/api/tracker/simulated", json={"fail": None})
+    env.google.files[simulated_id("owner")]["editor"] = False
+    view_only = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"))
+    assert view_only.status_code == 422 and view_only.json()["code"] == "not_editor"
+
+
+async def test_dc30_a_reflection_is_its_own_change_in_lifebuckets_rows_from_14(env, caplog):
+    caplog.set_level(logging.DEBUG)
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2, reflections=[("A9", "kept"), (None, None), ("B", "")])
+    formula = "=IMPORTRANGE(\"x\")"
+    first = await send(env, change("A1", "reflection", "", "  Wrote a page  ", "2026-12-01"),
+                       change("A1a", "reflection", "", formula, "2026-12-01"))
+    assert [r["outcome"] for r in first.json()["results"]] == ["saved", "saved"]
+    lifebuckets_tab = tab(env.google, "owner", "LifeBuckets")
+    assert lifebuckets_tab[14][:2] == ["A1", "Wrote a page"] and lifebuckets_tab[16][:2] == ["A1a", formula]
+    assert first.json()["reflections"] == {"A9": "kept", "A1": "Wrote a page", "A1a": formula}
+    # No color changed, and the revision did not move.
+    assert first.json()["cycle"]["revision"] == 2 and tab(env.google, "owner")[2][4:6] == [2, 1]
+    for device in ("phone", "laptop"):
+        assert (await env.call("GET", "/api/tracker")).json()["reflections"]["A1"] == "Wrote a page"
+    edit = await send(env, change("A1", "reflection", "Wrote a page", "Wrote two pages", "2026-12-01"))
+    assert edit.json()["results"][0]["outcome"] == "saved" and tab(env.google, "owner", "LifeBuckets")[14][:2] == ["A1", "Wrote two pages"]
+    stale = await send(env, change("A1", "reflection", "Wrote a page", "Other", "2026-12-01"))
+    assert stale.json()["results"][0] == {"itemId": "A1", "field": "reflection", "outcome": "refused", "code": "changed"}
+    cleared = await send(env, change("A1a", "reflection", formula, "", "2026-12-01"))
+    assert cleared.json()["results"][0]["outcome"] == "saved" and "A1a" not in cleared.json()["reflections"]
+    assert all(cell is None for cell in pad(tab(env.google, "owner", "LifeBuckets")[16], 2))
+    unknown = await send(env, change("Nobody", "reflection", "", "Words", "2026-12-01"))
+    assert unknown.json()["results"][0]["outcome"] == "refused"
+    done = await send(env, change("A1", "day", "green", "blue", "2026-12-01"))
+    assert done.json()["results"][0]["outcome"] == "saved" and tab(env.google, "owner")[2][4:6] == [2, 2]
+    assert "Wrote" not in caplog.text and "IMPORTRANGE" not in caplog.text
+    assert "tracker op=changes code=ok google=200 size=2" in caplog.text
+
+
+async def test_dc30_a_reflection_beyond_a_short_tab_grows_it_in_the_same_request(env):
+    tabs = copy.deepcopy(env.google.files[simulated_id("owner")]["tabs"])
+    tabs["LifeBuckets"] = lifebuckets(day="2026-12-01", phase="plan", revision=2)
+    response = await env.post("/api/tracker/simulated", json={"sheet": simulated_id("owner"), "tabs": tabs,
+                                                              "grid": {"LifeBuckets": [13, 2]}})
+    assert response.status_code == 200
+    saved = await send(env, change("A1", "reflection", "", "Grows", "2026-12-01"))
+    assert saved.json()["results"][0]["outcome"] == "saved"
+    assert env.google.writes[-1]["requests"] == ["appendDimension", "updateCells"]
+    report = (await env.get("/api/tracker/simulated")).json()["sheets"][simulated_id("owner")]
+    assert report["grid"]["LifeBuckets"] == [14, 2] and report["tabs"]["LifeBuckets"][13] == ["A1", "Grows"]
+
+
+async def test_dc31_sprint_009_cells_read_and_move_into_the_v2_1_block(env):
+    tabs = env.google.files[simulated_id("owner")]["tabs"]
+    long_note = "n" * 290
+    tabs["LifeBuckets"] = s009_lifebuckets(day="2026-12-01", phase="plan", revision=5, energy=3, moods="Calm",
+                                           note="Slow start")
+    read = (await env.call("GET", "/api/tracker")).json()
+    assert read["cycle"]["checkIn"] == SKIPPED | {"note": "Slow start"} and env.google.writes == []
+    state = await walk(env, "2026-12-01", shown("2026-12-01", "plan", 5), ("back", {"to": "feel"}))
+    assert [r[0] for r in tabs["LifeBuckets"]] == list(CYCLE_LABELS)
+    assert [b(env, row) for row in (8, 9, 10, 11)] == [None] * 4 and b(env, 12) == "Energy 3 of 5 · Calm · Slow start"
+    tabs["LifeBuckets"][11] = ["Note", long_note]
+    unchanged = await move(env, "next", state, checkIn=SKIPPED | {"note": long_note})
+    assert unchanged.status_code == 200 and b(env, 12) == long_note
+    state = await walk(env, "2026-12-01", shown("2026-12-01", "plan", 7), ("back", {"to": "feel"}))
+    edited = await move(env, "next", state, checkIn=SKIPPED | {"note": long_note + "!"})
+    assert edited.status_code == 400 and edited.json()["code"] == "invalid_request"
+
+
+async def test_dc31_sprint_009_answers_reach_the_note_even_when_feel_sends_a_new_one(env):
+    tabs = env.google.files[simulated_id("owner")]["tabs"]
+    tabs["LifeBuckets"] = s009_lifebuckets(day="2026-12-01", phase="feel", revision=2, energy=4, moods="Tired, Calm")
+    await walk(env, "2026-12-01", shown("2026-12-01", "feel", 2), ("next", {"checkIn": SKIPPED | {"mood": 5, "note": "Better now"}}))
+    assert [b(env, row) for row in (8, 9, 12)] == [None, 5, "Energy 4 of 5 · Calm, Tired · Better now"]
+
+
+async def test_dc31_a_sprint_009_history_with_rows_answers_history_layout_at_close(env):
+    put_cycle(env, day="2026-12-01", phase="close", revision=4)
+    set_day(env, {"A3": None})
+    old_header = ["Day", "Closed at", *HEADER_ROW, "Energy", "Moods", "Note"]
+    env.google.files[simulated_id("owner")]["tabs"]["History"] = [old_header, ["2026-11-30", NOW, "A1"]]
+    before = copy.deepcopy(env.google.files[simulated_id("owner")]["tabs"])
+    response = await move(env, "close", shown("2026-12-01", "close", 4))
+    assert response.status_code == 422 and response.json()["code"] == "history_layout"
+    assert env.google.files[simulated_id("owner")]["tabs"] == before and env.google.writes == []
+
+
+@pytest.mark.parametrize("changes", [
+    [], "A1", [change("A1", "status", "white", "red") | {"openDay": "2026-12-01"}],
+    [change("A1", "day", "white", "red") | {"openDay": None}], [{"itemId": "A1", "field": "day", "from": "white", "to": "red"}],
+    [change("A1", "actionStatusDay", "white", "red", "2026-12-01")], [change("A1", "status", "white", "purple")],
+    [change("A1", "status", "unknown", "red")], [change("A1", "reflection", "", "x" * 1001, "2026-12-01")],
+    [change("A1", "reflection", "", 5, "2026-12-01")], [change("A1", "status", "white", "red") | {"sheet": "x"}],
+    [change("", "status", "white", "red")], [change("A1", "status", "white", "red"), change("A1", "status", "red", "green")],
+])
+async def test_batch_bodies_outside_the_shape_are_refused_before_google(env, changes):
+    response = await env.call("POST", "/api/tracker/changes", body={"changes": changes})
+    assert response.status_code == 400 and response.json()["code"] == "invalid_request" and env.google.calls == []
+
+
+async def test_the_batch_route_takes_16_kb_and_counts_once_against_the_limit(env):
+    put_cycle(env, day="2026-12-01", phase="plan", revision=2)
+    words = "w" * 990
+    batch = [change(item, "reflection", "", words, "2026-12-01") for item in ("A", "A1", "A1a", "A1b", "A2", "A3", "B", "B1")]
+    assert 4096 < len(json.dumps({"changes": batch})) < 16384
+    assert (await send(env, *batch)).status_code == 200
+    too_large = await env.call("POST", "/api/tracker/changes", body={"changes": batch * 2})
+    assert too_large.status_code == 400 and too_large.json()["code"] == "invalid_request"
+    for _ in range(28):
+        await env.call("GET", "/api/tracker")
+    limited = await send(env, change("A2", "status", "white", "green"))
+    assert limited.status_code == 429 and limited.json()["code"] == "rate_limited"
+    assert limited.headers["Retry-After"] == "60"
 
 
 # ---- AC09: sign-in first, the stored tracker only, strict bodies ------------------------------------------------------------
@@ -902,7 +1139,7 @@ async def test_canary_token_and_rows_never_reach_responses_or_logs(env, caplog):
     caplog.set_level(logging.DEBUG)
     responses = [await env.call("GET", "/api/tracker"), await env.call("POST", "/api/tracker/status", body=status()),
                  await move(env, "open", shown(), date="2026-12-01"),
-                 await move(env, "next", shown("2026-12-01", "feel", 1), checkIn={"energy": 2, "moods": ["Sad"], "note": "Canary-Note-91c2"}),
+                 await move(env, "next", shown("2026-12-01", "feel", 1), checkIn=SKIPPED | {"energy": 2, "note": "Canary-Note-91c2"}),
                  await env.call("POST", "/api/tracker/link", "fresh", {"link": url("unshared")}),
                  await env.get("/api/tracker/simulated")]
     for response in responses:
