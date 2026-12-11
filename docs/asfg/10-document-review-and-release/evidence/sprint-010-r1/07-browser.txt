@@ -1,0 +1,563 @@
+
+> test:e2e
+> node e2e/run.mjs browser
+
+
+> build
+> react-router build && node e2e/build-shell.mjs
+
+Using Vite Environment API
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 130 modules transformed.
+rendering chunks...
+computing gzip size...
+build/client/.vite/manifest.json                   2.56 kB │ gzip:   0.53 kB
+build/client/assets/OfflineShell-BG6rLMZH.css      1.92 kB │ gzip:   0.71 kB
+build/client/assets/root-DbAxEWGH.css             10.77 kB │ gzip:   3.05 kB
+build/client/assets/home-BR6eEIqn.css             20.37 kB │ gzip:   4.72 kB
+build/client/assets/root-DUN9uR62.js               0.71 kB │ gzip:   0.39 kB
+build/client/assets/OfflineShell-C5mvcFWX.js       1.63 kB │ gzip:   0.87 kB
+build/client/assets/assistant-BmaRUzbz.js          9.84 kB │ gzip:   3.86 kB
+build/client/assets/lib-DYooYZ73.js               10.20 kB │ gzip:   4.07 kB
+build/client/assets/errorBoundaries-B8RPb6wF.js   32.12 kB │ gzip:  11.20 kB
+build/client/assets/home-Cdm_o983.js              80.96 kB │ gzip:  23.64 kB
+build/client/assets/jsx-runtime-Cr2znC62.js       86.96 kB │ gzip:  28.97 kB
+build/client/assets/entry.client-CLIDwKIK.js     214.71 kB │ gzip:  67.17 kB
+build/client/assets/client-_C4dUUqN.js           499.45 kB │ gzip: 149.08 kB
+
+[32m✓ built in 244ms[39m
+[36mvite v8.3.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 6 modules transformed.
+rendering chunks...
+
+[32m✓[39m 1 asset cleaned from React Router server build.
+[2mbuild/server/assets/server-build-DbAxEWGH.css[22m
+
+computing gzip size...
+build/server/.vite/manifest.json                0.22 kB │ gzip: 0.15 kB
+build/server/assets/server-build-DbAxEWGH.css  10.77 kB │ gzip: 3.05 kB
+build/server/index.js                           6.38 kB │ gzip: 1.95 kB
+
+[32m✓ built in 82ms[39m
+SPA Mode: Generated [1mbuild/client/index.html[22m
+Public app shell generated: 6ff3c60f01db7be2
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-lifebuckets", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  firestore: Cloud Firestore Emulator does not support multiple databases yet.
+⚠  firestore: Did not find a Cloud Firestore rules file specified in a firebase.json config file.
+⚠  firestore: The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node e2e/inside.mjs browser
+(node:57243) MetadataLookupWarning: received unexpected error = All promises were rejected code = UNKNOWN
+(Use `node --trace-warnings ...` to show where the warning was created)
+Fixtures verified: 5 synthetic accounts; owner, other, matrix linked to their simulated trackers.
+INFO:     Started server process [57244]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+Review: http://127.0.0.1:4173
+✔ production gate refuses missing or localhost ChatKit domain key (218.162541ms)
+✔ production gate refuses wrong project and API override (139.432875ms)
+✔ public configuration syntax passes without claiming domain registration (72.779417ms)
+✔ dev target accepts only the dev project and its own sign-in domains (212.6015ms)
+✔ production target refuses the dev project, and unknown targets are refused (206.993917ms)
+
+Running 83 tests using 1 worker
+
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓   1 e2e/app.spec.ts:65:1 › the tree is the Daily tab in sheet order, with its marks, code and name per row, and collapsible buckets (1.4s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   2 e2e/app.spec.ts:102:1 › a change made in the sheet appears after a reload, at the stored phase (708ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓   3 e2e/app.spec.ts:115:1 › session-only sign-in does not survive reload and keeps nothing on the device (449ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   4 e2e/app.spec.ts:121:1 › a trusted device opens the last tracker offline at its phase, with phase events disabled (1.2s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   5 e2e/app.spec.ts:154:1 › a new release shows after one reload while another tab stays open (3.9s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   6 e2e/app.spec.ts:188:1 › an unreachable server without a saved copy says so and shows no rows (512ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   7 e2e/app.spec.ts:198:1 › sign-out clears all tabs and allows a different account (803ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓   8 e2e/app.spec.ts:205:1 › a cleanup blocked by an old tab still removes the saved tracker first (5.4s)
+  ✓   9 e2e/app.spec.ts:221:1 › unsupported persistence gives an actionable error (279ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+tracker op=read code=ok google=200
+chat request=cd10f7b61ab0461aa2240e784ea546b8 duration_ms=543
+chat request=0d17ce7179c2447e87945d8735293961 duration_ms=319
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  10 e2e/chatkit/assistant.spec.ts:6:1 › Assistant real ChatKit greeting, follow-up, new chat and map preservation (7.1s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+ask code=ok duration_ms=1
+  ✓  11 e2e/chatkit/help.spec.ts:40:1 › GS-26: the round microphone opens a read-only assistant that sees only what this screen shows (768ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  12 e2e/chatkit/help.spec.ts:66:1 › GS-27: the field microphone types into its own field and never reaches the assistant (496ms)
+  -  13 e2e/chatkit/hosted.spec.ts:3:1 › hosted recovery copy, expired thread and New chat work with real ChatKit UI
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=2
+  ✓  14 e2e/colors.spec.ts:40:1 › a palette color shows at once and reaches its own cell, and the palette offers all five (6.1s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=2
+  ✓  15 e2e/colors.spec.ts:63:1 › a tap steps a mark to its next color at once, and blue sends nothing (3.0s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  16 e2e/colors.spec.ts:73:1 › a cell that changed in the sheet refuses the change, keeps the sheet value and says Not saved (2.9s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  17 e2e/colors.spec.ts:82:2 › a Google failure keeps the change on the device, marked, and the chip says it will retry (6.8s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  18 e2e/colors.spec.ts:82:2 › a lost connection keeps the change on the device, marked, and the chip says it will retry (6.8s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  19 e2e/colors.spec.ts:97:1 › an unknown value sends nothing and offers no palette (3.6s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  20 e2e/colors.spec.ts:109:1 › Close day is not in the account panel; it lives on the Close screen (546ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  21 e2e/daily-cycle/cycle.spec.ts:67:1 › DC-01: a whole day writes only the LifeBuckets block, then Close day saves it to History in one request (666ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  22 e2e/daily-cycle/cycle.spec.ts:85:1 › DC-02: with no day open, loading shows New day and writes nothing, after reloads and on a second device (626ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  23 e2e/daily-cycle/cycle.spec.ts:95:1 › DC-03: a day left open yesterday is reviewed and closed next morning, then today opens at Awareness (556ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  24 e2e/daily-cycle/cycle.spec.ts:108:1 › DC-04: an open day three days old says so; Go back writes nothing, and after its Close day only today opens (536ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  25 e2e/daily-cycle/cycle.spec.ts:122:1 › DC-05: after Close day only tomorrow is offered; a day planned ahead resumes next morning at its phase (618ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=changed google=200
+tracker op=read code=ok google=200
+  ✓  26 e2e/daily-cycle/cycle.spec.ts:138:1 › DC-06 and DC-07: another device shows the move once shown again, and a stale move is refused with no write (1.2s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  27 e2e/daily-cycle/cycle.spec.ts:159:1 › DC-09: Back from Do to Plan writes only the phase, lands at the end of thinking, and keeps every done mark (511ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  28 e2e/daily-cycle/cycle.spec.ts:172:1 › DC-11: Undo opening on Awareness cancels the day only while no Day cell is colored (474ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  29 e2e/daily-cycle/cycle.spec.ts:183:1 › DC-12: a trusted device offline keeps its saved phase, disables every phase event, and shows the stored phase back online (1.1s)
+tracker op=read code=ok google=200
+  ✓  30 e2e/daily-cycle/cycle.spec.ts:209:1 › DC-13: a device not marked trusted makes no change offline, says it cannot reach the server, and keeps nothing (312ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  31 e2e/daily-cycle/cycle.spec.ts:223:1 › DC-17: a Done from a device still on Do after another closed the day is refused, and it shows Closed (3.1s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  32 e2e/daily-cycle/cycle.spec.ts:238:1 › DC-20: the four sliders and the note are stored with the move to Plan, as text, and every device shows them (925ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  33 e2e/daily-cycle/cycle.spec.ts:263:1 › DC-21: Close day with the check-in and a reflection creates a 20-column History and offers only tomorrow (378ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=close_incomplete google=400
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=history_layout google=200
+tracker op=read code=ok google=200
+  ✓  34 e2e/daily-cycle/cycle.spec.ts:281:1 › Close day that does not finish keeps the day open and says why (GUI page 09) (435ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  35 e2e/daily-cycle/cycle.spec.ts:297:1 › a move the server cannot confirm says so and shows what the tracker holds, with no retry (S010-AC04) (372ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  36 e2e/daily-cycle/cycle.spec.ts:309:1 › the switchover: an old tab still holding a day shows New day, and Open today ends that day silently (S010-AC12) (371ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  37 e2e/daily-cycle/guided.spec.ts:86:1 › DC-23: Open today shows Awareness, read-only; the step to Feel and a reload write nothing, and keep the step (884ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  38 e2e/daily-cycle/guided.spec.ts:109:1 › DC-24 and GS-21: a chain of views returns one step at a time, to Do at the same scroll, and writes nothing (698ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  39 e2e/daily-cycle/guided.spec.ts:133:1 › GS-20: Feel offers four sliders that start unset, set at 5, move by arrow keys and clear (501ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  40 e2e/daily-cycle/guided.spec.ts:151:1 › GS-22: detailed thinking lists the selected buckets in tracker order, keeps its step on reload, and other devices start Plan (912ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=2
+  ✓  41 e2e/daily-cycle/guided.spec.ts:170:1 › GS-23: a reflection changes no color; Done for today writes blue and the circle stays as it was (AC24, AC30) (2.8s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  42 e2e/daily-cycle/guided.spec.ts:192:1 › GS-24: A · Life shows its nine pairs at 375 px on the overview and in the tree (410ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  43 e2e/daily-cycle/guided.spec.ts:203:1 › GS-25: names drop their repeated code on screen only (570ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  44 e2e/daily-cycle/guided.spec.ts:214:1 › GS-29: Undo opening shows only while the day has no marks (3.0s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=18
+  ✓  45 e2e/daily-cycle/queue.spec.ts:71:1 › DC-25 and GS-15: eighteen quick taps show at once and go in at most three batches, 4 s apart, with no 429 (3.4s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  46 e2e/daily-cycle/queue.spec.ts:88:1 › DC-26 and GS-16: a change whose cell moved elsewhere is refused, the tracker wins, and it is never retried (8.8s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=2
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  47 e2e/daily-cycle/queue.spec.ts:106:1 › DC-27 and GS-19: Close day sends the queue first, then checks, then closes (520ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=2
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=still_open google=200
+tracker op=read code=ok google=200
+  ✓  48 e2e/daily-cycle/queue.spec.ts:120:1 › DC-27: a refused change stops Close day at Not saved, and a yellow left after the batch answers still_open (805ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  49 e2e/daily-cycle/queue.spec.ts:147:1 › DC-28: five failed batches retry at 5, 10, 20, 40 and 80 s, then pause; Sync now resumes and nothing is dropped (982ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  50 e2e/daily-cycle/queue.spec.ts:164:1 › GS-18 and DC-28: a 429 waits 60 s, Sync now waits too, and three in a row pause (2.6s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  51 e2e/daily-cycle/queue.spec.ts:186:1 › DC-28: a 401 refreshes the sign-in once, then pauses with Sign in again; a 422 pauses with the server message (4.6s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=6
+  ✓  52 e2e/daily-cycle/queue.spec.ts:204:1 › DC-29 and GS-17: a trusted device keeps making marks offline, survives a reload, and sends them in one batch back online (1.1s)
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+tracker op=read code=ok google=200
+  ✓  53 e2e/daily-cycle/queue.spec.ts:238:1 › AC27: a device not marked trusted keeps no queue, makes no change offline, and sends its taps on leaving the app (475ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  54 e2e/daily-cycle/screens.spec.ts:85:1 › GS-01: a tap on a white square shows yellow at once with a dot, then the batch saves it (2.8s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  55 e2e/daily-cycle/screens.spec.ts:101:1 › GS-02: a tap on a red circle asks for yellow and plans nothing (2.8s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  56 e2e/daily-cycle/screens.spec.ts:112:1 › GS-04: two taps within 2 s merge into one change, sent once (4.6s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  57 e2e/daily-cycle/screens.spec.ts:128:1 › GS-05: blue and unknown marks send nothing (3.5s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  58 e2e/daily-cycle/screens.spec.ts:141:1 › GS-06: a long press, Shift+Enter and "More colors" each open the palette with all five colors (3.5s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  59 e2e/daily-cycle/screens.spec.ts:162:1 › GS-07: every mark, row, toggle and Done button has a tap area of at least 44 x 44 px, and nothing scrolls sideways (981ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  60 e2e/daily-cycle/screens.spec.ts:183:1 › GS-08: after Open today come Awareness, Feel with four unset sliders, then a white overview and A to G at A (457ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=3
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=3
+  ✓  61 e2e/daily-cycle/screens.spec.ts:204:1 › GS-09: the planned counts follow each tap, on A to G and on the overview (1.3s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  62 e2e/daily-cycle/screens.spec.ts:223:1 › GS-10: with nothing planned, thinking says so, and Do then says to go back to Plan (449ms)
+tracker op=read code=ok google=200
+  ✓  63 e2e/daily-cycle/screens.spec.ts:237:1 › GS-11: Awareness counts all 30 reds and its drill-down lists every one, read-only (376ms)
+tracker op=read code=ok google=200
+  ✓  64 e2e/daily-cycle/screens.spec.ts:249:1 › GS-12: Do lists only the four colored luckets in map order, with progress and Current Focus (335ms)
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=3
+  ✓  65 e2e/daily-cycle/screens.spec.ts:259:1 › GS-13: Done writes blue at once, and the progress follows (2.7s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  66 e2e/daily-cycle/screens.spec.ts:272:1 › GS-14: each phase lists only its rows; the tree is a view, read-only outside Plan, and absent without a day (1.3s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+tracker op=read code=ok google=200
+  ✓  67 e2e/daily-cycle/screens.spec.ts:293:1 › GS-28: a blue circle is the best condition and plans nothing (3.0s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  68 e2e/matrix.spec.ts:5:1 › matrix boundaries, semantic states, ordering and responsive alignment (743ms)
+tracker op=read code=not_linked google=-
+tracker op=link code=ok google=200
+tracker op=read code=ok google=200
+  ✓  69 e2e/tracker/tracker.spec.ts:44:1 › a user with no tracker sees how to link one, and linking adds the LifeBuckets tab (325ms)
+tracker op=read code=not_linked google=-
+tracker op=link code=invalid_link google=-
+tracker op=link code=link_refused google=200
+tracker op=link code=link_refused google=404
+tracker op=link code=link_refused google=200
+tracker op=link code=link_refused google=403
+  ✓  70 e2e/tracker/tracker.spec.ts:65:1 › refused links say why, and nothing is stored or created (531ms)
+tracker op=read code=not_linked google=-
+  ✓  71 e2e/tracker/tracker.spec.ts:79:1 › Copy puts the share address on the clipboard (2.6s)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  72 e2e/tracker/tracker.spec.ts:92:1 › the avatar shows each user’s own initial and never the email (566ms)
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  73 e2e/tracker/tracker.spec.ts:105:1 › the round microphone and the full assistant page show only to an allowed user, and the microphone only online (587ms)
+tracker op=read code=email_unverified google=-
+  ✓  74 e2e/tracker/tracker.spec.ts:135:1 › a sign-in without a verified email cannot use a tracker (231ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=link code=link_refused google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+  ✓  75 e2e/tracker/tracker.spec.ts:141:1 › two users see only their own trackers, and linking the other one’s is refused (1.3s)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=changes code=ok google=200 size=1
+  ✓  76 e2e/tracker/tracker.spec.ts:162:1 › Open today opens the device’s own date, another device shows that day and phase, and a mark after it closed elsewhere is refused (3.6s)
+tracker op=read code=ok google=200
+tracker op=read code=link_ended google=404
+  ✓  77 e2e/tracker/tracker.spec.ts:200:1 › a tracker no longer shared with LifeBuckets ends the link and shows no rows (392ms)
+tracker op=read code=layout_changed google=200
+  ✓  78 e2e/tracker/tracker.spec.ts:215:2 › a changed Daily header is named, with no rows and no write (230ms)
+tracker op=read code=setup_needed google=200
+  ✓  79 e2e/tracker/tracker.spec.ts:215:2 › a lost Daily tab is named, with no rows and no write (230ms)
+tracker op=read code=bad_open_day google=200
+  ✓  80 e2e/tracker/tracker.spec.ts:215:2 › an unreadable open day is named, with no rows and no write (232ms)
+tracker op=read code=bad_cycle google=200
+  ✓  81 e2e/tracker/tracker.spec.ts:215:2 › an unreadable phase is named, with no rows and no write (232ms)
+tracker op=read code=tab_missing google=200
+tracker op=link code=ok google=200
+tracker op=read code=ok google=200
+  ✓  82 e2e/tracker/tracker.spec.ts:223:1 › a lost LifeBuckets tab asks for the link again, which restores it (306ms)
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+tracker op=cycle code=ok google=200
+tracker op=read code=ok google=200
+  ✓  83 e2e/tracker/tracker.spec.ts:230:1 › no Google token reaches the browser, and the canary row stays out of storage on an untrusted device (542ms)
+
+  1 skipped
+  82 passed (2.3m)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [57244]
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

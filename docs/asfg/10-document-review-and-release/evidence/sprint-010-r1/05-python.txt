@@ -1,0 +1,14 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+...................................................                      [100%]
+=============================== warnings summary ===============================
+<frozen abc>:106
+<frozen abc>:106
+<frozen abc>:106
+<frozen abc>:106
+  <frozen abc>:106: DeprecationWarning: Direct usage of named widget classes is deprecated. Use WidgetTemplate to build widgets from .widget files instead. Visit https://widgets.chatkit.studio/ to author widget files.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+339 passed, 4 warnings in 3.20s

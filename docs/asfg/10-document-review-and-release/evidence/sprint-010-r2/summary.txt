@@ -1,0 +1,8 @@
+01-typecheck rc=0 start=2026-12-10T20:52:00Z end=2026-12-10T20:52:00Z cmd=npm run typecheck
+02-build rc=0 start=2026-12-10T20:52:00Z end=2026-12-10T20:52:01Z cmd=npm run build
+03-unit rc=0 start=2026-12-10T20:52:01Z end=2026-12-10T20:52:01Z cmd=npm run test:unit
+04-production-config rc=0 start=2026-12-10T20:52:01Z end=2026-12-10T20:52:02Z cmd=node --test e2e/chatkit/production-config.test.mjs
+05-python rc=0 start=2026-12-10T20:52:02Z end=2026-12-10T20:52:06Z cmd=server/.venv/bin/python -m pytest server/tests -q
+06-rules rc=0 start=2026-12-10T20:52:06Z end=2026-12-10T20:52:14Z cmd=npm run test:rules
+07-browser rc=0 start=2026-12-10T20:52:14Z end=2026-12-10T20:55:02Z cmd=npm run test:e2e
+DONE 2026-12-10T20:55:02Z

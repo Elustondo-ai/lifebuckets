@@ -49,12 +49,12 @@ flowchart LR
 | [Sprint 007 dev release 1](19-sprint-007-dev-release-1.md) | LifeBuckets Dev live on 8 December 2026: revision, Hosting release, checks, the IAM retry, the network block on the MacBook Air, and what's still open |
 | [Push-to-deploy: GitHub to Google Cloud and Firebase](20-push-to-deploy-runbook.md) | The single current CI/CD guide, in [eight pages](20-push-to-deploy/): set it up from scratch in any project, with the keyless website deploy, every role, the checks, rollback and lessons. Dev: PASS on 8 December 2026. Production: deferred by Pablo |
 | [Browser testing with Claude in Chrome](21-browser-testing-with-claude-in-chrome.md) | Recommended setup: install and pair the official extension so an agent can run hosted checks in the owner's signed-in Chrome; what it can and can't check, rules, a check script, and the first results |
+| [Dev releases by push](22-dev-push-releases.md) | Every push-to-deploy release of LifeBuckets Dev since 9 December 2026: build, revision, workflow run and Hosting release per commit, up to `99c9a36` (Sprint 010 GUI v2.1), with checks and rollback |
 | [Methodology drafts](methodology-drafts/README.md) | General stage 11 guides for any project (cloud environments, push-to-deploy, browser acceptance testing), waiting for ASFG Admin to install them in `asfg/11-…/docs/` |
 
 ## How to read the claims
 
 - **Records report**: stated in the September 2026 records and not re-checked. Every cloud fact falls here. **Code shows**: read directly in the source at the baseline commit.
-- **Owner reports**: seen by Pablo and shared with the team, not inspected by Operations, such as the screenshots of 30 November 2026.
-- **Inferred**: reasoned from the above, and said so where it appears. **Unknown**: no evidence available, including what is live today.
+- **Owner reports**: seen by Pablo and shared with the team, not inspected by Operations, such as the screenshots of 30 November 2026. **Inferred**: reasoned from the above, and said so where it appears. **Unknown**: no evidence available, including what is live today.
 
 Past releases are history, not the current live state. Old sources are cited by path at commit `5737a9b`, because the old folders may be deleted; read one with `git show 5737a9b:<path>`. Evidence files the pages rely on are copied into `evidence/`, starting with the [R1 build log](evidence/r1-2026-09-11/build.log.txt).

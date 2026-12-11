@@ -31,6 +31,10 @@ flowchart TB
 | [Sprint 006 review evidence](sprint-006-review-evidence.md) | The suite re-runs, security checks and limits behind that review |
 | [Sprint 006 screen fixes review](sprint-006-screen-fixes-review.md) | The six screen fixes reviewed before commit: verdict, findings and 00's five concerns |
 | [Screen fixes review evidence](sprint-006-screen-fixes-review-evidence.md) | The suite runs, service-worker probes and limits behind that review |
+| [Sprint 010 R1 review](sprint-010-r1-review.md) | GUI v2.0 and v2.1 reviewed before the merge into dev: verdict and findings |
+| [Sprint 010 R1 criteria](sprint-010-r1-criteria.md) | Each of the 31 SPRINT-010 criteria graded, with evidence and gap |
+| [Sprint 010 R1 evidence](sprint-010-r1-evidence.md) | The repeated suites and their logs, how the code was read, and the limits |
+| [Sprint 010 R2 re-check](sprint-010-r2-recheck.md) | The R1 fixes re-checked, the eight failed criteria re-graded, and the merge verdict |
 | [Review and disposition records](06-review-and-disposition-records.md) | What a review record and an owner's disposition record contain |
 | [Migration notes](07-migration-notes.md) | Where each old record went, and what was skipped and why |
 | [Handoffs and open questions](08-handoffs-and-open-questions.md) | Findings for other stages, and decisions only the owner can make |

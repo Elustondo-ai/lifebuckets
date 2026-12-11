@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-11T21:59:39Z",
+  "sprint_sha256": "b631feeca0353f9e41a861444b88a3e34ae8b841c576c70a2c25061c3c43b32c",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-010",
+    "objective": "A signed-in user opens each day with a tap and moves it through Awareness and Feel, Plan from A to G with detailed thinking, Do and Close, stored in their own tracker, planning and finishing luckets by tapping their colors, which show at once and save in the background, and closing the day, after appending it to the tracker's History tab, only when no planned lucket is left red or yellow, with every device showing the day and phase the tracker holds and saying which changes it has not saved yet.",
+    "scope": [
+      "server/tracker.py",
+      "server/tracker.md",
+      "server/app.py",
+      "server/app.md",
+      "server/tests/test_tracker.py",
+      "server/tests/test_tracker.md",
+      "app/data/client.ts",
+      "app/data/client.md",
+      "app/data/model.ts",
+      "app/data/model.md",
+      "app/data/model.test.ts",
+      "app/data/model.test.md",
+      "app/data/tracker-cache.ts",
+      "app/data/tracker-cache.md",
+      "app/data/tracker-cache.test.ts",
+      "app/data/tracker-cache.test.md",
+      "app/routes/home.tsx",
+      "app/routes/home.md",
+      "app/features/README.md",
+      "app/features/life-map/README.md",
+      "app/features/daily-cycle/README.md",
+      "app/features/daily-cycle/DailyCycle.tsx",
+      "app/features/daily-cycle/DailyCycle.md",
+      "app/features/daily-cycle/NewDay.tsx",
+      "app/features/daily-cycle/NewDay.md",
+      "app/features/daily-cycle/Feel.tsx",
+      "app/features/daily-cycle/Feel.md",
+      "app/features/daily-cycle/Plan.tsx",
+      "app/features/daily-cycle/Plan.md",
+      "app/features/daily-cycle/DoList.tsx",
+      "app/features/daily-cycle/DoList.md",
+      "app/features/daily-cycle/CloseDay.tsx",
+      "app/features/daily-cycle/CloseDay.md",
+      "app/features/daily-cycle/cycle.css",
+      "app/features/daily-cycle/cycle.test.ts",
+      "app/features/daily-cycle/cycle.test.md",
+      "app/features/life-map/LifeMap.tsx",
+      "app/features/life-map/LifeMap.md",
+      "app/features/life-map/ColorPicker.tsx",
+      "app/features/life-map/ColorPicker.md",
+      "app/features/life-map/map.css",
+      "app/features/life-map/map.test.ts",
+      "app/features/life-map/map.test.md",
+      "e2e/README.md",
+      "e2e/daily-cycle/cycle.spec.ts",
+      "e2e/daily-cycle/cycle.spec.md",
+      "e2e/daily-cycle/screens.spec.ts",
+      "e2e/daily-cycle/screens.spec.md",
+      "e2e/tracker/tracker.spec.ts",
+      "e2e/tracker/tracker.spec.md",
+      "e2e/app.spec.ts",
+      "e2e/app.spec.md",
+      "e2e/colors.spec.ts",
+      "e2e/colors.spec.md",
+      "e2e/matrix.spec.ts",
+      "e2e/matrix.spec.md",
+      "e2e/chatkit/assistant.spec.ts",
+      "e2e/chatkit/assistant.spec.md",
+      "server/provider.py",
+      "server/tests/test_chat.py",
+      "app/data/README.md",
+      "app/data/queue.ts",
+      "app/data/queue.md",
+      "app/data/queue.test.ts",
+      "app/data/queue.test.md",
+      "app/data/assistant.ts",
+      "app/data/assistant.md",
+      "app/data/assistant.test.ts",
+      "app/data/assistant.test.md",
+      "app/features/daily-cycle/Awareness.tsx",
+      "app/features/daily-cycle/Awareness.md",
+      "app/features/daily-cycle/Overview.tsx",
+      "app/features/daily-cycle/Overview.md",
+      "app/features/daily-cycle/PlanAtoG.tsx",
+      "app/features/daily-cycle/PlanAtoG.md",
+      "app/features/daily-cycle/Workspace.tsx",
+      "app/features/daily-cycle/Workspace.md",
+      "app/features/daily-cycle/Thinking.tsx",
+      "app/features/daily-cycle/Thinking.md",
+      "app/features/daily-cycle/Menu.tsx",
+      "app/features/daily-cycle/Menu.md",
+      "app/features/daily-cycle/SyncChip.tsx",
+      "app/features/daily-cycle/SyncChip.md",
+      "app/features/daily-cycle/AssistantBar.tsx",
+      "app/features/daily-cycle/AssistantBar.md",
+      "app/features/daily-cycle/DictationField.tsx",
+      "app/features/daily-cycle/DictationField.md",
+      "e2e/daily-cycle/guided.spec.ts",
+      "e2e/daily-cycle/guided.spec.md",
+      "e2e/daily-cycle/queue.spec.ts",
+      "e2e/daily-cycle/queue.spec.md",
+      "e2e/chatkit/help.spec.ts",
+      "e2e/chatkit/help.spec.md"
+    ],
+    "acceptance_criteria": [
+      "S010-AC01: With no day open, loading the app on any device shows New day and writes nothing, even after reloads and on a second device. A day opens only when the user taps Open today, which opens the current local date of the device with phase feel stored and Awareness shown first, as AC21 says.",
+      "S010-AC02: Rows 1 to 7 of the LifeBuckets tab hold the open day, its phase, a revision and the other cycle values, rows 8 to 12 the check-in of AC16, row 13 the Reflections heading, and rows 14 to 1012 the reflections of AC24, each an Item ID and its text. Each phase move other than Close day writes rows 1 to 13 in one request, raises the revision by one and writes no Daily cell. Color marks and reflections never change the revision. Another device shows the same phase on load, when it comes back online and when its page is shown again.",
+      "S010-AC03: Phase events alone move the day, each from its own button as AC26 says: Start planning, Start Do and Go to Close move one phase forward, and Back or the steps bar reach any earlier phase from Feel to Do. Undo opening on Awareness cancels the day only while no Day cell holds a color, and otherwise answers 409 with no write. Any other move answers 400 and writes nothing. No move changes a Daily cell, and the page shows a new phase only after the tracker confirms the move.",
+      "S010-AC04: A move from a device whose shown day, phase or revision is out of date writes nothing and answers 409, and that device then shows what the tracker holds, saying Your tracker changed elsewhere. A repeated or double-tapped move is refused the same way, and so is a Day color for a day that is no longer open. If the server cannot confirm a move, the page says so, reads the tracker again and shows what it holds, and never retries on its own. No move is queued and nothing is merged; color marks and reflections follow AC27 and AC28.",
+      "S010-AC05: On load, the stored day and phase choose the page: New day; Closed, when the day closed is today; the stored phase for today; an older day still open, with how long ago, where today cannot open until that day is closed; or a day planned ahead, which resumes at its stored phase. Apart from the one-time upgrade of AC12, no day opens or closes on load, and missed days are not created.",
+      "S010-AC06: On every screen that shows marks, a tap on an Action square or a Status circle asks for the next color: white to yellow, yellow to green, green to blue and red to yellow. A tap on blue or on an unknown value sends nothing. A long press, Shift+Enter, or the More colors action that screen readers reach after each mark opens the palette, which sets any of the five colors. The mark changes at once and is saved through the queue of AC27, and every mark has a tap area of at least 44 by 44 px.",
+      "S010-AC08: Do lists only the luckets whose Day cell is red, yellow, green or blue, in map order, the order they have in the tree, with Current Focus and d of n done, where d counts blue and n counts the listed luckets. Done writes blue from any color.",
+      "S010-AC09: Close shows planned, done and still-open counts, where still open means red, yellow or green. Done writes blue and Not today writes green. Close day is offered only on Close. It first sends any queued changes and reads the tracker again, as AC29 says, and closes only when no Day cell is red or yellow, no change waits or was refused, and the fresh read matches the counts. It asks no browser confirmation and is gone from the account panel. The server answers 409 with still_open while any Day cell is red or yellow, for an older day too, and changes nothing.",
+      "S010-AC10: After Close day the page shows Closed, with when it closed, and offers to open tomorrow, which stores phase feel and shows Awareness first, labelled Planned ahead. While a day is open, a request to open another is refused with 400 and invalid_request, and nothing is written; a device showing an out-of-date state gets the 409 of AC04 first. A date outside the window, from 1 day before to 2 days after the UTC date of the server, answers 400 with invalid_date.",
+      "S010-AC11: On a device marked trusted at sign-in, the saved copy includes the day, its phase and the queue of AC27. Offline, the page shows the saved phase with its load time, and phase events, including the check-in that Start planning sends, are disabled; color marks and reflections may still be made and queue, as Pablo chose on 10 December. Back online, it shows the stored phase and sends the queue. Signing out sends the queue first or asks before discarding it, then removes the saved copy. A device not marked trusted keeps no cycle, check-in, row or queue data on the device.",
+      "S010-AC12: An old LifeBuckets tab with only A1 and B1 is upgraded once, to all the labels of AC02. If it holds no open day, the app shows New day. If it holds a day opened before the update, that day is ended silently, with no checks, no Close screen and no still_open refusal, even with red or yellow Day cells: the app shows New day, not Plan or an older open day, and the first Open today, in one request, appends that day to History as one row per Daily item with no check-in row, blanks every Day cell below the Daily header and opens today, even when the ended day has the same date. Nothing else in the tracker changes, and no day opened after the upgrade is ever ended this way. A tab without check-in labels still reads. An unreadable phase or revision is named as bad_cycle, and nothing is written. The old day routes answer 410 with reload_needed, and a page from before the update asks for a reload.",
+      "S010-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and clock and no live Google call. They cover each DC scenario, DC-01 to DC-22 and those 08 adds for v2.1, at the level 08 names for it, every GS scenario of the GUI specs, and every test behind the S006 criteria that still hold. Any skipped test is listed with its reason.",
+      "S010-AC14: On dev, after the merge into dev, Pablo, with a dev copy of the tracker, taps Open today, answers the check-in, plans luckets by tapping, finishes them in Do and closes the day from Close. History then holds the day, every Day cell, check-in answer and reflection row is blank, and the version history shows only the LifeBuckets tab, Day cells and History changed. A second device shows the same phase, a day left open overnight shows the next morning as an older open day, and the closed day cannot be opened again.",
+      "S010-AC15: Production gets the change only by merging dev into main after AC14 passes. The record names the commit, revision, release, date, device and browser, with no email address or token.",
+      "S010-AC16: After Open today, Feel always asks the check-in, with no setting to turn it off: the four optional measures and the note of AC22. The move from Feel to Plan writes the answers into LifeBuckets rows 8 to 12, as plain text and never as a formula, and a reload or another device shows them. Close day appends them to History as its check-in row and blanks them. They go to no log and no other store, apart from the saved copy of a trusted device. The assistant help of AC31 may read them on the Feel screen, as Pablo chose on 10 December, and nothing else sends them to the Assistant.",
+      "S010-AC17: Close day keeps the day in the History tab of the tracker and resets it, in one all-or-nothing request. Under a header of Day, Closed at, the 13 Daily columns, Energy, Mood, Stress, Motivation and Note, it appends one row per Daily item with its Daily values and its reflection in Note, and one row with the check-in, each with the closed date and the close time; a reflection whose Item ID has left Daily gets a row of its own. The first close creates History, or writes that header into row 1 while no data row lies below it, replacing any other header there and widening the tab to 20 columns. Then it blanks every Day cell below the Daily header, the check-in and the reflection rows, and ends the day. Nothing else in the tracker changes. If row 1 holds a header whose fixed headings differ, with data rows below it, the server answers 422 with history_layout, the page names the problem, and nothing changes. If the request fails, nothing changes, the day stays open and the page says Close day did not finish, and a retry after an unconfirmed close never appends the day twice.",
+      "S010-AC19: A closed day is final. On every device, the server refuses with 409 to open the closed date or any earlier date, and writes nothing. After Close day the page offers only tomorrow.",
+      "S010-AC20: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header. If the tracker has no LifeBuckets tab, the server then creates it with the labels of AC02 and revision 0. Otherwise it refuses, says why, and stores and creates nothing. Apart from creating that tab, and at Close day creating the History tab once, widening it to 20 columns and appending rows to it, the server never adds, removes or renames a tab, never inserts or deletes a row or column of the Daily or LifeBuckets tab, and reads no other tab except rows 1 and 2 of History at Close day.",
+      "S010-AC21: After Open today the stored phase is feel and the page shows Awareness first. It shows what is time-critical today, the red Status circles counted by category, and long-standing concerns, and says plainly where the tracker has no data for one. Its drill-down lists every red Status lucket under its category, never trimmed, with No reason recorded when the tracker holds none. Awareness shows no ranking, reason or urgency the tracker does not hold. Continue goes to Feel and writes nothing, and Undo opening shows only while no Day cell holds a color.",
+      "S010-AC22: Feel offers four optional sliders, Energy, Mood, Stress and Motivation, each Not set until touched, with a clear button that unsets it, and a note field with its own dictation microphone. An unset slider saves nothing, every question can be skipped, and a note or dictation alone is enough. Start planning sends the answers with the move to Plan, into rows 8 to 12 of the LifeBuckets tab: each measure a whole number from 0 to 10, blank when not set, and the note in row 12, as text. Close day copies them to the check-in row of History and blanks them. A tab still holding the Sprint 009 check-in rows reads, and its first move keeps any earlier answers at the start of the note.",
+      "S010-AC23: After the whole-life overview, daily planning goes through the categories A to G. Each lucket uses the same square and tap as AC06, with its meaning in words beside it: Not planned, Bad if missed, Warning, Under control or Done; there is no Concern or Act control. A parent row says how many of its children are planned, and that count opens its workspace; no parent color is ever computed from its children. The overview, A to G and the tree show the same circle and square for every lucket, headers included, and each shows the color key.",
+      "S010-AC24: Detailed thinking takes the selected luckets, those with a red, yellow or green square, sub-buckets included, one step at a time in tracker order: a parent before its selected children, and a child whose parent is not selected naming that parent. Each step shows the circle, the square and a reflection field. Writing a reflection changes no color. Done for today writes blue, Still to do today changes nothing, and Not today writes green, which a workspace opened directly does not offer. No step changes a Status circle. A reflection is saved through the queue of AC27 into rows 14 to 1012 of the LifeBuckets tab, as the Item ID and its text, and is refused once its day is no longer open. Close day puts each reflection in the Note of its own History row and blanks those rows. No Daily column is added.",
+      "S010-AC25: Every bucket and sub-bucket has the same workspace, keyed by its Item ID, in the same order: its place in the tree, its own circle and square, its reflection, then its children, if any, each with its own circle and square. A parent keeps full-size controls, and parent and children are edited separately.",
+      "S010-AC26: Only the phase events open, move or close the day, each from its own labelled button, and color marks never move it. Steps write nothing and live in the address, so a reload keeps the step and another device opens the first step of the stored phase. A bucket name, the menu, the tree or an address opens a view, which shows no phase button, only Return labelled with its origin. Return goes back to that screen and scroll position, one step at a time through a chain of views, or to the current step of the stored phase when nothing is behind it. Rows in a view follow the stored phase, read-only during Feel.",
+      "S010-AC27: On a device marked trusted, a tap changes the mark at once and queues the change on the device, kept across a closed tab or a restart; an untrusted device stores no queue: online it batches taps in memory and sends them at once on leaving the app and at Close day. Changes, color marks and reflections alike, go in batches to POST /api/tracker/changes: 2 s after the last tap and within 5 s of the oldest, up to 25 changes or 16 KB per batch, one in flight and at least 4 s apart, each batch one request. A chip at the top of every screen, views included, shows Saved, waiting, Syncing, Offline or Paused, and whenever the device holds changes the tracker does not yet have it stays visible with their count, as Pablo required on 10 December; each unsaved mark shows a dot until its change is saved. As Pablo chose on 10 December, on a trusted device color marks and reflections may also be made offline: they queue, the chip shows Offline, and they go when the connection returns. Phase events, opening and closing the day included, need a connection and are never queued, and an untrusted device makes no marks offline.",
+      "S010-AC28: A failed batch is retried after 5, 10, 20, 40 and 80 s, then Paused. A 429 waits 60 s, Sync now waits too, and three in a row pause. A 401 refreshes the sign-in once, and a 400 or 422 pauses with the server message. Paused never retries by itself, and the queue is never dropped silently. A change whose cell changed elsewhere, or whose day closed, is refused: the tracker value wins, the row says Not saved, and nothing merges. A resend of a change already applied counts as saved.",
+      "S010-AC29: Close day first sends any queued changes, saying Saving n changes, reads the tracker again, and only then runs its checks. A refused change stops Close at Not saved, and the still_open refusal of AC09 is checked only after the queue is empty.",
+      "S010-AC30: A blue Status circle means the best condition and never done. No screen counts or labels a Status circle as planned or done, finishing the work of the day never changes a circle, and a workspace says in words when a lucket is done today while its circle is still red.",
+      "S010-AC31: Every screen has one bottom bar with its phase buttons and the round assistant microphone, offered only where S006-AC18 shows the Assistant; a screen with no phase button shows only the microphone. The microphone opens a sheet with the words as spoken, which can be corrected, then sent or discarded; the answer appears below them, and leaving or closing forgets it. The assistant may read the whole screen the user is on, tracker rows and, on Feel, the check-in included, sent to the Assistant and its model provider, but nothing the screen does not show, no Google token, and nothing kept once the sheet closes; it answers and never writes a color, a phase or any tracker cell. A small microphone inside a field types only into that field.",
+      "S010-AC32: Awareness lists the red Status luckets, Plan shows the overview and A to G, Do lists only luckets whose Day cell is not white, Close only red or yellow ones, and New day and Closed list none. The full tree opens only as a view, from the menu, in any open phase.",
+      "S010-AC33: On dev, after the merge into dev, Pablo plans 20 squares in A to G within a minute and sees every mark at once and the chip reach Saved, with no Too many requests. Pablo then goes through Awareness, Feel, detailed thinking, Do and Close day, and History holds the day with the sliders that were set. The record names the commit, revision, release, date, device and browser, with no email address or token."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-10T20:40:00Z",
+    "revision": "99c9a36",
+    "working_tree": "11 uncommitted documentation files: ASFG-10's R1/R2 review pages and evidence, and ASFG-11's page 22 and README row; none in sprint scope. Dev runs 99c9a36 since 2026-12-10T20:57Z (11's page 22).",
+    "criteria": [
+      {
+        "criterion": "S010-AC01: With no day open, loading the app on any device shows New day and writes nothing, even after reloads and on a second device. A day opens only when the user taps Open today, which opens the current local date of the device with phase feel stored and Awareness shown first, as AC21 says.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Py DC-02; Br DC-02, DC-23, GS-08; `NewDay.tsx:17-18` opens the device's date at Awareness"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC02: Rows 1 to 7 of the LifeBuckets tab hold the open day, its phase, a revision and the other cycle values, rows 8 to 12 the check-in of AC16, row 13 the Reflections heading, and rows 14 to 1012 the reflections of AC24, each an Item ID and its text. Each phase move other than Close day writes rows 1 to 13 in one request, raises the revision by one and writes no Daily cell. Color marks and reflections never change the revision. Another device shows the same phase on load, when it comes back online and when its page is shown again.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `BLOCK_RANGE` A1:B13, revision + 1 in `cycle()` (`tracker.py:1135`); `changes()` leaves the revision alone (`:1199`); Py DC-01, DC-09, DC-30; Br DC-06/07"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC03: Phase events alone move the day, each from its own button as AC26 says: Start planning, Start Do and Go to Close move one phase forward, and Back or the steps bar reach any earlier phase from Feel to Do. Undo opening on Awareness cancels the day only while no Day cell holds a color, and otherwise answers 409 with no write. Any other move answers 400 and writes nothing. No move changes a Daily cell, and the page shows a new phase only after the tracker confirms the move.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Server branches in `cycle()`; Undo refused with marks or a kept reflection; Py DC-10, DC-11; Br DC-09, DC-11, GS-29"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC04: A move from a device whose shown day, phase or revision is out of date writes nothing and answers 409, and that device then shows what the tracker holds, saying Your tracker changed elsewhere. A repeated or double-tapped move is refused the same way, and so is a Day color for a day that is no longer open. If the server cannot confirm a move, the page says so, reads the tracker again and shows what it holds, and never retries on its own. No move is queued and nothing is merged; color marks and reflections follow AC27 and AC28.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): 409 `changed`; `moveDay` online only, never queued (`client.ts:380-403`); Py DC-07, DC-08, DC-17; Br DC-06/07, DC-17, unconfirmed move"
+        ],
+        "gap": "No unit test of `client.ts`"
+      },
+      {
+        "criterion": "S010-AC05: On load, the stored day and phase choose the page: New day; Closed, when the day closed is today; the stored phase for today; an older day still open, with how long ago, where today cannot open until that day is closed; or a day planned ahead, which resumes at its stored phase. Apart from the one-time upgrade of AC12, no day opens or closes on load, and missed days are not created.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `model.ts:83-95`; Unit page-06 cases; Py DC-04, DC-05; Br DC-03 to DC-05"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC06: On every screen that shows marks, a tap on an Action square or a Status circle asks for the next color: white to yellow, yellow to green, green to blue and red to yellow. A tap on blue or on an unknown value sends nothing. A long press, Shift+Enter, or the More colors action that screen readers reach after each mark opens the palette, which sets any of the five colors. The mark changes at once and is saved through the queue of AC27, and every mark has a tap area of at least 44 by 44 px.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `ColorPicker.tsx:51-61`; first `from` kept (`queue.ts:48`); Br GS-01, 02, 04 to 07; Unit GS-03"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC08: Do lists only the luckets whose Day cell is red, yellow, green or blue, in map order, the order they have in the tree, with Current Focus and d of n done, where d counts blue and n counts the listed luckets. Done writes blue from any color.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `DoList.tsx`; Br GS-12, GS-13"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC09: Close shows planned, done and still-open counts, where still open means red, yellow or green. Done writes blue and Not today writes green. Close day is offered only on Close. It first sends any queued changes and reads the tracker again, as AC29 says, and closes only when no Day cell is red or yellow, no change waits or was refused, and the fresh read matches the counts. It asks no browser confirmation and is gone from the account panel. The server answers 409 with still_open while any Day cell is red or yellow, for an older day too, and changes nothing.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Order right (save, read, close drains again); Py DC-22; Br DC-27",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): M1 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC10: After Close day the page shows Closed, with when it closed, and offers to open tomorrow, which stores phase feel and shows Awareness first, labelled Planned ahead. While a day is open, a request to open another is refused with 400 and invalid_request, and nothing is written; a device showing an out-of-date state gets the 409 of AC04 first. A date outside the window, from 1 day before to 2 days after the UTC date of the server, answers 400 with invalid_date.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `invalid_request` with a day open (`tracker.py` else branch), `invalid_date` outside the window; Py DC-04, DC-05; Br DC-05, DC-21"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC11: On a device marked trusted at sign-in, the saved copy includes the day, its phase and the queue of AC27. Offline, the page shows the saved phase with its load time, and phase events, including the check-in that Start planning sends, are disabled; color marks and reflections may still be made and queue, as Pablo chose on 10 December. Back online, it shows the stored phase and sends the queue. Signing out sends the queue first or asks before discarding it, then removes the saved copy. A device not marked trusted keeps no cycle, check-in, row or queue data on the device.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Queue and copy saved only when trusted (`client.ts:212`); sign-out drains, then asks (`:406-412`); Br DC-12, DC-13, DC-29"
+        ],
+        "gap": "L2: no sign-out test; L5"
+      },
+      {
+        "criterion": "S010-AC12: An old LifeBuckets tab with only A1 and B1 is upgraded once, to all the labels of AC02. If it holds no open day, the app shows New day. If it holds a day opened before the update, that day is ended silently, with no checks, no Close screen and no still_open refusal, even with red or yellow Day cells: the app shows New day, not Plan or an older open day, and the first Open today, in one request, appends that day to History as one row per Daily item with no check-in row, blanks every Day cell below the Daily header and opens today, even when the ended day has the same date. Nothing else in the tracker changes, and no day opened after the upgrade is ever ended this way. A tab without check-in labels still reads. An unreadable phase or revision is named as bad_cycle, and nothing is written. The old day routes answer 410 with reload_needed, and a page from before the update asks for a reload.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Old A1:B1 path in `cycle()`; Py DC-14, DC-15, DC-18; Br switchover"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC13: On a supported Node version, the typecheck, build, unit, rules, browser, production-configuration and Python suites pass with a simulated Google and clock and no live Google call. They cover each DC scenario, DC-01 to DC-22 and those 08 adds for v2.1, at the level 08 names for it, every GS scenario of the GUI specs, and every test behind the S006 criteria that still hold. Any skipped test is listed with its reason.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): All seven suites pass on Node v24.23.0; every DC at 08's level and every GS-01 to GS-29 is named by a test",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): L2 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC14: On dev, after the merge into dev, Pablo, with a dev copy of the tracker, taps Open today, answers the check-in, plans luckets by tapping, finishes them in Do and closes the day from Close. History then holds the day, every Day cell, check-in answer and reflection row is blank, and the version history shows only the LifeBuckets tab, Day cells and History changed. A second device shows the same phase, a day left open overnight shows the next morning as an older open day, and the closed day cannot be opened again.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Not run: needs Pablo on dev after R2",
+          "Pablo used dev on 10 Dec; Close day stopped on the old History tab until he renamed it (his 11 Dec brief); he reviewed the v2.1 screens on dev as 'ok' (00 chat, 11 Dec)"
+        ],
+        "gap": "The AC14 walkthrough checks (History, blank Day cells, version history, second device, overnight day, closed day final) were not recorded by 11"
+      },
+      {
+        "criterion": "S010-AC15: Production gets the change only by merging dev into main after AC14 passes. The record names the commit, revision, release, date, device and browser, with no email address or token.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `main` is unchanged"
+        ],
+        "gap": "Waits for AC14"
+      },
+      {
+        "criterion": "S010-AC16: After Open today, Feel always asks the check-in, with no setting to turn it off: the four optional measures and the note of AC22. The move from Feel to Plan writes the answers into LifeBuckets rows 8 to 12, as plain text and never as a formula, and a reload or another device shows them. Close day appends them to History as its check-in row and blanks them. They go to no log and no other store, apart from the saved copy of a trusted device. The assistant help of AC31 may read them on the Feel screen, as Pablo chose on 10 December, and nothing else sends them to the Assistant.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Rows 8 to 12 as text; sent to the help only on Feel (`valid_ask`, `app.py:215`); logs carry codes only; Py DC-20, canary test; Br DC-20"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC17: Close day keeps the day in the History tab of the tracker and resets it, in one all-or-nothing request. Under a header of Day, Closed at, the 13 Daily columns, Energy, Mood, Stress, Motivation and Note, it appends one row per Daily item with its Daily values and its reflection in Note, and one row with the check-in, each with the closed date and the close time; a reflection whose Item ID has left Daily gets a row of its own. The first close creates History, or writes that header into row 1 while no data row lies below it, replacing any other header there and widening the tab to 20 columns. Then it blanks every Day cell below the Daily header, the check-in and the reflection rows, and ends the day. Nothing else in the tracker changes. If row 1 holds a header whose fixed headings differ, with data rows below it, the server answers 422 with history_layout, the page names the problem, and nothing changes. If the request fails, nothing changes, the day stays open and the page says Close day did not finish, and a retry after an unconfirmed close never appends the day twice.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `history_rows` (`tracker.py:395`), one batch in `_end_day` (`:1301`), orphan reflection row; Py DC-16, DC-21; Br DC-21, unfinished close"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC19: A closed day is final. On every device, the server refuses with 409 to open the closed date or any earlier date, and writes nothing. After Close day the page offers only tomorrow.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): 409 `already_closed`; Py DC-05; Br DC-05, DC-21"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC20: A signed-in user with no linked tracker sees how to link one: share it as Editor with the service account the page names, then paste its link. The server stores the link only if the verified Google email of the user is among the Drive owners of that file and its Daily tab exists with the expected header. If the tracker has no LifeBuckets tab, the server then creates it with the labels of AC02 and revision 0. Otherwise it refuses, says why, and stores and creates nothing. Apart from creating that tab, and at Close day creating the History tab once, widening it to 20 columns and appending rows to it, the server never adds, removes or renames a tab, never inserts or deletes a row or column of the Daily or LifeBuckets tab, and reads no other tab except rows 1 and 2 of History at Close day.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Py DC-19, `test_s009_ac20_…` allows only addSheet, updateCells, appendCells, appendDimension"
+        ],
+        "gap": "N1: the grid grows for reflections"
+      },
+      {
+        "criterion": "S010-AC21: After Open today the stored phase is feel and the page shows Awareness first. It shows what is time-critical today, the red Status circles counted by category, and long-standing concerns, and says plainly where the tracker has no data for one. Its drill-down lists every red Status lucket under its category, never trimmed, with No reason recorded when the tracker holds none. Awareness shows no ranking, reason or urgency the tracker does not hold. Continue goes to Feel and writes nothing, and Undo opening shows only while no Day cell holds a color.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `Awareness.tsx:10-63`, never trimmed, \"No reason recorded\"; Br DC-23, GS-11, GS-29"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC22: Feel offers four optional sliders, Energy, Mood, Stress and Motivation, each Not set until touched, with a clear button that unsets it, and a note field with its own dictation microphone. An unset slider saves nothing, every question can be skipped, and a note or dictation alone is enough. Start planning sends the answers with the move to Plan, into rows 8 to 12 of the LifeBuckets tab: each measure a whole number from 0 to 10, blank when not set, and the note in row 12, as text. Close day copies them to the check-in row of History and blanks them. A tab still holding the Sprint 009 check-in rows reads, and its first move keeps any earlier answers at the start of the note.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): 0 to 10 whole numbers or null (`app.py:155`); migration kept before the note (`tracker.py:285`); Br GS-20, DC-20; Py DC-31"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC23: After the whole-life overview, daily planning goes through the categories A to G. Each lucket uses the same square and tap as AC06, with its meaning in words beside it: Not planned, Bad if missed, Warning, Under control or Done; there is no Concern or Act control. A parent row says how many of its children are planned, and that count opens its workspace; no parent color is ever computed from its children. The overview, A to G and the tree show the same circle and square for every lucket, headers included, and each shows the color key.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Meanings and \"p of c planned\"; no parent color (`Plan.tsx:32-72`); Br GS-09, GS-24",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): L1 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC24: Detailed thinking takes the selected luckets, those with a red, yellow or green square, sub-buckets included, one step at a time in tracker order: a parent before its selected children, and a child whose parent is not selected naming that parent. Each step shows the circle, the square and a reflection field. Writing a reflection changes no color. Done for today writes blue, Still to do today changes nothing, and Not today writes green, which a workspace opened directly does not offer. No step changes a Status circle. A reflection is saved through the queue of AC27 into rows 14 to 1012 of the LifeBuckets tab, as the Item ID and its text, and is refused once its day is no longer open. Close day puts each reflection in the Note of its own History row and blanks those rows. No Daily column is added.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Order and orphan naming (`Thinking.tsx:9-17`); no Not today in a workspace (`Workspace.tsx`); Py DC-30; Br GS-22, GS-23"
+        ],
+        "gap": "No test that a workspace lacks Not today"
+      },
+      {
+        "criterion": "S010-AC25: Every bucket and sub-bucket has the same workspace, keyed by its Item ID, in the same order: its place in the tree, its own circle and square, its reflection, then its children, if any, each with its own circle and square. A parent keeps full-size controls, and parent and children are edited separately.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): `Workspace.tsx:62-92`; Br GS-21/DC-24"
+        ],
+        "gap": "Sizes not measured"
+      },
+      {
+        "criterion": "S010-AC26: Only the phase events open, move or close the day, each from its own labelled button, and color marks never move it. Steps write nothing and live in the address, so a reload keeps the step and another device opens the first step of the stored phase. A bucket name, the menu, the tree or an address opens a view, which shows no phase button, only Return labelled with its origin. Return goes back to that screen and scroll position, one step at a time through a chain of views, or to the current step of the stored phase when nothing is behind it. Rows in a view follow the stored phase, read-only during Feel.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Steps in the address, views with Return only; Br DC-23, DC-24, GS-22",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): M2 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC27: On a device marked trusted, a tap changes the mark at once and queues the change on the device, kept across a closed tab or a restart; an untrusted device stores no queue: online it batches taps in memory and sends them at once on leaving the app and at Close day. Changes, color marks and reflections alike, go in batches to POST /api/tracker/changes: 2 s after the last tap and within 5 s of the oldest, up to 25 changes or 16 KB per batch, one in flight and at least 4 s apart, each batch one request. A chip at the top of every screen, views included, shows Saved, waiting, Syncing, Offline or Paused, and whenever the device holds changes the tracker does not yet have it stays visible with their count, as Pablo required on 10 December; each unsaved mark shows a dot until its change is saved. As Pablo chose on 10 December, on a trusted device color marks and reflections may also be made offline: they queue, the chip shows Offline, and they go when the connection returns. Phase events, opening and closing the day included, need a connection and are never queued, and an untrusted device makes no marks offline.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Timing, 25 changes or 16 KB, one in flight, 4 s apart (`queue.ts:55-69`); Unit timing tests; Br DC-25, DC-29, AC27 untrusted",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): L3 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC28: A failed batch is retried after 5, 10, 20, 40 and 80 s, then Paused. A 429 waits 60 s, Sync now waits too, and three in a row pause. A 401 refreshes the sign-in once, and a 400 or 422 pauses with the server message. Paused never retries by itself, and the queue is never dropped silently. A change whose cell changed elsewhere, or whose day closed, is refused: the tracker value wins, the row says Not saved, and nothing merges. A resend of a change already applied counts as saved.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): 5/10/20/40/80 s then Paused; 429 waits 60 s; 401 refresh; resend counts as saved (`tracker.py` `changes()`); Br DC-26, DC-28",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): L4 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC29: Close day first sends any queued changes, saying Saving n changes, reads the tracker again, and only then runs its checks. A refused change stops Close at Not saved, and the still_open refusal of AC09 is checked only after the queue is empty.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): \"Saving n changes…\", an unseen refusal stops Close (`client.ts:385-391`); Br DC-27 ×2",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): M1 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC30: A blue Status circle means the best condition and never done. No screen counts or labels a Status circle as planned or done, finishing the work of the day never changes a circle, and a workspace says in words when a lucket is done today while its circle is still red.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Counts use the Day cell only; done-but-red line (`Workspace.tsx:84-85`); Br GS-23, GS-28"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC31: Every screen has one bottom bar with its phase buttons and the round assistant microphone, offered only where S006-AC18 shows the Assistant; a screen with no phase button shows only the microphone. The microphone opens a sheet with the words as spoken, which can be corrected, then sent or discarded; the answer appears below them, and leaving or closing forgets it. The assistant may read the whole screen the user is on, tracker rows and, on Feel, the check-in included, sent to the Assistant and its model provider, but nothing the screen does not show, no Google token, and nothing kept once the sheet closes; it answers and never writes a color, a phase or any tracker cell. A small microphone inside a field types only into that field.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Owner-only, read-only, 8 KB, `store=False`, no Google token; one bar; field mics stay in their field; Py `test_chat.py`; Br GS-26, GS-27",
+          "10 R2 re-check at 99c9a36 (sprint-010-r2-recheck.md): M3 fixed, with its named test"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC32: Awareness lists the red Status luckets, Plan shows the overview and A to G, Do lists only luckets whose Day cell is not white, Close only red or yellow ones, and New day and Closed list none. The full tree opens only as a view, from the menu, in any open phase.",
+        "result": "PASS",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Tree only as a view from the menu or address; Br GS-14; Unit GS-14"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S010-AC33: On dev, after the merge into dev, Pablo plans 20 squares in A to G within a minute and sees every mark at once and the chip reach Saved, with no Too many requests. Pablo then goes through Awareness, Feel, detailed thinking, Do and Close day, and History holds the day with the sliders that were set. The record names the commit, revision, release, date, device and browser, with no email address or token.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "10 R1 (sprint-010-r1-criteria.md): Br DC-25 shows batches with no 429 under simulation only"
+        ],
+        "gap": "20 taps in one minute on dev not recorded; simulation only"
+      }
+    ],
+    "limitations": [
+      "R1 and R2 by ASFG-10, the same chat that reviewed Sprints 006 and 009; Pablo decides whether that counts as independent",
+      "Suites repeated by 10 on Node v24.23.0 at 99c9a36 with npm run test:e2e as written; R2 re-checked only the files changed since R1",
+      "The sprint state was committed after T5 to T9 were written, so Git alone cannot show the sprint was active during that work",
+      "Pablo's 'ok' is a screen review relayed in 00's chat, not a recorded AC14 walkthrough"
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "AC14: Pablo's recorded walkthrough on dev, with 11's record",
+    "AC33: 20 Action squares in one minute on dev with no 429",
+    "AC15: production only after AC14; Sprint 009 and 010 reach main together; production push-to-deploy (S008-AC04) still deferred",
+    "N1: AC20's wording forbids the rows reflections add; 04 to restate",
+    "Pablo's 11 Dec review requests R1-R6 and decisions D1-D8, planned by 07 as SPRINT-012 (scope approved 11 Dec, start not yet authorized)",
+    "dev check: Google's read of LifeBuckets!A1:B1012 on a shorter tab (07 page 37)"
+  ],
+  "human_decision": "Pablo, 11 December 2026, in 00's chat: reviewed the v2.1 screens as 'ok', asked for fixes in a new sprint, then chose 'Close it now (Rec.)' to close Sprint 010 with its open criteria carried forward",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-11T21:59:45Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}

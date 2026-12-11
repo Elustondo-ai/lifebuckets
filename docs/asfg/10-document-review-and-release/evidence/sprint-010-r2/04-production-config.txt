@@ -1,0 +1,13 @@
+✔ production gate refuses missing or localhost ChatKit domain key (207.9935ms)
+✔ production gate refuses wrong project and API override (136.57025ms)
+✔ public configuration syntax passes without claiming domain registration (69.085917ms)
+✔ dev target accepts only the dev project and its own sign-in domains (205.557625ms)
+✔ production target refuses the dev project, and unknown targets are refused (230.55775ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 882.210375

@@ -1,0 +1,13 @@
+
+> test:unit
+> vitest run --config vitest.config.ts
+
+
+ RUN  v5.0.0 ~/git-projects/lifebuckets-teams/001
+
+
+ Test Files  8 passed (8)
+      Tests  110 passed (110)
+   Start at  15:52:01
+   Duration  231ms (transform 60%, tests 20%, import 18%, worker 2%)
+
