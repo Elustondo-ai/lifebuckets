@@ -24,25 +24,30 @@ async function loadDatabaseRules(database,file){
  const response=await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-lifebuckets/databases/'+database+':securityRules',{method:'PUT',body,headers:{'Content-Type':'application/json'}});
  if(!response.ok)throw Error('The emulator refused the '+database+' rules');
 }
+// SPRINT-012 keeps members, their grants and their close records in the same database, read and written only by
+// the server: none of them may reach a browser, its own member record included.
+const LINK_DOCS={'links/a':{sheetId:'sim-owner-tracker-sheet'},'sheets/sim-owner-tracker-sheet':{uid:'a'},
+ 'members/a':{state:'linked',regId:'reg-a'},'former_links/a':{sheetId:'old'},'allowlist/a@example.test':{addedAt:1},
+ 'close_challenges/a':{hash:'x'},'close_records/r':{regId:'reg-a',state:'done'},'audit/e':{regId:'reg-a',kind:'drive.copy'},
+ 'credentials/c':{ciphertext:'x'},'oauth_states/s':{uid:'a'}};
 test('browsers cannot read or write the tracker link database',async()=>{
  await loadDatabaseRules('lifebuckets-links','firestore.links.rules');
  const admin=initializeAdmin({projectId:'demo-lifebuckets'},'links-admin');
  try{
   const server=adminFirestore(admin,'lifebuckets-links');
-  await server.doc('links/a').set({sheetId:'sim-owner-tracker-sheet',email:'a@example.test',linkedAt:'2026-12-01T00:00:00Z'});
-  await server.doc('sheets/sim-owner-tracker-sheet').set({uid:'a'});
+  for(const [path,data] of Object.entries(LINK_DOCS))await server.doc(path).set(data);
   const accounts=[{sub:'a',email:'a@example.test',email_verified:true,firebase:{sign_in_provider:'google.com'}},{sub:'b',email:'b@example.test',email_verified:true},null];
   for(const [index,token] of accounts.entries()){
    const app=initializeApp({projectId:'demo-lifebuckets',apiKey:'demo-key'},'links-browser-'+index);
    const db=initializeFirestore(app,{},'lifebuckets-links');
    connectFirestoreEmulator(db,'127.0.0.1',8080,token?{mockUserToken:token}:{});
    try{
-    for(const path of ['links/a','links/b','sheets/sim-owner-tracker-sheet']){
+    for(const path of [...Object.keys(LINK_DOCS),'links/b','members/b']){
      await assertFails(getDoc(doc(db,path)));await assertFails(setDoc(doc(db,path),{uid:'b'}));await assertFails(deleteDoc(doc(db,path)));
     }
-    await assertFails(getDocs(collection(db,'links')));await assertFails(getDocs(collection(db,'sheets')));
+    for(const name of new Set(Object.keys(LINK_DOCS).map(path=>path.split('/')[0])))await assertFails(getDocs(collection(db,name)));
    }finally{await terminate(db);await deleteApp(app)}
   }
-  assert.equal((await server.doc('sheets/sim-owner-tracker-sheet').get()).data().uid,'a');
+  for(const [path,data] of Object.entries(LINK_DOCS))assert.deepEqual((await server.doc(path).get()).data(),data);
  }finally{await deleteAdmin(admin)}
 });

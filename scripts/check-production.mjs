@@ -15,4 +15,10 @@ if(!domainKey||domainKey==='domain_pk_localhost_dev'||!/^domain_pk_[A-Za-z0-9_-]
 for(const [key,value] of Object.entries(env)){
  if(key.startsWith('VITE_')&&/CHATKIT.*(URL|ENDPOINT)|API.*(URL|ENDPOINT)/.test(key)&&value)throw Error('Hosted chat must use the same-origin /api/chatkit endpoint.');
 }
+// SPRINT-012 (05's pages 24 and 30): the OAuth client and its secret, the KMS key, refresh and access tokens stay on the
+// server, and there is no Picker. The browser reaches Drive only through the same-origin /api/drive routes.
+const SERVER_ONLY=/OAUTH|CLIENT_SECRET|KMS|REFRESH|ACCESS_TOKEN|PICKER|GOOGLE_API_KEY|DRIVE|GOOGLE_CLIENT/;
+for(const [key,value] of Object.entries(env)){
+ if(key.startsWith('VITE_')&&value&&SERVER_ONLY.test(key))throw Error('Google Drive settings stay on the server; remove '+key+' from the '+name+' build.');
+}
 console.log('Hosted '+name+' target and ChatKit configuration verified: '+target.project);

@@ -6,13 +6,14 @@
 flowchart LR
     pre["preflight<br/>(read-only)"] --> prov["provision --execute"] --> back["backend --execute"] --> host["hosting --execute"]
     prov --> l["links: lifebuckets-links database,<br/>conditional grant, its rules"]
+    prov --> d["drive: KMS key and OAuth secret,<br/>each granted by name"]
 ```
 
 *Figure: The steps in order. Every mutation step needs `--execute`, the reviewed full commit and a clean tree on the release branch.*
 
 ## Command line
 
-`python3 scripts/chatkit/deploy.py <preflight|provision|backend|hosting> --target <dev|prod> --owner-email <owner> [--commit <sha> --execute]`. It exits 1 with "Deployment stopped: …", never echoing command output for secret operations or HTTP bodies.
+`python3 scripts/chatkit/deploy.py <preflight|provision|backend|hosting> --target <dev|prod> --owner-email <owner> [--commit <sha> --execute] [--oauth-client-id <id>]`. It exits 1 with "Deployment stopped: …", never echoing command output for secret operations or HTTP bodies.
 
 ## Targets (Sprint 007)
 
@@ -36,5 +37,19 @@ flowchart LR
 | `links(state)` | Creates the `lifebuckets-links` Firestore database if missing; grants the runtime identity `roles/datastore.user` with the condition `resource.name=="projects/<target project>/databases/lifebuckets-links"`; deploys `firestore:lifebuckets-links` rules only. |
 | `backend` | Sets `LIFEBUCKETS_TRACKER=google` and `LIFEBUCKETS_TRACKER_SHARE_WITH` to the runtime identity's address. |
 | `verify_endpoint` | Expects 401 from both the anonymous chat request and `GET /api/tracker`. |
+
+## SPRINT-012 changes: Drive under each member's own grant
+
+05's pages 24 and 30 ask for a least-privilege runtime: one KMS key, the links database only, and two secrets.
+
+| Part | Behavior |
+| --- | --- |
+| `provision` | Also enables Cloud KMS and the Docs API, then `drive`. |
+| `drive(state)` | Creates key ring `lifebuckets` and key `refresh-tokens` (symmetric, software, 90-day rotation) in `northamerica-northeast1` if missing, and grants the runtime identity `roles/cloudkms.cryptoKeyEncrypterDecrypter` on that key only. Creates the secret `lifebuckets-oauth-client-secret` if missing and grants `roles/secretmanager.secretAccessor` on it only. Pablo stores the secret's value himself in the console; `drive` reads only enabled version names and records the newest, and says that Drive stays off when there is none. Records the key's full name. |
+| `--oauth-client-id` | The target's OAuth web client ID, which Pablo creates in the console (11's page 26). It is not a secret; it is checked against the client ID form and saved in the release state. |
+| `backend` | When the state holds the client ID, a secret version and the key, it adds `LIFEBUCKETS_OAUTH_CLIENT_ID`, `LIFEBUCKETS_OAUTH_REDIRECT_URI` (`https://<project>.web.app/api/drive/callback`) and `LIFEBUCKETS_KMS_KEY`, and the secret as `LIFEBUCKETS_OAUTH_CLIENT_SECRET`. Otherwise it sets none of the four and says so, because the server refuses to start with only some of them and answers 503 `drive_not_configured` with none. `--set-env-vars` replaces every setting, so a `backend` run without them turns Drive off even if they were set by hand. |
+| `verify_endpoint` | Also expects 401 from an anonymous `GET /api/registration`. |
+
+The server image now also copies `server/gwi/` and the starter xlsx, and Hosting sends every `/api/**` path to the service. The build upload follows `.gcloudignore` and `.dockerignore`, which must also allow `server/gwi/` and the starter; those two files are outside SPRINT-012's paths and wait for approval.
 
 The Dockerfile's `server/*.py` copy already includes `server/tracker.py`. Each Google change still needs Pablo's approval at release (11's page 16). Tests: [test_hosted.md](../../server/tests/test_hosted.md).

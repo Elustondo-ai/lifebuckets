@@ -6,11 +6,13 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=http.createServer(async(req,res)=>{
  try {
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- const service=['/api/chatkit','/api/tracker'].find(base=>pathname===base||pathname.startsWith(base+'/'));
+ // Every /api path goes to the local Python process, as Hosting's /api/** rewrite does: the Assistant, the tracker,
+ // registration, Drive (with Google's callback and the simulated consent page) and the account routes.
+ const service=pathname==='/api'||pathname.startsWith('/api/')?(pathname.startsWith('/api/chatkit')?'/api/chatkit':'/api'):null;
  if(service){
-  // Both the Assistant and the tracker are served by the local Python process; this proxy adds nothing.
+  // The proxy adds nothing; a redirect such as the callback's 302 to /?drive=… passes through unchanged.
   const upstream=http.request({hostname:'127.0.0.1',port:8001,path:req.url,method:req.method,headers:{...req.headers,host:'127.0.0.1:8001'}},reply=>{res.writeHead(reply.statusCode||502,{...reply.headers,'cache-control':'no-store'});reply.pipe(res)});
-  upstream.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:service==='/api/chatkit'?'Assistant is unavailable. Start the local chat server.':'The local tracker server is not running.'}))});
+  upstream.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:service==='/api/chatkit'?'Assistant is unavailable. Start the local chat server.':'The local server is not running.'}))});
   res.on('close',()=>upstream.destroy());req.pipe(upstream);return;
  }
  const file=resolve(root,'.'+(pathname==='/'||pathname==='/assistant'?'/index.html':pathname));

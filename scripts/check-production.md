@@ -21,5 +21,6 @@ flowchart LR
 - The sign-in method is `email` or `google`.
 - A registered ChatKit domain key (`domain_pk_…`, not the localhost one).
 - No `VITE_` setting points the Assistant at another API address; hosted chat uses the same-origin `/api/chatkit`.
+- No `VITE_` setting carries a Google Drive setting (SPRINT-012, 05's pages 24 and 30): nothing named for the OAuth client or its secret, the KMS key, a refresh or access token, a Picker or Google API key, or Drive. The browser starts consent and browses folders only through the same-origin `/api/drive` routes; `LIFEBUCKETS_OAUTH_CLIENT_ID`, `LIFEBUCKETS_OAUTH_CLIENT_SECRET`, `LIFEBUCKETS_OAUTH_REDIRECT_URI` and `LIFEBUCKETS_KMS_KEY` are Cloud Run settings, set by [deploy.py](chatkit/deploy.md).
 
-Settings from the environment override the target's file, which is how the tests run it. Collaborators: [config.md](../app/data/config.md) applies the same project rules in the browser. Tests: [production-config.test.md](../e2e/chatkit/production-config.test.md).
+Settings from the environment override the target's file, which is how the tests run it. Collaborators: [config.md](../app/data/config.md) applies the same project rules in the browser. Tests: [production-config.test.md](../e2e/chatkit/production-config.test.md); the Drive rule is run from `server/tests/test_hosted.py`.

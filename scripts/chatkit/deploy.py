@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,11 @@ SERVICE = "lifebuckets-chat"
 REPOSITORY = "lifebuckets-chat"
 SECRET = "lifebuckets-chat-openai"
 LINKS_DATABASE = "lifebuckets-links"
+# SPRINT-012 (05's pages 24 and 30): one OAuth client per environment, its secret, and one KMS key for the members'
+# refresh tokens. The runtime identity gets the key and each secret by name, nothing project-wide.
+OAUTH_SECRET = "lifebuckets-oauth-client-secret"
+KEY_RING, KEY = "lifebuckets", "refresh-tokens"
+CLIENT_ID_PATTERN = re.compile(r"[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com")
 # The two approved targets. Each is released only from its own branch into its own project, with its own
 # release state and build (S007-AC02). Only prod reads the local key file; dev's key is stored by Pablo (S007-AC05).
 TARGETS = {
@@ -28,13 +34,14 @@ PENDING_OWNER = "owner-not-signed-in-yet"
 
 def use_target(name):
     """Point every release step at one approved target. prod is the default when the module is imported."""
-    global TARGET, PROJECT, NUMBER, RELEASE_BRANCH, IDENTITY, LINKS_CONDITION, HOST, STATE, BUILD, LOCAL_KEY
+    global TARGET, PROJECT, NUMBER, RELEASE_BRANCH, IDENTITY, LINKS_CONDITION, HOST, STATE, BUILD, LOCAL_KEY, KMS_KEY
     target = TARGETS[name]
     TARGET, PROJECT, NUMBER, RELEASE_BRANCH = name, target["project"], target["number"], target["branch"]
     IDENTITY = f"{SERVICE}@{PROJECT}.iam.gserviceaccount.com"
     LINKS_CONDITION = (f'expression=resource.name=="projects/{PROJECT}/databases/{LINKS_DATABASE}",'
                        f'title=lifebuckets-links-only,description=Tracker links database only')
     HOST = f"https://{PROJECT}.web.app"
+    KMS_KEY = f"projects/{PROJECT}/locations/{REGION}/keyRings/{KEY_RING}/cryptoKeys/{KEY}"
     STATE = ROOT / target["state"]
     BUILD, LOCAL_KEY = target["build"], target["local_key"]
 
@@ -112,7 +119,8 @@ def save(state):
 def provision(state):
     cloud("services", "enable", "run.googleapis.com", "cloudbuild.googleapis.com",
           "artifactregistry.googleapis.com", "secretmanager.googleapis.com",
-          "sheets.googleapis.com", "drive.googleapis.com", "firestore.googleapis.com")
+          "sheets.googleapis.com", "drive.googleapis.com", "firestore.googleapis.com", "cloudkms.googleapis.com",
+          "docs.googleapis.com")
     repositories = cloud("artifacts", "repositories", "list", f"--location={REGION}", structured=True)
     if not any(r["name"].endswith("/" + REPOSITORY) for r in repositories):
         cloud("artifacts", "repositories", "create", REPOSITORY, "--repository-format=docker", f"--location={REGION}")
@@ -140,6 +148,7 @@ def provision(state):
     cloud("secrets", "add-iam-policy-binding", SECRET,
           f"--member=serviceAccount:{IDENTITY}", "--role=roles/secretmanager.secretAccessor")
     links(state)
+    drive(state)
     state["provisioned"] = True
     save(state)
     print("Declared cloud resources and secret binding prepared.")
@@ -157,6 +166,43 @@ def links(state):
          "--project", PROJECT, "--non-interactive"])
     state["linksDatabase"] = LINKS_DATABASE
     save(state)
+
+
+def drive(state):
+    """SPRINT-012's Drive settings: the KMS key and the OAuth client secret's container, each granted to the runtime
+    identity alone. Pablo creates the OAuth client in the console and stores the secret's value himself; this reads
+    only version names. Without the client ID and a secret version, Drive stays off (503 drive_not_configured)."""
+    rings = cloud("kms", "keyrings", "list", f"--location={REGION}", structured=True)
+    if not any(r.get("name", "").endswith("/keyRings/" + KEY_RING) for r in rings):
+        cloud("kms", "keyrings", "create", KEY_RING, f"--location={REGION}")
+    keys = cloud("kms", "keys", "list", f"--keyring={KEY_RING}", f"--location={REGION}", structured=True)
+    if not any(k.get("name", "").endswith("/cryptoKeys/" + KEY) for k in keys):
+        cloud("kms", "keys", "create", KEY, f"--keyring={KEY_RING}", f"--location={REGION}", "--purpose=encryption",
+              "--protection-level=software", "--rotation-period=90d", "--next-rotation-time=+P90D")
+    cloud("kms", "keys", "add-iam-policy-binding", KEY, f"--keyring={KEY_RING}", f"--location={REGION}",
+          f"--member=serviceAccount:{IDENTITY}", "--role=roles/cloudkms.cryptoKeyEncrypterDecrypter")
+    secrets = cloud("secrets", "list", structured=True)
+    if not any(s["name"].endswith("/" + OAUTH_SECRET) for s in secrets):
+        cloud("secrets", "create", OAUTH_SECRET, "--replication-policy=user-managed", f"--locations={REGION}")
+    cloud("secrets", "add-iam-policy-binding", OAUTH_SECRET,
+          f"--member=serviceAccount:{IDENTITY}", "--role=roles/secretmanager.secretAccessor")
+    versions = cloud("secrets", "versions", "list", OAUTH_SECRET, "--filter=state=ENABLED", structured=True)
+    if versions:
+        state["oauthSecretVersion"] = max((v["name"].rsplit("/", 1)[-1] for v in versions), key=int)
+    else:
+        print(f"Drive stays off until the OAuth client secret is stored in {OAUTH_SECRET} in {PROJECT}.")
+    state["kmsKey"] = KMS_KEY
+    save(state)
+
+
+def drive_settings(state):
+    """The four Drive settings for Cloud Run, all or none: the server refuses to start with only some of them."""
+    if not (state.get("oauthClientId") and state.get("oauthSecretVersion") and state.get("kmsKey")):
+        print("Drive stays off: provision with --oauth-client-id once the client and its secret exist.")
+        return {}, []
+    env = {"LIFEBUCKETS_OAUTH_CLIENT_ID": state["oauthClientId"],
+           "LIFEBUCKETS_OAUTH_REDIRECT_URI": f"{HOST}/api/drive/callback", "LIFEBUCKETS_KMS_KEY": state["kmsKey"]}
+    return env, [f"LIFEBUCKETS_OAUTH_CLIENT_SECRET={OAUTH_SECRET}:{state['oauthSecretVersion']}"]
 
 
 def backend(state):
@@ -181,12 +227,15 @@ def backend(state):
     env = {"CHATKIT_ENV": "production", "CHATKIT_FIREBASE_PROJECT": PROJECT, "CHATKIT_PROVIDER": "openai",
            "CHATKIT_MODEL": "gpt-4.1-mini", "CHATKIT_OWNER_UID": state["ownerUid"] or PENDING_OWNER,
            "LIFEBUCKETS_TRACKER": "google", "LIFEBUCKETS_TRACKER_SHARE_WITH": IDENTITY}
+    drive_env, drive_secrets = drive_settings(state)
+    env.update(drive_env)
+    secrets = [f"OPENAI_API_KEY={SECRET}:{state['secretVersion']}", *drive_secrets]
     cloud("run", "deploy", SERVICE, f"--image={image}", f"--region={REGION}",
           f"--service-account={IDENTITY}", "--allow-unauthenticated", "--ingress=all",
           "--min=0", "--max=1", "--min-instances=0", "--max-instances=1", "--concurrency=8",
           "--cpu=1", "--memory=512Mi", "--timeout=60", "--port=8080",
           "--set-env-vars=" + ",".join(f"{k}={v}" for k, v in env.items()),
-          f"--set-secrets=OPENAI_API_KEY={SECRET}:{state['secretVersion']}")
+          "--set-secrets=" + ",".join(secrets))
     service = cloud("run", "services", "describe", SERVICE, f"--region={REGION}", structured=True)
     state["revision"] = service["status"]["latestReadyRevisionName"]
     state["url"] = service["status"]["url"]
@@ -201,7 +250,7 @@ def verify_endpoint(base):
         if json.load(response) != {"provider": "openai", "history": "temporary"}:
             raise RuntimeError("Unexpected backend health")
     for request in (urllib.request.Request(base + "/api/chatkit", data=b"{}", headers={"Content-Type": "application/json"}),
-                    urllib.request.Request(base + "/api/tracker")):
+                    urllib.request.Request(base + "/api/tracker"), urllib.request.Request(base + "/api/registration")):
         try:
             urllib.request.urlopen(request, timeout=60)
         except urllib.error.HTTPError as error:
@@ -238,6 +287,7 @@ def main():
     parser.add_argument("--owner-email", required=True, help="Existing approved personal account")
     parser.add_argument("--commit", help="Full reviewed release commit SHA")
     parser.add_argument("--execute", action="store_true", help="Permit this explicit cloud mutation step")
+    parser.add_argument("--oauth-client-id", help="This target's OAuth web client ID, saved for backend (not a secret)")
     args = parser.parse_args()
     os.chdir(ROOT)
     use_target(args.target)
@@ -254,6 +304,10 @@ def main():
                   or state.get("ownerUid") not in (None, owner)):
         raise RuntimeError("Existing release state belongs to a different candidate or owner; review it before proceeding")
     state.update(project=PROJECT, commit=commit, ownerUid=owner)
+    if args.oauth_client_id:
+        if not CLIENT_ID_PATTERN.fullmatch(args.oauth_client_id):
+            raise RuntimeError("That is not an OAuth web client ID")
+        state["oauthClientId"] = args.oauth_client_id
     save(state)
     {"provision": provision, "backend": backend, "hosting": hosting}[args.step](state)
 

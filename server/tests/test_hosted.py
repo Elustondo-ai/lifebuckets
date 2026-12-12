@@ -1,6 +1,9 @@
 """Hosted contract checks without cloud mutation or paid model requests."""
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -137,13 +140,21 @@ def test_the_link_store_refuses_the_default_database():
         module.FirestoreLinkStore('lifebuckets-bd43d', '(default)')
 
 
-def test_hosting_sends_tracker_requests_to_the_service_and_keeps_links_apart():
+def test_hosting_sends_every_api_request_to_the_service_and_keeps_links_apart():
+    """SPRINT-012 (08's T7): one `/api/**` rewrite covers the chat, the tracker, registration, Drive and the account
+    routes, ahead of the page fallback."""
     config = json.loads((Path(__file__).resolve().parents[2] / 'firebase.json').read_text())
-    sources = [r['source'] for r in config['hosting']['rewrites']]
-    assert sources.index('/api/tracker') < sources.index('**') and sources.index('/api/tracker/**') < sources.index('**')
-    for rewrite in config['hosting']['rewrites'][:4]:
-        assert rewrite['run'] == {'serviceId': 'lifebuckets-chat', 'region': 'northamerica-northeast1'}
+    rewrites = config['hosting']['rewrites']
+    assert [r['source'] for r in rewrites] == ['/api/**', '**']
+    assert rewrites[0]['run'] == {'serviceId': 'lifebuckets-chat', 'region': 'northamerica-northeast1'}
     assert {'database': 'lifebuckets-links', 'rules': 'firestore.links.rules'} in config['firestore']
+
+
+def test_the_server_image_carries_the_integration_package_and_the_starter():
+    lines = (Path(__file__).resolve().parents[2] / 'server/Dockerfile').read_text().splitlines()
+    assert 'COPY server/gwi/*.py /app/server/gwi/' in lines
+    assert ('COPY lifebuckets-master/lifebuckets-tracker-template-v1.xlsx '
+            '/app/lifebuckets-master/lifebuckets-tracker-template-v1.xlsx') in lines
 
 
 def deployment_module():
@@ -372,3 +383,121 @@ def test_dev_first_release_keeps_the_assistant_closed_until_the_owner_signs_in(m
     assert 'CHATKIT_OWNER_UID=owner-not-signed-in-yet' in settings
     assert 'CHATKIT_FIREBASE_PROJECT=lifebuckets-dev' in settings
     assert 'LIFEBUCKETS_TRACKER_SHARE_WITH=lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com' in settings
+
+
+# ---- SPRINT-012: the OAuth client, its secret and the KMS key (08's T7; 05's pages 24 and 30) ----------------------
+
+def test_provision_grants_the_key_and_the_oauth_secret_by_name_and_never_sends_a_value(monkeypatch):
+    deployment = deployment_module()
+    deployment.use_target('dev')
+    calls = provision_calls(monkeypatch, deployment, [
+        {'name': 'projects/406602758759/secrets/x/versions/3', 'state': 'ENABLED'}])
+    state = {}
+    deployment.provision(state)
+    commands = [args for args, kw in calls]
+    assert ('services', 'enable') == commands[0][:2] and 'cloudkms.googleapis.com' in commands[0]
+    key = ('kms', 'keys', 'create', 'refresh-tokens', '--keyring=lifebuckets', '--location=northamerica-northeast1',
+           '--purpose=encryption', '--protection-level=software', '--rotation-period=90d', '--next-rotation-time=+P90D')
+    assert key in commands and ('kms', 'keyrings', 'create', 'lifebuckets', '--location=northamerica-northeast1') in commands
+    grant = next(c for c in commands if c[:3] == ('kms', 'keys', 'add-iam-policy-binding'))
+    assert grant[3] == 'refresh-tokens' and '--role=roles/cloudkms.cryptoKeyEncrypterDecrypter' in grant
+    assert '--member=serviceAccount:lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com' in grant
+    secret = [c for c in commands if c[:2] == ('secrets', 'add-iam-policy-binding')]
+    assert [c[2] for c in secret] == ['lifebuckets-chat-openai', 'lifebuckets-oauth-client-secret']
+    assert all('--role=roles/secretmanager.secretAccessor' in c for c in secret)
+    assert not any(c[:2] == ('projects', 'add-iam-policy-binding') and 'cloudkms' in repr(c) for c in commands)
+    assert not any(c[:3] == ('secrets', 'versions', 'add') for c in commands)
+    assert not any('secret_input' in kw for args, kw in calls)
+    assert state['kmsKey'] == ('projects/lifebuckets-dev/locations/northamerica-northeast1/keyRings/lifebuckets/'
+                               'cryptoKeys/refresh-tokens') and state['oauthSecretVersion'] == '3'
+
+
+def backend_settings(monkeypatch, deployment, state):
+    calls = []
+
+    def cloud(*args, **kw):
+        calls.append(args)
+        if args[:2] == ('builds', 'submit'):
+            return {'status': 'SUCCESS', 'id': 'b', 'results': {'images': [{'digest': 'sha256:d'}]}}
+        if args[:3] == ('run', 'services', 'list'):
+            return []
+        if args[:3] == ('run', 'services', 'describe'):
+            return {'status': {'latestReadyRevisionName': 'r', 'url': 'https://service.test'}}
+        return ''
+    monkeypatch.setattr(deployment, 'cloud', cloud)
+    monkeypatch.setattr(deployment, 'save', lambda state: None)
+    monkeypatch.setattr(deployment, 'verify_endpoint', lambda url: None)
+    deployment.backend({'provisioned': True, 'secretVersion': '1', 'commit': 'c', 'ownerUid': 'u', **state})
+    deploy = next(c for c in calls if c[:2] == ('run', 'deploy'))
+    return (next(a for a in deploy if a.startswith('--set-env-vars=')),
+            next(a for a in deploy if a.startswith('--set-secrets=')))
+
+
+def test_backend_sets_all_four_drive_settings_or_none(monkeypatch):
+    deployment = deployment_module()
+    deployment.use_target('dev')
+    client = '123-abc.apps.googleusercontent.com'
+    kms = 'projects/lifebuckets-dev/locations/northamerica-northeast1/keyRings/lifebuckets/cryptoKeys/refresh-tokens'
+    settings, secrets = backend_settings(monkeypatch, deployment, {'oauthClientId': client, 'oauthSecretVersion': '3',
+                                                                   'kmsKey': kms})
+    assert f'LIFEBUCKETS_OAUTH_CLIENT_ID={client}' in settings and f'LIFEBUCKETS_KMS_KEY={kms}' in settings
+    assert 'LIFEBUCKETS_OAUTH_REDIRECT_URI=https://lifebuckets-dev.web.app/api/drive/callback' in settings
+    assert secrets == ('--set-secrets=OPENAI_API_KEY=lifebuckets-chat-openai:1,'
+                       'LIFEBUCKETS_OAUTH_CLIENT_SECRET=lifebuckets-oauth-client-secret:3')
+    for partial in ({'oauthClientId': client, 'kmsKey': kms}, {'oauthSecretVersion': '3', 'kmsKey': kms}, {}):
+        settings, secrets = backend_settings(monkeypatch, deployment, partial)
+        assert 'LIFEBUCKETS_OAUTH' not in settings and 'LIFEBUCKETS_KMS' not in settings
+        assert secrets == '--set-secrets=OPENAI_API_KEY=lifebuckets-chat-openai:1'
+
+
+def test_only_a_web_client_id_is_saved():
+    deployment = deployment_module()
+    assert deployment.CLIENT_ID_PATTERN.fullmatch('406602758759-abc123def.apps.googleusercontent.com')
+    for value in ('GOCSPX-secret-looking', 'abc.apps.googleusercontent.com', '1-a.apps.googleusercontent.com.evil'):
+        assert not deployment.CLIENT_ID_PATTERN.fullmatch(value)
+
+
+async def test_registration_and_drive_routes_refuse_anonymous_requests(production, monkeypatch):
+    app = module.configured_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        for method, path in (('GET', '/api/registration'), ('POST', '/api/register'), ('POST', '/api/account/close/start')):
+            assert (await client.request(method, path, json={})).status_code == 401, path
+        # Without the four Drive settings Drive is off, checked first as the tracker's setup is (page 23's order).
+        off = await client.post('/api/drive/connect', json={})
+        assert off.status_code == 503 and off.json()['code'] == 'drive_not_configured'
+        assert (await client.get('/api/drive/simulated/consent')).status_code == 404
+    for key, value in {'LIFEBUCKETS_OAUTH_CLIENT_ID': '123-abc.apps.googleusercontent.com',
+                       'LIFEBUCKETS_OAUTH_CLIENT_SECRET': 'not-a-real-secret',
+                       'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-bd43d.web.app/api/drive/callback',
+                       'LIFEBUCKETS_KMS_KEY': 'projects/lifebuckets-bd43d/locations/northamerica-northeast1/keyRings/'
+                                              'lifebuckets/cryptoKeys/refresh-tokens'}.items():
+        monkeypatch.setenv(key, value)
+    app = module.configured_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        for method, path in (('POST', '/api/drive/connect'), ('GET', '/api/drive/folders'), ('POST', '/api/drive/setup'),
+                             ('POST', '/api/drive/disconnect')):
+            assert (await client.request(method, path, json={})).status_code == 401, path
+        assert (await client.get('/api/drive/simulated/consent')).status_code == 404
+
+
+NODE = shutil.which('node') or '/opt/homebrew/opt/node@24/bin/node'
+
+
+@pytest.mark.skipif(not Path(NODE).exists(), reason='Node is needed to run the hosted build check')
+@pytest.mark.parametrize('key,refused', [
+    ('VITE_GOOGLE_OAUTH_CLIENT_ID', True), ('VITE_OAUTH_CLIENT_SECRET', True), ('VITE_KMS_KEY', True),
+    ('VITE_GOOGLE_PICKER_KEY', True), ('VITE_GOOGLE_API_KEY', True), ('VITE_DRIVE_ROOT', True),
+    ('VITE_REFRESH_TOKEN', True), ('VITE_SOMETHING_ELSE', False),
+])
+def test_the_hosted_build_check_keeps_drive_settings_off_the_browser(key, refused):
+    root = Path(__file__).resolve().parents[2]
+    settings = {'VITE_APP_ENV': 'production', 'VITE_FIREBASE_PROJECT_ID': 'lifebuckets-dev',
+                'VITE_FIREBASE_API_KEY': 'public-test-key', 'VITE_FIREBASE_APP_ID': 'test-app',
+                'VITE_FIREBASE_AUTH_DOMAIN': 'lifebuckets-dev.web.app', 'VITE_SIGN_IN_METHOD': 'google',
+                'VITE_CHATKIT_DOMAIN_KEY': 'domain_pk_test', key: 'x'}
+    env = {k: v for k, v in os.environ.items() if not k.startswith('VITE_')} | settings
+    result = subprocess.run([NODE, 'scripts/check-production.mjs', '--target', 'dev'], cwd=root, env=env,
+                            capture_output=True, text=True, timeout=60)
+    assert (result.returncode != 0) is refused, result.stderr[-300:]
+    if refused:
+        assert 'Google Drive settings stay on the server; remove ' + key in result.stderr
