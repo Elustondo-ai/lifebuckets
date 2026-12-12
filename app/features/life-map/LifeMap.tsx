@@ -8,10 +8,10 @@ type Edit=(edit:ColorEdit)=>Promise<void>;
 interface Cell {itemId:string;field:string}
 interface Marks {onStep:Step;onEdit:Edit;readOnly:boolean;plain?:boolean;queued:Cell[];unsaved:{itemId:string;field:ColorField}[];onOpenRow?:(itemId:string)=>void}
 /** A mark that is not a button: on Awareness, the overview's pairs and the category strip. `waiting` adds the dot. */
-export function StatusIndicator({value,kind,available=true,waiting=false}:{value:CellColor;kind:IndicatorKind;available?:boolean;waiting?:boolean}) {
- const label=kind+': '+meaningOf(value,available);
+export function StatusIndicator({value,kind,available=true,waiting=false,notToday=false}:{value:CellColor;kind:IndicatorKind;available?:boolean;waiting?:boolean;notToday?:boolean}) {
+ const label=kind+': '+(notToday?'not today':meaningOf(value,available));
  return <span role="img" aria-label={label} title={label} data-waiting={waiting||undefined}
-   className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')}/>;
+   className={'indicator '+(kind==='Status'?'circle ':'square ')+(available?value:'unset')+(notToday?' not-today':'')}/>;
 }
 /** A row's mark where the phase makes it read-only: a mark in the 44 px slot, not a button, named like the button
  *  without its tap ("Action for Mind: yellow, warning."), with the waiting dot (GUI pages 05 and 23). */
@@ -80,7 +80,7 @@ function RowLine({row,marks,toggle}:{row:MapRow;marks:Marks;toggle?:{open:boolea
   {toggle?<button type="button" className="children-toggle" aria-expanded={toggle.open} aria-controls={toggle.controls}
     aria-label={(toggle.open?'Hide ':'Show ')+row.itemId+' '+name+"'s "+toggle.count+' sub-bucket'+(toggle.count===1?'':'s')}
     onClick={toggle.onToggle}>{toggle.open?'▾':'▸ '+toggle.count}</button>:<span aria-hidden="true"/>}
-  <span className="row-focus">{row.currentFocus}</span>
+  <span className="row-focus">{row.outcome&&<span className="not-today-label">Not today </span>}{row.currentFocus}</span>
   {marks.unsaved.filter(u=>u.itemId===row.itemId).map(u=><p key={u.field} className="row-error" role="alert">
    Not saved. Your tracker shows {meaningOf(u.field==='status'?row.status:row.actionStatus)}.</p>)}
  </div>;
@@ -116,7 +116,7 @@ export default function LifeMap({view,readOnly,plain=false,onStep,onEdit,queued=
       {buckets.length>10?<span className="matrix-overflow">More than 10 buckets · expand to view all</span>:
        <span className="category-matrix" aria-hidden="true">{buckets.map(row=><span className="matrix-column pair" key={row.id} data-lucket={row.itemId}>
         <StatusIndicator kind="Status" value={row.status} waiting={waits(row.itemId,'status')}/>
-        <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable} waiting={waits(row.itemId,'day')}/>
+        <StatusIndicator kind="Action" value={row.actionStatus} available={row.actionAvailable} waiting={waits(row.itemId,'day')} notToday={!!row.outcome}/>
        </span>)}</span>}
      </button>
      <span className="matrix-description" id={'summary-'+category.id}>{buckets.length===0?'No buckets.':buckets.map(summary).join(' ')}</span>

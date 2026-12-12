@@ -23,7 +23,7 @@ export default function Awareness(){
    <p>{n===0?'No area has a red status.':n===1?'1 area has a red status.':n+' areas have a red status.'}</p>
    {n>0&&<ul className="red-counts">{byCategory.map(({group,rows})=><li key={group.category.id} aria-label={group.category.name+', '+rows.length+' red'}>
     <span aria-hidden="true">{group.category.name} <span className="indicator circle red key-mark"/>{rows.length}</span></li>)}</ul>}
-   <p className="note">Red is a poor condition, not a deadline. How long each has been red needs your History tab, later.</p>
+   <p className="note">Red is a poor condition, not a deadline. How long each has been red will need your saved days, later.</p>
    {n>0&&<button type="button" className="link-button drill-link" aria-label={'Show the '+n+' red areas'}
     onClick={()=>go({screen:'awareness',detail:'reds'})}>Show the {n} areas ›</button>}
   </section>

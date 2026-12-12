@@ -21,12 +21,12 @@ stateDiagram-v2
 
 | Name | Contract |
 | --- | --- |
-| `Change`, `Entry` | `{itemId, field: 'status' \| 'day' \| 'reflection', from, to, openDay?}`; an entry adds its queue time `at`. Colors are names; reflections are text up to 1,000 characters, `''` for none. |
-| `addChange` | One entry per cell: a later tap changes only `to`. When `to` returns to `from` the entry goes, unless it is in flight. A change for another open day replaces the entry. |
-| `takeBatch`, `dueAt` | Up to 25 changes and 16,000 bytes of body, at least one. Due 2 s after the last tap, within 5 s of the oldest entry, and at least 4 s after the last start. |
+| `Change`, `Entry` | `{itemId, field: 'status' \| 'day' \| 'reflection' \| 'outcome', from, to, openDay?, day?}`; an entry adds its queue time `at` and a sequence number `seq`. Colors are names; reflections are text up to 1,000 characters, `''` for none; an outcome is null or "not today", with `day`, the square shown. |
+| `addChange` | Tap order (UI model page 20): a change merges only into the item's newest entry, when that entry is for the same field and day; otherwise it is a new entry. When `to` returns to `from` the entry goes, unless it is in flight. |
+| `takeBatch`, `dueAt` | Up to 25 changes and 16,000 bytes of body, at least one, ending before a cell the batch already holds. Due 2 s after the last tap, within 5 s of the oldest entry, and at least 4 s after the last start. |
 | `retryDelay` | 5, 10, 20, 40 and 80 s, each within 20%; null after the fifth retry, which pauses. |
-| `settle` | Saved leaves the queue, or keeps a later tap with the saved value as its `from`. Refused leaves the queue as a `NotSaved` with the latest value chosen. An unanswered change goes again. |
-| `overlayRows`, `overlayReflections` | The tracker as read, with the queue laid over it: what the screens draw. |
+| `settle` | Each result settles the entry it was sent from, by `seq`. Saved leaves the queue, or keeps a later tap with the saved value as its `from`. Refused leaves the queue as a `NotSaved` with the latest value chosen. An unanswered change goes again. |
+| `overlayTracker`, `overlayRows`, `overlayReflections` | The tracker as read, with the queue laid over it in order: what the screens draw. A Day change clears the outcome; Not today turns the square white and keeps the square shown; clearing it writes Still to do's color. |
 | `parseSaved` | A saved queue, or null if any entry fails its check. |
 | `createSync(deps, saved)` | The loop: `add`, `syncNow`, `kick` (a phase event: send soon, never lift a pause or skip a wait), `leave`, `drain`, `status`, `entries`, `acknowledge`, `forget`, `clearRefusedMarks` and `stop`. |
 

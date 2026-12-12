@@ -1,10 +1,11 @@
 import {useState} from 'react';
-import {MAX_REFLECTION,type MapRow} from '../../data/model';
+import {MAX_REFLECTION,choiceOf,type Choice,type Color,type MapRow} from '../../data/model';
 import ColorPicker from '../life-map/ColorPicker';
 import {PlainMark} from '../life-map/LifeMap';
 import {ActionBar,Heading,PHASE_NAMES,useCycle,useShown,useWaiting} from './DailyCycle';
 import DictationField from './DictationField';
-import {NotSavedLines,PlanRow,findRow,meaningWord,placeOf,rowName} from './Plan';
+import {NotSavedLines,findRow,meaningWord,placeOf,rowName} from './Plan';
+import {GuidedRow} from './PlanAtoG';
 
 const NOT_YET='You can change today\'s plan once planning starts.';
 /** Reflection and intentions, or today's engagement (GUI pages 20, 21 and 25): each change queues like a mark and writes
@@ -31,27 +32,32 @@ export function ReflectionField({row,label,question,autoFocus}:{row:MapRow;label
   {error&&<p className="row-error" role="alert">{error}</p>}
  </div>;
 }
-/** For today: Done for today writes blue, Still to do today writes nothing, and, in detailed thinking only, Not today
- *  writes green. Each change queues like a tap (GUI pages 20 and 21). */
+/** For today (GUI pages 02, 20 and 21): one choice, read from the square and its outcome, as a radio group. Done for
+ *  today writes blue; Not today writes white with the outcome (D5), offered in detailed thinking, and shown in the
+ *  workspace only when it is the stored choice; Still to do today reopens Done or Not today, and is hidden on an
+ *  unplanned white square. Each change queues like a tap. */
 export function TodayChoices({row,notToday}:{row:MapRow;notToday?:boolean}){
- const {actions,editable,phase}=useCycle(),[still,setStill]=useState(false),[error,setError]=useState('');
- const notYet=!phase||phase==='feel';
- const name=rowName(row),done=row.actionStatus==='blue',skipped=row.actionStatus==='green';
+ const {actions,editable,phase}=useCycle(),[error,setError]=useState('');
+ const name=rowName(row),choice=choiceOf(row),notYet=!phase||phase==='feel';
  const locked=!editable||!row.actionAvailable||row.actionStatus==='unknown';
- async function choose(color:'blue'|'green'){
-  if(locked||row.actionStatus===color||row.actionStatus==='unknown')return;
-  setError('');setStill(false);
-  try{await actions.setColor({itemId:row.itemId,field:'actionStatusDay',expected:row.actionStatus,color})}
-  catch(e){setError(e instanceof Error?e.message:'Not saved.')}
+ async function pick(next:Choice){
+  if(locked||next===choice)return;
+  setError('');
+  try{
+   if(next==='done')await actions.setColor({itemId:row.itemId,field:'actionStatusDay',expected:row.actionStatus as Color,color:'blue'});
+   else if(next==='not-today')await actions.notToday(row.itemId);
+   else await actions.stillToDo(row.itemId);
+  }catch(e){setError(e instanceof Error?e.message:'Not saved.')}
  }
+ const option=(value:Choice,label:string)=><button key={value} type="button" role="radio" aria-checked={choice===value}
+  aria-disabled={locked||undefined} onClick={()=>void pick(value)}>{label}</button>;
  return <div className="today-choices">
-  <div role="group" aria-label="For today" className="choice-buttons">
-   <button type="button" aria-pressed={done} aria-disabled={locked||undefined} aria-label={'Done for today, '+name}
-    onClick={()=>void choose('blue')}>{done?'✓ Done for today':'Done for today'}</button>
-   <button type="button" aria-pressed={still&&!done} aria-disabled={locked||undefined} onClick={()=>{if(!locked)setStill(true)}}>Still to do today</button>
-   {notToday&&<button type="button" aria-pressed={skipped} aria-disabled={locked||undefined} onClick={()=>void choose('green')}>Not today</button>}
+  <div role="radiogroup" aria-label={'For today, '+name} className="choice-buttons">
+   {option('done','Done for today')}
+   {choice!==null&&option('still-to-do','Still to do today')}
+   {(notToday||choice==='not-today')&&option('not-today','Not today')}
   </div>
-  {notYet?<p className="help">{NOT_YET}</p>:notToday&&<p className="help">{done
+  {notYet?<p className="help">{NOT_YET}</p>:notToday&&<p className="help">{choice==='done'
    ?'Done for today made the square blue. Status stays '+row.status+': today\'s work never changes how '+name+' is.'
    :'Writing here saves the text and changes no color. Done for today writes blue.'}</p>}
   {error&&<p className="row-error" role="alert">{error}</p>}
@@ -87,7 +93,7 @@ export default function Workspace(){
   <ReflectionField row={row} label={'Reflection and intentions for '+name} autoFocus={address.focus==='reflection'}/>
   <TodayChoices row={row}/>
   {subs.length>0&&<section className="children"><h3>Within {name}</h3>
-   <div className="plan-rows">{subs.map(s=><PlanRow key={s.id} row={s} onOpen={()=>open({screen:'workspace',item:s.itemId})}/>)}</div></section>}
+   <div className="plan-rows">{subs.map(s=><GuidedRow key={s.id} row={s} onOpen={()=>open({screen:'workspace',item:s.itemId})}/>)}</div></section>}
   <ActionBar/>
  </>;
 }

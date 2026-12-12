@@ -17,7 +17,16 @@ import {CloseScreen,Closed} from './CloseDay';
 import Menu from './Menu';
 import SyncChip,{SyncBanners} from './SyncChip';
 import {AssistantMic,AssistantSheet} from './AssistantBar';
-import {ColorKey,categoryLabel,findRow,rowName} from './Plan';
+import {categoryLabel,findRow,rowName} from './Plan';
+import {ColorKey} from './Overview';
+import {dayCounts} from '../../data/model';
+import type {Registration} from '../../data/registration';
+import type {UploadProgress,SetupAnswer} from '../../data/drive';
+import AccountMenu from '../account/AccountMenu';
+import ConnectDrive,{type DriveActions} from '../account/ConnectDrive';
+import CloseAccount,{type CloseActions,type ClosedAccount} from '../account/CloseAccount';
+import {LocalNotice,StorageFull,saveFile} from '../account/LocalNotice';
+import {DriveApprovalBand,UploadBand} from '../account/DriveApproval';
 import './cycle.css';
 
 // ---- What each phase lists, worked out from the view (UI model page 10, rule 6) ------------------------------------
@@ -28,12 +37,14 @@ export const PHASE_NAMES:Record<Phase,string>={feel:'Opening',plan:'Plan',do:'Do
 export const planned=(color:CellColor)=>color==='red'||color==='yellow'||color==='green'||color==='blue';
 /** Buckets and sub-buckets in map order. Categories are not luckets. */
 export const luckets=(view:MapView):MapRow[]=>view.groups.flatMap(g=>g.buckets.flatMap(b=>[b,...b.subBuckets]));
+/** The day's counts (UI model page 20, S012-AC08): each planned item once, from its square and outcome, never from
+ *  color alone. A white Not today square is planned. `open` is what Close still shows as to resolve or under control. */
 export function counts(view:MapView){
  const n={red:0,yellow:0,green:0,blue:0};let subs=0;
- for(const g of view.groups)for(const b of g.buckets)for(const row of [b,...b.subBuckets])if(planned(row.actionStatus)){
-  n[row.actionStatus as keyof typeof n]++;if(row.level==='sub-bucket')subs++;
- }
- return {...n,planned:n.red+n.yellow+n.green+n.blue,done:n.blue,open:n.red+n.yellow+n.green,unresolved:n.red+n.yellow,subs};
+ const rows=luckets(view);
+ for(const row of rows)if(planned(row.actionStatus)){n[row.actionStatus as keyof typeof n]++;if(row.level==='sub-bucket')subs++}
+ const day=dayCounts(rows);
+ return {...n,...day,done:n.blue,open:n.red+n.yellow+n.green,unresolved:n.red+n.yellow,subs};
 }
 /** Awareness: every red Status, never trimmed. Do: every planned square. Close: only the red and yellow ones. */
 export const feelRows=(view:MapView)=>luckets(view).filter(r=>r.status==='red');
@@ -103,11 +114,14 @@ export interface CycleActions {
  refresh:()=>Promise<MapView|undefined>;reload:()=>Promise<void>;
  setReflection:(itemId:string,text:string)=>void;keepReflection:(itemId:string)=>void;discardReflection:(itemId:string)=>void;
  syncNow:()=>void;acknowledgeNotSaved:()=>void;saveNow:()=>Promise<unknown>;signInAgain:()=>Promise<void>;
+ /** D5's choices (UI model page 20): Not today, and Still to do today from Not today or Done. */
+ notToday:(itemId:string)=>Promise<void>;stillToDo:(itemId:string)=>Promise<void>;
  /** The store as it is now, for checks made after an await, when the last render may be older. */
  snapshot:()=>{sync?:SyncStatus;queued?:Queued[]};
 }
 /** A failed move's line: the screen's own wording for a code, or undefined for "Not saved. Your tracker still shows …". */
-export type Wording=(code:string|undefined,message:string)=>string|undefined;
+/** A refusal's words for this screen: its code, the server's message, and the answer's extra fields (`ActionError.detail`). */
+export type Wording=(code:string|undefined,message:string,detail?:Record<string,unknown>)=>string|undefined;
 export interface CycleContext {
  view:MapView;today:string;actions:CycleActions;
  /** No connection: dark buttons are disabled. `canMark`: marks and reflections may still be made (a trusted device). */
@@ -123,6 +137,9 @@ export interface CycleContext {
  /** Marks are buttons on this screen: the stored phase allows it and the device may queue. `plainMarks`: the phase
   *  makes them read-only here, so they are drawn as marks, not disabled buttons (GUI pages 05 and 23). */
  editable:boolean;plainMarks:boolean;
+ /** Sprint 012: where the tracker lives, and how the last close saved the day (GUI pages 10, 27 and 29). */
+ mode:'local'|'linked';registration?:Registration;closedCopy?:{fileId:string;name:string}|null;localClosed:boolean;
+ driveApproval?:'disconnected'|'ended';connecting:boolean;
  /** The Item IDs this screen shows, which the assistant may read (S010-AC31). */
  setShown:(ids:string[])=>void;thinkingIds:string[];
 }
@@ -220,10 +237,18 @@ function writeHistory(address:Address|null,stack:Origin[],last:Address|null,push
  const state={...(window.history.state??{}),lb:{stack,last}},url=addressQuery(address);
  if(push)window.history.pushState(state,'',url);else window.history.replaceState(state,'',url);
 }
+/** The account side's actions (client.ts in the app): Google Drive, Close account, and the earlier days' upload. */
+export type AccountActions=DriveActions&CloseActions&{retryUploads:()=>Promise<void>;disconnectGoogle:(o?:{leaveWaiting?:boolean})=>Promise<void>};
 interface Props {
  view:MapView;offline?:string;online?:boolean;notice?:string;pending?:number;unsaved?:Unsaved[];queued?:Queued[];
  sync?:SyncStatus;reflections?:Record<string,string>;trusted?:boolean;assistant?:boolean;today?:string;shareWith?:string;
  initial?:string;onSignOut:()=>void;onLink:(link:string)=>Promise<void>;actions:CycleActions;
+ /** Sprint 012's account state and actions; without `account`, the Sprint 010 panel shows. */
+ mode?:'local'|'linked';registration?:Registration;driveApproval?:'disconnected'|'ended';upload?:UploadProgress;
+ closedCopy?:{fileId:string;name:string}|null;localClosed?:boolean;connecting?:boolean;storageFull?:boolean;
+ accountName?:string;account?:AccountActions;onAccountClosed?:(closed:ClosedAccount)=>void;
+ /** The outcome the consent callback put in the address, read once by the page: `connected` continues to the folder. */
+ driveOutcome?:string|null;
  /** Tests start at an address; the app reads it from the URL. */
  address?:Address|null;
 }
@@ -231,20 +256,24 @@ interface Props {
  *  Phase events go through `send`, which waits for the tracker: a new phase shows only when a read brings it, at the
  *  step the event lands on. Steps and views write nothing. */
 export default function DailyCycle({view,offline:savedAt,online=true,notice,pending=0,unsaved=[],queued=[],sync,reflections={},
- trusted=false,assistant=false,today=localDay(),shareWith,initial,onSignOut,onLink,actions,address:start}:Props){
+ trusted=false,assistant=false,today=localDay(),shareWith,initial,onSignOut,onLink,actions,address:start,mode='linked',registration,
+ driveApproval,upload,closedCopy=null,localClosed=false,connecting=false,storageFull=false,accountName='',account,onAccountClosed,driveOutcome}:Props){
  const first=useMemo(()=>start!==undefined?{address:start,stack:[] as Origin[],last:null}:readHistory(),[]);
  const [address,setAddress]=useState<Address|null>(first.address),[stack,setStack]=useState<Origin[]>(first.stack);
  const [last,setLast]=useState<Address|null>(first.last);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[focusTick,setFocusTick]=useState(0),[announce,setAnnounce]=useState('');
  const [draft,setDraft]=useState<CheckIn|null>(null),[oldShown,setOldShown]=useState<string|null>(null);
- const [account,setAccount]=useState(false),[linking,setLinking]=useState(false),[menu,setMenu]=useState(false);
+ const [accountOpen,setAccountOpen]=useState(false),[linking,setLinking]=useState(false),[menu,setMenu]=useState(false);
  const [asking,setAsking]=useState(false),[shown,setShown]=useState<string[]>([]);
  const [thinking,setThinking]=useState<{day:string;ids:string[]}|null>(null);
  const landing=useRef<Address|null>(null),scrollTo=useRef<number|null>(null);
  // The stored phase this page last showed: undefined until the first render, so a link opened at another phase's step
  // still opens as a view (UI model page 06), while a phase moved elsewhere later drops this page's step (GUI page 01).
  const seenPhase=useRef<Phase|null|undefined>(undefined);
- const offline=!!savedAt||!online,canMark=!offline||trusted,where=opening(view,today);
+ // A local tracker needs no server, so its phase buttons work offline (GUI page 27); a linked one waits for a connection.
+ const offline=mode!=='local'&&(!!savedAt||!online),canMark=!offline||trusted,where=opening(view,today);
+ const [connect,setConnect]=useState<null|'connect'|'folder'>(driveOutcome==='connected'?'connect':null),[closing,setClosing]=useState(false);
+ const [accountNote,setAccountNote]=useState(driveOutcome&&driveOutcome!=='connected'?'Google Drive wasn\u2019t connected. Nothing changed.':'');
  // "‹ Dec 5" shows an older open day at its stored phase until the next load asks again (GUI page 04).
  const phase:Phase|null=where.view==='resume'||where.view==='planned-ahead'||(where.view==='day-left-open'&&oldShown===where.day)?where.phase:null;
  const noDay:StepName=where.view==='day-closed'?'closed':where.view==='new-day'?'new-day':'day-left-open';
@@ -328,11 +357,13 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
    scrollTo.current=0;commit(land??null,[],false,land??null);
    return true;
   }catch(e){
-   const code=(e as {code?:string}).code,message=e instanceof Error?e.message:'';
+   const code=(e as {code?:string}).code,message=e instanceof Error?e.message:'',detail=(e as {detail?:Record<string,unknown>}).detail;
+   // A member linked before folders closes a day: the folder step comes first (GUI page 29, D3).
+   if(code==='folder_needed'){setConnect('folder');return false}
    // A 409 changed already shows the stored phase with its notice. A move the server could not confirm may have
    // landed, so its own message says so rather than "Not saved".
    if(code==='unconfirmed'||code==='offline'||code==='not_saved'||code==='paused'||code==='failed')setError(message);
-   else if(code!=='changed')setError(wording?.(code,message)??'Not saved. Your tracker still shows '+shows+'. Try again.');
+   else if(code!=='changed')setError(wording?.(code,message,detail)??'Not saved. Your tracker still shows '+shows+'. Try again.');
    return false;
   }finally{landing.current=null;setBusy(false)}
  }
@@ -350,9 +381,17 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  else if(screen==='tree')body=<TreeView/>;
  else if(screen==='do')body=<DoList/>;
  else body=<CloseScreen/>;
- const context:CycleContext={view,today,actions,offline,trusted,canMark,assistant:assistant&&!offline,busy,pending,unsaved,queued,
+ const context:CycleContext={view,today,actions,offline,trusted,canMark,assistant:assistant&&!offline&&mode!=='local',busy,pending,unsaved,queued,
   sync,reflections,send,error,focusTick,draft,setDraft,phase,address:shownAddress,isView,go,open,back,returnLabel,
-  origin:returnLabel,editable,plainMarks,setShown,thinkingIds};
+  origin:returnLabel,editable:editable&&!connecting,plainMarks,setShown,thinkingIds,mode,registration,closedCopy,localClosed,driveApproval,connecting};
+ const driveAllowed=registration?.driveAllowed===true;
+ async function reconnect(){
+  if(!account)return;
+  try{const outcome=await account.connectDrive('reconnect');setAccountNote(outcome==='connected'?'':'Google Drive wasn\u2019t connected. Nothing changed.')}
+  catch(e){setAccountNote(e instanceof Error?e.message:'Try again.')}
+ }
+ async function download(){const file=await account?.localDownload();if(file)saveFile(file.name,file.bytes)}
+ const connected=(_:SetupAnswer)=>{setConnect(null);setAccountNote('')};
  const drill=screen==='awareness'&&shownAddress.detail==='reds'&&!isView;
  const reds=feelRows(view).length;
  return <Cycle.Provider value={context}><section className="daily-cycle" aria-busy={busy||undefined}>
@@ -363,12 +402,22 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
     drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary"
      onClick={()=>go({screen:'awareness'})}>‹ The {reds} areas</button></>:<h1>LifeBuckets</h1>}
    <SyncChip/>
-   <Avatar initial={initial} aria-expanded={account} aria-controls="account-panel" onClick={()=>setAccount(!account)}/>
+   <Avatar initial={initial} aria-expanded={accountOpen} aria-controls="account-panel" onClick={()=>setAccountOpen(!accountOpen)}/>
   </header>
-  {account&&<div className="account-panel" id="account-panel">
-   <button className="plain-button" disabled={offline} onClick={()=>setLinking(true)}>Link a different tracker</button>
-   <button className="plain-button" onClick={onSignOut}>Sign out and clear this device</button>
-  </div>}
+  {accountOpen&&(account?<AccountMenu account={accountName} mode={mode} driveAllowed={driveAllowed} needsApproval={!!driveApproval}
+    offline={!online} waiting={queued.length} trusted={trusted} onConnect={()=>{setAccountOpen(false);setConnect('connect')}}
+    onReconnect={()=>{setAccountOpen(false);void reconnect()}} onDisconnect={o=>account.disconnectGoogle({leaveWaiting:o})}
+    onSignOut={onSignOut} onCloseAccount={()=>{setAccountOpen(false);setClosing(true)}}
+    onLink={registration?.state==='linked_no_folder'?()=>setLinking(true):undefined}/>:
+   <div className="account-panel" id="account-panel">
+    <button className="plain-button" disabled={offline} onClick={()=>setLinking(true)}>Link a different tracker</button>
+    <button className="plain-button" onClick={onSignOut}>Sign out</button>
+   </div>)}
+  {mode==='local'&&<LocalNotice driveAllowed={driveAllowed} offline={!online} onConnect={()=>setConnect('connect')}/>}
+  {mode==='linked'&&driveApproval&&<DriveApprovalBand reason={driveApproval} offline={!online} onReconnect={()=>void reconnect()}/>}
+  {mode==='linked'&&upload&&upload.total>0&&<UploadBand upload={upload} paused={!!driveApproval} onRetry={()=>void account?.retryUploads()}/>}
+  {storageFull&&<StorageFull driveAllowed={driveAllowed} onDownload={()=>void download()} onConnect={()=>setConnect('connect')}/>}
+  {accountNote&&<p className="notice" role="status">{accountNote}</p>}
   {linking&&!offline&&<LinkTracker shareWith={shareWith} onLink={async link=>{await onLink(link);setLinking(false)}} onCancel={()=>setLinking(false)}/>}
   {phase&&!isView&&<StepsBar phase={phase} onBack={to=>void send({event:'back',to},{screen:FIRST_STEP[to]})}/>}
   {phase&&!isView&&<StepsLine phase={phase} screen={screen}/>}
@@ -379,6 +428,11 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   {where.view==='day-left-open'&&phase&&!isView&&<OlderNote day={where.day} daysAgo={where.daysAgo} phase={phase}/>}
   <div className="cycle-screen" data-screen={screen} data-category={screen==='planning'?planningCategory(view,shownAddress):undefined}>{body}</div>
   {menu&&<Menu onClose={()=>setMenu(false)}/>}
+  {connect&&account&&<div className="account-backdrop"><div className="account-dialog" role="dialog" aria-modal="true" aria-label="Google Drive">
+   <ConnectDrive purpose={connect} account={accountName} openDay={!!view.openDay} offline={!online} actions={account}
+    startPicking={driveOutcome==='connected'} onDone={connected} onCancel={()=>setConnect(null)}/></div></div>}
+  {closing&&account&&<CloseAccount account={accountName} local={mode==='local'} waiting={queued.length} actions={account}
+   onSyncNow={actions.syncNow} onCancel={()=>setClosing(false)} onClosed={c=>{setClosing(false);onAccountClosed?.(c)}}/>}
   {asking&&<AssistantSheet screen={screenTitle(shownAddress,view)} ask={askFor(shownAddress,shown,draft)} onClose={()=>setAsking(false)}/>}
   <MicOpener onOpen={()=>setAsking(true)}/>
   <p className="sr-only" aria-live="polite">{announce}</p>

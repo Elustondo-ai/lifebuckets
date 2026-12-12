@@ -15,3 +15,5 @@
 | Forward | "Continue: Feel", a step. |
 
 A closed group's rows stay in the page, hidden, so every red is counted.
+
+**Sprint 012.** The note reads "…will need your saved days, later.": no History-tab wording.

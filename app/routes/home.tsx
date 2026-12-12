@@ -1,8 +1,12 @@
-import {useEffect,useState,useSyncExternalStore} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import '../features/assistant/assistant.css';
 import OfflineShell from '../shell/OfflineShell';
 import {LinkTracker,loadedAt} from '../features/life-map/LifeMap';
 import DailyCycle from '../features/daily-cycle/DailyCycle';
+import {RegisterChoice,NoAccount,ALREADY_REGISTERED,REGISTRATION_TEXT} from '../features/account/Register';
+import {LocalMissing,LocalUnreadable} from '../features/account/LocalNotice';
+import {DriveApprovalScreen} from '../features/account/DriveApproval';
+import {AccountClosed,type ClosedAccount} from '../features/account/CloseAccount';
 import {UnsavedChanges,type State} from '../data/client';
 type Client=typeof import('../data/client');
 const initial:State={phase:'loading',trusted:false};
@@ -21,6 +25,10 @@ function Connected({client}:{client:Client}) {
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[relink,setRelink]=useState(false);
  const [shareWith,setShareWith]=useState<string|undefined>();
  const online=useOnline(),[unsent,setUnsent]=useState(0);
+ const form=useRef<HTMLFormElement>(null),[choosing,setChoosing]=useState<null|'register'|'login'>(null);
+ const [closed,setClosed]=useState<ClosedAccount|null>(null),[signedOutNote,setSignedOutNote]=useState('');
+ // The consent callback's outcome, when Google's approval ran in this window: read once and cleared from the address.
+ const [driveOutcome]=useState(()=>client.consumeDriveOutcome());
  // Page 27, fix 4: only the server's yes, on the live map, while the browser is online. In v2.1 it is the round
  // microphone in the action bar, and the full page moves into the menu (GUI pages 02 and 12).
  const assistant=state.phase==='ready'&&state.assistant===true&&!state.offline&&online;
@@ -33,33 +41,53 @@ function Connected({client}:{client:Client}) {
   catch(e){if(e instanceof UnsavedChanges)setUnsent(e.count);else setError('Device cleanup could not finish. Close other LifeBuckets tabs, then retry.')}
  }
  async function retry(){setError('');try{await client.reload()}catch(e){setError(e instanceof Error?e.message:'Try again.')}}
- async function submit(event:React.FormEvent<HTMLFormElement>){
-  event.preventDefault();setBusy(true);setError('');
-  const values=new FormData(event.currentTarget);
-  try{await client.login(String(values.get('email')),String(values.get('password')),values.get('trusted')==='on')}
-  catch(e){setError(e instanceof Error&&e.message.startsWith('Persistence')?e.message:(client.hosted?'Sign-in failed. Please check your account and try again.':'Sign-in failed. Check your details and the local services, then try again.'))}
-  finally{setBusy(false)}
+ /** Register or Log in (GUI page 26): both sign in with Google first; only Register creates an account. */
+ async function choose(intent:'register'|'login'){
+  const values=new FormData(form.current??undefined),email=String(values.get('email')??''),password=String(values.get('password')??'');
+  if(client.signInMethod==='email'&&(!email||!password)){setError('Enter your email and password.');return}
+  setChoosing(intent);setError('');
+  try{await client.login(email,password,values.get('trusted')==='on',intent)}
+  catch(e){setError(e instanceof Error&&e.message.startsWith('Persistence')?e.message:REGISTRATION_TEXT.sign_in_failed)}
+  finally{setChoosing(null)}
+ }
+ async function registerHere(){setChoosing('register');setError('');try{await client.registerAccount()}catch(e){setError(e instanceof Error?e.message:'Try again.')}finally{setChoosing(null)}}
+ async function leave(){
+  const local=state.mode==='local';await signOut();
+  if(local)setError('');setSignedOutNote(local?'Signed out. Your buckets stay in this browser; log in here to continue.':'');
  }
  const signedIn=!!state.uid&&['ready','link','error'].includes(state.phase);
+ const account=state.uid?client.accountName():'';
+ if(closed)return <main className="app-frame"><AccountClosed closed={closed} serviceAccount={shareWith}/></main>;
  return <main className="app-frame">
-  {state.phase==='signed-out'?<section className="signin">
-   <span className="eyebrow">A little space for your whole life</span><h1>LifeBuckets</h1>
-   <p>Sign in to revisit your map, at your own pace.</p>
-   <form onSubmit={submit}>{client.signInMethod==='email'&&<><label>Email<input required name="email" type="email" autoComplete="username"/></label>
-   <label>Password<input required name="password" type="password" autoComplete="current-password"/></label></>}
-   <label className="trust"><input type="checkbox" name="trusted"/>Remember data on this trusted device</label>
-   <button className="primary" disabled={busy}>{busy?'Signing in…':client.signInMethod==='google'?'Sign in with Google':'Sign in'}</button></form>
-   {!client.hosted&&<p className="fine">Local review · synthetic accounts only</p>}
-  </section>:state.phase==='ready'&&state.view?<DailyCycle key={state.uid} view={state.view} offline={state.offline} online={online}
-    notice={state.notice} pending={state.pending} unsaved={state.unsaved} queued={state.queued} sync={state.sync}
+  {state.phase==='signed-out'?<RegisterChoice onChoose={i=>void choose(i)} busy={choosing} offline={!online} message={state.message||signedOutNote||undefined}>
+   <form ref={form} className="signin-fields" onSubmit={e=>{e.preventDefault();void choose('login')}}>
+    {client.signInMethod==='email'&&<><label>Email<input name="email" type="email" autoComplete="username"/></label>
+    <label>Password<input name="password" type="password" autoComplete="current-password"/></label></>}
+    <label className="trust"><input type="checkbox" name="trusted"/>Remember data on this trusted device</label>
+    {!client.hosted&&<p className="fine">Local review · synthetic accounts only</p>}
+   </form>
+  </RegisterChoice>:
+  state.phase==='registration'?<NoAccount account={account} formerLink={state.registration?.formerLink===true} busy={choosing==='register'}
+   message={state.message} onRegister={()=>void registerHere()} onOther={()=>void signOut()} onCancel={()=>void signOut()}/>:
+  state.phase==='local-missing'?<LocalMissing onSignOut={()=>void signOut()}/>:
+  state.phase==='drive-approval'&&state.driveApproval?<DriveApprovalScreen reason={state.driveApproval}
+   onReconnect={()=>void client.connectDrive('reconnect').catch(()=>{})} onSignOut={()=>void signOut()}/>:
+  state.phase==='error'&&state.code==='storage'?<LocalUnreadable onSignOut={()=>void signOut()}/>:
+  state.phase==='ready'&&state.view?<DailyCycle key={state.uid} view={state.view} offline={state.offline} online={online}
+    notice={state.notice??(state.already?ALREADY_REGISTERED:undefined)} pending={state.pending} unsaved={state.unsaved} queued={state.queued} sync={state.sync}
     reflections={state.reflections} trusted={state.trusted} assistant={assistant} shareWith={shareWith} initial={state.initial}
-    onSignOut={()=>void signOut()} onLink={client.linkTracker} actions={client}/>:
+    onSignOut={()=>void leave()} onLink={client.linkTracker} actions={client}
+    mode={state.mode} registration={state.registration} driveApproval={state.driveApproval} upload={state.upload} closedCopy={state.closedCopy}
+    localClosed={state.localClosed} connecting={state.connecting} storageFull={state.storageFull} accountName={account}
+    account={client} onAccountClosed={setClosed} driveOutcome={driveOutcome}/>:
   state.phase==='link'?<section className="state-panel"><h1>LifeBuckets</h1>
    <LinkTracker key={state.code} shareWith={state.shareWith} message={state.message} onLink={client.linkTracker}/>
-   <button className="plain-button" onClick={()=>void signOut()}>Sign out and clear this device</button></section>:
-  <section className="state-panel"><h1>LifeBuckets</h1><p role="status">{state.message||(state.phase==='loading'?'Loading your life map…':'Unable to load your map.')}</p>
-   {state.phase==='error'&&state.uid&&<div className="account-panel"><button className="plain-button" onClick={()=>void retry()}>Try again</button>
-    {state.code!=='offline'&&<button className="plain-button" onClick={()=>setRelink(true)}>Link a different tracker</button>}</div>}
+   <button className="plain-button" onClick={()=>void signOut()}>Sign out</button></section>:
+  <section className="state-panel"><h1>LifeBuckets</h1><p role="status">{state.code==='tracker_too_new'?REGISTRATION_TEXT.tracker_too_new:
+    state.message||(state.phase==='loading'?'Loading your life map…':'Unable to load your map.')}</p>
+   {state.code==='tracker_too_new'&&<button className="plain-button" onClick={()=>location.reload()}>Reload</button>}
+   {state.phase==='error'&&state.uid&&state.code!=='tracker_too_new'&&<div className="account-panel"><button className="plain-button" onClick={()=>void retry()}>Try again</button>
+    {state.code!=='offline'&&state.mode!=='local'&&<button className="plain-button" onClick={()=>setRelink(true)}>Link a different tracker</button>}</div>}
    {relink&&<LinkTracker shareWith={state.shareWith||shareWith} onLink={client.linkTracker} onCancel={()=>setRelink(false)}/>}
    {state.phase==='error'&&<button className="plain-button" onClick={()=>void signOut()}>Sign out and retry</button>}
    {state.phase==='cleanup'&&<button className="plain-button" onClick={()=>void signOut()}>Retry device cleanup</button>}</section>}
@@ -71,8 +99,7 @@ function Connected({client}:{client:Client}) {
   {error&&<p className="notice error" role="alert">{error}</p>}
   {signedIn&&state.phase==='ready'&&<footer className="connection-note" aria-live="polite">
     <span>{state.offline?'Offline · loaded '+loadedAt(state.offline):'Tracker loaded '+(state.view?loadedAt(state.view.readAt):'')}</span>
-    <span>{state.trusted?'Remembered on this trusted device':'Session only · nothing kept on this device'}</span>
-    <span>Colors and the open day are saved in your tracker spreadsheet</span>
+    <span>{state.mode==='local'?'Saved only in this browser':state.trusted?'Remembered on this trusted device':'Session only · the tracker stays in your Google Drive'}</span>
   </footer>}
  </main>;
 }

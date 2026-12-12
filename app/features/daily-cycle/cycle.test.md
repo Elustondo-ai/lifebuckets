@@ -22,4 +22,7 @@ flowchart LR
 | Menu | Groups, current item, no tree with no day open, the full assistant page. | Page 22 |
 | 10's R1 | M1 `closeDecision` in every case; M2 a step inside a view keeps the chain; M3 the ask's `item`; L1 the tree's key; L3 both chip counts. | R1 |
 
+| Close recovery | Each refusal's words; a `copy_failed` with `kept` names the copy kept as "(not verified) …", or says how it is marked when no name came. | GUI 29 |
+| Sprint 012 | A to G's "Not today", the overview's key and dash and count; Do leaving Not today out; Close's five tiles and choices; local mode's notice, chip and offline phase buttons; Drive needs approval. | GUI 02, 08, 09, 18, 19, 27, 32 |
+
 Run with `npm run test:unit`. Interaction, the queue's timing and the network are T9's browser journeys.

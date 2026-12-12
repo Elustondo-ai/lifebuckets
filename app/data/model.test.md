@@ -12,6 +12,8 @@
 | Cycle | The answer's cycle reaches the view unchanged. A wrong phase, a phase that disagrees with the open day, a bad revision, time or last closed day, a missing cycle, a measure out of 0 to 10 or not whole, a missing measure and Sprint 009's moods throw. A long migrated note reads. | `parseTracker` |
 | Reflections | The open day's text by Item ID; none when the field is missing; none, and nothing else allowed, without a day. | `parseTracker` |
 | Feel's answers | All unset, all set, or a note alone pass; 11, −1, 2.5, a 281-character note, a missing measure or moods fail; a longer note passes only unchanged from the tracker. | `validCheckIn` |
+| Outcomes | Read by Item ID, kept only on a white square, bad ones refused, none without a day. | `parseTracker`, `makeMapView` |
+| Choices and counts | One choice per row; the five counts from the outcome; Still to do's color. | `choiceOf`, `dayCounts`, `stillToDoColor` |
 | GS-03 | Blank and 0 step to yellow, −1 to green, 1 to blue, −2 to yellow; 2 (blue) and `x` (unknown) send nothing. | `nextColor` |
 | Page on load | UI model page 06's eight worked cases, and a day planned ahead and closed early. | `opening` |
 | Day arithmetic | Month and year ends, and days between dates, in a far-east time zone. | `addDays`, `daysBetween` |

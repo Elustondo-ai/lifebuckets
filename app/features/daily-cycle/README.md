@@ -11,4 +11,4 @@ Start with the [cycle companion](DailyCycle.md): how a screen is chosen, steps a
 - [Do](DoList.md), and [Close and Closed](CloseDay.md).
 - [The menu](Menu.md), [the sync chip](SyncChip.md), [the assistant bar](AssistantBar.md) and [field dictation](DictationField.md).
 
-The unit tests are in [cycle.test.md](cycle.test.md); the browser journeys are in `e2e/daily-cycle/`. Styles are in `cycle.css`.
+SPRINT-012 adds the [account screens](../account/README.md) to the frame, Not today as a recorded outcome (D5), and Close into a copy or a browser snapshot. The unit tests are in [cycle.test.md](cycle.test.md); the browser journeys are in `e2e/daily-cycle/`. Styles are in `cycle.css`.

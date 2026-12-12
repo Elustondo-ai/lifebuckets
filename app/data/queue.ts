@@ -1,20 +1,22 @@
-import {colors,validDay,MAX_REFLECTION,type Color,type TrackerRow} from './model';
+import {colors,validDay,stillToDoColor,MAX_REFLECTION,NOT_TODAY,type CellColor,type Color,type ItemOutcome,type TrackerRow} from './model';
 
 /** The changes the device holds and the tracker does not have yet, and the loop that sends them in batches to
- *  `POST /api/tracker/changes` (UI model pages 05, 07 and 13; 05's page 21). Pure, with its clock and network
+ *  `POST /api/tracker/changes` (UI model pages 05, 07, 13 and 20; 05's page 21). Pure, with its clock and network
  *  injected, so the timing can be tested; client.ts wires it to the session, the server and the saved copy. */
 
-/** Status and Day cells carry color names; a reflection carries its text, '' when there is none. Day and reflection
+/** Status and Day cells carry color names; a reflection carries its text, '' when there is none; an outcome is null or
+ *  "not today", with `day`, the square shown, which the server checks (UI model page 20). Day, reflection and outcome
  *  changes name the open day they belong to, and the server refuses them once that day is no longer open. */
-export type ChangeField='status'|'day'|'reflection';
-export interface Change {itemId:string;field:ChangeField;from:string;to:string;openDay?:string}
-/** A queued change, with the time it was queued: the 5 s rule counts from the oldest. */
-export interface Entry extends Change {at:number}
+export type ChangeField='status'|'day'|'reflection'|'outcome';
+export interface Change {itemId:string;field:ChangeField;from:string|null;to:string|null;openDay?:string;day?:Color}
+/** A queued change, with the time it was queued (the 5 s rule counts from the oldest) and a sequence number that
+ *  tells apart two entries for one cell, which page 20's tap order allows. */
+export interface Entry extends Change {at:number;seq:number}
 /** The server's answer for one change of a batch. */
 export interface Result {itemId:string;field:ChangeField;outcome:'saved'|'refused';code?:string}
 /** A change the tracker refused: its value wins, the row says Not saved, and nothing merges. `to` keeps what the user
  *  chose, so a refused reflection's text stays until it is kept or discarded. `seen` is set once the panel was opened. */
-export interface NotSaved {itemId:string;field:ChangeField;to:string;code?:string;seen:boolean}
+export interface NotSaved {itemId:string;field:ChangeField;to:string|null;code?:string;seen:boolean}
 /** What a trusted device saves after every change, beside its tracker copy. */
 export interface SavedQueue {entries:Entry[];notSaved:NotSaved[]}
 
@@ -23,40 +25,55 @@ export const QUIET_MS=2_000,OLDEST_MS=5_000,SPACING_MS=4_000,MAX_CHANGES=25;
 export const MAX_BODY_BYTES=16_000;
 export const RETRY_SECONDS=[5,10,20,40,80] as const,JITTER=0.2,RATE_WAIT_MS=60_000,MAX_RATE_LIMITED=3;
 
-const fields:ChangeField[]=['status','day','reflection'];
+const fields:ChangeField[]=['status','day','reflection','outcome'];
 export const cellKey=(c:{itemId:string;field:ChangeField})=>c.field+' '+c.itemId;
-/** The change as it travels: no queue time, and `openDay` only for Day cells and reflections. */
+/** The change as it travels: no queue time or sequence, `openDay` only for Day, reflection and outcome changes, and
+ *  `day` only for an outcome. */
 export function wire(c:Change):Change{
  const {itemId,field,from,to}=c;
- return c.openDay===undefined?{itemId,field,from,to}:{itemId,field,from,to,openDay:c.openDay};
+ return {itemId,field,from,to,...(c.openDay!==undefined?{openDay:c.openDay}:{}),...(field==='outcome'&&c.day?{day:c.day}:{})};
 }
+const isColor=(v:unknown)=>colors.includes(v as Color);
 export function validChange(value:unknown):value is Change{
  if(!value||typeof value!=='object')return false;
  const c=value as Record<string,unknown>;
  if(typeof c.itemId!=='string'||!c.itemId.trim()||!fields.includes(c.field as ChangeField))return false;
- if(typeof c.from!=='string'||typeof c.to!=='string')return false;
- if(c.field==='reflection'?c.from.length>MAX_REFLECTION||c.to.length>MAX_REFLECTION:
-  !colors.includes(c.from as Color)||!colors.includes(c.to as Color))return false;
+ if(c.field==='outcome'){
+  const ok=(v:unknown)=>v===null||v===NOT_TODAY;
+  if(!ok(c.from)||!ok(c.to)||!isColor(c.day))return false;
+ }else{
+  if(c.day!==undefined)return false;
+  if(typeof c.from!=='string'||typeof c.to!=='string')return false;
+  if(c.field==='reflection'?c.from.length>MAX_REFLECTION||c.to.length>MAX_REFLECTION:!isColor(c.from)||!isColor(c.to))return false;
+ }
  return c.field==='status'?c.openDay===undefined:validDay(c.openDay);
 }
 
-/** Adds one change, keeping one entry per cell or reflection: more taps change only `to`, and when `to` comes back to
- *  `from` the entry goes, unless it is in flight, where it must still undo what the batch may save. A change for
- *  another open day replaces the entry, since the tracker refuses the old day's changes anyway. */
-export function addChange(entries:readonly Entry[],change:Change,now:number,inFlight:ReadonlySet<string>=new Set()):Entry[]{
- const key=cellKey(change),i=entries.findIndex(e=>cellKey(e)===key),old=i<0?undefined:entries[i];
- const next:Entry=old&&old.openDay===change.openDay?{...old,to:change.to}:{...wire(change),at:now};
- if(next.to===next.from&&!inFlight.has(key))return entries.filter((_,j)=>j!==i);
- return i<0?[...entries,next]:entries.map((e,j)=>j===i?next:e);
+/** Adds one change in tap order (UI model page 20). It merges only into the item's newest entry, and only when that
+ *  entry is for the same field and day: more taps change only `to`, and when `to` comes back to `from` the entry goes,
+ *  unless it is in flight, where it must still undo what the batch may save. Otherwise the change is a new entry, so
+ *  a Day tap after a pending outcome is a third entry, never merged into the first. */
+export function addChange(entries:readonly Entry[],change:Change,now:number,inFlight:ReadonlySet<number>=new Set()):Entry[]{
+ let i=-1;for(let j=entries.length-1;j>=0;j--)if(entries[j].itemId===change.itemId){i=j;break}
+ const old=i>=0&&entries[i].field===change.field&&entries[i].openDay===change.openDay?entries[i]:undefined;
+ if(old){
+  const next:Entry={...old,to:change.to};
+  if(next.to===next.from&&!inFlight.has(old.seq))return entries.filter((_,j)=>j!==i);
+  return entries.map((e,j)=>j===i?next:e);
+ }
+ if(change.from===change.to)return [...entries];
+ const seq=entries.reduce((m,e)=>Math.max(m,e.seq),0)+1;
+ return [...entries,{...wire(change),at:now,seq}];
 }
 export const batchBody=(batch:readonly Change[])=>({changes:batch.map(wire)});
 export const bodyBytes=(batch:readonly Change[])=>new TextEncoder().encode(JSON.stringify(batchBody(batch))).length;
-/** The next batch: the oldest entries, up to 25 changes and 16 KB, and always at least one. */
+/** The next batch: the oldest entries in order, up to 25 changes and 16 KB, and always at least one. It ends before a
+ *  cell already in the batch, so the server never meets one cell twice in one request. */
 export function takeBatch(entries:readonly Entry[],maxChanges=MAX_CHANGES,maxBytes=MAX_BODY_BYTES):Entry[]{
- const batch:Entry[]=[];
+ const batch:Entry[]=[],cells=new Set<string>();
  for(const entry of entries){
-  if(batch.length===maxChanges||(batch.length&&bodyBytes([...batch,entry])>maxBytes))break;
-  batch.push(entry);
+  if(batch.length===maxChanges||cells.has(cellKey(entry))||(batch.length&&bodyBytes([...batch,entry])>maxBytes))break;
+  batch.push(entry);cells.add(cellKey(entry));
  }
  return batch;
 }
@@ -72,21 +89,21 @@ export function retryDelay(failure:number,random:()=>number=Math.random):number|
  const seconds=RETRY_SECONDS[failure-1];
  return seconds===undefined?null:Math.round(seconds*1000*(1+JITTER*(2*random()-1)));
 }
-/** Applies a batch's results. A saved change leaves the queue, or, if the cell was tapped again meanwhile, stays with
- *  the saved value as its new `from`. A refused one leaves the queue and is reported, with the latest value chosen.
- *  A change the answer does not mention stays and goes again. */
+/** Applies a batch's results, each matched to the entry it was sent from. A saved change leaves the queue, or, if that
+ *  entry was tapped again meanwhile, stays with the saved value as its new `from`. A refused one leaves the queue and
+ *  is reported, with the latest value chosen. A change the answer does not mention stays and goes again. */
 export function settle(entries:readonly Entry[],sent:readonly Entry[],results:readonly Result[],now:number):
  {entries:Entry[];refused:NotSaved[]}{
- const next=[...entries],refused:NotSaved[]=[];
+ let next=[...entries];const refused:NotSaved[]=[];
  for(const s of sent){
-  const key=cellKey(s),result=results.find(r=>cellKey(r)===key);
+  const result=results.find(r=>cellKey(r)===cellKey(s));
   if(!result)continue;
-  const i=next.findIndex(e=>cellKey(e)===key&&e.openDay===s.openDay),current=i<0?undefined:next[i];
+  const current=next.find(e=>e.seq===s.seq);
   if(result.outcome==='saved'){
-   if(current&&current.to===s.to)next.splice(i,1);
-   else if(current)next[i]={...current,from:s.to,at:now};
+   if(current&&current.to===s.to)next=next.filter(e=>e!==current);
+   else if(current)next=next.map(e=>e===current?{...current,from:s.to,at:now}:e);
   }else{
-   if(current)next.splice(i,1);
+   if(current)next=next.filter(e=>e!==current);
    refused.push({itemId:s.itemId,field:s.field,to:(current??s).to,...(result.code?{code:result.code}:{}),seen:false});
   }
  }
@@ -97,39 +114,48 @@ export function mergeNotSaved(list:readonly NotSaved[],refused:readonly NotSaved
  const keys=new Set(refused.map(cellKey));
  return [...list.filter(n=>!keys.has(cellKey(n))),...refused];
 }
-/** The rows as the screens draw them: the tracker as last read, with each queued color laid over its cell. */
-export function overlayRows(rows:readonly TrackerRow[],entries:readonly Entry[]):TrackerRow[]{
- const shown=(itemId:string,field:ChangeField)=>entries.find(e=>e.itemId===itemId&&e.field===field)?.to as Color|undefined;
- return rows.map(row=>{
-  const status=shown(row.itemId,'status'),day=shown(row.itemId,'day');
-  return status||day?{...row,...(status?{status}:{}),...(day?{actionStatusDay:day}:{})}:row;
- });
-}
-/** The reflections as the screens show them: the tracker's, then refused text still kept, then queued text. Empty
- *  text means none. */
-export function overlayReflections(base:Readonly<Record<string,string>>,entries:readonly Entry[],
- notSaved:readonly NotSaved[]):Record<string,string>{
- const shown:Record<string,string>={...base};
- for(const change of [...notSaved,...entries])if(change.field==='reflection'){
-  if(change.to)shown[change.itemId]=change.to;else delete shown[change.itemId];
+/** The tracker as the screens draw it: the tracker as last read, with the queue laid over it in order (UI model
+ *  pages 10 and 20). A Day change clears the item's outcome; Not today turns the square white and keeps the square
+ *  shown as `previous`; clearing it writes Still to do today's color. Refused reflection text still kept shows too;
+ *  empty text means none. */
+export function overlayTracker(data:{rows:readonly TrackerRow[];reflections:Readonly<Record<string,string>>;outcomes:Readonly<Record<string,ItemOutcome>>},
+ entries:readonly Entry[],notSaved:readonly NotSaved[]=[]):{rows:TrackerRow[];reflections:Record<string,string>;outcomes:Record<string,ItemOutcome>}{
+ const rows=data.rows.map(r=>({...r})),byId=new Map(rows.map(r=>[r.itemId,r]));
+ const reflections:Record<string,string>={...data.reflections},outcomes:Record<string,ItemOutcome>={...data.outcomes};
+ const reflect=(itemId:string,text:string|null)=>{if(text)reflections[itemId]=text;else delete reflections[itemId]};
+ for(const n of notSaved)if(n.field==='reflection')reflect(n.itemId,n.to);
+ for(const e of entries){
+  const row=byId.get(e.itemId);
+  if(e.field==='reflection'){reflect(e.itemId,e.to);continue}
+  if(!row)continue;
+  if(e.field==='status')row.status=e.to as Color;
+  else if(e.field==='day'){row.actionStatusDay=e.to as Color;delete outcomes[e.itemId]}
+  else if(e.to===NOT_TODAY){outcomes[e.itemId]={outcome:NOT_TODAY,previous:(e.day??row.actionStatusDay) as CellColor};row.actionStatusDay='white'}
+  else{row.actionStatusDay=stillToDoColor(outcomes[e.itemId]?.previous??null);delete outcomes[e.itemId]}
  }
- return shown;
+ return {rows,reflections,outcomes};
 }
-/** A saved queue, or null when it cannot be trusted. */
+/** The rows alone, with the queue laid over them. */
+export const overlayRows=(rows:readonly TrackerRow[],entries:readonly Entry[])=>overlayTracker({rows,reflections:{},outcomes:{}},entries).rows;
+/** The reflections alone: the tracker's, then refused text still kept, then queued text. */
+export const overlayReflections=(base:Readonly<Record<string,string>>,entries:readonly Entry[],notSaved:readonly NotSaved[])=>
+ overlayTracker({rows:[],reflections:base,outcomes:{}},entries,notSaved).reflections;
+/** A saved queue, or null when it cannot be trusted. A queue saved before sequence numbers gets them in order. */
 export function parseSaved(value:unknown):SavedQueue|null{
  if(!value||typeof value!=='object')return null;
  const {entries,notSaved}=value as Record<string,unknown>;
  if(!Array.isArray(entries)||!Array.isArray(notSaved))return null;
- const okEntry=(e:unknown)=>validChange(e)&&Number.isFinite((e as Entry).at);
+ const okEntry=(e:unknown)=>validChange(e)&&Number.isFinite((e as Entry).at)&&((e as Entry).seq===undefined||Number.isInteger((e as Entry).seq));
  const okRefusal=(n:unknown)=>{
   if(!n||typeof n!=='object')return false;
   const r=n as Record<string,unknown>;
-  return typeof r.itemId==='string'&&fields.includes(r.field as ChangeField)&&typeof r.to==='string'&&
+  return typeof r.itemId==='string'&&fields.includes(r.field as ChangeField)&&(typeof r.to==='string'||r.to===null)&&
    typeof r.seen==='boolean'&&(r.code===undefined||typeof r.code==='string');
  };
  if(!entries.every(okEntry)||!notSaved.every(okRefusal))return null;
- if(new Set(entries.map(e=>cellKey(e as Entry))).size!==entries.length)return null;
- return {entries:entries.map(e=>({...wire(e as Entry),at:(e as Entry).at})),notSaved:(notSaved as NotSaved[]).map(n=>({...n}))};
+ const list=(entries as Entry[]).map((e,i)=>({...wire(e),at:e.at,seq:e.seq??i+1}));
+ if(new Set(list.map(e=>e.seq)).size!==list.length)return null;
+ return {entries:list,notSaved:(notSaved as NotSaved[]).map(n=>({...n}))};
 }
 
 /** One batch's outcome, as client.ts reads the answer. `offline`: the device reports no connection. `network`: the
@@ -255,7 +281,7 @@ export function createSync(deps:SyncDeps,saved?:SavedQueue|null):Sync{
  return {
   add(change){
    if(stopped)return;
-   const flying=new Set((inFlight??[]).map(cellKey));
+   const flying=new Set((inFlight??[]).map(e=>e.seq));
    entries=addChange(entries,change,now(),flying);
    notSaved=notSaved.filter(n=>cellKey(n)!==cellKey(change));
    lastTap=now();persist();schedule();notify();

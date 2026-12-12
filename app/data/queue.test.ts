@@ -1,11 +1,12 @@
 import {describe,it,expect,beforeEach,afterEach,vi} from 'vitest';
-import {addChange,takeBatch,dueAt,retryDelay,settle,mergeNotSaved,overlayRows,overlayReflections,parseSaved,validChange,
+import {addChange,takeBatch,dueAt,retryDelay,settle,mergeNotSaved,overlayRows,overlayReflections,overlayTracker,parseSaved,validChange,
  createSync,cellKey,bodyBytes,MAX_BODY_BYTES,type Change,type Entry,type BatchAnswer,type SavedQueue} from './queue';
 import type {TrackerRow} from './model';
 
 const DAY='2026-12-10';
 const day=(itemId:string,from:string,to:string):Change=>({itemId,field:'day',from,to,openDay:DAY});
-const entry=(change:Change,at=0):Entry=>({...change,at});
+const entry=(change:Change,at=0,seq=1):Entry=>({...change,at,seq});
+const outcome=(itemId:string,from:string|null,to:string|null,shown:Change['day']='red'):Change=>({itemId,field:'outcome',from,to,openDay:DAY,day:shown});
 /** A fake tracker that answers each change as UI model page 07 says: saved when the cell holds `from` (one write) or
  *  already holds `to` (no write), refused otherwise. */
 function fakeTracker(initial:Record<string,string>={}){
@@ -14,7 +15,7 @@ function fakeTracker(initial:Record<string,string>={}){
  const apply=(changes:Change[]):BatchAnswer=>({kind:'ok',results:changes.map(c=>{
   if(held(c)===c.to)return {itemId:c.itemId,field:c.field,outcome:'saved' as const};
   if(held(c)!==c.from)return {itemId:c.itemId,field:c.field,outcome:'refused' as const,code:'changed'};
-  cells.set(cellKey(c),c.to);writes++;return {itemId:c.itemId,field:c.field,outcome:'saved' as const};
+  cells.set(cellKey(c),c.to??'');writes++;return {itemId:c.itemId,field:c.field,outcome:'saved' as const};
  })});
  return {apply,held,get writes(){return writes}};
 }
@@ -39,13 +40,37 @@ describe('queue entries',()=>{
   q=addChange(q,day('A1','yellow','green'),10);
   expect(q).toEqual([entry(day('A1','white','green'),0)]);
   q=addChange(q,day('A2','white','yellow'),20);
-  expect(addChange(q,day('A1','green','white'),30)).toEqual([entry(day('A2','white','yellow'),20)]);
+  expect(addChange(q,day('A1','green','white'),30)).toEqual([entry(day('A2','white','yellow'),20,2)]);
   expect(addChange([],day('A3','red','red'),0)).toEqual([]);
  });
- it('keeps an undo while the change is in flight, and lets a change for another day replace the old one',()=>{
+ it('keeps an undo while the change is in flight, and queues a change for another day as its own entry',()=>{
   const q=[entry(day('A1','white','yellow'))];
-  expect(addChange(q,day('A1','yellow','white'),5,new Set([cellKey(q[0])]))).toEqual([entry(day('A1','white','white'))]);
-  expect(addChange(q,{...day('A1','blue','red'),openDay:'2026-12-11'},9)).toEqual([{...day('A1','blue','red'),openDay:'2026-12-11',at:9}]);
+  expect(addChange(q,day('A1','yellow','white'),5,new Set([q[0].seq]))).toEqual([entry(day('A1','white','white'))]);
+  expect(addChange(q,{...day('A1','blue','red'),openDay:'2026-12-11'},9)).toEqual([q[0],{...day('A1','blue','red'),openDay:'2026-12-11',at:9,seq:2}]);
+ });
+ it('keeps tap order: merges only into the item’s newest entry, never across fields (UI model page 20)',()=>{
+  // Done (red to blue, pending), then Not today, then Done again: three entries, the last undoing the second.
+  let q=addChange([],day('A1','red','blue'),0);
+  q=addChange(q,outcome('A1',null,'not today','blue'),1);
+  q=addChange(q,day('A1','white','blue'),2);
+  expect(q.map(e=>[e.field,e.from,e.to,e.seq])).toEqual([['day','red','blue',1],['outcome',null,'not today',2],['day','white','blue',3]]);
+  // Not today then Still to do today, with nothing between: the outcome entry goes.
+  expect(addChange(addChange([],outcome('A2',null,'not today'),0),outcome('A2','not today',null),1)).toEqual([]);
+  // Another item's entry in between does not stop a merge.
+  q=addChange(addChange(addChange([],day('A3','white','yellow'),0),day('B1','white','yellow'),1),day('A3','yellow','green'),2);
+  expect(q.map(e=>[e.itemId,e.to])).toEqual([['A3','green'],['B1','yellow']]);
+ });
+ it('ends a batch before a cell it already holds, and settles each result on the entry it came from',()=>{
+  const q=[entry(day('A1','red','blue'),0,1),entry(outcome('A1',null,'not today','blue'),0,2),entry(day('A1','white','blue'),0,3)];
+  expect(takeBatch(q).map(e=>e.seq)).toEqual([1,2]);
+  const {entries,refused}=settle(q,q.slice(0,2),[{itemId:'A1',field:'day',outcome:'saved'},{itemId:'A1',field:'outcome',outcome:'refused',code:'changed'}],9);
+  expect(entries.map(e=>e.seq)).toEqual([3]);
+  expect(refused).toEqual([{itemId:'A1',field:'outcome',to:'not today',code:'changed',seen:false}]);
+ });
+ it('checks an outcome: null or "not today", the square shown, and the open day',()=>{
+  expect(validChange(outcome('A1',null,'not today','green'))).toBe(true);
+  for(const bad of [outcome('A1',null,'later'),{...outcome('A1',null,'not today'),day:undefined},{...outcome('A1',null,'not today'),openDay:undefined},
+   {...day('A1','white','red'),day:'red'}])expect(validChange(bad)).toBe(false);
  });
  it('checks a change: colors for cells, text up to 1,000 characters for reflections, the day where it belongs',()=>{
   expect(validChange({itemId:'A1',field:'status',from:'white',to:'red'})).toBe(true);
@@ -82,8 +107,8 @@ describe('batches and timing',()=>{
 
 describe('answers and what the screens show',()=>{
  it('settles each change: saved leaves, a later tap re-bases, refused leaves and is reported, unanswered stays',()=>{
-  const sent=[entry(day('A1','white','yellow')),entry(day('A2','white','yellow')),entry(day('A3','white','yellow')),
-   entry({itemId:'A4',field:'reflection',from:'',to:'Walked',openDay:DAY}),entry(day('A5','white','yellow'))];
+  const sent=[entry(day('A1','white','yellow'),0,1),entry(day('A2','white','yellow'),0,2),entry(day('A3','white','yellow'),0,3),
+   entry({itemId:'A4',field:'reflection',from:'',to:'Walked',openDay:DAY},0,4),entry(day('A5','white','yellow'),0,5)];
   const now=[sent[0],{...sent[1],to:'green'},sent[2],{...sent[3],to:'Walked far'},sent[4]];
   const {entries,refused}=settle(now,sent,[{itemId:'A1',field:'day',outcome:'saved'},{itemId:'A2',field:'day',outcome:'saved'},
    {itemId:'A3',field:'day',outcome:'refused',code:'changed'},{itemId:'A4',field:'reflection',outcome:'refused',code:'changed'}],99);
@@ -99,6 +124,14 @@ describe('answers and what the screens show',()=>{
   const shown=overlayRows(rows,[entry(day('A1','white','yellow')),entry({itemId:'A2',field:'status',from:'red',to:'green'})]);
   expect(shown.map(r=>[r.status,r.actionStatusDay])).toEqual([['red','yellow'],['green','white']]);
   expect(rows[0].actionStatusDay).toBe('white');
+  // Not today turns the square white and keeps the square shown; clearing it writes Still to do today's color; a Day
+  // change after it clears the outcome.
+  const notToday=overlayTracker({rows,reflections:{},outcomes:{}},[entry(outcome('A1',null,'not today','red'),0,1)]);
+  expect([notToday.rows[0].actionStatusDay,notToday.outcomes]).toEqual(['white',{A1:{outcome:'not today',previous:'red'}}]);
+  const back=overlayTracker({rows,reflections:{},outcomes:{A1:{outcome:'not today',previous:'green'}}},[entry(outcome('A1','not today',null,'white'),0,1)]);
+  expect([back.rows[0].actionStatusDay,back.outcomes]).toEqual(['yellow',{}]);
+  const done=overlayTracker({rows,reflections:{},outcomes:{A1:{outcome:'not today',previous:'red'}}},[entry(day('A1','white','blue'),0,1)]);
+  expect([done.rows[0].actionStatusDay,done.outcomes]).toEqual(['blue',{}]);
   expect(overlayReflections({A1:'Old',A2:'Kept'},[entry({itemId:'A1',field:'reflection',from:'Old',to:'New',openDay:DAY}),
    entry({itemId:'A2',field:'reflection',from:'Kept',to:'',openDay:DAY})],[{itemId:'A3',field:'reflection',to:'Mine',seen:true}]))
    .toEqual({A1:'New',A3:'Mine'});

@@ -1,0 +1,17 @@
+/* Accounts, local mode and Google Drive (GUI pages 26 to 33). Every control is at least 44 px; consequential ones 52 px. */
+.register{display:grid;gap:12px;max-width:480px;margin:auto;padding:24px 4px}.register h1{margin:0;font-size:32px;font-weight:450}.register-line{margin:0;color:#374151}
+.wide{width:100%;min-height:52px;border-radius:10px;font-size:17px;font-weight:600}.register .note,.note{margin:0;font-size:13px;color:#4b5563;line-height:1.5}
+.account-error{margin:0;color:#8c2828;font-weight:600;line-height:1.5}
+.local-notice,.approval-band{display:grid;gap:6px;margin:0 0 12px;padding:10px 12px;border:1px solid #f59e0b;border-radius:10px;background:#fffbeb;font-size:13px;line-height:1.5}.local-notice p,.approval-band p{margin:0}.local-notice .link-button{justify-self:start}
+.approval-band{border-color:#b91c1c;background:#fef2f2;font-size:14px}.approval-band button{justify-self:start;min-height:44px;padding:0 14px;border-radius:10px}
+.upload-band{margin:0 0 12px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#ffffff;font-size:14px}.upload-band summary{min-height:28px;cursor:pointer}.upload-band ul{margin:6px 0 0;padding-left:20px}
+.storage-full{display:grid;gap:8px}
+.account-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:#11182766}.account-dialog{display:grid;gap:10px;width:min(480px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border-radius:16px;background:#ffffff;line-height:1.5}.account-dialog h2{margin:0;font-size:20px}.account-dialog p{margin:0}
+.dialog-buttons{display:flex;flex-wrap:wrap;gap:10px}.dialog-buttons button{flex:1;min-height:52px;padding:0 14px;border-radius:10px;font-weight:600}
+.danger{border:2px solid #b91c1c;background:#b91c1c;color:#ffffff}.danger-text{color:#b91c1c}[aria-disabled=true].danger,[aria-disabled=true].dark,[aria-disabled=true].wide{opacity:.5;cursor:not-allowed}
+.close-field{display:grid;gap:6px;font-weight:600}.close-field input{font:inherit;min-height:44px;padding:8px 10px;border:1px solid #6b7280;border-radius:8px}
+.account-menu{display:grid;gap:6px;padding:8px 6px 16px}.account-menu ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.account-menu hr{width:100%;border:0;border-top:1px solid #e5e7eb}
+.menu-who{display:grid;margin:0;font-weight:600}.menu-entry{display:block;width:100%;min-height:48px;border:0;background:none;font:inherit;font-weight:600;text-align:left;padding:0 4px}.menu-line{display:block;padding:0 4px 6px;font-size:12px;font-weight:400;color:#4b5563;line-height:1.4}
+.connect-drive,.folder-browser{display:grid;gap:10px;line-height:1.5}.connect-drive h2,.folder-browser h2{margin:0;font-size:22px;font-weight:500}.connect-drive p{margin:0}
+.folder-path{font-size:14px}.folder-list{list-style:none;margin:0;padding:0;display:grid}.folder-row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 8px;border:0;border-bottom:1px solid #e5e7eb;background:none;font:inherit;text-align:left}
+.progress-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.found-tracker{display:grid;gap:6px}

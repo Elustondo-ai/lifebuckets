@@ -15,3 +15,5 @@
 | `shownName`, `loadedAt`, `LinkTracker`, `CopyAddress`, `Avatar` | The name rule; the load time; the link form; the copy button; "Account". |
 
 Sub-buckets start hidden behind their parent's toggle and stay in the page. An unknown value is striped and sends nothing.
+
+**Sprint 012.** A white Not today square shows a grey dash (`StatusIndicator`'s `notToday`) and its row a small grey "Not today" label (D5).

@@ -15,3 +15,5 @@
 | Forward | "Continue: A–G", a step to the first category. |
 
 Waiting changes show with their dot on the pairs too.
+
+**Sprint 012.** `ColorKey` here adds "not today" and is shared with A to G and the tree; `plannedIn` and `plannedLine` count Not today as planned; a Not today pair has a grey dash inside.

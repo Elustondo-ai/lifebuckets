@@ -1,18 +1,33 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {displayDay,type MapRow,type MapView} from '../../data/model';
-import {ActionBar,DayHeading,Heading,HISTORY_IN_THE_WAY,closeRows,closedTime,counts,useCycle,useShown,weekday,type Wording} from './DailyCycle';
-import {useOutcome} from './DoList';
+import {displayDay,type MapView} from '../../data/model';
+import {ActionBar,DayHeading,Heading,closeRows,closedTime,counts,luckets,useCycle,useShown,weekday,type Wording} from './DailyCycle';
 import {openWording} from './NewDay';
 import {NotSavedLines,rowName} from './Plan';
+import {TodayChoices} from './Workspace';
 
-const closeWording:Wording=(code,message)=>
- code==='close_incomplete'?'Close day did not finish. Nothing changed, and the day is still open. Try again.':
- code==='history_layout'?HISTORY_IN_THE_WAY+'close the day.':
- code==='still_open'?'A planned lucket is still red or yellow. Resolve it, then close.':message||undefined;
+/** A copy that failed its check stays in History, renamed: `kept` is `[{id, name}]` (3e2e49f), the name already
+ *  "(not verified) …". Without a name, the wording still says how it is marked. */
+export const COPY_NOT_CHECKED='Your day is still open. The copy couldn’t be checked. LifeBuckets kept it in History, marked "(not verified)", and the next try makes a new one.';
+export function copyNotChecked(kept:unknown):string|undefined{
+ if(!Array.isArray(kept)||kept.length===0)return undefined;
+ const name=(kept.at(-1) as {name?:unknown}|null)?.name;
+ return typeof name==='string'&&name.trim()?'Your day is still open. The copy couldn’t be checked. LifeBuckets kept it in History as "'+name.trim()+'", and the next try makes a new one.':COPY_NOT_CHECKED;
+}
+export const closeWording:Wording=(code,message,detail)=>(code==='copy_failed'?copyNotChecked(detail?.kept):undefined)??({
+ copy_failed:'Your day is still open. The copy couldn’t be saved.',
+ grant_ended:'Your day is still open. Google Drive needs your approval again, so the copy couldn’t be saved.',
+ changed_during_close:'Your tracker changed while closing, so nothing was reset. Review it and close again. Its copies stay in History, marked "(not verified)".',
+ close_in_progress:'This day is being closed in another tab or device.',
+ still_open:'A planned lucket is still red or yellow. Resolve it, then close.',
+ storage_full:'This browser is out of space, so the day wasn’t saved or cleared. Your day is still open.',
+ tracker_too_new:'Your tracker was saved by a newer version of LifeBuckets. Reload to get it.',
+ close_incomplete:'Close day did not finish. Nothing changed, and the day is still open. Try again.'} as Record<string,string>)[code??'']??(message||undefined);
 type Fresh='checking'|'match'|'changed';
-const tiles=(n:ReturnType<typeof counts>)=>n.planned+'/'+n.done+'/'+n.open;
+/** The five tiles, as one string, so a fresh read can be compared with what the screen showed. */
+const tiles=(n:ReturnType<typeof counts>)=>[n.planned,n.done,n.underControl,n.notToday,n.toResolve].join('/');
 const REFUSED='A change was not saved. Check it, then close the day.';
 const MOVED='Your tracker changed elsewhere. Check the new numbers, then close the day.';
+const changes=(n:number)=>n===1?'1 change':n+' changes';
 type Snapshot=ReturnType<ReturnType<typeof useCycle>['actions']['snapshot']>;
 /** What Close day does after sending the queue and reading again: `close` only when nothing waits, no refusal is
  *  unseen, the read worked and its counts equal those shown at the tap (`before`, waiting changes included). */
@@ -23,41 +38,29 @@ export function closeDecision(before:string,read:MapView|undefined,now:Snapshot)
  if(!read)return 'unread';
  return tiles(counts(read))===before?'close':'moved';
 }
-const changes=(n:number)=>n===1?'1 change':n+' changes';
 
-function OpenRow({row}:{row:MapRow}){
- const {ask,error,locked}=useOutcome(row),name=rowName(row);
- return <li className="lucket-row close-row" data-code={row.itemId}>
-  <span className="row-code">{row.itemId}</span><span className="row-name">{name}</span>
-  <span className="close-actions">
-   <button type="button" aria-label={'Mark '+row.itemId+' '+name+' done'} aria-disabled={locked||undefined} onClick={()=>void ask('blue')}>Done</button>
-   <button type="button" aria-label={row.itemId+' '+name+': not today'} aria-disabled={locked||undefined} onClick={()=>void ask('green')}>Not today</button>
-  </span>
-  <NotSavedLines row={row}/>{error}
- </li>;
-}
-
-/** Close (GUI page 09): planned, done and still-open counts, three checks, then Close day. One tap sends any waiting
- *  changes, checks the fresh rows, then saves the day in History and ends it (S010-AC29). */
+/** Close (GUI pages 09 and 29): how the planned luckets ended, three checks, then Close day. One tap sends any waiting
+ *  changes, checks the fresh rows, then saves the day: a verified copy in Drive, or a snapshot in this browser. The
+ *  rows to resolve keep their place after a choice, so it can be changed back. */
 export function CloseScreen(){
- const {view,send,offline,busy,unsaved,queued,sync,actions}=useCycle();
- const n=counts(view),open=closeRows(view),day=view.openDay!;
- const [fresh,setFresh]=useState<Fresh>('checking'),[stage,setStage]=useState<{saving?:number;checking?:boolean}>({});
+ const {view,send,offline,busy,unsaved,queued,sync,actions,mode,registration,driveApproval}=useCycle();
+ const n=counts(view),day=view.openDay!,local=mode==='local';
+ // Every item that was red or yellow on arriving stays listed, and any that turns red or yellow later joins it.
+ const [listed]=useState(()=>new Set(closeRows(view).map(r=>r.itemId)));
+ const rows=luckets(view).filter(r=>listed.has(r.itemId)||r.actionStatus==='red'||r.actionStatus==='yellow');
+ const [fresh,setFresh]=useState<Fresh>('checking'),[stage,setStage]=useState<{saving?:number;copying?:boolean;slow?:boolean}>({});
  const [stopped,setStopped]=useState('');
  const shown=useRef(tiles(n));shown.current=tiles(n);
  const reasonId=useId(),historyId=useId();
- useShown(open.map(r=>r.itemId));
- /** A fresh read, after any waiting changes are sent, must give the counts this screen showed before it. */
+ useShown(rows.map(r=>r.itemId));
  async function check(){
   const before=shown.current;
   setFresh('checking');
   try{const read=await actions.refresh();setFresh(read&&tiles(counts(read))===before?'match':'changed')}catch{setFresh('changed')}
  }
- useEffect(()=>{if(!offline)void check()},[offline]);   // on arrival, and on coming back online
+ useEffect(()=>{if(!offline)void check()},[offline]);
  async function reload(){try{await actions.reload()}finally{void check()}}
- // Only refusals not yet shown stop Close: once seen, by Close day itself or in the sync panel, the tracker's value has
- // won and the next attempt checks the fresh rows (S010-AC29).
- const paused=sync?.state==='paused',waiting=queued.length,failed=sync?sync.notSaved.filter(n=>!n.seen).length:unsaved.length;
+ const paused=sync?.state==='paused',waiting=queued.length,failed=sync?sync.notSaved.filter(x=>!x.seen).length:unsaved.length;
  const checks:{ok:boolean;waits:boolean;label:string;problem:ReactNode;reason:string}[]=[
   {ok:waiting===0&&failed===0&&!paused,waits:waiting>0&&!paused&&failed===0,label:'Your tracker has every change made today.',
    reason:paused?'Sync is paused. '+changes(waiting)+(waiting===1?' is':' are')+' kept on this device.':changes(failed)+(failed===1?' was':' were')+' not saved.',
@@ -65,36 +68,35 @@ export function CloseScreen(){
     {'Sync is paused. '+changes(waiting)+(waiting===1?' is':' are')+' kept on this device. '}
     <button type="button" className="link-button" onClick={actions.syncNow}>Sync now</button></>:<>
     {changes(failed)+(failed===1?' was':' were')+' not saved. '}<button type="button" className="link-button" onClick={()=>void reload()}>Reload</button></>},
-  {ok:fresh==='match',waits:false,label:'The numbers match the Daily tab.',reason:fresh==='checking'?'Checking…':'Your tracker changed elsewhere. Reload to see it.',
+  {ok:fresh==='match',waits:false,label:'The numbers match your tracker.',reason:fresh==='checking'?'Checking…':'Your tracker changed elsewhere. Reload to see it.',
    problem:fresh==='changed'?<>{'Your tracker changed elsewhere. Reload to see it. '}<button type="button" className="link-button" onClick={()=>void check()}>Reload</button></>:null},
-  {ok:n.unresolved===0,waits:false,label:'Every planned lucket has an outcome.',
-   reason:'Resolve the '+n.unresolved+' open lucket'+(n.unresolved===1?'':'s')+' to close the day.',problem:null},
+  {ok:n.toResolve===0,waits:false,label:'Every planned lucket has an outcome.',
+   reason:n.toResolve+' to resolve. Choose Done or Not today for each to close the day.',problem:null},
  ];
  const failing=checks.find(c=>!c.ok&&!c.waits);
- const reason=offline?'Closing needs a connection.':failing?.reason;
- /** One tap (S010-AC29, 10's R1 M1): send what waits, read the fresh rows, and close only if the counts this screen
-  *  showed at the tap, waiting changes included, are still the tracker's. A refusal or a difference stops this attempt
-  *  with the new numbers on screen; the next tap checks again. A paused queue sends nothing. */
+ const reason=driveApproval?'Reconnect Google to close the day.':offline?'Closing needs a connection.':failing?.reason;
  async function closeDay(){
   setStopped('');
   const before=shown.current;
   if(waiting){setStage({saving:waiting});try{await actions.saveNow()}catch{}}
-  setStage({checking:true});
-  let read;
-  try{read=await actions.refresh()}catch{read=undefined}
-  setStage({});
-  const decision=closeDecision(before,read,actions.snapshot());
-  // A pause or changes still waiting are named by check 1.
-  if(decision==='refused'){actions.acknowledgeNotSaved();setStopped(REFUSED)}
-  else if(decision==='unread')setFresh('changed');
-  else if(decision==='moved')setStopped(MOVED);
-  else if(decision==='close')await send({event:'close'},null,closeWording);
+  setStage({copying:true});
+  const slow=setTimeout(()=>setStage(s=>s.copying?{...s,slow:true}:s),10_000);
+  try{
+   let read;
+   try{read=await actions.refresh()}catch{read=undefined}
+   const decision=closeDecision(before,read,actions.snapshot());
+   if(decision==='refused'){actions.acknowledgeNotSaved();setStopped(REFUSED)}
+   else if(decision==='unread')setFresh('changed');
+   else if(decision==='moved')setStopped(MOVED);
+   else if(decision==='close')await send({event:'close'},null,closeWording);
+  }finally{clearTimeout(slow);setStage({})}
  }
- const label=stage.saving?'Saving '+changes(stage.saving)+'…':stage.checking?'Checking…':busy?'Saving to History and closing…':'Close day';
+ const label=stage.saving?'Saving your changes…':stage.copying?(local?'Saving the day in this browser…':stage.slow?'Still closing… This can take a minute.':'Saving a copy of your day…'):'Close day';
+ const tileText=[['planned',n.planned],['done',n.done],['under control',n.underControl],['not today',n.notToday],['to resolve',n.toResolve]] as const;
  return <>
   <DayHeading prefix="Review "/>
-  <dl className="tiles" aria-label={'Planned '+n.planned+', done '+n.done+', still open '+n.open}>
-   <div><dt>planned</dt><dd>{n.planned}</dd></div><div><dt>done</dt><dd>{n.done}</dd></div><div><dt>still open</dt><dd>{n.open}</dd></div>
+  <dl className="tiles five" aria-label={'Planned '+n.planned+', done '+n.done+', under control '+n.underControl+', not today '+n.notToday+', to resolve '+n.toResolve}>
+   {tileText.map(([word,value])=><div key={word}><dt>{word}</dt><dd>{value}</dd></div>)}
   </dl>
   {n.planned===0&&<p className="empty">Nothing was planned today.</p>}
   <section className="cycle-card checks" aria-labelledby={reasonId+'-checks'}>
@@ -107,25 +109,32 @@ export function CloseScreen(){
      <span>{c.ok?'Passed: ':state==='waiting'?'Waiting: ':'Not yet: '}{c.label}{!c.ok&&!checking&&c.problem&&<span className="check-problem"> {c.problem}</span>}</span>
     </li>;
    })}</ul>
-   {open.length>0&&<ul className="close-list">{open.map(row=><OpenRow key={row.id} row={row}/>)}</ul>}
+   {rows.length>0&&<ul className="close-list">{rows.map(row=><li key={row.id} className="lucket-row close-row" data-code={row.itemId}>
+    <span className="row-code">{row.itemId}</span><span className="row-name">{rowName(row)}</span>
+    <TodayChoices row={row} notToday/><NotSavedLines row={row}/></li>)}</ul>}
   </section>
   <ActionBar reason={reason}
    back={{label:'‹ Back to Do',name:'Back to Do',dark:true,disabled:offline,onClick:()=>void send({event:'back',to:'do'},{screen:'do'})}}
-   next={{label,name:'Close day, '+displayDay(day),dark:true,disabled:offline||!!failing||!!stage.saving||!!stage.checking,describedBy:historyId,
-    onClick:()=>void closeDay()}}
-   note={<>{stopped&&<p className="bar-error" role="alert">{stopped}</p>}<p className="bar-note" id={historyId}>Close day saves today, with its check-in and reflections, in your tracker's History tab, then clears today's Action squares.</p></>}/>
+   next={{label:busy&&!stage.copying?(local?'Clearing today…':'Saving a copy of your day…'):label,name:'Close day, '+displayDay(day),dark:true,
+    disabled:offline||!!driveApproval||!!failing||!!stage.saving||!!stage.copying,describedBy:historyId,onClick:()=>void closeDay()}}
+   note={<>{stopped&&<p className="bar-error" role="alert">{stopped}</p>}
+    <p className="bar-note" id={historyId}>{local?'Close day saves today in this browser, then clears today’s Action squares.':
+     'Close day saves a copy of your whole tracker in the History folder in your Google Drive, then clears today’s Action squares.'}
+     {registration?.state==='linked_no_folder'?' First, you’ll choose where saved days go.':''}</p>
+    {!local&&<p className="bar-note risk-line">Avoid editing your tracker in Google Sheets while Close day runs.</p>}</>}/>
  </>;
 }
 
-/** Closed (GUI page 10): when the day closed, and the offer to plan tomorrow now. Close is final, so today is never
- *  offered again. */
+/** Closed (GUI page 10): when the day closed, where it was saved, and the offer to plan tomorrow now. Close is final,
+ *  so today is never offered again. */
 export function Closed({closedAt,tomorrow}:{closedAt:string|null;tomorrow:string}){
- const {today,send,busy,offline}=useCycle(),restId=useId(),name=weekday(tomorrow);
+ const {today,send,busy,offline,closedCopy,localClosed,mode}=useCycle(),restId=useId(),name=weekday(tomorrow);
  useShown([]);
  return <>
   <Heading className="big-day"><time dateTime={today}>{displayDay(today)}</time></Heading>
   <p className="chip closed">{closedAt?'Closed at '+closedTime(closedAt):'Closed'}</p>
-  <p className="history-line">This day is saved in your tracker's History tab.</p>
+  {mode==='local'||localClosed?<p className="history-line">Saved in this browser.</p>:
+   closedCopy?<p className="history-line">Saved to History as {closedCopy.name}</p>:null}
   <ActionBar reason={offline?'Opening a day needs a connection.':undefined}
    next={{label:busy?'Opening…':'Plan '+displayDay(tomorrow)+' now',dark:true,disabled:offline,describedBy:restId,
     onClick:()=>void send({event:'open',date:tomorrow},{screen:'awareness'},openWording(name))}}

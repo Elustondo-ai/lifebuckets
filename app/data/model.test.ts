@@ -10,7 +10,7 @@ describe('business dates and hierarchy',()=>{
  it('rejects missing levels and missing categories',()=>{expect(()=>makeView('a',{},[{id:'x',data:{...child,subSubBucket:'orphan'}}])).toThrow('intermediate');expect(()=>makeView('a',{},[{id:'x',data:child}])).toThrow('category')});
  it('rejects owner mismatch and malformed date',()=>{expect(()=>makeView('b',{},[{id:'c',data:base}])).toThrow('Owner');expect(()=>makeView('a',{openDay:'yesterday'},[])).toThrow('date')});
 });
-import {parseTracker,makeMapView,localDay,addDays,daysBetween,nextColor,opening,validCheckIn,
+import {parseTracker,makeMapView,localDay,addDays,daysBetween,nextColor,opening,validCheckIn,choiceOf,dayCounts,stillToDoColor,
  type TrackerRow,type Cycle,type CellColor} from './model';
 const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',subBucket='',extra:Partial<TrackerRow>={}):TrackerRow=>
  ({itemId,level,category,bucket,subBucket,name:subBucket||bucket||category,status:'white',actionStatusDay:'white',currentFocus:'',...extra});
@@ -81,6 +81,25 @@ describe('tracker answers and the nested map',()=>{
   const long='n'.repeat(400);
   expect(validCheckIn({...none,note:long},long)).toBe(true);
   expect(validCheckIn({...none,note:long+'!'},long)).toBe(false);
+ });
+ it('reads outcomes by Item ID, keeps one only while its square is white, and refuses a bad one (S012, UI model page 20)',()=>{
+  const day='2026-12-01',list=[r('A','category','Life'),r('A1','bucket','Life','Mind'),r('A2','bucket','Life','Body','',{actionStatusDay:'green'})];
+  const data=parseTracker({...answer(list,day),outcomes:{A1:{outcome:'not today',previous:'red'},A2:{outcome:'not today',previous:null}}});
+  expect(data.outcomes).toEqual({A1:{outcome:'not today',previous:'red'},A2:{outcome:'not today',previous:null}});
+  const [mind,body]=makeMapView(data).groups[0].buckets;
+  expect([mind.outcome,mind.previous,body.outcome]).toEqual(['not today','red',null]);
+  expect(parseTracker(answer(list,day)).outcomes).toEqual({});
+  for(const bad of [{A1:{outcome:'later'}},{A1:{outcome:'not today',previous:'pink'}},['x'],{' ':{outcome:'not today'}}])
+   expect(()=>parseTracker({...answer(list,day),outcomes:bad})).toThrow();
+  expect(()=>parseTracker({...answer(list,null),outcomes:{A1:{outcome:'not today',previous:null}}})).toThrow();
+ });
+ it('shows one choice and counts each planned item once, from the outcome and never from color (S012-AC08)',()=>{
+  const row=(actionStatus:CellColor,outcome:'not today'|null=null)=>({actionStatus,outcome});
+  expect([row('blue'),row('white','not today'),row('red'),row('green'),row('white'),row('unknown')].map(choiceOf))
+   .toEqual(['done','not-today','still-to-do','still-to-do',null,null]);
+  expect(dayCounts([row('blue'),row('blue'),row('green'),row('white','not today'),row('red'),row('yellow'),row('white'),row('unknown')]))
+   .toEqual({planned:6,done:2,underControl:1,notToday:1,toResolve:2});
+  expect([stillToDoColor('red'),stillToDoColor('yellow'),stillToDoColor('green'),stillToDoColor(null)]).toEqual(['red','yellow','yellow','yellow']);
  });
  it('GS-03: a tap asks for the next color, and blue or an unknown value asks for nothing',()=>{
   // Tracker value → the color the server answers → the color a tap sends, as a tracker value (GUI page 15).

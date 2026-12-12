@@ -17,6 +17,10 @@ flowchart LR
 
 `/?step=planning&category=b`, `/?step=thinking&item=A21`, `/?step=thinking&list=end`, `/?step=awareness&detail=reds`, `/?view=workspace&item=A1`, `/?view=tree`, `/?view=planning&category=c`. Steps use `replaceState` and views use `pushState`. The Return stack (address, scroll and name for each view) is kept in `history.state`, so a reload keeps it. A step taken inside a view (a category tab, "Show the areas") stays a view and keeps the chain (`stepWithin`); the menu's items of the stored phase leave it. With nothing behind a view, Return goes to the stored phase's current step. A step opened by a link when the day is at another phase is a view (UI model page 06). Once this page has shown a phase, a phase moved elsewhere, seen through a 409 `changed` or a later read, drops its step and opens the stored phase's current step (DC-07, DC-12). A Return origin from the old phase goes there too. No day open shows `new-day`, `closed` or `day-left-open`, plus only a workspace view.
 
+## Sprint 012
+
+The props add `mode`, `registration`, `driveApproval`, `upload`, `closedCopy`, `localClosed`, `connecting`, `storageFull`, `accountName`, `account` (client.ts's Drive and Close account actions), `onAccountClosed` and `driveOutcome`. The avatar opens the [account menu](../account/AccountMenu.md). Under the header sit the [local notice](../account/LocalNotice.md) in local mode, the [approval band](../account/DriveApproval.md) under `grant_ended`, the earlier days' upload band, and the full-store line. [Connect Google Drive](../account/ConnectDrive.md) and [Close account](../account/CloseAccount.md) open over the screen. `folder_needed` from Close day opens the folder step. A local tracker's phase buttons work offline, and `counts` follows the outcome (Not today is planned).
+
 ## Exports
 
 | Name | Contract |

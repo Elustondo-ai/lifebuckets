@@ -16,3 +16,5 @@
 | Children | "Within {name}", one [PlanRow](Plan.md) each; a name opens the child's page as a further view. |
 
 No color rolls up from children. A missing Item ID says "{code} isn't in your tracker any more."
+
+**Sprint 012.** `TodayChoices` is a radio group, "For today, {name}", with exactly one choice selected, read from the square and its outcome (`choiceOf`). Done for today writes blue. Not today (`actions.notToday`) is offered in detailed thinking and on Close, and shown here only when stored. Still to do today (`actions.stillToDo`) reopens either, and is hidden on an unplanned white square. The children use [PlanAtoG](PlanAtoG.md)'s `GuidedRow`.

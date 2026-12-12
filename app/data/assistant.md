@@ -36,3 +36,5 @@ sequenceDiagram
 - Nothing is kept: no thread, no answer and no recording stay in the browser after the call.
 
 Tests: [assistant.test.md](assistant.test.md).
+
+**Sprint 012.** Both calls send the membership's regId as `X-LifeBuckets-Registration` (`regId` from client.ts); without it the server answers 409 `membership_changed`.

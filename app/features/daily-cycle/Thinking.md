@@ -13,3 +13,5 @@
 | Buttons | "‹ Previous" or "‹ The list"; "Next: {bucket}"; on the last, **Start Do** (`next`, landing on Do). |
 
 Exports `selectedRows(view)` and `crumbOf(view, row, ids)`.
+
+**Sprint 012.** A step's row is `GuidedRow`, and its For today group offers Not today (D5).

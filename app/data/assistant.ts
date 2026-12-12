@@ -1,4 +1,5 @@
 import {validCheckIn,type CheckIn} from './model';
+import {REG_HEADER} from './registration';
 
 /** The assistant's two calls in the data layer (GUI pages 12 and 25): the read-only question of the round microphone,
  *  `POST /api/chatkit/ask` (05's page 23), and dictation, the existing `input.transcribe` request of `POST /api/chatkit`
@@ -25,14 +26,16 @@ const SCREEN_NAME=/^[a-z][a-z0-9-]{0,39}$/;
 export class AssistantError extends Error{constructor(message:string,readonly status?:number){super(message)}}
 export interface AssistantDeps {
  token():Promise<string>;
+ /** The membership's regId, sent as REG_HEADER: the server refuses a call without it (409 `membership_changed`). */
+ regId():string|null;
  saveQueue():Promise<unknown>;
  fetch(input:string,init:RequestInit):Promise<Response>;
  online():boolean;
 }
 async function resolve(deps:Partial<AssistantDeps>):Promise<AssistantDeps>{
- if(deps.token&&deps.saveQueue&&deps.fetch&&deps.online)return deps as AssistantDeps;
+ if(deps.token&&deps.regId&&deps.saveQueue&&deps.fetch&&deps.online)return deps as AssistantDeps;
  const client=await import('./client');
- return {token:client.getChatToken,saveQueue:()=>client.saveNow(SAVE_FIRST_MS),
+ return {token:client.getChatToken,regId:client.regId,saveQueue:()=>client.saveNow(SAVE_FIRST_MS),
   fetch:(input,init)=>fetch(input,init),online:()=>navigator.onLine,...deps};
 }
 /** The body of `POST /api/chatkit/ask`, checked before anything is sent; throws AssistantError when it cannot go.
@@ -55,9 +58,9 @@ export function askBody(request:AskRequest):Record<string,unknown>{
 async function post(deps:AssistantDeps,path:string,body:unknown,fallback:string):Promise<Record<string,unknown>>{
  let response:Response;
  try{
-  const token=await deps.token();
+  const token=await deps.token(),reg=deps.regId();
   response=await deps.fetch(path,{method:'POST',cache:'no-store',credentials:'same-origin',
-   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   headers:{Authorization:'Bearer '+token,...(reg?{[REG_HEADER]:reg}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});
  }catch(error){
   // The session check of getChatToken has its own message; a failed request has the screen's.
   throw new AssistantError(error instanceof Error&&/sign in/i.test(error.message)?error.message:fallback);

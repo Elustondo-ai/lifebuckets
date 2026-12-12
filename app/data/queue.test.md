@@ -12,12 +12,15 @@ flowchart LR
 
 | Case | What it shows | Criterion |
 | --- | --- | --- |
-| Entries | One entry per cell; back to `from` removes it unless it is in flight; another day replaces it; each field and color checked. | AC27 |
+| Entries | One entry per cell; back to `from` removes it unless it is in flight; another day is its own entry; each field and color checked. | AC27 |
+| Tap order | Done, Not today, Done: three entries; Not today then Still to do: none; another item between still merges. | S012, page 20 |
+| Batch and settle | A batch ends before a repeated cell; each result settles its own entry. | S012, page 20 |
+| Outcome check | Null or "not today", the square shown, the open day. | S012, page 20 |
 | Batch size | 30 marks give 25; long reflections end a batch under 16,000 bytes. | AC27 |
 | Timing | Due 2 s after the last tap, within 5 s of the oldest, 4 s after the last start. | AC27 |
 | Retry delays | 5, 10, 20, 40 and 80 s within 20%, then none. | AC28 |
 | Settle | Saved, re-based, refused with the latest text, unanswered. | AC28 |
-| Overlay | Queued colors and text over the tracker, which stays as read. | AC27 |
+| Overlay | Queued colors, text and outcomes over the tracker, which stays as read. | AC27, page 20 |
 | Saved queue | Round trip; any bad entry or duplicate cell gives null. | AC27, AC11 |
 | One tap | Shown at once as waiting, sent at 2 s, then saved. | AC27 |
 | Continuous taps | Five taps a second apart go together at 5 s. | AC27 |

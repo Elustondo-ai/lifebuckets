@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import type {MapRow,MapView} from '../../data/model';
 import {ActionBar,Heading,NEEDS_CONNECTION,useCycle,useShown} from './DailyCycle';
-import {PlanRow,categoryLabel,findRow,placeOf,rowName} from './Plan';
+import {categoryLabel,findRow,placeOf,rowName} from './Plan';
+import {GuidedRow} from './PlanAtoG';
 import {ReflectionField,TodayChoices} from './Workspace';
 
 /** Selected means a Day cell that is red, yellow or green: planned and still open (GUI page 21), in map order, so a
@@ -31,7 +32,7 @@ export default function Thinking(){
    <button type="button" className="link-button" aria-label="Skip the rest and see the list" onClick={()=>go({screen:'thinking',list:'end'})}>Skip</button></p>
   <Heading>{row.itemId} {name}</Heading>
   <p className="crumb">{crumbOf(view,row,thinkingIds)}</p>
-  <div className="plan-rows"><PlanRow row={row} onOpen={()=>open({screen:'workspace',item:row.itemId})}/></div>
+  <div className="plan-rows"><GuidedRow row={row} onOpen={()=>open({screen:'workspace',item:row.itemId})}/></div>
   <ReflectionField row={row} label={"Today's engagement with "+name} question="What is today's engagement?"/>
   <TodayChoices row={row} notToday/>
   <ActionBar reason={nextRow?undefined:reason}

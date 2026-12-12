@@ -7,10 +7,10 @@ function memory(){
 }
 const cycle={phase:'do' as const,revision:7,changedAt:'2026-12-01T13:05:12Z',openedAt:'2026-12-01T12:58:40Z',
  lastClosedDay:'2026-11-30',closedAt:'2026-11-30T22:41:00Z',checkIn:{energy:2,mood:6,stress:null,motivation:9,note:'Canary-Note-91c2'}};
-const tracker={openDay:'2026-12-01',cycle,readAt:'2026-12-01T12:00:00Z',reflections:{A:'Canary-Reflection-5d10'},rows:[{itemId:'A',
+const tracker={openDay:'2026-12-01',cycle,readAt:'2026-12-01T12:00:00Z',reflections:{A:'Canary-Reflection-5d10'},outcomes:{},rows:[{itemId:'A',
  level:'category' as const,category:'Life',bucket:'',subBucket:'',name:'Canary-Row-7f3a',status:'blue' as const,actionStatusDay:'white' as const,
  currentFocus:''}]};
-const queue={entries:[{itemId:'A',field:'reflection' as const,from:'',to:'Canary-Queued-0b7e',openDay:'2026-12-01',at:5}],
+const queue={entries:[{itemId:'A',field:'reflection' as const,from:'',to:'Canary-Queued-0b7e',openDay:'2026-12-01',at:5,seq:1}],
  notSaved:[{itemId:'A',field:'day' as const,to:'green',code:'changed',seen:false}]};
 describe('the trusted offline copy',()=>{
  it('keeps the last answer per account, with the day, its phase, the check-in and reflections, and the time it was saved',()=>{
@@ -19,10 +19,10 @@ describe('the trusted offline copy',()=>{
   expect(loadTracker(s,'owner')?.data.cycle).toMatchObject({phase:'do',revision:7,checkIn:{mood:6,note:'Canary-Note-91c2'}});
   expect(loadTracker(s,'other')).toBe(null);
  });
- it('reads a copy saved without reflections as having none',()=>{
-  const s=memory(),{reflections:_,...before}=tracker;
+ it('reads a copy saved without reflections or outcomes as having none',()=>{
+  const s=memory(),{reflections:_,outcomes:__,...before}=tracker;
   s.setItem(CACHE_PREFIX+'owner',JSON.stringify({savedAt:'2026-12-01T12:00:00Z',data:before}));
-  expect(loadTracker(s,'owner')?.data.reflections).toEqual({});
+  expect(loadTracker(s,'owner')?.data.reflections).toEqual({});expect(loadTracker(s,'owner')?.data.outcomes).toEqual({});
  });
  it('ignores a copy it cannot trust, including one saved before the daily cycle or with Sprint 009’s check-in',()=>{
   const s=memory(),{cycle:_,...beforeCycle}=tracker;

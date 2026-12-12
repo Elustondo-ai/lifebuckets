@@ -14,3 +14,5 @@
 | Buttons | **‹ Back to Plan** (landing on detailed thinking's end) and **Go to Close**, both dark and disabled offline. |
 
 `useOutcome(row)` is the queued Done and Not today that [Close](CloseDay.md) reuses.
+
+**Sprint 012.** A Not today item, white with its outcome, leaves Do and is counted apart: "{t} not today" under the progress, so Do agrees with Close.

@@ -2,7 +2,7 @@ import {useState} from 'react';
 import type {Color,MapRow} from '../../data/model';
 import ColorPicker from '../life-map/ColorPicker';
 import {PlainMark} from '../life-map/LifeMap';
-import {ActionBar,DayHeading,NEEDS_CONNECTION,doRows,useCycle,useShown,useWaiting} from './DailyCycle';
+import {ActionBar,DayHeading,NEEDS_CONNECTION,counts,doRows,useCycle,useShown,useWaiting} from './DailyCycle';
 import {NotSavedLines,rowName} from './Plan';
 
 /** One button that asks for a color on a row's square, as Do's Done and Close's Done and Not today do. The change
@@ -42,12 +42,16 @@ function DoRow({row}:{row:MapRow}){
  *  workspace as a view; Return comes back to the same place in the list. */
 export default function DoList(){
  const {view,send,offline}=useCycle(),rows=doRows(view),n=rows.length,done=rows.filter(r=>r.actionStatus==='blue').length;
+ // A Not today item, white with its outcome, leaves Do and is counted apart, so Do agrees with Close (GUI page 08, R6).
+ const notToday=counts(view).notToday;
  useShown(rows.map(r=>r.itemId));
  return <>
   <DayHeading/>
-  {n===0?<div className="cycle-card"><p>Nothing is planned for today.</p><p>Go back to Plan to choose.</p></div>:<>
+  {n===0?<div className="cycle-card"><p>Nothing is planned for today.</p><p>Go back to Plan to choose.</p>
+   {notToday>0&&<p className="not-today-line">{notToday} not today</p>}</div>:<>
    <div className="progress">
     <p>{done} of {n} done{done===n?' · everything planned is done':''}</p>
+    {notToday>0&&<p className="not-today-line">{notToday} not today</p>}
     <div className="progress-bar" role="progressbar" aria-label="Done today" aria-valuemin={0} aria-valuemax={n} aria-valuenow={done}
      aria-valuetext={done+' of '+n+' done'}><span style={{width:Math.round(done/n*100)+'%'}}/></div>
    </div>

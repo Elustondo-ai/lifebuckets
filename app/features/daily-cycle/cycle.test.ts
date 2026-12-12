@@ -3,7 +3,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import DailyCycle,{CycleProvider,addressQuery,askFor,counts,hasMarks,luckets,parseAddress,shortDay,stepWithin,weekday,
  type Address,type CycleActions,type CycleContext} from './DailyCycle';
-import {closeDecision} from './CloseDay';
+import {closeDecision,closeWording,COPY_NOT_CHECKED} from './CloseDay';
 import Menu from './Menu';
 import {plannedParts,rowName} from './Plan';
 import {crumbOf,selectedRows} from './Thinking';
@@ -26,7 +26,7 @@ const view=(openDay:string|null,phase:Cycle['phase'],rows=FOUR,extra:Partial<Cyc
  makeMapView({openDay,cycle:cycle(openDay,phase,extra),rows,readAt:'2026-12-08T12:00:00Z'});
 const none=async()=>{},nothing=()=>{};
 const actions:CycleActions={moveDay:none,setColor:none,stepColor:async()=>true,refresh:async()=>undefined,reload:none,
- setReflection:nothing,keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none,snapshot:()=>({})};
+ setReflection:nothing,keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none,snapshot:()=>({}),notToday:none,stillToDo:none};
 const render=(v:ReturnType<typeof view>,address:Address|null=null,props:Record<string,unknown>={})=>
  renderToStaticMarkup(createElement(DailyCycle,{view:v,today:TODAY,onSignOut:nothing,onLink:none,actions,address,trusted:true,...props}));
 const sync=(state:SyncStatus['state'],count:number,extra:Partial<SyncStatus>={}):SyncStatus=>({state,count,retryAt:null,pause:null,notSaved:[],lastSavedAt:null,...extra});
@@ -67,7 +67,7 @@ describe('which luckets each screen lists (GS-14)',()=>{
  });
  it('counts and orders luckets in map order, leaving categories out',()=>{
   expect(luckets(view(TODAY,'plan')).map(row=>row.itemId)).toEqual(['A1','A2','A21','B1','B2']);
-  expect(counts(view(TODAY,'plan'))).toEqual({red:1,yellow:1,green:1,blue:1,planned:4,done:1,open:3,unresolved:2,subs:1});
+  expect(counts(view(TODAY,'plan'))).toEqual({red:1,yellow:1,green:1,blue:1,planned:4,done:1,underControl:1,notToday:0,toResolve:2,open:3,unresolved:2,subs:1});
   expect(hasMarks(view(TODAY,'feel',BLANK))).toBe(false);
   expect(plannedParts({...counts(view(TODAY,'plan')),red:0,yellow:2})).toBe('2 yellow · 1 green · 1 done');
  });
@@ -188,7 +188,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(step).toContain('What is today&#x27;s engagement?');expect(step).toContain('>Not today</button>');
   // Done for today made A1 blue: its step stays, at its place in the list, with the Done line (GS-23).
   const done=render(view(TODAY,'plan',FOUR.map(row=>row.itemId==='A1'?{...row,actionStatusDay:'blue' as const}:row)),{screen:'thinking',item:'A1'});
-  expect(done).toContain('Selected bucket 1 of 3');expect(done).toContain('aria-pressed="true" aria-label="Done for today, Mind">✓ Done for today</button>');
+  expect(done).toContain('Selected bucket 1 of 3');expect(done).toContain('role="radiogroup" aria-label="For today, Mind"');expect(done).toContain('role="radio" aria-checked="true">Done for today</button>');
   expect(done).toContain('Done for today made the square blue. Status stays red');
   const nothing=render(view(TODAY,'plan',BLANK),{screen:'thinking'});
   expect(nothing).toContain('Nothing is selected for today.');expect(nothing).toContain('class="bar-next dark">Start Do</button>');
@@ -198,7 +198,8 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('A-Life › A2 Body · opened from ');expect(html).toContain('Nothing recorded.');
   expect(html).toContain('Within Body');expect(html).toContain('data-code="A21"');
   expect(html).toContain('>Walk at noon</textarea>');expect(html).toContain('Saved in your tracker');
-  expect(html).toContain('aria-label="Done for today, Body"');
+  expect(html).toContain('role="radiogroup" aria-label="For today, Body"');expect(html).toContain('role="radio" aria-checked="true">Still to do today</button>');
+  expect(html).not.toContain('>Not today</button>');
   const feel=render(view(TODAY,'feel'),{screen:'workspace',view:true,item:'A2'});
   expect(feel).toContain('You can change today&#x27;s plan once planning starts.');
   expect(render(view(TODAY,'plan'),{screen:'workspace',view:true,item:'Z9'})).toContain('Z9 isn&#x27;t in your tracker any more.');
@@ -215,9 +216,12 @@ describe('the screens (GUI pages 03 to 21)',()=>{
  it('Close shows the counts and checks; waiting changes wait, refused ones stop it (GS-19)',()=>{
   const html=render(view(TODAY,'close'));
   expect(html).toContain('Review <time dateTime="2026-12-08">Tuesday, Dec 8</time>');
-  expect(html).toContain('aria-label="Planned 4, done 1, still open 3"');expect(html).toContain('Not yet: Every planned lucket has an outcome.');
+  expect(html).toContain('aria-label="Planned 4, done 1, under control 1, not today 0, to resolve 2"');expect(html).toContain('Not yet: Every planned lucket has an outcome.');
   expect(html).toMatch(/aria-label="Close day, Tuesday, Dec 8" aria-disabled="true"/);
-  expect(html).toContain('Close day saves today, with its check-in and reflections, in your tracker&#x27;s History tab');
+  expect(html).toContain('Close day saves a copy of your whole tracker in the History folder in your Google Drive');
+  expect(html).toContain('Avoid editing your tracker in Google Sheets while Close day runs.');expect(html).not.toContain('History tab');
+  const local=render(view(TODAY,'close'),null,{mode:'local'});
+  expect(local).toContain('Close day saves today in this browser');expect(local).not.toContain('Google Sheets');
   const queued=[{itemId:'A1',field:'day' as const},{itemId:'A2',field:'day' as const}];
   expect(render(view(TODAY,'close'),null,{queued,sync:sync('waiting',2)})).toContain('2 changes are waiting. Close day sends them first.');
   expect(render(view(TODAY,'close'),null,{unsaved:[{itemId:'A1',field:'actionStatusDay'}]})).toContain('1 change was not saved. ');
@@ -231,7 +235,10 @@ describe('the screens (GUI pages 03 to 21)',()=>{
  it('Closed says when the day closed and offers only tomorrow, dark',()=>{
   process.env.TZ='America/Toronto';
   const html=render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}));
-  expect(html).toContain('Closed at 22:41');expect(html).toContain('This day is saved in your tracker&#x27;s History tab.');
+  expect(html).toContain('Closed at 22:41');expect(html).not.toContain('History tab');
+  expect(render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}),null,{closedCopy:{fileId:'f',name:'2026-12-08 — LifeBuckets — 2026-12-09T03-41-00Z'}}))
+   .toContain('Saved to History as 2026-12-08 — LifeBuckets — 2026-12-09T03-41-00Z');
+  expect(render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}),null,{mode:'local'})).toContain('Saved in this browser.');
   expect(html).toMatch(/class="bar-next dark" aria-describedby="([^"]+)">Plan Wednesday, Dec 9 now<\/button>[^]*id="\1">Or rest\./);
  });
  it('formats short days and weekdays without the device time zone',()=>{
@@ -242,7 +249,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
 
 describe('10’s R1 fixes',()=>{
  it('M1: Close day closes only when the fresh counts equal those shown at the tap, after any waiting change is sent',()=>{
-  const v=view(TODAY,'close'),shown='4/1/3',moved=view(TODAY,'close',FOUR.map(row=>row.itemId==='A21'?{...row,actionStatusDay:'blue' as const}:row));
+  const v=view(TODAY,'close'),shown='4/1/1/0/2',moved=view(TODAY,'close',FOUR.map(row=>row.itemId==='A21'?{...row,actionStatusDay:'blue' as const}:row));
   expect(closeDecision(shown,v,{sync:sync('saved',0),queued:[]})).toBe('close');
   expect(closeDecision(shown,moved,{sync:sync('saved',0),queued:[]})).toBe('moved');
   expect(closeDecision(shown,v,{sync:sync('paused',1),queued:[{itemId:'A1',field:'day'}]})).toBe('paused');
@@ -266,12 +273,58 @@ describe('10’s R1 fixes',()=>{
  });
 });
 
+describe('Sprint 012: outcomes, local mode and Drive (GUI pages 02, 08, 09, 18, 19, 27 and 32)',()=>{
+ const notToday=(id:string,previous:CellColor='red')=>({outcomes:{[id]:{outcome:'not today' as const,previous}}});
+ const withOutcome=(phase:Cycle['phase'],id:string,rows=FOUR)=>makeMapView({openDay:TODAY,cycle:cycle(TODAY,phase),
+  rows:rows.map(r=>r.itemId===id?{...r,actionStatusDay:'white' as const}:r),readAt:'2026-12-08T12:00:00Z',...notToday(id)});
+ it('A to G reads a white Not today square as "Not today", and the overview keys it and dashes its pair',()=>{
+  const plan=render(withOutcome('plan','A1'),{screen:'planning',category:'a'});
+  expect(plan).toContain('class="meaning not-today">Not today</span>');expect(plan).toContain('3 planned</span>');
+  const overview=render(withOutcome('plan','A1'));
+  expect(overview).toContain('not today</li>');expect(overview).toContain('indicator square white not-today');
+  expect(overview).toContain('1 yellow · 1 green · 1 done · 1 not today');
+ });
+ it('Do leaves a Not today item out and counts it apart; Close counts it and lets it stay',()=>{
+  const doing=render(withOutcome('do','A1'));
+  expect(codes(doing)).toEqual(['A2','A21','B1']);expect(doing).toContain('1 not today</p>');
+  const closing=render(withOutcome('close','A1'));
+  expect(closing).toContain('aria-label="Planned 4, done 1, under control 1, not today 1, to resolve 1"');
+  expect(closing).toContain('role="radiogroup" aria-label="For today, Body"');
+  expect(closing).toMatch(/role="radio" aria-checked="true">Still to do today<\/button>/);expect(closing).toContain('>Not today</button>');
+ });
+ it('local mode shows the notice on every screen, says Saved in this browser, and keeps phase buttons working offline',()=>{
+  const local=render(view(TODAY,'do'),null,{mode:'local',registration:{state:'local',regId:'r',driveAllowed:true,formerLink:false,local:null},online:false});
+  expect(local).toContain('aria-label="Where your work is saved"');
+  expect(local).toContain('data-state="saved" aria-label="Saved in this browser. Show details"');
+  expect(local).toContain('class="bar-next dark" aria-label="Go to Close">Go to Close</button>');
+  expect(render(view(TODAY,'do'),{screen:'tree',view:true},{mode:'local'})).toContain('aria-label="Where your work is saved"');
+  expect(render(view(TODAY,'do'))).not.toContain('Where your work is saved');
+ });
+ it('shows Drive needs approval with Reconnect, and Close day waits for it',()=>{
+  const approval=render(view(TODAY,'close'),null,{driveApproval:'disconnected',offline:'2026-12-08T11:00:00Z'});
+  expect(approval).toContain('Google is disconnected, so LifeBuckets can’t open or save your tracker.');
+  expect(approval).toContain('Reconnect Google to close the day.');
+ });
+});
+
+describe('Close day’s recovery words (GUI page 29)',()=>{
+ it('words each refusal, and a copy kept as "(not verified)" apart from one that wasn’t saved',()=>{
+  expect(closeWording('copy_failed','x')).toBe('Your day is still open. The copy couldn’t be saved.');
+  const name='(not verified) 2026-12-12 — LifeBuckets — 2026-12-12T21-40-00Z';
+  expect(closeWording('copy_failed','x',{kept:[{id:'file-9',name}]})).toBe('Your day is still open. The copy couldn’t be checked. LifeBuckets kept it in History as "'+name+'", and the next try makes a new one.');
+  expect(closeWording('copy_failed','x',{kept:[{id:'file-9'}]})).toBe(COPY_NOT_CHECKED);
+  expect(closeWording('copy_failed','x',{kept:[]})).toBe('Your day is still open. The copy couldn’t be saved.');
+  expect(closeWording('close_in_progress','x')).toBe('This day is being closed in another tab or device.');
+  expect(closeWording('something_new','From the server.')).toBe('From the server.');
+ });
+});
+
 describe('the menu (GUI page 22)',()=>{
  const inMenu=(v:ReturnType<typeof view>,extra:Partial<CycleContext>={})=>{
   const context:CycleContext={view:v,today:TODAY,actions,offline:false,trusted:true,canMark:true,assistant:false,busy:false,pending:0,
    unsaved:[],queued:[],reflections:{},send:async()=>true,error:'',focusTick:0,draft:null,setDraft:nothing,phase:v.openDay?'plan':null,
    address:{screen:'overview'},isView:false,go:nothing,open:nothing,back:nothing,returnLabel:'Overview',origin:'Overview',editable:true,plainMarks:false,
-   setShown:nothing,thinkingIds:[],...extra};
+   setShown:nothing,thinkingIds:[],mode:'linked',localClosed:false,connecting:false,...extra};
   return renderToStaticMarkup(createElement(CycleProvider,{value:context},createElement(Menu,{onClose:nothing})));
  };
  it('lists every screen by group, marks the current one, and leaves the tree out with no day open',()=>{

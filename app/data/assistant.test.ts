@@ -6,6 +6,7 @@ function fake(reply:(path:string,body:any)=>{status:number;body:unknown}|'fail',
  const calls:{path:string;init:RequestInit;body:any}[]=[],order:string[]=[];
  const deps:AssistantDeps={
   token:async()=>{order.push('token');return 'test-token'},
+  regId:()=>'reg-a',
   saveQueue:async()=>{order.push('queue');return 'saved'},
   online:()=>online,
   fetch:async(path,init)=>{
@@ -29,6 +30,8 @@ describe('asking the assistant',()=>{
   expect(reply).toBe('A5, A6 and A7 are white.');
   expect(f.order).toEqual(['queue','token','fetch']);
   expect(f.calls[0].path).toBe('/api/chatkit/ask');
+  // The membership's regId goes with every call, as client.ts sends it (09's T8 run: GS-26, R1 M3).
+  expect((f.calls[0].init.headers as Record<string,string>)['X-LifeBuckets-Registration']).toBe('reg-a');
   expect(f.calls[0].body).toEqual({question:'What is left?',screen:'feel',step:'check-in',itemIds:['A1','A2'],
    checkIn:{...none,energy:6,note:'Slept badly'}});
   expect(f.calls[0].init).toMatchObject({method:'POST',cache:'no-store',credentials:'same-origin'});
