@@ -27,11 +27,14 @@ class FirebaseVerifier:
         return (await self.claims(token))["uid"]
 
     async def claims(self, token: str) -> dict:
-        """The uid plus the email claims the tracker's ownership check needs. Never returns the token."""
+        """The uid plus the email claims the tracker's ownership check needs, and `auth_time`, when the user last signed
+        in, which Close account's start compares with the last 5 minutes (05's page 25). Never returns the token."""
         try:
             claims = await asyncio.to_thread(auth.verify_id_token, token, app=self.app)
+            auth_time = claims.get("auth_time")
             return {"uid": claims["uid"], "email": claims.get("email"),
                     "email_verified": claims.get("email_verified") is True,
-                    "provider": (claims.get("firebase") or {}).get("sign_in_provider")}
+                    "provider": (claims.get("firebase") or {}).get("sign_in_provider"),
+                    "auth_time": auth_time if isinstance(auth_time, (int, float)) and not isinstance(auth_time, bool) else None}
         except Exception:
             raise AuthenticationError("Sign in again.") from None

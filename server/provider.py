@@ -1,6 +1,8 @@
 """Provider boundary. The chat stays text-only: no identities, tokens, or lucket data cross it. The ask route's
 answer (05's page 23) also sends what the user's current screen shows, as Pablo chose on 10 December 2026, and
-nothing else: never an identity, a token or a row the screen does not show, and nothing is kept."""
+nothing else: never an identity, a token or a row the screen does not show. LifeBuckets keeps nothing of it; OpenAI
+keeps no stored application state (store=False) and does not train on it, though its abuse-monitoring logs may hold
+the content for up to 30 days (05's page 31)."""
 import asyncio
 import json
 from collections.abc import AsyncIterator
@@ -70,7 +72,8 @@ class OpenAIProvider:
 
     async def answer(self, question: str, screen: dict) -> str:
         """One answer about the screen: fixed model, instructions and output limit, a 30-second limit, no retries,
-        and store=False, so OpenAI keeps no copy. A failure never carries the provider's body."""
+        and store=False, so OpenAI keeps no stored application state; its abuse-monitoring logs may still hold the
+        content for up to 30 days (05's page 31). A failure never carries the provider's body."""
         try:
             async with asyncio.timeout(30):
                 response = await self.client.responses.create(

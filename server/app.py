@@ -23,6 +23,7 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
     AssistantMessageContentPartTextDelta, ErrorEvent, UserMessageItem)
 
 from server.auth import FirebaseVerifier, AuthenticationError
+from server.membership import CURRENT_MEMBER, REG_HEADER, FirestoreDocs, MemberError, Membership
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
 from server.tracker import (CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
@@ -259,7 +260,7 @@ def screen_context(body, state):
     return context
 
 
-def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_password):
+def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_password, membership=None):
     """The assistant's read-only help (05's page 23). It calls only the tracker read, holds no write path, sends no
     cycle event or color, keeps nothing, and logs codes only, never the question or the answer."""
     asked: dict[str, deque] = {}
@@ -287,6 +288,16 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
         uid = claims["uid"]
         if not may_use_assistant(uid, allowed_owner):
             return done(started, 403, {"error": "Assistant is available only to the personal owner."}, "not_owner")
+        if membership is not None:
+            # A member only, and never in local mode: AI stays off while the tracker lives in the browser (D8).
+            try:
+                member = await membership.member(uid, request.headers.get(REG_HEADER))
+                if member["state"] == "local":
+                    raise MemberError("local_mode")
+            except MemberError as error:
+                status, answer = error.body()
+                return done(started, status, answer, error.code)
+            CURRENT_MEMBER.set(member)
         raw = bytearray()
         async for chunk in request.stream():
             raw.extend(chunk)
@@ -324,7 +335,7 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
         return done(started, 200, {"answer": text}, "ok")
 
 
-def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None):
+def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None, membership=None):
     def answer(op, status, body, size=None):
         # The batch route's line also carries its size; no line carries a check-in answer or a reflection.
         TRACKER_LOG.info("tracker op=%s code=%s google=%s%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-",
@@ -353,6 +364,13 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
             return fail(op, "email_unverified")
         if not limiter.allow(claims["uid"], linking):
             return fail(op, "rate_limited")
+        CURRENT_MEMBER.set(None)
+        if membership is not None:
+            # S012-AC01: every tracker route needs a membership, and the regId the page holds must be its own.
+            try:
+                CURRENT_MEMBER.set(await membership.member(claims["uid"], request.headers.get(REG_HEADER)))
+            except MemberError as error:
+                return answer(op, *error.body())
         body = None
         if request.query_params:
             return fail(op, "invalid_request")
@@ -370,6 +388,8 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
             return answer(op, 200, await work(claims["uid"], email, body), size)
         except TrackerError as error:
             return fail(op, error.code, error.rows, size)
+        except MemberError as error:
+            return answer(op, *error.body(), size)
         except Exception:
             return fail(op, "google_unavailable", size=size)
 
@@ -448,8 +468,86 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
                 return fail("simulated", "invalid_request")
 
 
+def add_account_routes(app, verifier, membership, limiter, accept_password, credentials=None, link_store=None):
+    """Registration and Close account (05's page 25; UI model pages 14, 19 and 22). Sign-in, the verified email and
+    the limit come first, as on the tracker routes; Register and the registration read need no membership, and Close
+    account's two steps need the page's regId."""
+    ACCOUNT_LOG = logging.getLogger("lifebuckets.account")
+
+    def reply(op, status, body):
+        ACCOUNT_LOG.info("account op=%s code=%s", op, body.get("code", "ok"))
+        headers = {**HEADERS, "Retry-After": "60"} if status == 429 else HEADERS
+        return JSONResponse(body, status_code=status, headers=headers)
+
+    async def call(request, op, work, required=None, optional=()):
+        if membership is None or verifier is None:
+            return reply(op, 503, {"error": "LifeBuckets is unavailable right now. Try again later.", "code": "not_configured"})
+        authorization = request.headers.get("authorization", "")
+        if not authorization.startswith("Bearer ") or len(authorization) > 8192:
+            return reply(op, 401, {"error": "Sign in again to use LifeBuckets.", "code": "signed_out"})
+        try:
+            claims = await verifier.claims(authorization[7:])
+        except AuthenticationError:
+            return reply(op, 401, {"error": "Sign in again to use LifeBuckets.", "code": "signed_out"})
+        email = verified_email(claims, accept_password)
+        if not email:
+            return reply(op, 403, {"error": "Sign in with your Google account to use LifeBuckets.", "code": "email_unverified"})
+        if not limiter.allow(claims["uid"]):
+            return reply(op, 429, {"error": "Too many requests. Wait a minute and try again.", "code": "rate_limited"})
+        body = None
+        if required is not None:
+            raw = bytearray()
+            async for chunk in request.stream():
+                raw.extend(chunk)
+                if len(raw) > MAX_TRACKER_BYTES:
+                    return reply(op, 400, {"error": "Something went wrong. Reload and try again.", "code": "invalid_request"})
+            body = tracker_body(bytes(raw), required, optional)
+            if body is None:
+                return reply(op, 400, {"error": "Something went wrong. Reload and try again.", "code": "invalid_request"})
+        try:
+            return reply(op, 200, await work(claims, email, request.headers.get(REG_HEADER), body))
+        except MemberError as error:
+            return reply(op, *error.body())
+        except Exception:
+            return reply(op, 503, {"error": "LifeBuckets is unavailable right now. Try again later.", "code": "store_unavailable"})
+
+    @app.get("/api/registration")
+    async def registration(request: Request):
+        async def work(claims, email, reg_id, body):
+            return await membership.registration(claims["uid"], email)
+        return await call(request, "registration", work)
+
+    @app.post("/api/register")
+    async def register(request: Request):
+        async def work(claims, email, reg_id, body):
+            return await membership.register(claims["uid"], email, body["requestKey"])
+        return await call(request, "register", work, {"requestKey"})
+
+    @app.post("/api/registration/local")
+    async def local_facts(request: Request):
+        """The best-effort, content-free call after a local close: the first local date, the latest snapshot's day and
+        the count, so a browser that no longer holds the local data is noticed (05's page 25)."""
+        async def work(claims, email, reg_id, body):
+            return await membership.record_local(claims["uid"], reg_id, body.get("started"), body.get("snapshotDay"),
+                                                 body.get("snapshots"))
+        return await call(request, "local", work, set(), {"started", "snapshotDay", "snapshots"})
+
+    @app.post("/api/account/close/start")
+    async def close_start(request: Request):
+        async def work(claims, email, reg_id, body):
+            return await membership.close_start(claims["uid"], reg_id, claims.get("auth_time"))
+        return await call(request, "close.start", work, set())
+
+    @app.post("/api/account/close/confirm")
+    async def close_confirm(request: Request):
+        async def work(claims, email, reg_id, body):
+            return await membership.close_confirm(claims["uid"], reg_id, body["challenge"], body["text"], credentials,
+                                                  link_store)
+        return await call(request, "close.confirm", work, {"challenge", "text"})
+
+
 def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tracker=None, accept_password=False,
-               limiter=None):
+               limiter=None, membership=None, credentials=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     store = store or MemoryStore()
     server = AssistantServer(store, provider or SimulatedProvider())
@@ -563,9 +661,12 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
             LOG.info("chat request=%s error=internal", request_id)
             return error(503, "Assistant is unavailable. Please try again.")
 
-    app.state.tracker = tracker
-    add_ask_route(app, verifier, tracker, server.provider, allowed_owner, accept_password)
-    add_tracker_routes(app, verifier, tracker, limiter or RateLimiter(), accept_password, allowed_owner)
+    app.state.tracker, app.state.membership = tracker, membership
+    limiter = limiter or RateLimiter()
+    add_ask_route(app, verifier, tracker, server.provider, allowed_owner, accept_password, membership)
+    add_account_routes(app, verifier, membership, limiter, accept_password, credentials,
+                       tracker.store if tracker is not None else None)
+    add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner, membership)
     return app
 
 

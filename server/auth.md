@@ -26,3 +26,5 @@ The returned claims never include the token. `email_verified` is true only when 
 verifier = FirebaseVerifier("demo-lifebuckets")   # needs FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
 claims = await verifier.claims(id_token)
 ```
+
+**SPRINT-012.** `claims` also returns `auth_time`, the time of the user's last sign-in as a number, or None. Close account's start compares it with the last 5 minutes and answers `recent_sign_in_needed` when it is older (05's page 25; [membership.md](membership.md)).

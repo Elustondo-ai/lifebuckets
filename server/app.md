@@ -52,3 +52,19 @@ CHATKIT_FIREBASE_PROJECT=demo-lifebuckets FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:
 ```
 
 Collaborators: [auth.md](auth.md) for claims, [tracker.md](tracker.md) for the work. Tests: [test_tracker.md](tests/test_tracker.md) and [test_hosted.md](tests/test_hosted.md).
+
+## SPRINT-012: membership and accounts
+
+`create_app` also takes `membership` and `credentials`. With a membership, every tracker route and the ask route first check it (`server/membership.py`): the page sends its regId in `X-LifeBuckets-Registration`. No membership answers 403 `not_registered`, another regId 409 `membership_changed`, and the member is kept in `CURRENT_MEMBER` for the request. The ask route also refuses a `local` member with 403 `local_mode` (D8).
+
+`add_account_routes` adds, after sign-in, the verified email and the limit:
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /api/registration` | none | `{state, regId, driveAllowed, formerLink}`; writes nothing |
+| `POST /api/register` | `{requestKey}`, 16 to 128 characters | The registration; 409 `already_registered` with `state` and `regId` |
+| `POST /api/registration/local` | `{started?, snapshotDay?, snapshots?}` | The content-free local facts kept on the membership |
+| `POST /api/account/close/start` | `{}` | `{challenge, expiresIn}`; 403 `recent_sign_in_needed` |
+| `POST /api/account/close/confirm` | `{challenge, text}` | `{closed, revoked, hadGrant, sharedTracker, state}`; 400 `challenge_invalid` or `confirmation_invalid`, 410 `challenge_expired`, 502 `revoke_failed` |
+
+Their log lines are `account op=<route> code=<code>`, with no email, regId or challenge.
