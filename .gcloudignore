@@ -6,3 +6,7 @@
 !server/Dockerfile
 !.dockerignore
 !.gcloudignore
+!server/gwi/
+!server/gwi/*.py
+!lifebuckets-master/
+!lifebuckets-master/lifebuckets-tracker-template-v1.xlsx

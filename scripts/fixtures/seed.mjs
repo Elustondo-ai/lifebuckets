@@ -81,8 +81,10 @@ async function serverUp() {
  *  With the server running (every spec's beforeEach), it also empties the simulated Drive and the membership
  *  collections, then makes each linked account a member: by default one that took the folder step, so its tracker
  *  stays where it is as D3's exception and Close day copies into its History folder; with `{folder:false}`, one
- *  linked before folders, whose next close asks for a folder. `fresh` is on the allowlist and has no membership. */
-export async function resetLinks({folder=true}={}) {
+ *  linked before folders, whose next close asks for a folder. `members` names which linked accounts become members;
+ *  the others keep their link with no membership, so they can register into local mode. `fresh` is on the allowlist
+ *  and has no membership. */
+export async function resetLinks({folder=true,members=LINKED}={}) {
   assertLocal();
   const up=await serverUp();
   if(up)await drive({reset:true});
@@ -100,17 +102,41 @@ export async function resetLinks({folder=true}={}) {
   } finally {await deleteApp(app)}
   if(!up)return;
   await drive({allowlist:INVITED.map(name=>name+'@example.test')});
-  await drive({members:LINKED.map(name=>({uid:name,email:name+'@example.test',sheet:sheetId(name),folder}))});
+  if(members.length)await drive({members:members.map(name=>({uid:name,email:name+'@example.test',sheet:sheetId(name),folder}))});
+}
+/** Makes an account a member linked before folders whose link is gone, so its tracker read answers not_linked and
+ *  the page offers Link your tracker: the one path left for pasting a sheet's link (05's page 26, D3). */
+export async function migratedWithoutLink(name) {
+  await drive({members:[{uid:name,email:name+'@example.test',sheet:sheetId(name),folder:false}]});
+  const app=initializeApp({projectId:'demo-lifebuckets'},'unlink-'+Math.random().toString(36).slice(2));
+  try {
+    const db=getFirestore(app,'lifebuckets-links');
+    await db.doc('links/'+name).delete();await db.doc('sheets/'+sheetId(name)).delete();
+  } finally {await deleteApp(app)}
 }
 /** Sets the simulated Drive's failures: `invalid_grant`, `revoke_refused`, `create_refused`, `copy_refused` or
  *  `copy_differs`; an empty list clears them. `driveReport()` reads its files and calls and changes nothing. */
 export const setDriveFailure=fail=>drive({fail});
 export const allowlist=emails=>drive({allowlist:emails});
+/** Makes a folder in a synthetic account's simulated My Drive and returns its ID, for the folder browser. */
+export const addFolder=async(name,folder,parent)=>(await drive({folders:[{email:name+'@example.test',name:folder,...(parent?{parent}:{})}]})).folders[0];
+/** Puts a tracker-shaped Sheet, made from the starter, in that folder, and returns its ID. */
+export const addTracker=async(name,title,parent)=>(await drive({trackers:[{email:name+'@example.test',name:title,parent}]})).trackers[0];
 export async function driveReport() {
   const response=await fetch(DRIVE);
   if(!response.ok)throw Error('The simulated Drive is unavailable');
   return response.json();
 }
+/** A document of the emulator's lifebuckets-links database, such as `members/fresh`, or null. Read-only. */
+export async function linksDoc(path) {
+  assertLocal();
+  const app=initializeApp({projectId:'demo-lifebuckets'},'read-'+Math.random().toString(36).slice(2));
+  try {
+    const snapshot=await getFirestore(app,'lifebuckets-links').doc(path).get();
+    return snapshot.exists?snapshot.data():null;
+  } finally {await deleteApp(app)}
+}
+export const member=uid=>linksDoc('members/'+uid);
 export async function seed() {
   assertLocal();
   // The taxonomy file moved to docs/08-low-level-design/; reading it here fails early if it moves again.

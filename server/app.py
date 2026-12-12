@@ -733,6 +733,19 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
                     await docs.put("allowlist", str(email).casefold(), {"addedAt": time.time(), "by": "test"})
             elif isinstance(body, dict) and set(body) == {"fail"} and isinstance(body["fail"], list):
                 google.fail = set(body["fail"])
+            elif isinstance(body, dict) and set(body) == {"folders"} and isinstance(body["folders"], list):
+                # Folders in an account's simulated My Drive, for the folder browser: [{email, name, parent?}].
+                made = [google.add_folder(f["email"].casefold(), f["name"], *([f["parent"]] if f.get("parent") else []))
+                        for f in body["folders"]]
+                return JSONResponse({"folders": made}, headers=HEADERS)
+            elif isinstance(body, dict) and set(body) == {"trackers"} and isinstance(body["trackers"], list):
+                # Tracker-shaped Sheets, made from the starter, in an account's folder: [{email, name, parent}].
+                made = []
+                for t in body["trackers"]:
+                    cells = starter()
+                    made.append(google.add_sheet(t["email"].casefold(), t["name"], t["parent"],
+                                                 tabs={"Daily": cells["daily"], "LifeBuckets": cells["lifebuckets"]}))
+                return JSONResponse({"trackers": made}, headers=HEADERS)
             elif isinstance(body, dict) and set(body) == {"members"} and isinstance(body["members"], list):
                 # The browser suites' linked accounts (T8): each is migrated as a member linked before folders,
                 # keeping its link; with "folder" it then takes the real folder step, consent and setup, so its
