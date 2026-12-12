@@ -122,19 +122,20 @@ class DayCopy:
         except GoogleError:
             matches = False
         if not matches:
-            await self._mark(drive, key, record, copy_id)
-            raise TrackerError("copy_failed", kept=record["failed"][-1:])
+            name = await self._mark(drive, key, record, copy_id)
+            raise TrackerError("copy_failed", kept=[{"id": copy_id, "name": name}])
         return copy_id
 
     async def _mark(self, drive, key, record, copy_id):
         """Keeps a copy that failed its check and marks it: its name gains "(not verified) ", its appProperties say
         so, and the record lists it. Nothing is trashed or deleted (05's page 27)."""
         name = record.get("copyName") or ""
+        marked = name if name.startswith(NOT_VERIFIED) else NOT_VERIFIED + name
         try:
-            await drive.set_properties(copy_id, {"verified": "false", APP_TAG: record["regId"]},
-                                       name=name if name.startswith(NOT_VERIFIED) else NOT_VERIFIED + name)
+            await drive.set_properties(copy_id, {"verified": "false", APP_TAG: record["regId"]}, name=marked)
         except GoogleError:
             pass   # the record still lists it, and a retry never adopts it
         record["failed"] = [*record["failed"], copy_id]
         record.update(copyId=None, copyName=None, source=None, state="started")
         await self._save(key, record)
+        return marked

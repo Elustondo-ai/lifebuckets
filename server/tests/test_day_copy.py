@@ -157,7 +157,8 @@ async def test_a_copy_that_fails_its_check_is_kept_marked_and_never_adopted(env)
     assert failed.status_code == 502 and failed.json()["code"] == "copy_failed"
     kept, = history_files(env, history)
     assert kept["name"].startswith("(not verified) 2026-12-12 — LifeBuckets — ")
-    assert kept["appProperties"]["verified"] == "false" and failed.json()["kept"] == [kept["id"]]
+    assert kept["appProperties"]["verified"] == "false"
+    assert failed.json()["kept"] == [{"id": kept["id"], "name": kept["name"]}]   # GUI page 29 names it
     assert tabs(env, sheet) == before
     env.google.fail.clear()
     done = await env.close(shown())
