@@ -1,0 +1,4201 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "name": "a Day color moves from the color shown",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "yellow",
+     "to": "green",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "green",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a cell that changed elsewhere is refused and keeps its value",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "white",
+     "to": "green",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "refused",
+      "code": "changed"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a cell already holding the chosen color counts as saved",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "white",
+     "to": "yellow",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a Status color needs no open day",
+   "tracker": {
+    "openDay": null,
+    "cycle": {
+     "phase": "new-day",
+     "revision": 5,
+     "changedAt": "2026-12-11T21:00:00Z",
+     "openedAt": null,
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": null
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "B1",
+     "field": "status",
+     "from": "white",
+     "to": "blue"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": null,
+     "cycle": {
+      "phase": "new-day",
+      "revision": 5,
+      "changedAt": "2026-12-11T21:00:00Z",
+      "openedAt": null,
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": null
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "white",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a Day color for a day no longer open is refused",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "yellow",
+     "to": "green",
+     "openDay": "2026-12-11"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "refused",
+      "code": "changed"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "reflections are written and cleared in order",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1a",
+     "field": "reflection",
+     "from": "",
+     "to": "  Read a chapter ",
+     "openDay": "2026-12-12"
+    },
+    {
+     "itemId": "A1",
+     "field": "reflection",
+     "from": "Ten pages",
+     "to": "",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     },
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1a": "Read a chapter"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a stale reflection is refused",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "reflection",
+     "from": "Other words",
+     "to": "New words",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "refused",
+      "code": "changed"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a reflection for an item not in the tracker is refused",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "Z9",
+     "field": "reflection",
+     "from": "",
+     "to": "Words",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "refused",
+      "code": "changed"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "Not today turns the square white and keeps the color it replaced",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1a",
+     "field": "outcome",
+     "from": null,
+     "to": "not today",
+     "openDay": "2026-12-12",
+     "day": "red"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {
+      "A1a": {
+       "outcome": "not today",
+       "previous": "red"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "clearing Not today restores red or yellow, and otherwise yellow",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {
+     "A1a": {
+      "outcome": "not today",
+      "previous": "red"
+     },
+     "B": {
+      "outcome": "not today",
+      "previous": "blue"
+     }
+    }
+   },
+   "changes": [
+    {
+     "itemId": "A1a",
+     "field": "outcome",
+     "from": "not today",
+     "to": null,
+     "openDay": "2026-12-12",
+     "day": "white"
+    },
+    {
+     "itemId": "B",
+     "field": "outcome",
+     "from": "not today",
+     "to": null,
+     "openDay": "2026-12-12",
+     "day": "white"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     },
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "yellow",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "any other Day change clears the outcome",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {
+     "A1a": {
+      "outcome": "not today",
+      "previous": "red"
+     },
+     "B": {
+      "outcome": "not today",
+      "previous": "blue"
+     }
+    }
+   },
+   "changes": [
+    {
+     "itemId": "A1a",
+     "field": "day",
+     "from": "white",
+     "to": "blue",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "blue",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {
+      "B": {
+       "outcome": "not today",
+       "previous": "blue"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Done, Not today and Done on one item are three changes in queue order",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "yellow",
+     "to": "blue",
+     "openDay": "2026-12-12"
+    },
+    {
+     "itemId": "A1",
+     "field": "outcome",
+     "from": null,
+     "to": "not today",
+     "openDay": "2026-12-12",
+     "day": "blue"
+    },
+    {
+     "itemId": "A1",
+     "field": "day",
+     "from": "white",
+     "to": "blue",
+     "openDay": "2026-12-12"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     },
+     {
+      "outcome": "saved"
+     },
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "blue",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "an outcome for a square that moved is refused",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "changes": [
+    {
+     "itemId": "A1",
+     "field": "outcome",
+     "from": null,
+     "to": "not today",
+     "openDay": "2026-12-12",
+     "day": "red"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "refused",
+      "code": "changed"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a resent Not today counts as saved",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {
+     "A1a": {
+      "outcome": "not today",
+      "previous": "red"
+     },
+     "B": {
+      "outcome": "not today",
+      "previous": "blue"
+     }
+    }
+   },
+   "changes": [
+    {
+     "itemId": "A1a",
+     "field": "outcome",
+     "from": null,
+     "to": "not today",
+     "openDay": "2026-12-12",
+     "day": "red"
+    }
+   ],
+   "expect": {
+    "results": [
+     {
+      "outcome": "saved"
+     }
+    ],
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "do",
+      "revision": 8,
+      "changedAt": "2026-12-12T09:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {
+      "A1a": {
+       "outcome": "not today",
+       "previous": "red"
+      },
+      "B": {
+       "outcome": "not today",
+       "previous": "blue"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "open starts Feel with an empty check-in",
+   "tracker": {
+    "openDay": null,
+    "cycle": {
+     "phase": "new-day",
+     "revision": 5,
+     "changedAt": "2026-12-11T21:00:00Z",
+     "openedAt": null,
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": null
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "open",
+    "date": "2026-12-12"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "feel",
+      "revision": 6,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": "2026-12-12T20:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": null,
+       "mood": null,
+       "stress": null,
+       "motivation": null,
+       "note": null
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "white",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "a day on or before the last closed day answers already_closed",
+   "tracker": {
+    "openDay": null,
+    "cycle": {
+     "phase": "new-day",
+     "revision": 5,
+     "changedAt": "2026-12-11T21:00:00Z",
+     "openedAt": null,
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": null
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "open",
+    "date": "2026-12-11"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "already_closed"
+   }
+  },
+  {
+   "name": "a date more than two days ahead answers invalid_date",
+   "tracker": {
+    "openDay": null,
+    "cycle": {
+     "phase": "new-day",
+     "revision": 5,
+     "changedAt": "2026-12-11T21:00:00Z",
+     "openedAt": null,
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": null
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "open",
+    "date": "2026-12-15"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "invalid_date"
+   }
+  },
+  {
+   "name": "a stale revision answers changed",
+   "tracker": {
+    "openDay": null,
+    "cycle": {
+     "phase": "new-day",
+     "revision": 5,
+     "changedAt": "2026-12-11T21:00:00Z",
+     "openedAt": null,
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": null
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "open",
+    "date": "2026-12-12"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "changed"
+   },
+   "shown": {
+    "openDay": null,
+    "phase": "new-day",
+    "revision": 4
+   }
+  },
+  {
+   "name": "next from Feel writes the check-in and moves to Plan",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "feel",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "next",
+    "checkIn": {
+     "energy": 3,
+     "mood": 8,
+     "stress": 2,
+     "motivation": null,
+     "note": "Early start"
+    }
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "plan",
+      "revision": 9,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 3,
+       "mood": 8,
+       "stress": 2,
+       "motivation": null,
+       "note": "Early start"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "white",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "back goes to an earlier phase and keeps the day",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "event": {
+    "event": "back",
+    "to": "plan"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "plan",
+      "revision": 9,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "review moves to Close",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "event": {
+    "event": "review"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": "2026-12-12",
+     "cycle": {
+      "phase": "close",
+      "revision": 9,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": "2026-12-12T07:00:00Z",
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": {
+       "energy": 6,
+       "mood": 7,
+       "stress": null,
+       "motivation": 4,
+       "note": "Slept well"
+      }
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "yellow",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "red",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "green",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {
+      "A1": "Ten pages"
+     },
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "close from Do answers invalid_request",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "do",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {}
+   },
+   "event": {
+    "event": "close"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "invalid_request"
+   }
+  },
+  {
+   "name": "cancel with a colored square answers day_has_marks",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "feel",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "green",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "cancel"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "day_has_marks"
+   }
+  },
+  {
+   "name": "cancel with only a kept outcome answers day_has_marks",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "feel",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {
+     "A1a": {
+      "outcome": "not today",
+      "previous": "red"
+     }
+    }
+   },
+   "event": {
+    "event": "cancel"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "day_has_marks"
+   }
+  },
+  {
+   "name": "cancel on an unmarked day undoes the open",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "feel",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "white",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "cancel"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": null,
+     "cycle": {
+      "phase": "new-day",
+      "revision": 9,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": null,
+      "lastClosedDay": "2026-12-11",
+      "closedAt": "2026-12-11T21:00:00Z",
+      "checkIn": null
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "white",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  },
+  {
+   "name": "close with a red or yellow square answers still_open",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "close",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "yellow",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "red",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "green",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {},
+    "outcomes": {}
+   },
+   "event": {
+    "event": "close"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "code": "still_open"
+   }
+  },
+  {
+   "name": "close passes a white Not today and resets the day",
+   "tracker": {
+    "openDay": "2026-12-12",
+    "cycle": {
+     "phase": "close",
+     "revision": 8,
+     "changedAt": "2026-12-12T09:00:00Z",
+     "openedAt": "2026-12-12T07:00:00Z",
+     "lastClosedDay": "2026-12-11",
+     "closedAt": "2026-12-11T21:00:00Z",
+     "checkIn": {
+      "energy": 6,
+      "mood": 7,
+      "stress": null,
+      "motivation": 4,
+      "note": "Slept well"
+     }
+    },
+    "rows": [
+     {
+      "itemId": "A",
+      "level": "category",
+      "category": "Life",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Life",
+      "status": "blue",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "A1",
+      "level": "bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "",
+      "name": "Mind",
+      "status": "green",
+      "actionStatusDay": "green",
+      "currentFocus": "Read daily"
+     },
+     {
+      "itemId": "A1a",
+      "level": "sub-bucket",
+      "category": "Life",
+      "bucket": "Mind",
+      "subBucket": "Read",
+      "name": "Read",
+      "status": "red",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B",
+      "level": "category",
+      "category": "Things",
+      "bucket": "",
+      "subBucket": "",
+      "name": "Things",
+      "status": "yellow",
+      "actionStatusDay": "white",
+      "currentFocus": ""
+     },
+     {
+      "itemId": "B1",
+      "level": "bucket",
+      "category": "Things",
+      "bucket": "Home",
+      "subBucket": "",
+      "name": "Home",
+      "status": "white",
+      "actionStatusDay": "blue",
+      "currentFocus": ""
+     }
+    ],
+    "readAt": "2026-12-12T19:59:00Z",
+    "reflections": {
+     "A1": "Ten pages"
+    },
+    "outcomes": {
+     "A1a": {
+      "outcome": "not today",
+      "previous": "red"
+     }
+    }
+   },
+   "event": {
+    "event": "close"
+   },
+   "now": "2026-12-12T20:00:00Z",
+   "today": "2026-12-12",
+   "expect": {
+    "tracker": {
+     "openDay": null,
+     "cycle": {
+      "phase": "new-day",
+      "revision": 9,
+      "changedAt": "2026-12-12T20:00:00Z",
+      "openedAt": null,
+      "lastClosedDay": "2026-12-12",
+      "closedAt": "2026-12-12T20:00:00Z",
+      "checkIn": null
+     },
+     "rows": [
+      {
+       "itemId": "A",
+       "level": "category",
+       "category": "Life",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Life",
+       "status": "blue",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "A1",
+       "level": "bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "",
+       "name": "Mind",
+       "status": "green",
+       "actionStatusDay": "white",
+       "currentFocus": "Read daily"
+      },
+      {
+       "itemId": "A1a",
+       "level": "sub-bucket",
+       "category": "Life",
+       "bucket": "Mind",
+       "subBucket": "Read",
+       "name": "Read",
+       "status": "red",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B",
+       "level": "category",
+       "category": "Things",
+       "bucket": "",
+       "subBucket": "",
+       "name": "Things",
+       "status": "yellow",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      },
+      {
+       "itemId": "B1",
+       "level": "bucket",
+       "category": "Things",
+       "bucket": "Home",
+       "subBucket": "",
+       "name": "Home",
+       "status": "white",
+       "actionStatusDay": "white",
+       "currentFocus": ""
+      }
+     ],
+     "readAt": "2026-12-12T19:59:00Z",
+     "reflections": {},
+     "outcomes": {}
+    }
+   }
+  }
+ ]
+}

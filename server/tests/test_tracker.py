@@ -986,10 +986,10 @@ async def test_s012_any_other_day_change_clears_the_outcome_in_the_same_write(en
 async def test_s012_done_not_today_done_on_one_item_is_three_changes_in_queue_order(env):
     put_cycle(env, day="2026-12-01", phase="do", revision=3)
     set_day(env, {"A2": -1})
-    body = await send(env, change("A2", "day", "yellow", "green", "2026-12-01"), outcome("A2", None, "not today", "green"),
-                      change("A2", "day", "white", "green", "2026-12-01"))
+    body = await send(env, change("A2", "day", "yellow", "blue", "2026-12-01"), outcome("A2", None, "not today", "blue"),
+                      change("A2", "day", "white", "blue", "2026-12-01"))
     assert [r["outcome"] for r in body.json()["results"]] == ["saved"] * 3
-    assert tab(env.google, "owner")[5][5] == 1 and body.json()["outcomes"] == {}
+    assert tab(env.google, "owner")[5][5] == 2 and body.json()["outcomes"] == {}   # DC-50: ends blue, C and D blank
     assert all(not row or row[0] != "A2" for row in tab(env.google, "owner", "LifeBuckets")[13:])
     assert [w["op"] for w in env.google.writes] == ["batchUpdate"]
 
