@@ -2,7 +2,7 @@
 
 LifeBuckets keeps two facts about the user's day in the tracker spreadsheet: which day is open, and which phase of that day the user is in. This page names the five phases, the six events that move between them, the steps inside a phase, and the views that open any screen for a look. [Page 02](02-transitions-and-back.md) lists every transition with its guards and effects, and [page 03](03-tracker-layout.md) the cells that store them. The [GUI specs](../gui-specs/README.md) use exactly these names.
 
-**Status.** ASFG-08's UI Model proposal of 8 December 2026, from Pablo's description and [page 29](../29-daily-cycle-phases-and-rules.md), updated on 9 December for his answers. Updated on 10 December for v2.1, on Pablo's choices of that day ([decisions](../gui-specs/v2/06-decisions.md)): Awareness, the steps and the views, from [page 11](11-v2.1-phase-events-and-navigation.md). Sprint 009 built the earlier version, last at `d237d84`. Not reviewed; v2.1 is not built.
+**Status.** ASFG-08's UI Model proposal of 8 December 2026, from Pablo's description and [page 29](../29-daily-cycle-phases-and-rules.md), updated on 9 December for his answers. Updated on 10 December for v2.1, on Pablo's choices of that day ([decisions](../gui-specs/v2/06-decisions.md)): Awareness, the steps and the views, from [page 11](11-v2.1-phase-events-and-navigation.md). Sprint 009 built the version before, last at `d237d84`. Updated on 11 December for SPRINT-012, on Pablo's D1 to D8 of that day (07's [page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)): the registration state comes before any phase ([page 14](14-registration-states.md)), Close day saves a copy ([page 17](17-close-with-a-copy.md)), and Not today is an outcome ([page 20](20-not-today-outcomes.md)). Sprint 010 built the earlier version, last at `7a338b8`. Not reviewed; SPRINT-012 is not built.
 
 ```mermaid
 stateDiagram-v2
@@ -40,7 +40,7 @@ Awareness is Feel's first step, as Pablo chose on 10 December (choice 4), so the
 - **`open`**, with a date: opens that day at Feel, on Awareness. Offered on New day for the device's today, or for tomorrow right after a Close day.
 - **`next`**: one phase forward; from Feel it carries the check-in. On Close it is called `close` instead.
 - **`back`**, with `to`: to any earlier phase while the day is open, Feel at the earliest. **`cancel`**: from Feel to New day, which undoes the opening.
-- **`review`**: from Feel, Plan or Do straight to Close, to finish an older day that is still open. **`close`**: Close day, only from Close once every check passes. In one request it appends the day to History, resets the Day column and ends the day, and nothing undoes it.
+- **`review`**: from Feel, Plan or Do straight to Close, to finish an older day that is still open. **`close`**: Close day, only from Close once every check passes. It saves a verified copy of the whole Sheet in the History folder, then resets the Day column and ends the day ([page 17](17-close-with-a-copy.md)); in local mode a browser snapshot takes the copy's place. Nothing undoes it.
 
 Every event carries the open day, phase and revision the device showed. If the tracker no longer holds them, the server writes nothing and answers 409 ([page 05](05-devices-and-offline.md)). Events always need a connection.
 
@@ -48,7 +48,7 @@ Every event carries the open day, phase and revision the device showed. If the t
 
 - **A step** moves between screens of the stored phase, with a step name and, where needed, a category or a lucket. It writes nothing. The step is kept in the URL, so a reload returns to it, and another device opens the stored phase's first step.
 - **A view** opens any screen for a look: from the menu, a lucket's name, a child on a parent's workspace, or a link to a step of another phase. It records where it came from. A view sends no phase event and shows no Next or Back, only Return, which restores its origin at the same scroll, one view at a time. With nothing behind it, Return goes to the stored phase's current step. Rows in a view follow the stored phase's rules, read-only during Feel. The tree, as 08 proposes, opens only as a view while a day is open: read-only in Feel, Do and Close, editable in Plan. The menu is an overlay, not a view.
-- **Color marks and reflections** are neither events nor steps. They never move the day; they queue and save in batches ([page 05](05-devices-and-offline.md)).
+- **Color marks, reflections and outcomes** are neither events nor steps. They never move the day; they queue and save in batches ([page 05](05-devices-and-offline.md)), or write the local store at once ([page 15](15-local-storage.md)).
 - **The assistant** reads the whole screen, the tracker rows and on Feel the check-in, and keeps nothing (Pablo, 10 December, choice 7). It sends no phase event and no change.
 
 ## Load views

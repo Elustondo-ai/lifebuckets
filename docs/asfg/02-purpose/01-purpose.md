@@ -21,6 +21,7 @@ Context describes this setting in more detail in [how the owner works today](../
 LifeBuckets should make ordinary personal review easier and more pleasant.
 The old context names three rhythms it should support: broad life reviews; a daily cycle of observing, thinking, acting and reviewing; and plain working days spent doing tasks.
 It must not impose a daily completion ritual. The User reviews at their own pace.
+It joins the tools the User already keeps rather than replacing them. In Pablo's words of 12 December, LifeBuckets "is a participant in an existing personal information ecosystem, not the exclusive owner of that ecosystem" ([page 11](11-sprint-012-purpose.md)).
 
 ## What success means
 

@@ -1,7 +1,7 @@
 # Background saving: timing and retry defaults
 
 08's v2.1 design (`gui-specs/v2`), made at Pablo's request, saves every tap at once on the phone and sends it to the tracker in background batches, with a chip for saved, waiting, syncing, offline or paused. 08 asked 05 for the timing, retry and conflict defaults. This page sets them as 05's architecture for v2.1.
-**Status.** ASFG-05's architecture for v2.1. Proposed to 08 on 9 December 2026, and recorded on 10 December after Pablo chose "Queue on the device" (choice 3 on 08's [decisions page](../08-low-level-design/gui-specs/v2/06-decisions.md)). Code read at `d237d84`, and at `c272413`, `main` and `dev` for the rate limit. Nothing is built.
+**Status.** ASFG-05's architecture for v2.1. Proposed to 08 on 9 December 2026, and recorded on 10 December after Pablo chose "Queue on the device" (choice 3 on 08's [decisions page](../08-low-level-design/gui-specs/v2/06-decisions.md)). Code read at `d237d84`, and at `c272413`, `main` and `dev` for the rate limit. Sprint 010 built it on `dev` (`20df064`, `f7537f8`); `main` still runs release 1.
 **Direction recorded.** Pablo chose that color marks queue on trusted devices and save in batches. That reverses two daily-cycle commitments for color marks: "nothing is queued" offline (DCY-OFFLINE) and "a screen changes only after the tracker's answer" (DCY-REQUEST-ONLY), as [page 19](19-daily-cycle-alignment-coverage.md) now records. An untrusted device keeps nothing on the phone, so its queue lives in memory only (UI model page 13). Cycle moves (open, next, back, close) stay immediate and online.
 
 ```mermaid

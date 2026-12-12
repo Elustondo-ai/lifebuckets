@@ -31,6 +31,10 @@ flowchart TB
 | [Sprint 006 spike: run guide](10-sprint-006-spike-run-guide.md) | Console checklist in order, terminal commands, what each check should show |
 | [Sprint 006 rescope: the proof](11-sprint-006-rescope-proof.md) | No separate spike; what the hosted walk-through must show, and when the design goes back to 05 |
 | [Daily cycle: the one-request Close day](12-daily-cycle-close-poc-decision.md) | Why no proof is needed, what the dev walk-through must show, and the open risk of a History tab that keeps growing |
+| [SPRINT-012 Drive proof: plan](13-sprint-012-drive-proof-plan.md) | The proof Pablo set as SPRINT-012's start condition: hypothesis, checks P0 to P6, thresholds, stop rules |
+| [SPRINT-012 Drive proof: setup](14-sprint-012-drive-proof-setup.md) | Accounts A and B, the dev project changes Pablo approved, who does what, the evidence |
+| [SPRINT-012 Drive proof: steps](15-sprint-012-drive-proof-steps.md) | What dev has today, Pablo's eight steps with the exact commands, and the dummy proof tracker |
+| [SPRINT-012 Drive proof: what the docs settle](16-sprint-012-drive-proof-docs-research.md) | P3 to P6 and refresh tokens from Google's documentation, and what still needs the real run |
 
 ## How claims are labeled
 
@@ -40,4 +44,4 @@ Old documents are cited by path at commit `5737a9b`, because the old folders are
 ## Status
 
 Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
-No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026).
+No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026). Pablo stopped the SPRINT-012 Drive proof on 12 December 2026 after P0 to P2 passed. SPRINT-012's unit tests and his live test on dev replace the rest (pages 13 to 16).

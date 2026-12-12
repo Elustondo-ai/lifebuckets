@@ -1,8 +1,8 @@
 # UI model: the daily cycle as a state machine
 
-This folder holds the model behind LifeBuckets' daily cycle. Besides which day is open, the app must know which phase the user is in: New day, Feel, Plan, Do or Close. It must also let the user go back to an earlier phase to change something, with Next and Back buttons. The model is stored persistently in the user's tracker spreadsheet, so every device shows the same day and phase. Since v2.1, color marks are kept in a queue on the device and saved in batches.
+This folder holds the model behind LifeBuckets' daily cycle. Besides which day is open, the app must know which phase the user is in: New day, Feel, Plan, Do or Close. It must also let the user go back to an earlier phase to change something, with Next and Back buttons. The model is stored persistently in the user's tracker spreadsheet, so every device shows the same day and phase. Since v2.1, color marks are kept in a queue on the device and saved in batches. SPRINT-012 adds registration, a local tracker in the browser, a folder in the user's own Drive, a verified copy at every close, account closure, and Not today as a recorded outcome.
 
-**Status.** Pablo created this folder on 8 December 2026, inside 08 Detailed design, for a UI Model sub-specialist, who wrote the pages below the same day and updated them on 9 December for Pablo's answers. Sprint 009 built that version, last at `d237d84`. On 10 December pages 01 to 10 were updated in place for v2.1, on Pablo's seven choices of that day ([decisions](../gui-specs/v2/06-decisions.md)). The v2.1 pages are proposals, not reviewed and not built. They follow 05's storage and batch route on its pages 21 and 22; Pablo also settled marks made offline and what the assistant reads on 10 December.
+**Status.** Pablo created this folder on 8 December 2026, inside 08 Detailed design, for a UI Model sub-specialist, who wrote the pages below the same day and updated them on 9 December for Pablo's answers. Sprint 009 built that version, last at `d237d84`. On 10 December pages 01 to 10 were updated in place for v2.1, on Pablo's seven choices of that day ([decisions](../gui-specs/v2/06-decisions.md)). The v2.1 pages are proposals, not reviewed and not built. They follow 05's storage and batch route on its pages 21 and 22; Pablo also settled marks made offline and what the assistant reads on 10 December. Sprint 010 built v2.1, last at `7a338b8`. On 11 and 12 December pages 14 to 25 were added for SPRINT-012, and pages 01 to 10 were updated in place, on Pablo's D1 to D8 of that day (07's [page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)), and aligned with 05's design on its pages 24 to 27; they are not reviewed or built.
 
 ```mermaid
 stateDiagram-v2
@@ -35,21 +35,29 @@ stateDiagram-v2
 
 ## v2.1 rationale
 
-These pages proposed the model for GUI v2.1 on 9 December. Pablo's choices of 10 December settled their questions, and pages 01 to 10 now carry the result; each says where it was folded in.
+Pages 11 to 13 proposed GUI v2.1's model on 9 December; pages 01 to 10 carry the result: [11, phase events, steps and views](11-v2.1-phase-events-and-navigation.md); [12, circle and square meanings](12-v2.1-color-meanings-check.md); [13, saving at once](13-v2.1-saving-at-once.md).
 
-11. [Phase events, steps and views](11-v2.1-phase-events-and-navigation.md): what each v2.1 button sends, and why only the six phase events move the day.
-12. [Checking circle and square meanings](12-v2.1-color-meanings-check.md): the 8 December rule, the controls proposed against it, and the options for a reflection.
-13. [Saving at once](13-v2.1-saving-at-once.md): the queue on the phone, its sync states, refused changes and Close's wait.
+## SPRINT-012: accounts, copies and outcomes
+
+14. [Registration states](14-registration-states.md): Register and Log in, five states, and the registration generation.
+15. [The local store](15-local-storage.md): "Always keep", apart from the trusted copy and the queue; missing or full storage.
+16. [Connecting a root folder](16-connecting-a-folder.md): the setup's states, the snapshot upload, and D3's folder step at Close.
+17. [Close day with a copy](17-close-with-a-copy.md): resolve, save, compare, copy, verify, reset; and the local close.
+18. [The close record and recovery](18-close-recovery.md): one copy and one reset per close, whatever fails.
+19. [Closing an account](19-closing-an-account.md): two confirmations, the grant revoked, no file or share changed, and a local-only copy deleted.
+20. [Not today as an outcome](20-not-today-outcomes.md): white with C and D, tap order in the queue, and counts from C.
+21. [SPRINT-012 test scenarios](21-sprint-012-test-scenarios.md): DC-32 to DC-51, the brief's walkthrough.
+22. [Routes and codes](22-accounts-api-proposal.md): what the screens need from 05's routes and codes.
+23. [Google Drive access](23-drive-access-events.md): Connect Google Drive, Disconnect Google, Sign out and Close account, and "Drive needs approval".
+24. [Existing files in the root](24-existing-files-in-the-root.md): listing, telling a tracker, `choose-tracker`, and S012-AC18.
+25. [Authorized users and consequential operations](25-authorized-users-and-consequential-operations.md): anyone locally, `not-invited` at Connect, and what authorizes every revoke or change; Drive deletes nothing.
 
 ## Inputs
 
-- [Phases, rules and open questions](../29-daily-cycle-phases-and-rules.md) and the [storyboard](../28-daily-cycle-storyboard.md).
-- Today's stored data: the tracker's LifeBuckets tab holds "Open day" in A1 and the date in B1 ([page 25](../25-sprint-006-tracker-data-and-storage.md), [page 23](../23-sprint-006-tracker-specs.md)).
-- Pablo's decisions of 8 and 9 December, as 07 records them on its [pages 24 to 26](../../07-planning/24-daily-cycle-sprint-proposal.md).
-- Pablo's v2.1 choices of 10 December, on GUI v2's [decisions](../gui-specs/v2/06-decisions.md), and 05's [page 21](../../05-high-level-design-and-architecture/21-background-save-timing-and-retries.md) for the queue's timing.
-- SPRINT-010's criteria, S010-AC01 to AC33 without AC07 and AC18, on 04's [page 19](../../04-benchmarks-and-eval-strategy/19-sprint-010-criteria.md).
-- Today's criteria S006-AC06 and AC07 on opening and closing a day, in 04's [page 14](../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md).
+- [Phases, rules and open questions](../29-daily-cycle-phases-and-rules.md) and the [storyboard](../28-daily-cycle-storyboard.md). Today's stored data: the tracker's LifeBuckets tab holds "Open day" in A1 and the date in B1 ([page 25](../25-sprint-006-tracker-data-and-storage.md), [page 23](../23-sprint-006-tracker-specs.md)).
+- Pablo's decisions of 8 and 9 December, as 07 records them on its [pages 24 to 26](../../07-planning/24-daily-cycle-sprint-proposal.md). His v2.1 choices of 10 December, on GUI v2's [decisions](../gui-specs/v2/06-decisions.md), and 05's [page 21](../../05-high-level-design-and-architecture/21-background-save-timing-and-retries.md) for the queue's timing. SPRINT-010's criteria, S010-AC01 to AC33 without AC07 and AC18, on 04's [page 19](../../04-benchmarks-and-eval-strategy/19-sprint-010-criteria.md), and S006-AC06 and AC07 on 04's [page 14](../../04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md).
+- Pablo's D1 to D8 and 07's backlog for SPRINT-012 ([pages 40 to 42](../../07-planning/41-sprint-012-backlog.md)), his brief "04-F4-LifeBuckets-Claude-Planning-Prompt-2026-12-11", 02's [SPRINT-012 purpose](../../02-purpose/11-sprint-012-purpose.md), and 05's pages [24 to 27](../../05-high-level-design-and-architecture/24-sprint-012-user-owned-files.md).
 
 ## Boundaries
 
-This folder owns the phase names, the transitions, and what the tracker stores for them. The screens belong to [gui-specs](../gui-specs/README.md). Use cases stay with 03, and acceptance criteria with 04.
+This folder owns the phase names, the transitions, the registration and setup states, and what the tracker and the browser store for them. 05 owns OAuth, the picker, the membership and the close record. The screens belong to [gui-specs](../gui-specs/README.md). Use cases stay with 03, and acceptance criteria with 04.

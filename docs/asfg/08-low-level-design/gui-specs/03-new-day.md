@@ -2,7 +2,7 @@
 
 New day is what the LifeBuckets user sees when no day is open, usually first thing in the morning. v2.1 calls the screen "Before opening". It is deliberately clean: today's date, the state "new", and one button that opens the day. It shows no map, no backlog and no urgency (PME's slide 4). It is the UI model's `new-day` view.
 
-**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Updated on 11 December 2026 for SPRINT-012: the silent switchover close makes a copy, not History rows. Sprint 010 built the earlier version; Git keeps it, last at `7a338b8`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
 
 <a href="v2/images/01-before-opening.png"><img src="v2/images/01-before-opening.png" width="300" alt="MOCKUP. The header with the menu, LifeBuckets, the chip Saved and the avatar; Wednesday, Dec 9; the chip New day · not open yet; a Before 10 a.m. card with 8:30 Dentist; and the action bar with Open today and the round microphone."></a>
 
@@ -28,9 +28,8 @@ The menu works here, but leaves out the tree and the day's screens, since no day
 | Offline | Today's offline notice; Open today is disabled with "Opening a day needs a connection." |
 | Opening | Open today reads "Opening…" and is disabled until the tracker answers |
 | Open failed | 502 `close_incomplete` or `google_unavailable`, nothing changed: "Today did not open. Try again." above the button. 502 `unconfirmed` shows today's message and reads the tracker again; a 400 `invalid_date` shows today's message |
-| History tab in the way | 422 `history_layout`: "Your tracker's History tab already holds rows under other headings. Rename that tab, then open the day." Nothing is written |
 | Already closed | 409 `already_closed`, from a stale page after another device closed today: "That day is already closed." The page reads the tracker again and shows [Closed](10-closed.md) |
 
-At the switchover to the daily cycle, a day still open under the old layout shows nothing special. The first Open today closes it silently in one batch: the old day goes to History, the Day cells are cleared, and the new day opens ([UI model page 06](../ui-model/06-what-opens-on-load.md)).
+At the switchover, a day still open under the old one-row layout shows nothing special. The first Open today closes it silently, with no Close checks: it saves a copy of the tracker in the History folder, clears the Day cells, and opens the new day. A linked user without a folder meets the folder step first, 409 `folder_needed` ([page 29](29-close-copy-and-recovery.md); updated 11 December 2026 for SPRINT-012).
 A user who taps Undo opening on Awareness before coloring any Day cell or keeping a reflection comes back here, and the day is not open ([UI model T6](../ui-model/02-transitions-and-back.md)).
 Variants: an older day still open is [page 04](04-new-day-older-day-open.md), and the evening after Close day is [Closed](10-closed.md).

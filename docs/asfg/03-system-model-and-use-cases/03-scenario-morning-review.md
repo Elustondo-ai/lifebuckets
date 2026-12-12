@@ -1,7 +1,7 @@
 # SC-01 Start the day on a phone
 
 The user opens LifeBuckets in the morning to start a new day calmly. They open it with one tap, see what they should know about today, say briefly how they are arriving, and then look at their whole life before planning.
-Illustrates [UC-12 Start the day](02-use-cases.md), [UC-13 Check in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). **Status:** this is GUI v2.1, which Pablo approved on 10 December 2026; it is not built. The Sprint 009 branch builds the earlier version: New day, Feel with energy, moods and a note, then the full map in Plan. The September version of this page, the built map seen at once, is in Git at `f21ce92`.
+Illustrates [UC-12 Start the day](02-use-cases.md), [UC-13 Check in](02-use-cases.md) and [UC-02 Review the life map](02-use-cases.md) in the [system model](01-system-model.md). **Status:** this is GUI v2.1, which Pablo approved on 10 December 2026, built in Sprint 010 and on dev. Under SPRINT-012, a new user first registers and starts locally ([page 19](19-sprint-012-register-and-connect.md)). The September version of this page, the built map seen at once, is in Git at `f21ce92`.
 
 | 1 · Before opening | 2 · Awareness | 3 · Feel | 4 · Overview |
 | --- | --- | --- | --- |

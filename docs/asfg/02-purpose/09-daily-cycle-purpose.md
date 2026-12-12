@@ -30,10 +30,12 @@ flowchart LR
 
 Before planning, the check-in lets the User notice their energy and mood, so the plan fits the day they actually have. A tired day can then be planned lightly and still count, as page 01 asks: rest is success, not failure. On these conditions:
 - The answers are part of that day's record: saved in the User's own tracker, kept in the day's backup and reset with the day. Nothing carries them into the next day.
-- They belong to the User alone: no other user sees them. Since 10 December, the owner's read-only help on Feel may send them to OpenAI for one answer, kept nowhere ([page 10](10-assistant-help.md)).
+- They belong to the User alone: no other user sees them. Since 10 December, the owner's read-only help on Feel may send them to OpenAI for one answer. LifeBuckets keeps none, and OpenAI doesn't train on them but may hold them briefly for abuse monitoring ([page 10](10-assistant-help.md)).
 - LifeBuckets doesn't score, chart or interpret them. Any other use, such as trends or advice beyond that help, needs its own decision.
 
 ## The History tab at Close day
+
+**Superseded on 11 December** by [page 11](11-sprint-012-purpose.md): Close day now makes a verified copy in the User's own Drive folder, and no longer writes the History tab.
 
 Pablo's direction is explicit and newer than page 07, so it widens D2 within the tracker. Besides the LifeBuckets tab, LifeBuckets creates one History tab, or adopts the User's own, and appends each closed day to it. Purpose's three conditions hold in 05's [design](../05-high-level-design-and-architecture/20-daily-cycle-close-backup-and-check-in.md) (`900fd0fc44fb`):
 - The day stays where the User can open it: rows in their own tracker, with no new file and no new Google scope.

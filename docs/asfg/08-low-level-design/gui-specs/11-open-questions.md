@@ -2,7 +2,7 @@
 
 These are the screen decisions the GUI specs couldn't make alone. Pablo answered GQ-01 to GQ-17 on 8 December, for the Sprint 009 screens. On 10 December he made v2.1's seven product choices, each the recommendation. Questions about data and rules stay in [page 29](../29-daily-cycle-phases-and-rules.md) and the [UI model](../ui-model/README.md), and are only referenced here.
 
-**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. Not reviewed.
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. On 11 December 2026 it gained a pointer to SPRINT-012's [page 31](31-sprint-012-decisions-and-questions.md). Not reviewed.
 
 ```mermaid
 flowchart LR
@@ -52,4 +52,5 @@ flowchart LR
 - **Settled on 10 December:** where Feel's values and reflections are stored (05's [page 22](../../05-high-level-design-and-architecture/22-v2.1-check-in-and-reflections.md)); step and view names, and Close day as one tap (the [UI model](../ui-model/README.md)).
 - **Pablo, 10 December, through 08:** v2.1's "Current situation" means the row's Current Focus, shown read-only under that name ([page 20](20-bucket-workspace.md)); and the overview uses the larger marks ([page 18](18-overview.md)).
 - **Pablo accepted 08's two proposals on 10 December:** the tree only while a day is open, editable only in Plan ([page 23](23-tree-view.md)); and the assistant's privacy line, always shown ([page 12](12-assistant-bar.md)).
+- **SPRINT-012, 11 December:** Pablo's D1 to D8, what is still to confirm, and Pablo's later answers are on [page 31](31-sprint-012-decisions-and-questions.md).
 - **Deferred:** commitments' source; how long an area has been red; a parent's color from its children; a lucket's time of day; the sensible range ([page 29](../29-daily-cycle-phases-and-rules.md)).

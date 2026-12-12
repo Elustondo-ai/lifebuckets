@@ -2,7 +2,7 @@
 
 Every daily-cycle screen shares the same frame and says "loading", "offline", "waiting" or "not saved" in the same way. This page states them once; each screen page lists only what is its own. The aim is that a user reading their phone half-awake always finds the same words in the same places.
 
-**Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)): marks queue on the device (choice 3), and the assistant sits in the action bar (choice 7). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
+**Status.** Updated on 11 December 2026 for SPRINT-012, on Pablo's D1 to D8 ([07 page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)): Not today is a white square with a stored outcome (D5), and the local notice joins the frame (D4). Sprint 010 built the earlier version; Git keeps it, last at `7a338b8`. This is a GUI Specs proposal: not reviewed, and not built.
 
 <a href="v2/images/13b-offline-edits.png"><img src="v2/images/13b-offline-edits.png" width="300" alt="MOCKUP. A to G while offline: the header with the menu, the chip Offline · 3 and the avatar; the steps bar and steps line; a banner saying the changes are kept on the phone; rows whose changed squares carry a small dark dot; the action bar with ‹ Overview, Next: B · Things and the round microphone."></a>
 
@@ -14,7 +14,7 @@ Every daily-cycle screen shares the same frame and says "loading", "offline", "w
 - **The owner-only "Assistant ↗" link leaves the header.** The round microphone replaces it, and the full assistant page moves into the menu.
 - **Below the header**, while a day is open: the [steps bar and steps line](01-navigation.md), then the screen's heading. "Planned ahead", a grey chip, follows the date when the open day is later than the device's.
 - **Bottom:** the sticky [action bar](01-navigation.md), then today's footer note on when the tracker was loaded.
-- **The color key** opens the overview, A to G and the tree: "□ Today: not planned · warning · under control · done · bad if missed  ● Status: how the area is", each word beside its color. It is one line that wraps at 375 px, 13 px text, and screen readers read it as a list.
+- **The color key** opens the overview, A to G and the tree: "□ Today: not planned · warning · under control · done · bad if missed · not today  ● Status: how the area is", each word beside its color. It is one line that wraps at 375 px, 13 px text, and screen readers read it as a list.
 - **Names drop a repeated code, on screen only.** When a name starts with its row's own Item ID and a hyphen, the screen shows the rest: "A1-Mind" shows as "Mind" beside the code A1. The tracker is never changed ([page 32](../32-v2-answers-for-gui-react.md), answer 7).
 
 ## States
@@ -41,6 +41,21 @@ The 8 December rule is unchanged, and Pablo confirmed it for A to G (choice 1); 
 - **Accessible names** give the color now and the next one: "Action for Mind: yellow, warning. Tap for green."; on blue, "Action for Mind: blue, done."; on a circle, "Status for Mind: green. Tap for blue.", and on a blue one "Status for Mind: blue, best condition."
 - **Blue and unknown values send nothing.** An unknown, striped value can't be changed in the app (S006-AC04); its title says "Change this value in the tracker."
 - **The palette opens** with a long press (500 ms), Shift+Enter, or the visually hidden "More colors, action for Mind" button after each mark ([GQ-12](11-open-questions.md)).
+
+## For today: one choice, read from the square
+
+Done for today, Still to do today and Not today form one group, `role="radiogroup"`, on Close's rows, the workspace and detailed thinking. **Exactly one shows as selected**, read from the stored square and outcome (R6, **Confirmed by Pablo**):
+
+| Stored square | Selected | What a tap on another choice writes |
+| --- | --- | --- |
+| Blue | Done for today | Still to do: yellow, or the color before Done while that change still waits in the queue (Proposed). Not today: white with the outcome |
+| White with the "not today" outcome | Not today | Still to do: the color kept in the outcome if it was red or yellow, otherwise yellow (D5, 05). Done: blue |
+| Red, yellow or green | Still to do today | Done: blue. Not today: white, with the outcome and the earlier color (D5) |
+| White, no outcome | None | Done: blue. Not today and Still to do are hidden: nothing is planned |
+
+- **A white Not today square** keeps a small 11 px grey "Not today" label beside or under it on every screen, so it never reads as unplanned; on the overview's small pairs, a grey dash inside the square stands for it (Proposed). The item leaves Do (D5).
+- **While a choice saves**, the newest one shows; an earlier answer never overwrites it. A refusal reads "Not saved. Your tracker shows {choice}." and the group shows what the tracker holds.
+- **Counting:** an item counts once, from the square and its outcome, never from a color's guess. A blue Status circle with a white square counts nowhere.
 
 ## Tap targets and labels
 

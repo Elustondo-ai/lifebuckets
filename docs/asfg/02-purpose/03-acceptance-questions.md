@@ -29,19 +29,20 @@ flowchart TB
 5. Can an area show "maintained" or "nothing needed" without looking like a failure?
 6. Is reviewing simple and pleasant enough that the User actually comes back to it?
 7. Can anyone other than the User see their life map?
-8. Does LifeBuckets read only the Google Drive resources the User approved, and nothing else in their Drive?
+8. Does LifeBuckets reach only the Drive files the User approved or that sit inside the root folder they chose, and nothing else in their Drive?
 9. Does the check-in help the User plan a day that fits how they are, while its answers stay theirs alone?
-10. After Close day, can the User open that day's backup, and does the next day start fresh?
+10. After Close day, can the User open that day's copy in their History folder, and does the next day start fresh?
+11. Can a User start without Google Drive, and is their local work still there after signing out?
 
-Question 5 rests on the colors Pablo set for [OD-01](../07-planning/05-open-decisions.md): green is fine to miss, and Not today writes green ([page 09](09-daily-cycle-purpose.md)). Question 6 is the User's own judgment. For question 7 the intended answer is no. Question 8 follows from decision D2, below; the intended answer is yes. Questions 9 and 10 follow from the daily-cycle decisions on page 09.
+Question 5 rests on the colors Pablo set for [OD-01](../07-planning/05-open-decisions.md): green is fine to miss, and Not today leaves the square white with its outcome recorded apart ([page 11](11-sprint-012-purpose.md)). Question 6 is the User's own judgment. For question 7 the intended answer is no. Question 8 follows from decision D2, below; the intended answer is yes. Questions 9 to 11 follow from the decisions on pages 09 and 11.
 
 ## Purpose decisions
 
 | ID | Decision | Status |
 | --- | --- | --- |
 | D1 | Is the GPT Assistant part of the purpose, and on what terms? | **Decided in part** ([page 10](10-assistant-help.md)): the owner's read-only help may see the whole screen. Actions, cards and its wider role are open. |
-| D2 | Is connecting Drive, Sheets or Reminders part of the purpose? | **Decided** for Drive read (below), the User's own tracker ([page 07](07-sprint-006-rescope.md)) and the day's backup ([page 09](09-daily-cycle-purpose.md)). Reminders and other Drive writes are open. |
-| D3 | Are recording changes and closing a day part of the purpose? | **Decided** for the daily cycle ([page 09](09-daily-cycle-purpose.md)): color edits, opening by tap, and Close day with a backup. History beyond the backup is open. |
+| D2 | Is connecting Drive, Sheets or Reminders part of the purpose? | **Decided** for Drive read (below), the User's own tracker ([page 07](07-sprint-006-rescope.md)) and their own root folder, held to it by the backend, with a verified copy per closed day ([page 11](11-sprint-012-purpose.md)). Reminders and other Drive writes are open. |
+| D3 | Are recording changes and closing a day part of the purpose? | **Decided** for the daily cycle ([page 09](09-daily-cycle-purpose.md)): color edits, opening by tap, and Close day with a verified copy ([page 11](11-sprint-012-purpose.md)). Using that history is open. |
 | D4 | Does the builder's learning outcome stay in the purpose? | Open. The intent lists it beside User outcomes. |
 | D5 | Is collaboration still a future possibility, or out? | Open. The old context calls it future; the intent excludes it. |
 
@@ -49,6 +50,8 @@ In this draft's assessment, D1's open part blocks readiness for acceptance: the 
 Planning numbers its own sprint decisions D1 to D4 on its [page 26](../07-planning/26-daily-cycle-sprint-open-items.md); those are different decisions, such as the check-in decision, and Purpose names them by subject.
 
 ## D2 for Google Drive, decided 30 November 2026
+
+**Revised 12 December:** approval is now by root folder, with full Drive access held to that folder by the backend ([page 11](11-sprint-012-purpose.md)).
 
 The Team 001 lead asked the User (Pablo) whether the Sprint 006 request settles D2 for Drive. Pablo chose "Yes, Drive read is in scope", described as: "Drive read access to resources you approve is part of the purpose. Sheets is decided with Sprint 007. 02 records this." The lead relayed the answer to Purpose the same day.
 So reading Google Drive resources the User has approved is part of the purpose. Not decided: writing to Drive, syncing with Sheets, connecting Reminders, and whether the Assistant may see Drive content, which stays part of D1.

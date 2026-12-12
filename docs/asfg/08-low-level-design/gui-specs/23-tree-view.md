@@ -2,7 +2,7 @@
 
 PME asked to keep the full tree and its coloring (slides 9 and 10). In Sprint 009 it was the Plan screen. In v2.1 it is a view that the menu opens while a day is open, showing the same plan as the overview and A to G. Every category, bucket and sub-bucket appears, with its circle and square. Return goes back to where the user was.
 
-**Status.** New on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). It reuses Sprint 009's map rows, [page 13](13-map-row-layout.md). This is a GUI Specs proposal: not reviewed, and not built.
+**Status.** New on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). It reuses Sprint 009's map rows, [page 13](13-map-row-layout.md). Updated on 11 December 2026 for SPRINT-012, on Pablo's D5: the Not today label; Sprint 010 built the earlier version, last at `7a338b8`. This is a GUI Specs proposal: not reviewed, and not built.
 
 <a href="v2/images/06-tree.png"><img src="v2/images/06-tree.png" width="300" alt="MOCKUP. ‹ LifeBuckets tree; A view of today's plan, opened from A–G. Scroll for B to G.; the color key; A-Life's header with pairs that match its rows; rows A0 Awareness to A8 Reflect, with A2 Body open on A21 Fasting, A22 Walk and A23 Yoga, and A3 We closed with 4 children; Return to A–G planning."></a>
 
@@ -14,7 +14,7 @@ PME asked to keep the full tree and its coloring (slides 9 and 10). In Sprint 00
 | --- | --- | --- | --- | --- |
 | 1 | Header title | ‹ LifeBuckets tree | "Return to {origin}" | Works like Return |
 | 2 | Intro, 14 px grey | A view of today's plan, opened from {origin}. | Plain text | In Feel, Do and Close it adds: "Read-only here. Marks change in Plan, or on Do and Close themselves." |
-| 3 | Color key | As on [page 02](02-shared-layout-and-states.md) | A list | – |
+| 3 | Color key | As on [page 02](02-shared-layout-and-states.md) | A list | A white Not today square shows its small "Not today" label beside it (D5) |
 | 4 | Category row, 70 px, a button | {code} {name} and its strip of pairs | Name, with `aria-expanded` | Toggles the category. The strip has one pair per bucket, from the same values as the rows ([page 13](13-map-row-layout.md)) |
 | 5 | Status circle button | (mark only) | "Status for Mind: red. Tap for yellow." | 44 × 44 px; a button only in Plan |
 | 6 | Action square button | (mark only) | "Action for Mind: yellow, warning. Tap for green." | 44 × 44 px; a button only in Plan |

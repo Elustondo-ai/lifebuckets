@@ -1,7 +1,7 @@
 # SC-05 Sign out and leave nothing behind
 
 The owner is done on a shared or borrowed device and wants none of their life map left on it. Signing out clears the device in every open tab, and the next person sees nothing of theirs, even offline.
-Illustrates [UC-04 Sign out and clear this device](02-use-cases.md) in the [system model](01-system-model.md). Status: built.
+Illustrates [UC-04 Sign out and clear this device](02-use-cases.md) in the [system model](01-system-model.md). Status: built. **Changing under SPRINT-012 (D4):** signing out will keep local tracker work and day snapshots in the browser, and only the session ends; leaving LifeBuckets is [UC-22](20-sprint-012-close-and-leave.md). This page describes today's full clear.
 
 ```mermaid
 sequenceDiagram

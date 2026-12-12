@@ -6,7 +6,7 @@ This folder describes who interacts with LifeBuckets, what they are trying to do
 **Baseline.** First written from code at commit `5737a9b` on 30 November 2026, when the map came from Firestore. Revised through 9 December 2026 for the tracker map built in Sprint 006 (code at `f21ce92`) and the proposed daily cycle. Nothing was built, run or tested for this package.
 **Status.** Proposed by ASFG-03 (Use Cases). No human has reviewed or accepted it.
 
-The main picture is the [use-case diagram](01-system-model.md). Seven use cases are built: UC-01 to UC-06 and UC-11, the map from your own tracker. The daily cycle, on the Sprint 009 branch, adds UC-12 to UC-15 and changes UC-02, UC-03 and UC-08; GUI v2.1, approved on 10 December, adds UC-16 and reshapes the morning and planning. UC-07 and UC-09 retire.
+The main picture is the [use-case diagram](01-system-model.md). Seven use cases are built: UC-01 to UC-06 and UC-11, the map from your own tracker. The daily cycle, on the Sprint 009 branch, adds UC-12 to UC-15 and changes UC-02, UC-03 and UC-08; GUI v2.1, approved on 10 December, adds UC-16 and reshapes the morning and planning. UC-07 and UC-09 retire. SPRINT-012, whose scope Pablo approved on 11 December, proposes UC-17 to UC-23, with UC-21 replacing UC-08's close.
 **Superseded:** UC-10 Connect Google Drive, SC-08 and SC-09 describe a sprint Pablo closed unfinished on 1 December 2026; the rescoped Sprint 006 is [UC-11, the tracker sheet as the life map](16-tracker-sheet-life-map.md).
 
 ## Reading order
@@ -31,6 +31,9 @@ The main picture is the [use-case diagram](01-system-model.md). Seven use cases 
 | [UC-11 The life map comes from the tracker sheet](16-tracker-sheet-life-map.md) | Linking your own tracker, reading and writing it, conflicts, the open day and Close day, offline use, and 03's verdict |
 | [Daily-cycle alignment review](17-daily-cycle-alignment-review.md) | Whether the phased day's actors, scenarios and exceptions hold, Pablo's answers, and the verdict |
 | [SC-10 Plan the day bucket by bucket](18-scenario-plan-the-day.md) | GUI v2.1: A to G on the square, a parent's workspace, detailed thinking and reflection, views with Return, and saving at once |
+| [SPRINT-012: register, start locally, connect a folder](19-sprint-012-register-and-connect.md) | UC-17 to UC-20: membership apart from Google sign-in, the local start and its notice, and moving everything to the user's own Drive |
+| [SPRINT-012: close the day into a copy, close the account, disconnect Google](20-sprint-012-close-and-leave.md) | UC-21 to UC-23: the verified copy before the reset and its recovery, leaving with one's data, and taking back Google access |
+| [SC-11 One disposable identity, from Register to Register again](21-scenario-walkthrough-one-identity.md) | The brief's acceptance walkthrough, with a check after each step |
 
 ## How claims are labeled
 

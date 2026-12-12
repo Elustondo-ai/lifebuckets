@@ -35,6 +35,7 @@ flowchart TB
 | [Sprint 010 R1 criteria](sprint-010-r1-criteria.md) | Each of the 31 SPRINT-010 criteria graded, with evidence and gap |
 | [Sprint 010 R1 evidence](sprint-010-r1-evidence.md) | The repeated suites and their logs, how the code was read, and the limits |
 | [Sprint 010 R2 re-check](sprint-010-r2-recheck.md) | The R1 fixes re-checked, the eight failed criteria re-graded, and the merge verdict |
+| [SPRINT-012 review evidence needs](sprint-012-review-evidence-needs.md) | What 10 will need to review registration, Drive OAuth, the close copy and Close account |
 | [Review and disposition records](06-review-and-disposition-records.md) | What a review record and an owner's disposition record contain |
 | [Migration notes](07-migration-notes.md) | Where each old record went, and what was skipped and why |
 | [Handoffs and open questions](08-handoffs-and-open-questions.md) | Findings for other stages, and decisions only the owner can make |

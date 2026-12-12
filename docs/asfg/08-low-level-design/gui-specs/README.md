@@ -2,7 +2,7 @@
 
 This folder holds the screen-by-screen specifications for LifeBuckets' daily cycle: New day, Opening, Plan, Do and Close, and the views any screen can open. For each screen it gives the layout, every element and its exact text, the states (loading, empty, offline, error, sync paused), tap targets, accessible labels, and the event each button sends. 09 builds the screens from these pages.
 
-**Status.** Updated on 10 December 2026 for v2.1, on Pablo's seven product choices of that day ([v2 page 06](v2/06-decisions.md)). Pages 01 to 16 are updated in place, and pages 17 to 25 are new. Sprint 009 built the earlier version of pages 01 to 16, written on 8 and 9 December; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, nothing of v2.1 is built, and Pablo put it into a new sprint, SPRINT-010 (10 December, "Close 009, start 010"), with the scope he approved; 07's [page 39](../../07-planning/39-sprint-010-start-definition.md) defines it, from 08's [task table](../33-v2.1-task-table.md). What is still open is listed on [page 11](11-open-questions.md).
+**Status.** Updated on 10 December 2026 for v2.1, on Pablo's seven product choices of that day ([v2 page 06](v2/06-decisions.md)). Pages 01 to 16 are updated in place, and pages 17 to 25 are new. Sprint 009 built the earlier version of pages 01 to 16, written on 8 and 9 December; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, nothing of v2.1 is built, and Pablo put it into a new sprint, SPRINT-010 (10 December, "Close 009, start 010"), with the scope he approved; 07's [page 39](../../07-planning/39-sprint-010-start-definition.md) defines it, from 08's [task table](../33-v2.1-task-table.md). What is still open is listed on [page 11](11-open-questions.md). On 11 December 2026 SPRINT-012's pages 26 to 31 were added, and pages 02, 08 to 11, 17 to 21 and 23 were updated, on Pablo's D1 to D8 ([07 page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)); Sprint 010 built their earlier version, last at `7a338b8`. On 12 December page 32 was added and pages 24, 26 to 31 updated for Pablo's Drive architecture.
 
 <a href="v2/images/00-storyboard.png"><img src="v2/images/00-storyboard.png" width="640" alt="MOCKUP. The v2.1 master storyboard: New day with Before opening; the Opening group with Awareness, its drill-down and Feel; Plan with the overview, A to G planning and detailed thinking; Do; Close. On the right, views reachable from any screen: bucket page, bucket with sub-buckets, menu and tree."></a>
 
@@ -20,8 +20,8 @@ This folder holds the screen-by-screen specifications for LifeBuckets' daily cyc
 | [06 Feel](06-check-in.md) | Four optional sliders and a note, with dictation | `check-in` |
 | [07 Plan](07-plan.md) | Plan's three steps and its counts | `plan` |
 | [08 Do](08-do.md) | The planned luckets, in map order, with Done and names that open pages | `do` |
-| [09 Close](09-close.md) | Counts, checks, and Close day, which waits for the queue | `close` |
-| [10 Closed](10-closed.md) | The evening after closing, with an optional plan-ahead | `day-closed` |
+| [09 Close](09-close.md) | Outcome counts, one choice per row, checks, and Close day | `close` |
+| [10 Closed](10-closed.md) | The evening after closing: where the day was saved, and an optional plan-ahead | `day-closed` |
 | [11 Questions and answers](11-open-questions.md) | GQ-01 to GQ-17, Pablo's seven choices, and what is still open | – |
 | [12 Assistant](12-assistant-bar.md) | The round microphone: listen, check the words, read the answer | – |
 | [13 Map rows](13-map-row-layout.md) | 44 px tap areas at 375 px, nine pairs, the tree's toggle | Tree |
@@ -37,6 +37,14 @@ This folder holds the screen-by-screen specifications for LifeBuckets' daily cyc
 | [23 Tree](23-tree-view.md) | The whole map, as a view in any phase | View: tree |
 | [24 Sync chip](24-sync-chip.md) | Changes kept on the device, batches, and the chip's states | The queue |
 | [25 Dictation](25-dictation.md) | The small microphone inside a text field | – |
+| [26 Register and Log in](26-register-and-log-in.md) | The choice when signed out, and what each answer shows | Account states |
+| [27 Local mode](27-local-mode.md) | The local notice, sign-out that keeps work, a missing copy, the assistant blocked | Local storage |
+| [28 Connect a folder](28-connect-a-folder.md) | Who can see it, the folder picker, the checks, and uploading earlier days | Connecting |
+| [29 Close day with a copy](29-close-copy-and-recovery.md) | The steps after Close day, D3's folder step, recovery, and the local close | `close` |
+| [30 Close account](30-close-account.md) | Two confirmations, a download, and guidance; Drive untouched | Account |
+| [31 SPRINT-012 decisions and questions](31-sprint-012-decisions-and-questions.md) | Pablo's D1 to D8, what is still open, and questions for Pablo | – |
+| [32 Account menu and Drive approval](32-account-menu-and-drive-approval.md) | Disconnect Google, Sign out and Close account side by side, and "Drive needs approval" on every screen | Drive access |
+| [33 Consequential operations](33-consequential-operations.md) | Every deletion, revoke or other consequential step a screen can trigger, with its confirmation and what the user is told | – |
 | [v2.1 proposal](v2/README.md) | The daily lifecycle after PME's 9 December review: storyboard, mockups, definitions, journeys and decisions | All |
 
 The Sprint 009 mockups and their HTML sources are in [images](images/README.md); v2.1's are in [v2/images](v2/images/README.md).

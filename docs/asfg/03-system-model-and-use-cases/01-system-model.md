@@ -19,11 +19,12 @@ This document shows who interacts with the system, where its boundary lies, and 
 | **Cloud Firestore** | Supporting system | Since Sprint 006, holds only each user's link to their tracker, in the `lifebuckets-links` database. The map no longer reads Firestore, and its copy of 11 September is left unchanged. |
 | **OpenAI** | Supporting system | Writes the Assistant's replies and transcribes dictation. Today it receives conversation text and audio, never the life map. Under GUI v2.1, Pablo decided on 10 December that the bottom bar's help may read the whole screen: tracker rows, and on Feel the check-in, may reach OpenAI, and nothing is kept after the sheet closes ([decisions](../08-low-level-design/gui-specs/v2/06-decisions.md), choice 7). For v2.1 this reverses S006-AC11, S009-AC16's "never to the Assistant" and today's "never the life map". |
 | **Google Sheets** | Supporting system, built since Sprint 006 | Holds each user's tracker, which the LifeBuckets server reads and writes under its own identity for UC-11. The proposed daily cycle also keeps the day's phase, the check-in answers and the History tab that Close day appends to there. |
+| **Google Drive** | Supporting system, proposed for SPRINT-012 | The user's LifeBuckets root, a folder in their own My Drive chosen in LifeBuckets' own folder list, holds the working Sheet and a History folder of daily copies. Google grants the full `drive` scope, and LifeBuckets' own rule keeps every call inside the root, plus a tracker linked before SPRINT-012, used by its ID (Pablo, 12 December). Only allowlisted accounts may connect. Disconnect Google and Close account revoke the grant; no file is deleted or re-shared. |
 
 ## The system boundary
 
 Inside the boundary are the React web app, with the life map at `/` and the Assistant at `/assistant`, and the Python chat service behind `/api/chatkit`.
-Outside it are the Firebase services, OpenAI, and the tools the owner already uses: Google Drive folders, the Google Sheets tracker and Apple Reminders. Since Sprint 006, LifeBuckets connects only to the tracker.
+Outside it are the Firebase services, OpenAI, and the tools the owner already uses: Google Drive folders, the Google Sheets tracker and Apple Reminders. Since Sprint 006, LifeBuckets connects only to the tracker; SPRINT-012 proposes a folder in the user's own Drive.
 The owner-initializer script also sits outside the app. It creates the profile, the open day and the rows using administrator credentials. Today it is the only way the open day gets set or changed, so choosing and closing a day appear only as proposed use cases.
 The [system context](../01-context-and-domain-analysis/02-system-context.md) shows the services and trust boundaries in detail.
 

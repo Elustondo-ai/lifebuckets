@@ -10,7 +10,7 @@ This folder explains how that is built and why, and keeps the ideas that are sti
 ```mermaid
 flowchart TB
     built["<b>Built: described from the code</b><br/>01 At a glance · 17 Tracker sheet design<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
-    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration<br/>21 to 23 v2.1 design"]
+    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration<br/>21 to 23 v2.1, built on dev<br/>24 to 30 SPRINT-012 design"]
     records["<b>Records</b><br/>02 Life map before Sprint 006<br/>08 Documented versus built<br/>09 Migration record · decisions/"]
     built -->|"may grow toward"| proposed
     built -->|"checked and traced in"| records
@@ -43,6 +43,8 @@ flowchart TB
 | [Background saving: timing and retries](21-background-save-timing-and-retries.md) | v2.1's batch route, retry and conflict defaults, recorded after Pablo chose to queue marks on the device; and how to tell our rate limit from Google's |
 | [v2.1 check-in and reflections](22-v2.1-check-in-and-reflections.md) | Where Feel's four measures and reflection text are kept, History at 20 columns, and the move from Sprint 009's cells |
 | [v2.1 assistant route](23-v2.1-assistant-route.md) | Why read-only help in the bottom bar needs `POST /api/chatkit/ask`, and what Pablo's whole-screen choice sends to OpenAI |
+| SPRINT-012 design: [24 files and grant](24-sprint-012-user-owned-files.md), [25 membership](25-sprint-012-membership-and-local-store.md), [26 folder](26-sprint-012-connecting-a-folder.md), [27 close](27-sprint-012-close-into-a-copy.md) | The member's stored Google grant and full `drive` scope; membership and local store; choosing the root and finding files; Close into a verified copy |
+| SPRINT-012 decisions: [28 token models](28-sprint-012-token-models-compared.md), [29 proposed ADRs](29-sprint-012-proposed-adrs.md), [30 root boundary](30-sprint-012-root-boundary-and-risk.md), [31 verifiable by design](31-sprint-012-verifiable-by-design.md) | Pablo's stored-key choice; the review's ADRs with 05's view; the root boundary, the allowlist and the remaining risk; the data lifecycle and future verification |
 
 ## Decisions
 

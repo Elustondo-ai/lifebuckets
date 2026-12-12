@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="540" viewBox="0 0 560 540" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Concept mockup: connecting a folder, and Closed with its copy</title>
+<desc id="d">Concept mockup, not implemented, sample data. Left: Connect Google Drive explains that LifeBuckets creates the tracker and a History folder in a folder of the user's own Drive, visible to anyone the folder is shared with; three steps show the folder chosen, the tracker copied with today open, and earlier days uploading to History, 2 of 4, with a progress bar, a note that local copies stay until each upload is checked, and Cancel. Right: Closed at 19:54, Wednesday, Dec 10 is saved, a card naming the copy 2026-12-10 — LifeBuckets — 2026-12-11T19-54-43Z in the History folder with Open in Google Sheets, counts of 12 planned, 3 done, 2 under control, 7 not today and 0 to resolve, a note that Action squares are white again and Status circles unchanged, and Plan Thursday, Dec 11 now.</desc>
+<rect width="560" height="540" fill="#ffffff"/>
+<rect width="560" height="34" fill="#fef3c7"/>
+<text x="280" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">Concept mockup · not implemented · sample data</text>
+<text x="16" y="58" font-size="12" font-weight="bold" fill="#374151">Connect a folder (UC-20)</text>
+<rect x="12" y="68" width="260" height="456" rx="16" fill="#f5f5f5" stroke="#9ca3af"/>
+<text x="28" y="98" font-size="16" font-weight="bold" fill="#111827">LifeBuckets</text>
+<text x="28" y="126" font-size="15" font-weight="bold" fill="#111827">Connect Google Drive</text>
+<text x="28" y="148" font-size="11" font-weight="normal" fill="#4b5563">Choose a folder in your own Drive.</text>
+<text x="28" y="164" font-size="11" font-weight="normal" fill="#4b5563">LifeBuckets creates your tracker</text>
+<text x="28" y="180" font-size="11" font-weight="normal" fill="#4b5563">and a History folder there. Anyone</text>
+<text x="28" y="196" font-size="11" font-weight="normal" fill="#4b5563">you share the folder with can see</text>
+<text x="28" y="212" font-size="11" font-weight="normal" fill="#4b5563">your entries.</text>
+<text x="28" y="252" font-size="12" font-weight="normal" fill="#15803d">✓  Folder chosen: My LifeBuckets</text>
+<text x="28" y="278" font-size="12" font-weight="normal" fill="#15803d">✓  Tracker copied, with today open</text>
+<text x="28" y="304" font-size="12" font-weight="normal" fill="#b45309">…  Earlier days to History: 2 of 4</text>
+<rect x="28" y="340" width="228" height="8" rx="10" fill="#e5e7eb" stroke="#e5e7eb"/>
+<rect x="28" y="340" width="114" height="8" rx="10" fill="#b45309" stroke="#b45309"/>
+<text x="28" y="372" font-size="11" font-weight="normal" fill="#4b5563">Your local copies stay until each</text>
+<text x="28" y="388" font-size="11" font-weight="normal" fill="#4b5563">upload is checked.</text>
+<rect x="28" y="410" width="96" height="30" rx="15" fill="#ffffff" stroke="#9ca3af"/>
+<text x="76.0" y="430" text-anchor="middle" font-size="12" fill="#111827">Cancel</text>
+<text x="294" y="58" font-size="12" font-weight="bold" fill="#374151">Closed, with its copy (UC-21)</text>
+<rect x="290" y="68" width="260" height="456" rx="16" fill="#f5f5f5" stroke="#9ca3af"/>
+<text x="306" y="98" font-size="16" font-weight="bold" fill="#111827">LifeBuckets</text>
+<rect x="306" y="112" width="122" height="24" rx="12" fill="#dcfce7" stroke="#15803d"/>
+<text x="316" y="129" font-size="12" font-weight="normal" fill="#15803d">Closed at 19:54</text>
+<text x="306" y="162" font-size="14" font-weight="bold" fill="#111827">Wednesday, Dec 10 is saved</text>
+<rect x="306" y="176" width="228" height="92" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="318" y="196" font-size="11" font-weight="normal" fill="#111827">In your History folder:</text>
+<text x="318" y="212" font-size="11" font-weight="normal" fill="#111827">2026-12-10 — LifeBuckets —</text>
+<text x="318" y="228" font-size="11" font-weight="normal" fill="#111827">2026-12-11T19-54-43Z</text>
+<rect x="318" y="236" width="160" height="30" rx="15" fill="#ffffff" stroke="#9ca3af"/>
+<text x="398.0" y="256" text-anchor="middle" font-size="12" fill="#111827">Open in Google Sheets ↗</text>
+<text x="306" y="296" font-size="11" font-weight="normal" fill="#4b5563">12 planned · 3 done · 2 under control</text>
+<text x="306" y="312" font-size="11" font-weight="normal" fill="#4b5563">7 not today · 0 to resolve</text>
+<text x="306" y="346" font-size="11" font-weight="normal" fill="#4b5563">Action squares are white again.</text>
+<text x="306" y="362" font-size="11" font-weight="normal" fill="#4b5563">Status circles are unchanged.</text>
+<rect x="306" y="396" width="178" height="30" rx="15" fill="#ffffff" stroke="#9ca3af"/>
+<text x="395.0" y="416" text-anchor="middle" font-size="12" fill="#111827">Plan Thursday, Dec 11 now</text>
+</svg>

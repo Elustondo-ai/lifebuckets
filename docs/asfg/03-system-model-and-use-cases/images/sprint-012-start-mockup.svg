@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="540" viewBox="0 0 560 540" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Concept mockup: unknown user and local mode</title>
+<desc id="d">Concept mockup, not implemented, sample data. Left: Register and Log in buttons; after Log in with a Google account that has no membership, a red card says no LifeBuckets account exists for this Google account and that signing in with Google alone creates no account, with a Register button, and a note that nothing was created. Right: a local-mode New day for Thursday, Dec 11, under a persistent amber notice that the work is saved only in this browser and can be erased, with Connect Google Drive; an Open today button, starter buckets A to C, and a bottom bar saying the assistant is unavailable in local mode.</desc>
+<rect width="560" height="540" fill="#ffffff"/>
+<rect width="560" height="34" fill="#fef3c7"/>
+<text x="280" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">Concept mockup · not implemented · sample data</text>
+<text x="16" y="58" font-size="12" font-weight="bold" fill="#374151">Log in, unknown account (UC-18)</text>
+<rect x="12" y="68" width="260" height="456" rx="16" fill="#f5f5f5" stroke="#9ca3af"/>
+<text x="28" y="98" font-size="16" font-weight="bold" fill="#111827">LifeBuckets</text>
+<rect x="28" y="120" width="108" height="30" rx="15" fill="#ffffff" stroke="#9ca3af"/>
+<text x="82.0" y="140" text-anchor="middle" font-size="12" fill="#111827">Register</text>
+<rect x="146" y="120" width="108" height="30" rx="15" fill="#27313f" stroke="#27313f"/>
+<text x="200.0" y="140" text-anchor="middle" font-size="12" fill="#ffffff">Log in</text>
+<rect x="28" y="168" width="228" height="136" rx="10" fill="#fef2f2" stroke="#b91c1c"/>
+<text x="40" y="192" font-size="12" font-weight="normal" fill="#991b1b">No LifeBuckets account exists</text>
+<text x="40" y="208" font-size="12" font-weight="normal" fill="#991b1b">for this Google account.</text>
+<text x="40" y="224" font-size="12" font-weight="normal" fill="#991b1b">Signing in with Google alone</text>
+<text x="40" y="240" font-size="12" font-weight="normal" fill="#991b1b">creates no account.</text>
+<rect x="40" y="262" width="120" height="30" rx="15" fill="#27313f" stroke="#27313f"/>
+<text x="100.0" y="282" text-anchor="middle" font-size="12" fill="#ffffff">Register</text>
+<text x="28" y="328" font-size="11" font-weight="normal" fill="#4b5563">Nothing was created or saved.</text>
+<text x="294" y="58" font-size="12" font-weight="bold" fill="#374151">Start locally (UC-19)</text>
+<rect x="290" y="68" width="260" height="456" rx="16" fill="#f5f5f5" stroke="#9ca3af"/>
+<text x="306" y="98" font-size="16" font-weight="bold" fill="#111827">LifeBuckets</text>
+<rect x="306" y="112" width="228" height="104" rx="10" fill="#fffbeb" stroke="#b45309"/>
+<text x="316" y="132" font-size="11" font-weight="normal" fill="#78350f">Saved only in this browser.</text>
+<text x="316" y="148" font-size="11" font-weight="normal" fill="#78350f">Clearing browser data or losing</text>
+<text x="316" y="164" font-size="11" font-weight="normal" fill="#78350f">this device can erase your work.</text>
+<rect x="316" y="178" width="170" height="30" rx="15" fill="#ffffff" stroke="#9ca3af"/>
+<text x="401.0" y="198" text-anchor="middle" font-size="12" fill="#111827">Connect Google Drive</text>
+<text x="306" y="246" font-size="16" font-weight="bold" fill="#111827">Thursday, Dec 11</text>
+<text x="306" y="268" font-size="12" font-weight="normal" fill="#4b5563">New day · not open yet</text>
+<rect x="306" y="284" width="120" height="30" rx="15" fill="#27313f" stroke="#27313f"/>
+<text x="366.0" y="304" text-anchor="middle" font-size="12" fill="#ffffff">Open today</text>
+<rect x="306" y="330" width="228" height="64" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="318" y="352" font-size="11" font-weight="normal" fill="#4b5563">A · Life, B · Things, C · Work</text>
+<text x="318" y="370" font-size="11" font-weight="normal" fill="#4b5563">Starter buckets, editable now</text>
+<rect x="302" y="476" width="236" height="36" rx="10" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="312" y="499" font-size="11" font-weight="normal" fill="#6b7280">Assistant unavailable in local mode</text>
+</svg>
