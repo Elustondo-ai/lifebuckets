@@ -61,9 +61,9 @@ Collaborators: [auth.md](auth.md) for claims, [tracker.md](tracker.md) for the w
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/registration` | none | `{state, regId, driveAllowed, formerLink}`; writes nothing |
+| `GET /api/registration` | none | `{state, regId, driveAllowed, formerLink, local}`, where `local` is `{started, snapshotDay, snapshots}` for a member (each null until posted) and null otherwise; writes nothing |
 | `POST /api/register` | `{requestKey}`, 16 to 128 characters | The registration; 409 `already_registered` with `state` and `regId` |
-| `POST /api/registration/local` | `{started?, snapshotDay?, snapshots?}` | The content-free local facts kept on the membership |
+| `POST /api/registration/local` | `{started?, snapshotDay?, snapshots?}`: days as `YYYY-MM-DD`, the count a whole number | The content-free local facts kept on the membership, as `{started, snapshotDay, snapshots}`; the first `started` is kept |
 | `POST /api/account/close/start` | `{}` | `{challenge, expiresIn}`; 403 `recent_sign_in_needed` |
 | `POST /api/account/close/confirm` | `{challenge, text}` | `{closed, revoked, hadGrant, sharedTracker, state}`; 400 `challenge_invalid` or `confirmation_invalid`, 410 `challenge_expired`, 502 `revoke_failed` |
 

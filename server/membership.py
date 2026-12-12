@@ -147,6 +147,13 @@ class FirestoreDocs:
 
 # ---- Membership ---------------------------------------------------------------------------------------------------
 
+def local_markers(member):
+    """The content-free local-mode markers a browser posts (POST /api/registration/local), read back so a browser that
+    lost its local copy can tell: the day local work started, the latest snapshot's day and the snapshot count."""
+    return {"started": member.get("localStarted"), "snapshotDay": member.get("lastSnapshotDay"),
+            "snapshots": member.get("snapshots")}
+
+
 class Membership:
     def __init__(self, docs, clock=time.time, token=secrets.token_urlsafe):
         self.docs, self.clock, self.token = docs, clock, token
@@ -160,9 +167,11 @@ class Membership:
         member = await self.docs.get(MEMBERS, uid)
         allowed = await self.allowed(email)
         if member is not None:
-            return {"state": member["state"], "regId": member["regId"], "driveAllowed": allowed, "formerLink": False}
+            return {"state": member["state"], "regId": member["regId"], "driveAllowed": allowed, "formerLink": False,
+                    "local": local_markers(member)}
         former = await self.docs.get(FORMER, uid)
-        return {"state": "none", "regId": None, "driveAllowed": allowed, "formerLink": former is not None}
+        return {"state": "none", "regId": None, "driveAllowed": allowed, "formerLink": former is not None,
+                "local": None}
 
     async def register(self, uid, email, request_key):
         """One membership per uid, in state local. The same request key again returns the same regId; a member
@@ -183,7 +192,7 @@ class Membership:
             return member
         member = await self.docs.transact(work)
         return {"state": member["state"], "regId": member["regId"], "driveAllowed": await self.allowed(email),
-                "formerLink": False}
+                "formerLink": False, "local": local_markers(member)}
 
     async def member(self, uid, reg_id):
         """The guard on every route: the membership, if the page's regId is its own."""
@@ -219,11 +228,11 @@ class Membership:
             fields["snapshots"] = snapshots
         member = await self.member(uid, reg_id)
         if member["state"] != "local" or not fields:
-            return {k: member.get(k) for k in ("localStarted", "lastSnapshotDay", "snapshots")}
+            return local_markers(member)
         if "localStarted" in fields and member.get("localStarted"):
             del fields["localStarted"]   # the first date stays
         updated = await self.update(uid, reg_id, **fields)
-        return {k: updated.get(k) for k in ("localStarted", "lastSnapshotDay", "snapshots")}
+        return local_markers(updated)
 
     # ---- Close account ----------------------------------------------------------------------------------------------
 

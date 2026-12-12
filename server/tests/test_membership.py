@@ -51,7 +51,7 @@ async def env():
 async def test_a_sign_in_alone_writes_nothing(env):
     answer = await env.call("GET", "/api/registration")
     assert answer.status_code == 200
-    assert answer.json() == {"state": "none", "regId": None, "driveAllowed": False, "formerLink": False}
+    assert answer.json() == {"state": "none", "regId": None, "driveAllowed": False, "formerLink": False, "local": None}
     assert MEMBERS not in env.docs.data
 
 
@@ -130,10 +130,12 @@ async def test_the_former_link_marker_shows_until_registering(env):
 async def test_local_facts_are_content_free_and_keep_the_first_start(env):
     reg = (await env.call("POST", "/api/register", body={"requestKey": KEY})).json()["regId"]
     first = await env.call("POST", "/api/registration/local", body={"started": "2026-12-10"}, reg=reg)
-    assert first.json()["localStarted"] == "2026-12-10"
+    assert first.json()["started"] == "2026-12-10"
     later = await env.call("POST", "/api/registration/local", reg=reg,
                            body={"started": "2026-12-11", "snapshotDay": "2026-12-11", "snapshots": 2})
-    assert later.json() == {"localStarted": "2026-12-10", "lastSnapshotDay": "2026-12-11", "snapshots": 2}
+    assert later.json() == {"started": "2026-12-10", "snapshotDay": "2026-12-11", "snapshots": 2}
+    # GET /api/registration reads them back, so a browser that lost its local copy can tell (05's page 25).
+    assert (await env.call("GET", "/api/registration", reg=reg)).json()["local"] == later.json()
     refused = await env.call("POST", "/api/registration/local", body={"note": "anything"}, reg=reg)
     assert refused.status_code == 400
 
