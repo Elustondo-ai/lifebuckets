@@ -23,11 +23,13 @@ def state_key(state):
 
 
 class OAuthManager:
-    def __init__(self, docs, tokens, credentials, client_id, redirect_uri, clock=time.time, token=secrets.token_urlsafe):
+    def __init__(self, docs, tokens, credentials, client_id, redirect_uri, clock=time.time, token=secrets.token_urlsafe,
+                 authorize_url=AUTHORIZE_URL):
         if not client_id or not redirect_uri or not redirect_uri.startswith(("https://", "http://127.0.0.1")):
             raise ValueError("Declare the OAuth client and its redirect URI")
         self.docs, self.tokens, self.credentials = docs, tokens, credentials
         self.client_id, self.redirect_uri, self.clock, self.token = client_id, redirect_uri, clock, token
+        self.authorize_url = authorize_url   # Google's, except the simulated consent of local runs
 
     async def start(self, uid, reg_id, email, scopes=CONNECT_SCOPES, purpose="connect"):
         """The URL the page opens, in a pop-up or a full-page redirect. Asks for consent again only when no refresh
@@ -40,7 +42,7 @@ class OAuthManager:
                   "state": state, "login_hint": email}
         if not await self.credentials.has(uid):
             params["prompt"] = "consent"
-        return f"{AUTHORIZE_URL}?{urlencode(params)}"
+        return f"{self.authorize_url}?{urlencode(params)}"
 
     async def take_state(self, state):
         """The state's record, used up in one transaction: unknown, used or expired answers state_invalid."""
@@ -59,8 +61,9 @@ class OAuthManager:
             raise GwiError("state_invalid")
         return record
 
-    async def callback(self, code, state):
-        """Exchanges the code and stores the grant. Returns the state's record (uid, regId, purpose)."""
+    async def callback(self, code, state, allow=None):
+        """Exchanges the code and stores the grant. Returns the state's record (uid, regId, purpose). `allow`, when
+        given, is asked about the consenting account before anything is stored: a refusal answers not_invited."""
         record = await self.take_state(state)
         if not isinstance(code, str) or not 1 <= len(code) <= 2048:
             raise GwiError("state_invalid")
@@ -70,6 +73,8 @@ class OAuthManager:
         if claims.get("email_verified") is not True or not isinstance(email, str) or \
                 email.casefold() != record["email"].casefold():
             raise GwiError("account_mismatch")
+        if allow is not None and not await allow(email):
+            raise GwiError("not_invited")
         granted = set((answer.get("scope") or "").split())
         if DRIVE_SCOPE not in granted:
             raise GwiError("scope_missing")

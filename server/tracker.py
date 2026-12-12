@@ -958,6 +958,12 @@ class Tracker:
         # Each sheet's tab IDs and grid sizes, which the batch route needs for its one batchUpdate. Kept in memory,
         # safe on Cloud Run's single instance, and read again when missing, too small, or after Google refuses.
         self.grids: dict[str, dict] = {}
+        # SPRINT-012: the membership and the integration component, so a linked member's tracker is reached under
+        # the member's own grant (05's page 24). Without them, every tracker goes through the runtime identity.
+        self.membership, self.gwi = None, None
+
+    def attach(self, membership, gwi):
+        self.membership, self.gwi = membership, gwi
 
     def lock(self, sheet_id):
         return self.locks.setdefault(sheet_id, asyncio.Lock())

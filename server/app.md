@@ -68,3 +68,21 @@ Collaborators: [auth.md](auth.md) for claims, [tracker.md](tracker.md) for the w
 | `POST /api/account/close/confirm` | `{challenge, text}` | `{closed, revoked, hadGrant, sharedTracker, state}`; 400 `challenge_invalid` or `confirmation_invalid`, 410 `challenge_expired`, 502 `revoke_failed` |
 
 Their log lines are `account op=<route> code=<code>`, with no email, regId or challenge.
+
+## SPRINT-012: Connect Google Drive
+
+`create_app` also takes `setup`, a [DriveSetup](drive_setup.md). `add_drive_routes` adds these routes, each after sign-in, the verified email, the limit and the membership guard, except Google's callback, whose state names the member:
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /api/drive/connect` | `{purpose}`: `connect`, `reconnect` or `folder` | `{url}`, the consent URL the page opens; 403 `not_invited`, 409 `wrong_state` |
+| `GET /api/drive/callback?code&state` or `?error&state` | none | 302 to `/?drive=<outcome>`; the outcome names no account, code or state |
+| `GET /api/drive/folders?parent=` | none | `{parent, folders: [{id, name}]}` |
+| `POST /api/drive/setup` | `{folderId, choice?, tracker?}`, up to 300 KB | `{state, rootId, historyId, trackerId, created, trackerOutside}`; 409 `choose_tracker` with `trackers`; 400 `folder_invalid`; 502 `verify_failed` |
+| `POST /api/drive/snapshots` | `{snapshotId, day, closedAt, tracker}` | `{snapshotId, fileId, status, created}`; 429 `rate_limited` |
+| `POST /api/drive/disconnect` | `{}` | `{disconnected, state}`; 502 `revoke_failed` |
+| `GET /api/registration/starter` | none | The starter's `{daily, lifebuckets}`, for a member |
+
+An ended grant answers 403 `grant_ended` with `reason`. Their log lines are `drive op=<route> code=<code> google=<status>`. Without the Drive settings, these routes answer 503 `drive_not_configured`.
+
+`configured_app` builds the membership on the links database, and the integration component: in production from `LIFEBUCKETS_OAUTH_CLIENT_ID`, `LIFEBUCKETS_OAUTH_CLIENT_SECRET`, `LIFEBUCKETS_OAUTH_REDIRECT_URI` (`https://…/api/drive/callback`) and `LIFEBUCKETS_KMS_KEY` (`google_component`): none of them leaves Drive off, and only some of them stops the server from starting. Local runs use the simulated Google on the tracker's spreadsheets, with two test-only routes: `GET /api/drive/simulated/consent`, a stand-in for Google's consent page (`account=` to answer as another account, `deny=1` to refuse), and `POST /api/drive/simulated` to reset the links database, set the allowlist or set failures.

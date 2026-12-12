@@ -6,6 +6,8 @@ its ID. A shortcut is followed only when both it and its target are inside. Crea
 Only the closed list of operations runs; anything else answers operation_not_allowed, and there is no code path for
 deletion, trash, permissions, ownership, revisions or a Drive-wide search: every listing names a parent folder.
 """
+import hashlib
+import json
 from dataclasses import dataclass, field
 
 from server.gwi import FOLDER_MIME, SHORTCUT_MIME, GoogleError, GwiError
@@ -65,9 +67,18 @@ class GoogleDriveApi:
             if not page or len(found) >= 5000:
                 return found
 
-    async def create(self, token, name, mime, parent_id, props):
-        return await self.http.request("POST", self.BASE, token=token, params={"fields": FILE_FIELDS},
-            json={"name": name, "mimeType": mime, "parents": [parent_id], "appProperties": props})
+    async def create(self, token, name, mime, parent_id, props, media=None, media_mime=None):
+        metadata = {"name": name, "mimeType": mime, "parents": [parent_id], "appProperties": props}
+        if media is None:
+            return await self.http.request("POST", self.BASE, token=token, params={"fields": FILE_FIELDS}, json=metadata)
+        # A multipart upload that Drive converts to `mime`, such as the starter .xlsx to a Google Sheet, keeping its
+        # tabs and formatting.
+        boundary = "lifebuckets-" + hashlib.sha256(media).hexdigest()[:24]
+        body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(metadata)}\r\n"
+                f"--{boundary}\r\nContent-Type: {media_mime}\r\n\r\n").encode() + media + f"\r\n--{boundary}--".encode()
+        return await self.http.request("POST", "https://www.googleapis.com/upload/drive/v3/files", token=token,
+            params={"uploadType": "multipart", "fields": FILE_FIELDS}, data=body,
+            headers={"Content-Type": f"multipart/related; boundary={boundary}"})
 
     async def copy(self, token, file_id, name, parent_id, props):
         return await self.http.request("POST", f"{self.BASE}/{file_id}/copy", token=token,
@@ -185,11 +196,12 @@ class MemberDrive:
                     queue.append((item["id"], depth + 1))
         return found
 
-    async def create(self, name, mime, parent_id, props):
+    async def create(self, name, mime, parent_id, props, media=None, media_mime=None):
         token, parent = await self.check("drive.create", parent_id, allow_tracker=False)
         if parent.get("mimeType") != FOLDER_MIME:
             await self._refuse("drive.create", parent_id)
-        made = await self.api.create(token, name, mime, parent_id, {APP_TAG: self.p.reg_id, **props})
+        extra = {"media": media, "media_mime": media_mime} if media is not None else {}
+        made = await self.api.create(token, name, mime, parent_id, {APP_TAG: self.p.reg_id, **props}, **extra)
         if mime == FOLDER_MIME:
             self.p.inside.add(made["id"])
         await self.audit.record(self.p.reg_id, "drive.create", made.get("id"), "ok")

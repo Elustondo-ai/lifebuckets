@@ -13,7 +13,7 @@ from contextlib import aclosing
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import TypeAdapter, ValidationError
 from chatkit.errors import CustomStreamError
 from chatkit.server import ChatKitServer, StreamingResult
@@ -24,6 +24,8 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
 
 from server.auth import FirebaseVerifier, AuthenticationError
 from server.membership import CURRENT_MEMBER, REG_HEADER, FirestoreDocs, MemberError, Membership
+from server.drive_setup import DriveSetup, SetupError, starter
+from server.gwi import GwiError, GoogleError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
 from server.tracker import (CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
@@ -523,6 +525,15 @@ def add_account_routes(app, verifier, membership, limiter, accept_password, cred
             return await membership.register(claims["uid"], email, body["requestKey"])
         return await call(request, "register", work, {"requestKey"})
 
+    @app.get("/api/registration/starter")
+    async def starter_tracker(request: Request):
+        """The starter's Daily rows and LifeBuckets block, which seed a member's local store at its first start
+        (UI model page 15). It holds no personal data: the approved, sanitized starter."""
+        async def work(claims, email, reg_id, body):
+            await membership.member(claims["uid"], reg_id)
+            return starter()
+        return await call(request, "starter", work)
+
     @app.post("/api/registration/local")
     async def local_facts(request: Request):
         """The best-effort, content-free call after a local close: the first local date, the latest snapshot's day and
@@ -546,8 +557,160 @@ def add_account_routes(app, verifier, membership, limiter, accept_password, cred
         return await call(request, "close.confirm", work, {"challenge", "text"})
 
 
+async def _clear_firestore(docs):
+    """Empties the emulator's membership collections between test runs. Only the simulated, local app calls it."""
+    def work():
+        client = docs.client()
+        for col in ("members", "credentials", "allowlist", "former_links", "close_challenges", "close_records",
+                    "audit", "oauth_states"):
+            for snapshot in client.collection(col).stream():
+                snapshot.reference.delete()
+    await asyncio.to_thread(work)
+
+
+MAX_SETUP_BYTES = 300_000   # a local tracker of up to 256 KB, with JSON's overhead (05's page 26)
+
+
+def add_drive_routes(app, verifier, membership, setup, limiter, accept_password):
+    """Connect Google Drive, the folder browser, setup, snapshots and Disconnect Google (05's pages 26 and 29; UI model
+    pages 16, 22 and 23). Google's callback carries no Firebase token: the state names the member."""
+    DRIVE_LOG = logging.getLogger("lifebuckets.drive")
+
+    def reply(op, status, body):
+        DRIVE_LOG.info("drive op=%s code=%s google=%s", op, body.get("code", "ok"), GOOGLE_STATUS.get() or "-")
+        headers = {**HEADERS, "Retry-After": "60"} if status == 429 else HEADERS
+        return JSONResponse(body, status_code=status, headers=headers)
+
+    async def call(request, op, work, required=None, optional=(), limit=MAX_TRACKER_BYTES):
+        if membership is None or verifier is None:
+            return reply(op, 503, {"error": "LifeBuckets is unavailable right now. Try again later.", "code": "not_configured"})
+        if setup is None:
+            return reply(op, 503, {"error": "Google Drive isn't set up on this server yet.", "code": "drive_not_configured"})
+        GOOGLE_STATUS.set(None)
+        authorization = request.headers.get("authorization", "")
+        if not authorization.startswith("Bearer ") or len(authorization) > 8192:
+            return reply(op, 401, {"error": "Sign in again to use LifeBuckets.", "code": "signed_out"})
+        try:
+            claims = await verifier.claims(authorization[7:])
+        except AuthenticationError:
+            return reply(op, 401, {"error": "Sign in again to use LifeBuckets.", "code": "signed_out"})
+        email = verified_email(claims, accept_password)
+        if not email:
+            return reply(op, 403, {"error": "Sign in with your Google account to use LifeBuckets.", "code": "email_unverified"})
+        if not limiter.allow(claims["uid"]):
+            return reply(op, 429, {"error": "Too many requests. Wait a minute and try again.", "code": "rate_limited"})
+        body = None
+        if required is not None:
+            raw = bytearray()
+            async for chunk in request.stream():
+                raw.extend(chunk)
+                if len(raw) > limit:
+                    return reply(op, 400, {"error": "Something went wrong. Reload and try again.", "code": "invalid_request"})
+            body = tracker_body(bytes(raw), required, optional)
+            if body is None:
+                return reply(op, 400, {"error": "Something went wrong. Reload and try again.", "code": "invalid_request"})
+        member = None
+        try:
+            member = await membership.member(claims["uid"], request.headers.get(REG_HEADER))
+            return reply(op, 200, await work(member, email, body))
+        except MemberError as error:
+            return reply(op, *error.body())
+        except SetupError as error:
+            return reply(op, *error.body())
+        except GwiError as error:
+            reason = error.reason or ("disconnected" if member and member.get("disconnected") else "ended")
+            code = error.code if error.code in ("grant_ended", "outside_root", "operation_not_allowed", "not_invited") else "google_unavailable"
+            return reply(op, *SetupError(code, **({"reason": reason} if code == "grant_ended" else {})).body())
+        except GoogleError as error:
+            return reply(op, *SetupError("unconfirmed" if error.timed_out else "google_unavailable").body())
+        except Exception:
+            return reply(op, 503, {"error": "LifeBuckets is unavailable right now. Try again later.", "code": "store_unavailable"})
+
+    @app.post("/api/drive/connect")
+    async def drive_connect(request: Request):
+        async def work(member, email, body):
+            return await setup.connect_url(member, email, body["purpose"])
+        return await call(request, "connect", work, {"purpose"})
+
+    @app.get("/api/drive/callback")
+    async def drive_callback(request: Request):
+        """Google's redirect: the outcome goes back to the page, which reads it from the address. Nothing in the
+        answer names the account, the code or the state."""
+        params = request.query_params
+        outcome = "drive_not_configured" if setup is None else await setup.callback(
+            params.get("code"), params.get("state"), params.get("error"))
+        DRIVE_LOG.info("drive op=callback code=%s", outcome)
+        return RedirectResponse(f"/?drive={outcome}", status_code=302, headers=HEADERS)
+
+    @app.get("/api/drive/folders")
+    async def drive_folders(request: Request):
+        parent = request.query_params.get("parent")
+
+        async def work(member, email, body):
+            return await setup.folders(member, email, parent)
+        return await call(request, "folders", work)
+
+    @app.post("/api/drive/setup")
+    async def drive_setup(request: Request):
+        async def work(member, email, body):
+            return await setup.setup(member, email, body["folderId"], body.get("choice"), body.get("tracker"))
+        return await call(request, "setup", work, {"folderId"}, {"choice", "tracker"}, limit=MAX_SETUP_BYTES)
+
+    @app.post("/api/drive/snapshots")
+    async def drive_snapshots(request: Request):
+        async def work(member, email, body):
+            return await setup.snapshot(member, email, body)
+        return await call(request, "snapshots", work, {"snapshotId", "day", "closedAt", "tracker"}, limit=MAX_SETUP_BYTES)
+
+    @app.post("/api/drive/disconnect")
+    async def drive_disconnect(request: Request):
+        async def work(member, email, body):
+            return await setup.disconnect(member)
+        return await call(request, "disconnect", work, set())
+
+    google = getattr(getattr(setup, "gwi", None), "google", None)
+    if google is not None and hasattr(google, "issue_code"):
+        # Test-only routes, with the simulated Google only: a stand-in for Google's consent page, which answers as
+        # the account the page names (or another, to test account_mismatch), and a reset of the links database.
+        @app.get("/api/drive/simulated/consent")
+        async def simulated_consent(request: Request):
+            from urllib.parse import urlencode
+            params = request.query_params
+            state = params.get("state", "")
+            if params.get("deny"):
+                return RedirectResponse("/api/drive/callback?" + urlencode({"error": "access_denied", "state": state}),
+                                        status_code=302)
+            scopes = params.get("scopes", params.get("scope", "")).split()
+            code = google.issue_code(params.get("account") or params.get("login_hint", ""), scopes,
+                                     refresh=params.get("norefresh") is None)
+            return RedirectResponse("/api/drive/callback?" + urlencode({"code": code, "state": state}), status_code=302)
+
+        @app.post("/api/drive/simulated")
+        async def simulated_drive(request: Request):
+            body = await request.json()
+            docs = membership.docs
+            if body == {"reset": True}:
+                google.reset()
+                setup.gwi.credentials._cache.clear()
+                setup.uploads.clear()
+                if hasattr(docs, "data"):
+                    docs.data.clear()
+                else:
+                    await _clear_firestore(docs)
+            elif isinstance(body, dict) and set(body) == {"allowlist"} and isinstance(body["allowlist"], list):
+                for email in body["allowlist"]:
+                    await docs.put("allowlist", str(email).casefold(), {"addedAt": time.time(), "by": "test"})
+            elif isinstance(body, dict) and set(body) == {"fail"} and isinstance(body["fail"], list):
+                google.fail = set(body["fail"])
+            else:
+                return JSONResponse({"error": "Unknown control.", "code": "invalid_request"}, status_code=400, headers=HEADERS)
+            files = {k: {"name": v["name"], "mimeType": v["mimeType"], "parents": v["parents"],
+                         "appProperties": v.get("appProperties", {})} for k, v in google.files.items()}
+            return JSONResponse({"files": files, "calls": google.calls}, headers=HEADERS)
+
+
 def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tracker=None, accept_password=False,
-               limiter=None, membership=None, credentials=None):
+               limiter=None, membership=None, credentials=None, setup=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     store = store or MemoryStore()
     server = AssistantServer(store, provider or SimulatedProvider())
@@ -666,6 +829,8 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
     add_ask_route(app, verifier, tracker, server.provider, allowed_owner, accept_password, membership)
     add_account_routes(app, verifier, membership, limiter, accept_password, credentials,
                        tracker.store if tracker is not None else None)
+    add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
+    app.state.setup = setup
     add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner, membership)
     return app
 
@@ -707,14 +872,63 @@ def configured_app():
     provider = SimulatedProvider() if mode == "simulated" else OpenAIProvider(
         os.environ.get("OPENAI_API_KEY", ""), os.environ.get("CHATKIT_MODEL", ""))
     if production:
+        docs = FirestoreDocs(project)
         tracker = Tracker(GoogleSheets(), FirestoreLinkStore(project), share_with)
+        gwi = google_component(docs, project)
     else:
-        # Local runs keep links in the Firestore emulator's database of the same name, or in memory without it.
-        links = FirestoreLinkStore(project) if os.environ.get("FIRESTORE_EMULATOR_HOST") == "127.0.0.1:8080" \
-            else MemoryLinkStore()
+        # Local runs keep links and members in the Firestore emulator's database of the same name, or in memory.
+        emulated = os.environ.get("FIRESTORE_EMULATOR_HOST") == "127.0.0.1:8080"
+        from server.gwi.simulated import MemoryDocs, SimulatedComponent
+        docs = FirestoreDocs(project) if emulated else MemoryDocs()
+        links = FirestoreLinkStore(project) if emulated else MemoryLinkStore()
         tracker = Tracker(SimulatedTracker(share_with or SIMULATED_SHARE_WITH), links, share_with or SIMULATED_SHARE_WITH)
-    return create_app(FirebaseVerifier(project), provider, allowed_owner=owner if production else None,
-                      tracker=tracker, accept_password=not production)
+        # The simulated Google shares the tracker's spreadsheets; its consent is a local stand-in for Google's page.
+        gwi = SimulatedComponent(tracker.google, project=project, docs=docs,
+                                 redirect_uri=os.environ.get("LIFEBUCKETS_OAUTH_REDIRECT_URI") or
+                                 "http://127.0.0.1:4173/api/drive/callback",
+                                 authorize_url="/api/drive/simulated/consent")
+    membership = Membership(docs)
+    setup = DriveSetup(membership, gwi, tracker.store) if gwi is not None else None
+    tracker.attach(membership, gwi)
+    app = create_app(FirebaseVerifier(project), provider, allowed_owner=owner if production else None,
+                     tracker=tracker, accept_password=not production, membership=membership,
+                     credentials=gwi.credentials if gwi is not None else None, setup=setup)
+    return app
+
+
+# The four settings Connect Google Drive needs in production (05's pages 24 and 29). With none of them, Drive stays off
+# and its routes answer 503 drive_not_configured, so the rest of the app runs; with only some, the server refuses
+# to start, since that is a misconfiguration.
+DRIVE_SETTINGS = ("LIFEBUCKETS_OAUTH_CLIENT_ID", "LIFEBUCKETS_OAUTH_CLIENT_SECRET", "LIFEBUCKETS_OAUTH_REDIRECT_URI",
+                  "LIFEBUCKETS_KMS_KEY")
+
+
+def google_component(docs, project, environ=None):
+    """The integration component against real Google, from the environment, or None while Drive isn't configured."""
+    environ = os.environ if environ is None else environ
+    values = {key: environ.get(key, "").strip() for key in DRIVE_SETTINGS}
+    if not any(values.values()):
+        return None
+    if not all(values.values()):
+        raise ValueError("Connect Google Drive needs all of " + ", ".join(DRIVE_SETTINGS))
+    if not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].startswith("https://") or \
+            not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].endswith("/api/drive/callback"):
+        raise ValueError("The OAuth redirect must be https://<hosting>/api/drive/callback")
+    from types import SimpleNamespace
+    from server.gwi import HttpClient
+    from server.gwi.audit import AuditManager
+    from server.gwi.credentials import CredentialManager, GoogleTokens, KmsCipher
+    from server.gwi.docs import GoogleDocsApi
+    from server.gwi.drive import GoogleDriveApi
+    from server.gwi.oauth import OAuthManager
+    from server.gwi.sheets import GoogleSheetsApi
+    http = HttpClient()
+    tokens = GoogleTokens(http, values["LIFEBUCKETS_OAUTH_CLIENT_ID"], values["LIFEBUCKETS_OAUTH_CLIENT_SECRET"])
+    credentials = CredentialManager(docs, KmsCipher(http, values["LIFEBUCKETS_KMS_KEY"]), tokens, project)
+    oauth = OAuthManager(docs, tokens, credentials, values["LIFEBUCKETS_OAUTH_CLIENT_ID"],
+                         values["LIFEBUCKETS_OAUTH_REDIRECT_URI"])
+    return SimpleNamespace(credentials=credentials, oauth=oauth, audit=AuditManager(docs), drive_api=GoogleDriveApi(http),
+                           sheets_api=GoogleSheetsApi(http), docs_api=GoogleDocsApi(http))
 
 
 app = configured_app()

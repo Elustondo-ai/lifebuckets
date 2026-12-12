@@ -238,13 +238,17 @@ class SimulatedGoogle:
             found.append(self._public(meta))
         return found
 
-    async def create(self, token, name, mime, parent_id, props):
+    async def create(self, token, name, mime, parent_id, props, media=None, media_mime=None):
         email = self._account(token)
         parent = self._file(token, parent_id)
         if "create_refused" in self.fail:
             raise GoogleError(500)
         if mime == SHEET_MIME:
-            file_id = self.add_sheet(email, name, parent["id"], props=props)
+            tabs = None
+            if media is not None:   # Drive converts the uploaded .xlsx into a Sheet with the same tabs and values
+                from server.drive_setup import read_xlsx
+                tabs = read_xlsx(media)
+            file_id = self.add_sheet(email, name, parent["id"], tabs=tabs, props=props)
         elif mime == DOC_MIME:
             file_id = self.add_doc(email, name, parent["id"])
             self.files[file_id]["appProperties"] = dict(props)
@@ -369,18 +373,32 @@ class SimulatedComponent:
     """The whole integration component wired to one simulated Google and one in-memory store, as the server wires
     the real one: for tests and local runs."""
 
-    def __init__(self, sheets=None, project="demo-lifebuckets", clock=None):
+    def __init__(self, sheets=None, project="demo-lifebuckets", clock=None, docs=None, redirect_uri=None,
+                 authorize_url=None):
         import time
         from server.gwi.audit import AuditManager
         from server.gwi.credentials import CredentialManager
         from server.gwi.oauth import OAuthManager
         self.clock = clock or time.time
         self.google = SimulatedGoogle(sheets)
-        self.docs = MemoryDocs()
+        self.docs = docs if docs is not None else MemoryDocs()
         self.audit = AuditManager(self.docs, clock=self.clock)
         self.credentials = CredentialManager(self.docs, self.google, self.google, project, clock=self.clock)
+        extra = {"authorize_url": authorize_url} if authorize_url else {}
         self.oauth = OAuthManager(self.docs, self.google, self.credentials, "sim-client",
-                                  "http://127.0.0.1:8001/api/drive/callback", clock=self.clock)
+                                  redirect_uri or "http://127.0.0.1:8001/api/drive/callback", clock=self.clock, **extra)
+
+    @property
+    def drive_api(self):
+        return self.google
+
+    @property
+    def sheets_api(self):
+        return self.google
+
+    @property
+    def docs_api(self):
+        return self.google
 
     def drive(self, principal):
         from server.gwi.drive import MemberDrive
