@@ -460,9 +460,13 @@ async function moveLocal(r:Runtime,user:User,move:CycleMove):Promise<void>{
  }
  side.tracker=out.tracker;side.unsaved=[];emitLocal(r,user,{storageFull:false});
 }
-/** The signed-in Google account's name as Google shows it, for the screens that must name it (GUI pages 26 and 30).
- *  It is read at render and never kept in the state. */
-export function accountName():string{const user=runtime?.auth.currentUser;return user?.displayName||user?.email||'your Google account'}
+/** The signed-in Google account's display name, for the screens that name it (GUI pages 26, 30 and 32), or '' when it
+ *  has none. Never the email (S006-AC17): the screens word an empty name without one. Read at render, never kept. */
+export function accountLabel(user:{displayName?:string|null}|null|undefined):string{
+ const name=user?.displayName?.trim()??'';
+ return name&&!name.includes('@')?name:'';
+}
+export function accountName():string{return accountLabel(runtime?.auth.currentUser)}
 /** Register from the Register-or-Log-in screen, already signed in: a new membership, then local mode. */
 export async function registerAccount():Promise<void>{
  const {r,user,token}=session();r.intent='register';await begin(r,user,token);

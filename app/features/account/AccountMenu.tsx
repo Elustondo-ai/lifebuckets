@@ -22,7 +22,7 @@ export default function AccountMenu({account,mode,driveAllowed,folder,needsAppro
   finally{setBusy(false)}
  }
  return <div className="account-menu" id="account-panel">
-  <p className="menu-who">{account}<span className="menu-line">{mode==='local'?'Saved only in this browser':'Saved in Google Drive'+(folder?' · '+folder:'')}</span></p>
+  <p className="menu-who">{account||'Signed in with Google'}<span className="menu-line">{mode==='local'?'Saved only in this browser':'Saved in Google Drive'+(folder?' · '+folder:'')}</span></p>
   <ul>
    {mode==='local'&&item('connect','Connect Google Drive',driveAllowed?'Saves your tracker in a folder in your Google Drive.':NOT_OPEN,onConnect,{disabled:!driveAllowed||offline})}
    {mode==='linked'&&needsApproval&&item('reconnect','Reconnect Google','Lets LifeBuckets open and save your tracker again.',onReconnect,{disabled:offline})}

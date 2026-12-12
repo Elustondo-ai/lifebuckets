@@ -35,7 +35,7 @@ export default function ConnectDrive({purpose='connect',account,earlierDays=0,op
   try{
    const outcome=await actions.connectDrive(purpose);
    if(outcome==='connected'){setStage('picking');return}
-   setCode(outcome);setMessage(outcome==='account_mismatch'?'You approved Google Drive as a different Google account. LifeBuckets is signed in as '+account+'; approve again with that account.':OUTCOME_TEXT[outcome]??OUTCOME_TEXT.denied!);
+   setCode(outcome);setMessage(outcome==='account_mismatch'?'You approved Google Drive as a different Google account. '+(account?'LifeBuckets is signed in as '+account+'; approve again with that account.':'Approve again with the account you signed in with.'):OUTCOME_TEXT[outcome]??OUTCOME_TEXT.denied!);
   }catch(e){const c=(e as {code?:string}).code??'';setCode(c);setMessage(OUTCOME_TEXT[c as 'popup_blocked']??(e instanceof Error?e.message:OUTCOME_TEXT.denied!))}
   setStage('explain');
  }

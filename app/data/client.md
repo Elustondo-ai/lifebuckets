@@ -48,3 +48,5 @@ sequenceDiagram
 - Only an unreachable server falls back to the saved copy. The name and email never enter the state, only the initial.
 
 Tests: [client.test.md](client.test.md). Collaborators: [queue.md](queue.md), [registration.md](registration.md), [local-store.md](local-store.md), [local-rules.md](local-rules.md), [drive.md](drive.md), [account.md](account.md), [model.md](model.md), [tracker-cache.md](tracker-cache.md), [assistant.md](assistant.md), and the server's [app.md](../../server/app.md).
+
+**S006-AC17.** `accountName()` (through `accountLabel`) is the Google display name or '', never the email; the screens word a missing name without it.

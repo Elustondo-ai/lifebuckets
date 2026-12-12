@@ -27,7 +27,7 @@ export function NoAccount({account,formerLink,busy,message,onRegister,onOther,on
 }){
  return <section className="register" aria-label="No LifeBuckets account">
   <h1>LifeBuckets</h1>
-  <p><strong>There's no LifeBuckets account for this Google account.</strong> You're signed in with Google as {account}, but you haven't registered with LifeBuckets.</p>
+  <p><strong>There's no LifeBuckets account for this Google account.</strong> You're signed in with Google{account?' as '+account:''}, but you haven't registered with LifeBuckets.</p>
   {formerLink&&<p>Your tracker in Google Sheets is untouched; LifeBuckets no longer opens it.</p>}
   <button type="button" className="dark wide" aria-disabled={busy||undefined} onClick={()=>{if(!busy)onRegister()}}>{busy?'Registering…':'Register'}</button>
   <button type="button" className="outline wide" onClick={onOther}>Use another Google account</button>

@@ -12,6 +12,7 @@ flowchart LR
 
 | Case | What it shows | Spec |
 | --- | --- | --- |
+| Account name | The display name, or empty; never the email, even as a display name. | S006-AC17 |
 | Import | The store starts signed out; importing does nothing else. | — |
 | Rows | Any row as shown, with its outcome. | UI model 20 |
 | From | A merge's `from`; another field or a later tap starts from the value shown. | UI model 20 |

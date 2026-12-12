@@ -33,6 +33,8 @@ describe('Register and Log in (GUI page 26)',()=>{
   expect(page).toContain('There&#x27;s no LifeBuckets account for this Google account.');expect(page).toContain('signed in with Google as Pat Doe');
   expect(page).toContain('Your tracker in Google Sheets is untouched; LifeBuckets no longer opens it.');
   expect(page).toContain('>Register</button>');expect(page).toContain('>Use another Google account</button>');expect(page).toContain('>Cancel</button>');
+  const unnamed=html(h(NoAccount,{account:'',formerLink:false,busy:false,onRegister:nothing,onOther:nothing,onCancel:nothing}));
+  expect(unnamed).toContain('You&#x27;re signed in with Google, but you haven&#x27;t registered');
   expect(REGISTRATION_TEXT.membership_changed).toBe('This account changed on another device, so this tab signed out.');
  });
 });
@@ -83,6 +85,8 @@ describe('the account menu, Drive needs approval and Close account (GUI pages 30
   expect(linked).toContain('Saved in Google Drive · Personal');expect(linked).toContain('>Disconnect Google</button>');
   expect(menu({mode:'linked',needsApproval:true})).toContain('>Reconnect Google</button>');
   expect(menu({offline:true})).toContain('Closing an account needs a connection.');
+  // No display name: neutral words, never an email (S006-AC17).
+  const unnamed=menu({account:''});expect(unnamed).toContain('Signed in with Google');expect(unnamed).not.toMatch(/@/);
  });
  it('shows Drive needs approval with Reconnect, worded by its reason, and the earlier days’ upload',()=>{
   expect(html(h(DriveApprovalBand,{reason:'disconnected',onReconnect:nothing}))).toContain('Google is disconnected, so LifeBuckets can’t open or save your tracker.');
@@ -97,7 +101,8 @@ describe('the account menu, Drive needs approval and Close account (GUI pages 30
   const local=html(h(CloseAccount,{account:'Pat Doe',local:true,savedDays:4,actions:close,onSyncNow:nothing,onCancel:nothing,onClosed:nothing}));
   expect(local).toContain('Close your LifeBuckets account?');expect(local).toContain('Account: Pat Doe');
   expect(local).toContain('Your buckets and 4 saved days are only in this browser');expect(local).toContain('>Download my data</button>');
-  expect(local).toContain('Your open day isn&#x27;t closed.');expect(local).toContain('aria-modal="true"');
+  expect(local).toContain('Your open day isn&#x27;t closed.');
+  expect(html(h(CloseAccount,{account:'',local:true,actions:close,onSyncNow:nothing,onCancel:nothing,onClosed:nothing}))).not.toContain('Account:');expect(local).toContain('aria-modal="true"');
   const linked=html(h(CloseAccount,{account:'Pat',local:false,trackerName:'LifeBuckets',folder:'Personal',waiting:2,actions:close,onSyncNow:nothing,onCancel:nothing,onClosed:nothing}));
   expect(linked).toContain('Your tracker &quot;LifeBuckets&quot;, your open day, the folder &quot;Personal&quot;');
   expect(linked).toContain('2 changes haven’t reached your tracker yet.');expect(linked).toMatch(/aria-disabled="true"[^>]*>Continue/);

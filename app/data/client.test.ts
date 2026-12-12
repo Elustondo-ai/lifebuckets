@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {fromFor,beforeDone,shownRow,snapshot,copyOf} from './client';
+import {fromFor,beforeDone,shownRow,snapshot,copyOf,accountLabel} from './client';
 import {makeMapView,type TrackerData} from './model';
 import type {Entry} from './queue';
 
@@ -38,5 +38,14 @@ describe('the client’s change helpers (UI model page 20)',()=>{
   expect(beforeDone([e(1,'A1','day','green','blue')],'A1')).toBe('green');
   expect(beforeDone([e(1,'A1','day','white','blue')],'A1')).toBe('yellow');
   expect(beforeDone([],'A1')).toBe('yellow');
+ });
+});
+
+describe('the account’s name on screen (S006-AC17)',()=>{
+ it('is the display name, or empty: never the email',()=>{
+  expect(accountLabel({displayName:' Pat Doe '})).toBe('Pat Doe');
+  expect(accountLabel({displayName:null})).toBe('');expect(accountLabel(null)).toBe('');
+  expect(accountLabel({displayName:'owner@example.test'})).toBe('');
+  expect(accountLabel({displayName:null,email:'owner@example.test'} as never)).toBe('');
  });
 });

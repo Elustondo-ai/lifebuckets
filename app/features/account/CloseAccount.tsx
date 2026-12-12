@@ -48,7 +48,7 @@ export default function CloseAccount({account,local,trackerName,folder,savedDays
  </Confirm>;
  return <Confirm title="Close your LifeBuckets account?" busy={busy} onCancel={onCancel}
   confirm={{label:'Continue',onClick:()=>void start(),disabled:waiting>0}}>
-  <p>Account: {account}</p>
+  {account&&<p>Account: {account}</p>}
   <p>Your LifeBuckets registration, and LifeBuckets' access to your Google Drive, and to Calendar and Tasks once they're built. You'll be signed out, and other devices signed in to this account can't save changes any more.</p>
   {local?<p>Your buckets and {savedDays} saved day{savedDays===1?'':'s'} are only in this browser, and they will be deleted when your account closes. Download them first to keep a file.
    {' '}<button type="button" className="link-button" onClick={()=>void download()}>Download my data</button></p>:
