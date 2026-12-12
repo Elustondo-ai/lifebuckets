@@ -15,6 +15,7 @@ from typing import NamedTuple
 from urllib.parse import quote
 
 from server.gwi import GOOGLE_STATUS, RATE_LIMIT_REASONS, GoogleError, error_reason
+from server.membership import CURRENT_MEMBER
 
 LOG = logging.getLogger("lifebuckets.tracker")
 LINK_PATTERN = re.compile(r"https://docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]{20,100})(/.*)?")
@@ -23,7 +24,8 @@ TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 SHEET_MIME = "application/vnd.google-apps.spreadsheet"
 DAILY, LIFEBUCKETS, HISTORY = "Daily", "LifeBuckets", "History"
 # The read takes LifeBuckets rows 1 to 1012; a transition writes only the block of rows 1 to 13 (UI model page 03).
-DAILY_RANGE, LIFEBUCKETS_RANGE, HISTORY_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:B1012", "History!A1:T2"
+# SPRINT-012: the read covers columns C and D too, where an item's outcome and the square before it are kept (D5).
+DAILY_RANGE, LIFEBUCKETS_RANGE, HISTORY_RANGE = "Daily!A1:M1000", "LifeBuckets!A1:D1012", "History!A1:T2"
 BLOCK_RANGE = "LifeBuckets!A1:B13"
 DAILY_HEADER = {0: "Item ID", 1: "Category", 2: "Bucket", 3: "Sub-bucket", 4: "Status", 5: "Action Status - Day", 8: "Current Focus"}
 OPEN_DAY_HEADING = "Open day"
@@ -51,7 +53,11 @@ TRACKER_COLORS = {2: "blue", 1: "green", 0: "white", -1: "yellow", -2: "red"}
 COLOR_NUMBERS = {color: number for number, color in TRACKER_COLORS.items()}
 FIELD_COLUMNS = {"status": "E", "actionStatusDay": "F"}
 # The batch route's fields (UI model page 07): the two marks by their Daily column index, and a reflection.
-CHANGE_FIELDS = {"status": ("status", 4), "day": ("actionStatusDay", 5), "reflection": None}
+CHANGE_FIELDS = {"status": ("status", 4), "day": ("actionStatusDay", 5), "reflection": None, "outcome": None}
+# D5 (UI model page 20): Not today is a white square with the outcome kept in column C of the item's LifeBuckets row,
+# and the square it had before in column D. The API names the outcome "not today".
+NOT_TODAY, NOT_TODAY_CELL = "not today", "Not today"
+SCHEMA_VERSION = 2
 MAX_CHANGES = 25
 MAX_ROWS, MAX_CELL = 1000, 1000
 LINKS_DATABASE = "lifebuckets-links"
@@ -89,19 +95,28 @@ ERRORS = {
     "close_incomplete": (502, "Close day did not finish. Nothing changed, and the day is still open. Try again."),
     "unconfirmed": (502, "Google Sheets did not answer in time, so this change may not have been saved. Reload in a minute to check your tracker."),
     "not_configured": (503, "Your tracker is unavailable right now. Try again later."),
+    # SPRINT-012 (UI model page 22).
+    "grant_ended": (403, "Drive needs approval. Reconnect Google Drive to continue."),
+    "outside_root": (403, "That file is outside your LifeBuckets folder."),
+    "operation_not_allowed": (403, "LifeBuckets doesn't do that in your Drive."),
+    "folder_needed": (409, "Choose a folder for LifeBuckets before closing the day."),
+    "close_in_progress": (409, "Your day is being closed on another device."),
+    "changed_during_close": (409, "Your tracker changed while closing, so nothing was reset. Review it and close again."),
+    "copy_failed": (502, "Your day is still open. The copy couldn't be saved. Try again."),
+    "tracker_too_new": (422, "This tracker was saved by a newer LifeBuckets. Reload the app."),
     "store_unavailable": (503, "Your tracker is unavailable right now. Try again later."),
 }
 
 
 class TrackerError(Exception):
-    def __init__(self, code, rows=()):
+    def __init__(self, code, rows=(), **extra):
         super().__init__(code)
-        self.code, self.rows = code, list(rows)
+        self.code, self.rows, self.extra = code, list(rows), extra
 
     def body(self, share_with):
         status, message = ERRORS[self.code]
         message = message.replace("<shareWith>", share_with).replace("<rows>", ", ".join(map(str, self.rows[:10])))
-        return status, {"error": message, "code": self.code, "shareWith": share_with}
+        return status, {"error": message, "code": self.code, "shareWith": share_with, **self.extra}
 
 
 class StoreUnavailable(Exception):
@@ -297,6 +312,7 @@ class Cycle:
     reflections: dict = field(default_factory=dict)
     reflection_rows: dict = field(default_factory=dict)
     used_rows: set = field(default_factory=set)
+    outcomes: dict = field(default_factory=dict)   # Item ID -> the Day value kept in D when Not today was chosen
 
     @property
     def last_closed(self):
@@ -305,6 +321,13 @@ class Cycle:
     def kept_reflections(self):
         """The open day's reflections that hold text, by Item ID."""
         return {} if self.day is None else {item: words for item, words in self.reflections.items() if words}
+
+    def kept_outcomes(self):
+        """GET /api/tracker's `outcomes`: each Not today kept for the open day, with the color it replaced."""
+        if self.day is None:
+            return {}
+        return {item: {"outcome": NOT_TODAY, "previous": None if blank(before) else color(before)}
+                for item, before in self.outcomes.items()}
 
     def public(self):
         return {"phase": self.phase, "revision": self.revision, "changedAt": utc_time(self.raw[3]),
@@ -344,7 +367,7 @@ def parse_lifebuckets(values):
     revision = 0 if blank(raw[2]) else whole_number(raw[2])
     if revision is None or revision < 0:
         raise TrackerError("bad_cycle")
-    reflections, rows, used = {}, {}, set()
+    reflections, rows, used, outcomes = {}, {}, set(), {}
     for index in range(REFLECTION_FIRST - 1, min(len(values), REFLECTION_LAST)):
         item = text(cell_at(values, index, 0))
         if not item:
@@ -352,7 +375,10 @@ def parse_lifebuckets(values):
         used.add(index + 1)
         if item not in rows:
             rows[item], reflections[item] = index + 1, text(cell_at(values, index, 1))
-    return Cycle(day, phase, revision, raw, carried=carried, reflections=reflections, reflection_rows=rows, used_rows=used)
+            if text(cell_at(values, index, 2)).casefold() == NOT_TODAY:
+                outcomes[item] = cell_at(values, index, 3)
+    return Cycle(day, phase, revision, raw, carried=carried, reflections=reflections, reflection_rows=rows, used_rows=used,
+                 outcomes=outcomes)
 
 
 def cycle_block(values):
@@ -938,6 +964,11 @@ def utc_today():
     return datetime.now(timezone.utc).date()
 
 
+# The client this request's tracker is reached with: a linked member's own grant, or None for the runtime identity.
+# Kept per request, never shared.
+_GOOGLE = contextvars.ContextVar("lifebuckets_tracker_google", default=None)
+
+
 class Snapshot(NamedTuple):
     """One fresh read: Daily as stored, its parsed rows, and the cycle (None while the LifeBuckets tab is missing)."""
     daily: list
@@ -964,6 +995,55 @@ class Tracker:
 
     def attach(self, membership, gwi):
         self.membership, self.gwi = membership, gwi
+        self.schemas: dict[str, tuple[int | None, float]] = {}
+        if gwi is not None:
+            from server.day_copy import DayCopy
+            self.day_copy = DayCopy(membership.docs, self)
+
+    @property
+    def g(self):
+        """The Google client for this request's tracker."""
+        return _GOOGLE.get() or self.google
+
+    def member(self):
+        return CURRENT_MEMBER.get() if self.membership is not None else None
+
+    async def resolve(self, uid, email):
+        """The tracker this request works on, and the client that reaches it (05's page 24). A linked member's tracker
+        is their recorded one, under their own grant, inside their root or as the D3 exception; a member linked before
+        folders, or no membership at all, goes through the link and the runtime identity as before."""
+        _GOOGLE.set(None)
+        member = self.member()
+        if member is None or member["state"] == "linked_no_folder":
+            return await self.linked_sheet(uid, email)
+        if member["state"] != "linked" or not member.get("trackerId"):
+            raise TrackerError("not_linked")
+        if member.get("disconnected"):
+            raise TrackerError("grant_ended", reason="disconnected")
+        if self.gwi is None:
+            raise TrackerError("not_configured")
+        from server.gwi.drive import MemberDrive, Principal
+        from server.gwi.sheets import MemberSheets
+        principal = Principal(uid, member["regId"], root_id=member.get("rootId"), history_id=member.get("historyId"),
+                              tracker_id=member["trackerId"] if member.get("trackerOutside") else None)
+        sheets = MemberSheets(self.gwi.sheets_api, MemberDrive(self.gwi.drive_api, self.gwi.credentials, self.gwi.audit,
+                                                               principal))
+        _GOOGLE.set(sheets)
+        await self._check_schema(member["trackerId"], sheets)
+        return member["trackerId"]
+
+    async def _check_schema(self, sheet_id, sheets):
+        """A tracker newer than this code answers tracker_too_new, so a rolled-back release never writes an unknown
+        layout. Read at most every 10 minutes per tracker; one without a version gets this code's."""
+        cached = self.schemas.get(sheet_id)
+        if cached is None or cached[1] < time.monotonic():
+            version = await sheets.schema(sheet_id)
+            if version is None:
+                await sheets.set_schema(sheet_id, SCHEMA_VERSION)
+                version = SCHEMA_VERSION
+            self.schemas[sheet_id] = cached = (version, time.monotonic() + 600)
+        if cached[0] is not None and cached[0] > SCHEMA_VERSION:
+            raise TrackerError("tracker_too_new")
 
     def lock(self, sheet_id):
         return self.locks.setdefault(sheet_id, asyncio.Lock())
@@ -977,7 +1057,7 @@ class Tracker:
         try:
             yield
         finally:
-            running = [t for t in getattr(self.google, "inflight", {}).get(sheet_id, ()) if not t.done()]
+            running = [t for t in getattr(self.g, "inflight", {}).get(sheet_id, ()) if not t.done()]
             if not running:
                 lock.release()
             else:
@@ -1039,12 +1119,12 @@ class Tracker:
         """One batchGet of Daily and LifeBuckets!A1:B1012, then page 25's and UI model page 03's checks."""
         ranges = [DAILY_RANGE] if titles is not None and LIFEBUCKETS not in titles else [DAILY_RANGE, LIFEBUCKETS_RANGE]
         try:
-            found = await self.google.read_ranges(sheet_id, ranges)
+            found = await self.g.read_ranges(sheet_id, ranges)
         except GoogleError as error:
             if error.status != 400:
                 raise TrackerError("google_unavailable") from None
             try:
-                titles = await self.google.tab_titles(sheet_id)
+                titles = await self.g.tab_titles(sheet_id)
             except GoogleError:
                 raise TrackerError("google_unavailable") from None
             raise TrackerError("setup_needed" if DAILY not in titles else "tab_missing" if LIFEBUCKETS not in titles
@@ -1053,7 +1133,7 @@ class Tracker:
         return Snapshot(found[0], rows, parse_lifebuckets(found[1]) if len(found) > 1 else None)
 
     async def load(self, uid, email):
-        sheet_id = await self.linked_sheet(uid, email)
+        sheet_id = await self.resolve(uid, email)
         state = await self.read(sheet_id)
         return answer_body(state.cycle, state.rows)
 
@@ -1093,14 +1173,14 @@ class Tracker:
 
     async def _write(self, sheet_id, cell, value):
         try:
-            answer = await self.google.write_cell(sheet_id, cell, value)
+            answer = await self.g.write_cell(sheet_id, cell, value)
         except GoogleError as error:
             raise TrackerError(write_failure(error)) from None
         if answer.get("updatedRange") != cell or answer.get("updatedCells") != 1:
             raise TrackerError("google_unavailable")
 
     async def set_color(self, uid, email, item_id, field, expected, chosen, shown_day=None):
-        sheet_id = await self.linked_sheet(uid, email)
+        sheet_id = await self.resolve(uid, email)
         async with self.guarded(sheet_id):
             state = await self.read(sheet_id)
             day = state.cycle.day
@@ -1114,8 +1194,9 @@ class Tracker:
     async def cycle(self, uid, email, event, shown, day=None, to=None, check_in=None):
         """One transition of UI model page 02, written as page 04 says: under the sheet's lock, a fresh read, the
         shown state, the pair, the guard, then one write. Close day, and the first open on an old tab still holding
-        a day, append that day to History in the same atomic request that blanks the Day column."""
-        sheet_id = await self.linked_sheet(uid, email)
+        a day, append that day to History in the same atomic request that blanks the Day column; for a member, they
+        make a verified copy in the History folder instead (day_copy.py)."""
+        sheet_id = await self.resolve(uid, email)
         async with self.guarded(sheet_id):
             state = await self.read(sheet_id)
             stored = state.cycle
@@ -1153,7 +1234,7 @@ class Tracker:
             elif event == "back" and phase in PHASES and to in PHASES and PHASES.index(to) < PHASES.index(phase):
                 values[1] = to
             elif event == "cancel" and phase == "feel":
-                if any(color(v) != "white" for v in day_cells) or stored.kept_reflections():
+                if any(color(v) != "white" for v in day_cells) or stored.kept_reflections() or stored.kept_outcomes():
                     raise TrackerError("day_has_marks")
                 values[0], values[1], values[4], values[7:12] = None, None, None, [None] * 5
             elif event == "review" and phase in ("feel", "plan", "do"):
@@ -1168,69 +1249,119 @@ class Tracker:
                 raise TrackerError("invalid_request")
             values[12] = None
             block = cycle_block(values)
+            member, saved_copy = self.member(), None
+            if ended is not None and member is not None and member["state"] == "linked_no_folder":
+                # D3: a member linked before folders picks a root before their next close (05's page 26).
+                raise TrackerError("folder_needed")
             if ended is None:
                 await self._write_block(sheet_id, block)
+            elif member is not None and member["state"] == "linked":
+                # A member's day goes into a verified copy in the History folder, never into History rows.
+                saved_copy = await self.day_copy.close(member, sheet_id, state, block, ended[0], now)
             else:
                 await self._end_day(sheet_id, state, block, *ended, now)
         result = parse_lifebuckets(block)
-        return {"openDay": result.day, "cycle": result.public(), "writtenAt": now}
+        answer = {"openDay": result.day, "cycle": result.public(), "writtenAt": now}
+        if saved_copy is not None:
+            answer["copy"] = saved_copy
+        return answer
 
     async def changes(self, uid, email, changes):
         """UI model page 04's batch of changes (page 07's POST /api/tracker/changes): under the sheet's lock one
         fresh read, today's /status check for each change, a reflection's text checked the same way, then one atomic
         batchUpdate for the accepted ones. Neither the phase nor the revision is checked or changed. The answer
         carries a result per change and GET's body as read plus these writes, so no second read follows."""
-        sheet_id = await self.linked_sheet(uid, email)
+        sheet_id = await self.resolve(uid, email)
         async with self.guarded(sheet_id):
             state = await self.read(sheet_id)
             cycle, rows = state.cycle, copy.deepcopy(state.rows)
             by_id = {row["itemId"]: row for row in rows}
+            # Each item's LifeBuckets row, as read: its reflection, its kept outcome and the square before it. A row is
+            # freed only when the reflection, C and D are all blank (UI model page 20).
             reflections, places, used = dict(cycle.reflections), dict(cycle.reflection_rows), set(cycle.used_rows)
-            results, marks, notes = [], [], []   # marks: (row, column, number); notes: (row, [Item ID, text] or None)
+            outcomes = dict(cycle.outcomes)
+            marks, notes = {}, {}   # (row, column) -> number; row -> [Item ID, text, C, D] or None
+            results = []
+
+            def place(item):
+                row = places.get(item)
+                if row is None:
+                    row = next((r for r in range(REFLECTION_FIRST, REFLECTION_LAST + 1) if r not in used), None)
+                return row
+
+            def keep(item, row):
+                """Writes the item's row as it now stands, or frees it when nothing is left in it."""
+                words, kept = reflections.get(item, ""), item in outcomes
+                if words or kept:
+                    used.add(row)
+                    places[item] = row
+                    notes[row] = [item, words or None, NOT_TODAY_CELL if kept else None, outcomes[item] if kept else None]
+                else:
+                    used.discard(row)
+                    places.pop(item, None)
+                    reflections.pop(item, None)
+                    notes[row] = None
+
+            def set_day(row_data, chosen):
+                marks[(row_data["_row"], 5)] = COLOR_NUMBERS[chosen]
+                row_data["actionStatusDay"] = chosen
+
             for change in changes:
                 item, kind, saved = change["itemId"], change["field"], False
                 if kind != "status" and (cycle.day is None or change.get("openDay") != cycle.day):
-                    pass   # a Day color or a reflection for a day that is no longer open
+                    pass   # a Day color, a reflection or an outcome for a day that is no longer open
                 elif kind == "reflection":
                     current, chosen = reflections.get(item, ""), change["to"].strip()
-                    row = places.get(item)
+                    row = place(item) if (item in by_id or item in places) else None
                     if current == chosen:
                         saved = True
-                    elif current == change["from"].strip() and (item in by_id or row is not None):
-                        if row is None:
-                            row = next((r for r in range(REFLECTION_FIRST, REFLECTION_LAST + 1) if r not in used), None)
-                        if row is not None and chosen:
-                            # A new reflection takes the first row from 14 whose A is blank.
-                            used.add(row)
-                            places[item], reflections[item] = row, chosen
-                            notes.append((row, [item, chosen]))
+                    elif current == change["from"].strip() and row is not None:
+                        reflections[item] = chosen
+                        keep(item, row)
+                        saved = True
+                elif kind == "outcome":
+                    data = by_id.get(item)
+                    current = NOT_TODAY if item in outcomes else None
+                    if data is not None and current == change["to"]:
+                        saved = True
+                    elif data is not None and current == change["from"] and data["actionStatusDay"] == change["day"]:
+                        row = place(item)
+                        if row is not None and change["to"] == NOT_TODAY:
+                            # Not today: the square turns white and remembers what it was (D5).
+                            outcomes[item] = COLOR_NUMBERS[data["actionStatusDay"]]
+                            set_day(data, "white")
+                            keep(item, row)
                             saved = True
                         elif row is not None:
-                            # Clearing the text blanks both cells of its row.
-                            used.discard(row)
-                            del places[item], reflections[item]
-                            notes.append((row, None))
+                            # Still to do today: the red or yellow it had, else yellow, and the outcome goes.
+                            before = color(outcomes.pop(item, None))
+                            set_day(data, before if before in ("red", "yellow") else "yellow")
+                            keep(item, row)
                             saved = True
                 else:
                     key, column = CHANGE_FIELDS[kind]
-                    row = by_id.get(item)
-                    if row is not None and row[key] == change["to"]:
+                    data = by_id.get(item)
+                    if data is not None and data[key] == change["to"]:
                         saved = True
-                    elif row is not None and row[key] == change["from"]:
-                        marks.append((row["_row"], column, COLOR_NUMBERS[change["to"]]))
-                        row[key], saved = change["to"], True
+                    elif data is not None and data[key] == change["from"]:
+                        marks[(data["_row"], column)] = COLOR_NUMBERS[change["to"]]
+                        data[key], saved = change["to"], True
+                        if kind == "day" and item in outcomes:
+                            # Any other change to the square clears its outcome, in the same write.
+                            del outcomes[item]
+                            keep(item, places[item])
                 results.append({"itemId": item, "field": kind, "outcome": "saved" if saved else "refused",
                                 "code": None if saved else "changed"})
             if marks or notes:
-                await self._write_changes(sheet_id, marks, notes)
-        after = dataclasses.replace(cycle, reflections=reflections, reflection_rows=places, used_rows=used)
+                await self._write_changes(sheet_id, [(r, c, n) for (r, c), n in marks.items()], list(notes.items()))
+        after = dataclasses.replace(cycle, reflections=reflections, reflection_rows=places, used_rows=used, outcomes=outcomes)
         return {"results": results, **answer_body(after, rows)}
 
     async def _grid(self, sheet_id, refresh=False):
         """The sheet's tab IDs and grid sizes, from memory or one metadata read."""
         if refresh or sheet_id not in self.grids:
             try:
-                self.grids[sheet_id] = {tab["title"]: tab for tab in await self.google.sheet_grid(sheet_id)}
+                self.grids[sheet_id] = {tab["title"]: tab for tab in await self.g.sheet_grid(sheet_id)}
             except GoogleError:
                 raise TrackerError("google_unavailable") from None
             refresh = True
@@ -1251,39 +1382,46 @@ class Tracker:
             # A tab of fewer than 1012 rows grows only as far as a new reflection needs, in the same request.
             requests.append({"appendDimension": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "dimension": "ROWS",
                                                  "length": deepest - grid[LIFEBUCKETS]["rowCount"]}})
+        widen = 4 - grid[LIFEBUCKETS]["columnCount"] if notes else 0
+        if widen > 0:
+            # The LifeBuckets grid may grow only to column D, where outcomes are kept (S012-AC08).
+            requests.append({"appendDimension": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "dimension": "COLUMNS",
+                                                 "length": widen}})
         for row, column, number in marks:
             requests.append({"updateCells": {"range": {"sheetId": grid[DAILY]["sheetId"], "startRowIndex": row - 1,
                 "endRowIndex": row, "startColumnIndex": column, "endColumnIndex": column + 1},
                 "fields": "userEnteredValue", "rows": grid_rows([[number]])}})
         for row, cells in notes:
             requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "startRowIndex": row - 1,
-                "endRowIndex": row, "startColumnIndex": 0, "endColumnIndex": 2},
+                "endRowIndex": row, "startColumnIndex": 0, "endColumnIndex": 4},
                 "fields": "userEnteredValue", "rows": grid_rows([cells]) if cells else []}})
         try:
-            await self.google.batch_update(sheet_id, requests)
+            await self.g.batch_update(sheet_id, requests)
         except GoogleError as error:
             if error.status == 400:
                 self.grids.pop(sheet_id, None)   # a tab may have been replaced: its ID is read again next time
             raise TrackerError(write_failure(error)) from None
         if deepest > grid[LIFEBUCKETS]["rowCount"]:
             grid[LIFEBUCKETS]["rowCount"] = deepest
+        if widen > 0:
+            grid[LIFEBUCKETS]["columnCount"] = 4
 
     async def _write_block(self, sheet_id, block):
         try:
-            answer = await self.google.write_range(sheet_id, BLOCK_RANGE, block)
+            answer = await self.g.write_range(sheet_id, BLOCK_RANGE, block)
         except GoogleError as error:
             raise TrackerError(write_failure(error)) from None
         # Only updatedRange is checked (05's A2); the labels make Google name the whole block.
         if answer.get("updatedRange") != BLOCK_RANGE:
             raise TrackerError("google_unavailable")
 
-    async def _end_day(self, sheet_id, state, block, day, check_in, failure, reflections, closed_at):
+    async def _end_day(self, sheet_id, state, block, day, check_in, failure, reflections, closed_at, history=True):
         """UI model page 04, step 6: read the tab IDs and grid sizes, and History's rows 1 and 2 if it exists, then
         one batchUpdate: create or fix History, append the day with its reflections, blank Daily F2:F1000 and
         LifeBuckets A14:B1012, and write A1:B13."""
         try:
-            grid = {tab["title"]: tab for tab in await self.google.sheet_grid(sheet_id)}
-            top = (await self.google.read_ranges(sheet_id, [HISTORY_RANGE]))[0] if HISTORY in grid else None
+            grid = {tab["title"]: tab for tab in await self.g.sheet_grid(sheet_id)}
+            top = (await self.g.read_ranges(sheet_id, [HISTORY_RANGE]))[0] if history and HISTORY in grid else None
         except GoogleError:
             raise TrackerError("google_unavailable") from None
         if DAILY not in grid or LIFEBUCKETS not in grid:
@@ -1292,7 +1430,9 @@ class Tracker:
         header = history_header(state.daily[0] if state.daily else [])
         rows = history_rows(state.daily, state.rows, day, closed_at, check_in, reflections)
         requests = []
-        if HISTORY not in grid:
+        if not history:
+            pass   # a member's close: the verified copy keeps the day; History and History-Legacy are never written
+        elif HISTORY not in grid:
             taken = {tab["sheetId"] for tab in grid.values()}
             history_id = next(n for n in iter(lambda: random.randint(10_000_000, 2_000_000_000), None) if n not in taken)
             requests += [
@@ -1326,12 +1466,12 @@ class Tracker:
         if reflections_end >= REFLECTION_FIRST:
             requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"],
                 "startRowIndex": REFLECTION_FIRST - 1, "endRowIndex": reflections_end, "startColumnIndex": 0,
-                "endColumnIndex": 2}, "fields": "userEnteredValue"}})
+                "endColumnIndex": min(4, grid[LIFEBUCKETS].get("columnCount", 4) or 4)}, "fields": "userEnteredValue"}})
         requests.append({"updateCells": {"range": {"sheetId": grid[LIFEBUCKETS]["sheetId"], "startRowIndex": 0,
             "endRowIndex": BLOCK_ROWS, "startColumnIndex": 0, "endColumnIndex": 2}, "fields": "userEnteredValue",
             "rows": grid_rows(block)}})
         try:
-            await self.google.batch_update(sheet_id, requests)
+            await self.g.batch_update(sheet_id, requests)
         except GoogleError as error:
             if error.status == 400:
                 self.grids.pop(sheet_id, None)
@@ -1342,7 +1482,7 @@ class Tracker:
 def answer_body(cycle, rows):
     """GET /api/tracker's body (UI model page 07): the open day, the cycle, the open day's reflections and the rows."""
     return {"openDay": cycle.day, "cycle": cycle.public(), "reflections": cycle.kept_reflections(),
-            "rows": public(rows), "readAt": now_iso()}
+            "outcomes": cycle.kept_outcomes(), "rows": public(rows), "readAt": now_iso()}
 
 
 def write_failure(error):

@@ -28,7 +28,7 @@ from server.drive_setup import DriveSetup, SetupError, starter
 from server.gwi import GwiError, GoogleError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
-from server.tracker import (CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
+from server.tracker import (NOT_TODAY, CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
     MEASURE_HIGH, MEASURES, PHASES, SIMULATED_SHARE_WITH, FirestoreLinkStore, GoogleSheets, MemoryLinkStore,
     RateLimiter, SimulatedTracker, Tracker, TrackerError, real_day)
 
@@ -169,31 +169,39 @@ def valid_check_in(answers):
 
 
 def valid_changes(body):
-    """POST /api/tracker/changes (UI model page 07): 1 to 25 changes, each an Item ID, a field, the value shown and
-    the value chosen, with the open day for a Day color or a reflection and never for a Status color. Two changes
-    for one cell in a batch are refused, because the phone merges them into one."""
+    """POST /api/tracker/changes (UI model pages 07 and 20): 1 to 25 changes, each an Item ID, a field, the value shown
+    and the value chosen, with the open day for a Day color, a reflection or an outcome, and never for a Status color.
+    An `outcome` change also names the square shown, `day`, and goes between null and "not today". Changes run in
+    queue order; two in a row for the same item and field are refused, because the phone merges those into one, but
+    Done, Not today and Done again on one item are three changes (S012-AC09)."""
     changes = body.get("changes")
     if not isinstance(changes, list) or not 0 < len(changes) <= MAX_CHANGES:
         return False
-    cells = set()
+    last = {}
     for change in changes:
         if not isinstance(change, dict):
             return False
         kind, item = change.get("field"), change.get("itemId")
         if kind not in CHANGE_FIELDS or not isinstance(item, str) or not 0 < len(item) <= 1000:
             return False
-        if set(change) != ({"itemId", "field", "from", "to"} | ({"openDay"} if kind != "status" else set())):
+        fields = {"itemId", "field", "from", "to"} | ({"openDay"} if kind != "status" else set()) | \
+            ({"day"} if kind == "outcome" else set())
+        if set(change) != fields:
             return False
         if kind != "status" and real_day(change["openDay"]) is None:
             return False
         if kind == "reflection":
             if not all(isinstance(change[k], str) and len(change[k]) <= MAX_CELL for k in ("from", "to")):
                 return False
+        elif kind == "outcome":
+            if change["from"] not in (None, NOT_TODAY) or change["to"] not in (None, NOT_TODAY) or \
+                    change["from"] == change["to"] or change["day"] not in COLOR_NUMBERS:
+                return False
         elif change["from"] not in COLOR_NUMBERS or change["to"] not in COLOR_NUMBERS:
             return False
-        if (item, kind) in cells:
+        if last.get(item) == kind:
             return False
-        cells.add((item, kind))
+        last[item] = kind
     return True
 
 
@@ -319,10 +327,16 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
             return done(started, 429, {"error": "Please wait a minute before asking again."}, "rate_limited")
         recent.append(now)
         try:
-            state = await tracker.read(await tracker.linked_sheet(uid, email))
+            # A linked member's question reads their own tracker under their grant, as the tracker routes do.
+            state = await tracker.read(await tracker.resolve(uid, email))
         except TrackerError as error:
             status, answer = error.body(tracker.share_with)
             return done(started, status, answer, error.code)
+        except GwiError as error:
+            code = "grant_ended" if error.code == "grant_ended" else "google_unavailable"
+            extra = {"reason": error.reason or "ended"} if code == "grant_ended" else {}
+            status, answer = TrackerError(code, **extra).body(tracker.share_with)
+            return done(started, status, answer, code)
         except Exception:
             return done(started, 503, {"error": "Your tracker is unavailable right now. Try again later."}, "google_unavailable")
         try:
@@ -389,9 +403,17 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
         try:
             return answer(op, 200, await work(claims["uid"], email, body), size)
         except TrackerError as error:
-            return fail(op, error.code, error.rows, size)
+            return answer(op, *error.body(tracker.share_with), size)
         except MemberError as error:
             return answer(op, *error.body(), size)
+        except GwiError as error:
+            # A linked member's own grant refused or ended (05's pages 24 and 30).
+            member = CURRENT_MEMBER.get() or {}
+            if error.code == "grant_ended":
+                reason = error.reason or ("disconnected" if member.get("disconnected") else "ended")
+                return answer(op, *TrackerError("grant_ended", reason=reason).body(tracker.share_with), size)
+            code = error.code if error.code in ("outside_root", "operation_not_allowed") else "google_unavailable"
+            return fail(op, code, size=size)
         except Exception:
             return fail(op, "google_unavailable", size=size)
 

@@ -5,8 +5,8 @@
 | Name | Stands in for |
 | --- | --- |
 | `MemoryDocs` | The links database: `get`, `put`, `add`, `delete`, `where(field, value)`, and `transact(work)`, which runs `work(tx)` under a lock and restores the data on any failure, as a Firestore transaction would |
-| `SimulatedGoogle(sheets)` | Google's token endpoints (`exchange`, `refresh`, `revoke`, `verify_id_token`), Drive (`get`, `list`, `create`, `copy`, `update`), Sheets (the tracker's calls plus developer metadata, kept in a `SimulatedTracker`), Docs (`text`, `append`) and Cloud KMS (`encrypt`, `decrypt`, bound to the AAD) |
-| `SimulatedComponent` | The whole component wired as the server wires it: credentials, OAuth, audit, and `drive`, `sheets`, `documents` and `browser` per member, plus `connect(uid, reg_id, email)` that runs the consent end to end |
+| `SimulatedGoogle(sheets)` | Google's token endpoints (`exchange`, `refresh`, `revoke`, `verify_id_token`), Drive (`get`, `list`, `create`, with an uploaded xlsx read into tabs, `copy`, `update`), Sheets (the tracker's calls plus developer metadata, kept in a `SimulatedTracker`), Docs (`text`, `append`) and Cloud KMS (`encrypt`, `decrypt`, bound to the AAD) |
+| `SimulatedComponent(sheets, project, clock, docs, redirect_uri, authorize_url)` | The whole component wired as the server wires it, on the given `docs` so the membership shares it; local runs set `authorize_url` to the test-only consent stand-in `/api/drive/simulated/consent`: credentials, OAuth, audit, and `drive`, `sheets`, `documents` and `browser` per member, plus `connect(uid, reg_id, email)` that runs the consent end to end |
 
 - **Accounts** are emails, each with a My Drive root `root:{email}`, which the `root` alias names. A token reaches only its own account's files, as a grant does under the `drive` scope.
 - **Helpers for tests:** `add_folder`, `add_sheet`, `add_doc`, `add_shortcut`, `add_shared_drive_folder` and `issue_code(email, scopes, refresh, verified)`.

@@ -203,7 +203,7 @@ async def test_the_map_is_every_data_row_in_sheet_order_and_loading_writes_nothi
     response = await env.call("GET", "/api/tracker")
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"openDay", "cycle", "reflections", "rows", "readAt", "assistant"} and body["openDay"] is None
+    assert set(body) == {"openDay", "cycle", "reflections", "outcomes", "rows", "readAt", "assistant"} and body["openDay"] is None
     assert body["reflections"] == {}
     assert body["cycle"] == {"phase": "new-day", "revision": 0, "changedAt": None, "openedAt": None,
                              "lastClosedDay": None, "closedAt": None, "checkIn": None}
@@ -814,7 +814,7 @@ async def test_dc25_a_batch_is_one_request_one_sheets_read_and_one_write(env):
     first = await send(env, change("A2", "day", "white", "yellow", "2026-12-01"), change("B1", "status", "red", "yellow"))
     assert first.status_code == 200
     body = first.json()
-    assert set(body) == {"results", "openDay", "cycle", "reflections", "rows", "readAt"}
+    assert set(body) == {"results", "openDay", "cycle", "reflections", "outcomes", "rows", "readAt"}
     assert body["results"] == [{"itemId": "A2", "field": "day", "outcome": "saved", "code": None},
                                {"itemId": "B1", "field": "status", "outcome": "saved", "code": None}]
     rows = {r["itemId"]: r for r in body["rows"]}
@@ -934,10 +934,112 @@ async def test_dc30_a_reflection_beyond_a_short_tab_grows_it_in_the_same_request
     assert response.status_code == 200
     saved = await send(env, change("A1", "reflection", "", "Grows", "2026-12-01"))
     assert saved.json()["results"][0]["outcome"] == "saved"
-    assert env.google.writes[-1]["requests"] == ["appendDimension", "updateCells"]
+    assert env.google.writes[-1]["requests"] == ["appendDimension", "appendDimension", "updateCells"]
     report = (await env.get("/api/tracker/simulated")).json()["sheets"][simulated_id("owner")]
-    assert report["grid"]["LifeBuckets"] == [14, 2] and report["tabs"]["LifeBuckets"][13] == ["A1", "Grows"]
+    assert report["grid"]["LifeBuckets"] == [14, 4] and report["tabs"]["LifeBuckets"][13][:2] == ["A1", "Grows"]
 
+
+
+def outcome(item, old, new, square, day="2026-12-01"):
+    """An outcome change (UI model page 20): between null and "not today", naming the square shown."""
+    return {"itemId": item, "field": "outcome", "from": old, "to": new, "day": square, "openDay": day}
+
+
+def lifebuckets_row(env, item, name="owner"):
+    return next(pad(row, 4) for row in tab(env.google, name, "LifeBuckets")[13:] if row and row[0] == item)
+
+
+async def test_s012_not_today_writes_white_and_keeps_the_outcome_and_the_square_before_in_c_and_d(env):
+    put_cycle(env, day="2026-12-01", phase="do", revision=3)
+    set_day(env, {"A2": -2})
+    saved = await send(env, outcome("A2", None, "not today", "red"))
+    assert saved.json()["results"] == [{"itemId": "A2", "field": "outcome", "outcome": "saved", "code": None}]
+    assert tab(env.google, "owner")[5][5] == 0 and lifebuckets_row(env, "A2") == ["A2", None, "Not today", -2]
+    assert saved.json()["outcomes"] == {"A2": {"outcome": "not today", "previous": "red"}}
+    assert (await env.call("GET", "/api/tracker")).json()["outcomes"] == {"A2": {"outcome": "not today", "previous": "red"}}
+    assert env.google.writes[-1]["requests"] == ["updateCells", "updateCells"]   # one write for F, C and D
+    assert saved.json()["cycle"]["revision"] == 3
+
+
+async def test_s012_clearing_not_today_restores_red_or_yellow_and_otherwise_yellow(env):
+    put_cycle(env, day="2026-12-01", phase="do", revision=3)
+    set_day(env, {"A2": -2, "B1": 2})
+    await send(env, outcome("A2", None, "not today", "red"), outcome("B1", None, "not today", "blue"))
+    cleared = await send(env, outcome("A2", "not today", None, "white"), outcome("B1", "not today", None, "white"))
+    assert [r["outcome"] for r in cleared.json()["results"]] == ["saved", "saved"]
+    rows = {r["itemId"]: r for r in cleared.json()["rows"]}
+    assert rows["A2"]["actionStatusDay"] == "red" and rows["B1"]["actionStatusDay"] == "yellow"
+    assert cleared.json()["outcomes"] == {}
+    assert all(not row or row[0] not in ("A2", "B1") for row in tab(env.google, "owner", "LifeBuckets")[13:])
+
+
+async def test_s012_any_other_day_change_clears_the_outcome_in_the_same_write(env):
+    put_cycle(env, day="2026-12-01", phase="do", revision=3, reflections=[("A2", "Kept words")])
+    set_day(env, {"A2": -1})
+    await send(env, outcome("A2", None, "not today", "yellow"))
+    assert lifebuckets_row(env, "A2") == ["A2", "Kept words", "Not today", -1]
+    done = await send(env, change("A2", "day", "white", "green", "2026-12-01"))
+    assert done.json()["results"][0]["outcome"] == "saved" and done.json()["outcomes"] == {}
+    assert lifebuckets_row(env, "A2") == ["A2", "Kept words", None, None]   # the reflection stays
+
+
+async def test_s012_done_not_today_done_on_one_item_is_three_changes_in_queue_order(env):
+    put_cycle(env, day="2026-12-01", phase="do", revision=3)
+    set_day(env, {"A2": -1})
+    body = await send(env, change("A2", "day", "yellow", "green", "2026-12-01"), outcome("A2", None, "not today", "green"),
+                      change("A2", "day", "white", "green", "2026-12-01"))
+    assert [r["outcome"] for r in body.json()["results"]] == ["saved"] * 3
+    assert tab(env.google, "owner")[5][5] == 1 and body.json()["outcomes"] == {}
+    assert all(not row or row[0] != "A2" for row in tab(env.google, "owner", "LifeBuckets")[13:])
+    assert [w["op"] for w in env.google.writes] == ["batchUpdate"]
+
+
+async def test_s012_a_stale_outcome_is_refused_and_a_resent_one_counts_as_saved(env):
+    put_cycle(env, day="2026-12-01", phase="do", revision=3)
+    set_day(env, {"A2": -1})
+    moved = await send(env, outcome("A2", None, "not today", "red"))   # the square is yellow now
+    assert moved.json()["results"][0] == {"itemId": "A2", "field": "outcome", "outcome": "refused", "code": "changed"}
+    assert tab(env.google, "owner")[5][5] == -1
+    first = await send(env, outcome("A2", None, "not today", "yellow"))
+    again = await send(env, outcome("A2", None, "not today", "yellow"))
+    assert first.json()["results"][0]["outcome"] == again.json()["results"][0]["outcome"] == "saved"
+    old_day = await send(env, outcome("A2", "not today", None, "white", day="2026-11-30"))
+    assert old_day.json()["results"][0]["outcome"] == "refused"
+
+
+async def test_s012_cancel_with_a_kept_outcome_answers_day_has_marks(env):
+    put_cycle(env, day="2026-12-01", phase="feel", revision=1)
+    for row in tab(env.google, "owner")[1:]:
+        if len(row) > 5:
+            row[5] = None
+    lifebuckets_tab = tab(env.google, "owner", "LifeBuckets")
+    lifebuckets_tab.extend([[]] * (14 - len(lifebuckets_tab)))
+    lifebuckets_tab[13] = ["A2", None, "Not today", -1]
+    refused = await move(env, "cancel", shown("2026-12-01", "feel", 1))
+    assert refused.status_code == 409 and refused.json()["code"] == "day_has_marks"
+
+
+async def test_s012_the_close_reset_blanks_a14_to_d1012(env):
+    put_cycle(env, day="2026-12-01", phase="close", revision=4, reflections=[("A1", "Words")])
+    for row in tab(env.google, "owner")[1:]:
+        if len(row) > 5:
+            row[5] = 0
+    tab(env.google, "owner", "LifeBuckets")[13] = ["A1", "Words", "Not today", -1]
+    closed = await move(env, "close", shown("2026-12-01", "close", 4))
+    assert closed.status_code == 200, closed.json()
+    assert all(all(cell is None for cell in pad(row, 4)) for row in tab(env.google, "owner", "LifeBuckets")[13:])
+
+
+@pytest.mark.parametrize("bad", [
+    {"from": None, "to": None}, {"from": "not today", "to": "not today"}, {"to": "done"}, {"day": "purple"},
+    {"day": None}, {"openDay": None},
+])
+async def test_s012_outcome_changes_outside_the_shape_are_refused_before_google(env, bad):
+    response = await env.call("POST", "/api/tracker/changes", body={"changes": [outcome("A2", None, "not today", "red") | bad]})
+    assert response.status_code == 400 and env.google.calls == []
+    missing = {k: v for k, v in outcome("A2", None, "not today", "red").items() if k != "day"}
+    response = await env.call("POST", "/api/tracker/changes", body={"changes": [missing]})
+    assert response.status_code == 400
 
 async def test_dc31_sprint_009_cells_read_and_move_into_the_v2_1_block(env):
     tabs = env.google.files[simulated_id("owner")]["tabs"]
