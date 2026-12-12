@@ -13,7 +13,7 @@ test('Assistant real ChatKit greeting, follow-up, new chat and map preservation'
  await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  // Open the day as a person does, through Awareness, Feel and the overview, then the tree view from the menu.
  await page.getByRole('button',{name:/^Open today/}).click();
  await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();

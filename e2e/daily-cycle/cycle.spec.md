@@ -7,7 +7,7 @@ flowchart LR
     t["Test"] -->|"setTabs: F-BASE Daily + a LifeBuckets tab"| sim["SimulatedTracker"]
     t --> a["Device A"] & b["Device B, own context"]
     a & b -->|"/api/tracker, /cycle, /changes"| sim
-    t -->|"report(): writes, LifeBuckets, History"| sim
+    t -->|"report(): writes, LifeBuckets; driveReport(): the copy"| sim
 ```
 
 *Figure: Each scenario sets the tracker, drives one or more devices on the same account, then checks the tracker itself.*
@@ -18,10 +18,10 @@ GUI page 14's F-BASE Daily rows, with Day cells set per test, and a LifeBuckets 
 
 | Test | Criteria |
 | --- | --- |
-| DC-01: Open today, Awareness, Feel, Start planning, Start Do and Go to Close each write only `LifeBuckets!A1:B13`, revision 1 to 4, then Close day sends one batch that creates History and ends the day | S010-AC01, AC02, AC09, AC17, AC21 |
+| DC-01: Open today, Awareness, Feel, Start planning, Start Do and Go to Close each write only `LifeBuckets!A1:B13`, revision 1 to 4, then Close day makes one verified copy in History and ends the day in one reset batch, with no History tab made (SPRINT-012) | S010-AC01, AC02, AC09, AC21; S012-AC05 |
 | DC-02: no day open shows New day with no rows and writes nothing, after a reload and on a second device | S010-AC01, AC32 |
 | DC-03, DC-04: an older open day says "yesterday" or "3 days ago"; Go back opens its stored phase's first step and writes nothing, and the next load asks again; Review and Close day, then only today opens, at Awareness, and no gap is filled | S010-AC05 |
-| DC-05: after Close day only tomorrow is offered, with the History line; it opens at Awareness labelled Planned ahead and resumes next morning at Plan's overview | S010-AC10, AC19 |
+| DC-05: after Close day only tomorrow is offered, with "Saved to History as …"; it opens at Awareness labelled Planned ahead and resumes next morning at Plan's overview | S010-AC10, AC19 |
 | DC-06, DC-07: a device shown again reads and shows the new phase; a stale device's Start Do is refused with the changed notice and no write | S010-AC02, AC04 |
 | DC-09: Back to Plan from Do writes only the phase, lands at the end of detailed thinking, and keeps the done marks and the reflection | S010-AC03, AC26 |
 | DC-11: Undo opening on Awareness cancels while no Day cell is colored, blanking the check-in, and is not offered once one is | S010-AC03, AC21 |
@@ -29,10 +29,10 @@ GUI page 14's F-BASE Daily rows, with Day cells set per test, and a LifeBuckets 
 | DC-13: a device not marked trusted makes no mark offline, says it cannot reach the server, and keeps no row, check-in or queue in storage | S010-AC11, AC27 |
 | DC-17: a Done from a device still on Do after another closed the day is refused by the batch, writes nothing, and the device shows Closed | S010-AC04, AC28 |
 | DC-20: the four sliders and the note go with Start planning into B8 to B12, an unset slider blank; they read back on Feel and on another device; a cleared slider blanks its cell, and a note starting with "=" stays text | S010-AC16, AC22 |
-| DC-21: Close day with the check-in and a reflection creates History's 20 headings, the day's rows with the reflection in its Note and the Check-in row with five answers, blanks the cells and reflection rows, and offers only tomorrow | S010-AC17, AC19, AC24 |
-| Close day that Google rejects, or that meets other History headings above data, keeps the day open and says why | S010-AC17 |
+| DC-21: Close day with the check-in and a reflection keeps both in the day's copy, blanks the cells and reflection rows, makes no History tab, and offers only tomorrow | S010-AC19, AC24; S012-AC05 |
+| Close day whose reset Google rejects, or whose copy is refused, keeps the day open and says why; the retry makes one copy | S010-AC17; S012-AC06 |
 | A move the server cannot confirm shows the server's message, sends once and shows what the tracker holds | S010-AC04 |
-| The switchover: an old A1:B1 tab holding a day shows New day, and Open today ends that day into History with no Check-in row and writes the thirteen labels | S010-AC12 |
+| The switchover: an old A1:B1 tab holding a day shows New day, and Open today ends that day into a copy in History (DC-53), with no History tab, and writes the thirteen labels | S010-AC12; S012-AC05 |
 
 "Planned ahead" shows only on screens that name the day, such as Awareness and Do, and not on the overview, which shows no date; Pablo confirmed this on 10 December 2026 ("Yes (Rec.)"). DC-05 checks it on Awareness, and the tracker suite's Kiritimati test on Do.
 

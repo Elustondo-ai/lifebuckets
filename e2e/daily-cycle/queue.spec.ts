@@ -1,5 +1,5 @@
 import {test,expect,chromium,type Page,type Locator,type Route} from '@playwright/test';
-import {resetTracker,resetLinks,report,setTabs,HEADER,PASSWORD} from '../../scripts/fixtures/seed.mjs';
+import {resetTracker,resetLinks,report,setTabs,HEADER,PASSWORD,driveReport} from '../../scripts/fixtures/seed.mjs';
 
 // The queue on the device and its batches: DC-25 to DC-29 of the UI model's page 08, and GS-15 to GS-19 of GUI page 15,
 // for S010-AC27 to AC29, with the network cut of AC27. Timing is 05's page 21: a batch 2 s after the last change and
@@ -32,6 +32,8 @@ const F_CLOSE=()=>({Daily:base({A1:-2,A2:-1,A21:1,B1:2}),LifeBuckets:cycleTab('c
 const screen=(page:Page)=>page.locator('.cycle-screen');
 const chip=(page:Page)=>page.locator('.sync-chip');
 const button=(page:Page|Locator,name:string|RegExp)=>page.getByRole('button',typeof name==='string'?{name,exact:true}:{name});
+/** SPRINT-012: each Close row's Done is the "Done for today" choice of its For today group (GUI pages 09 and 20). */
+const done=(page:Page,item:string)=>page.locator('.lucket-row[data-code="'+item+'"]').getByRole('radio',{name:'Done for today',exact:true});
 const lucket=(page:Page,code:string)=>page.locator('.lucket-row[data-code="'+code+'"]');
 const loaded=(page:Page)=>expect(page.getByText(/^Tracker loaded /)).toBeVisible();
 const cell=async(code:string,column:number)=>((await report()).sheets[SHEET].tabs.Daily.find((r:any[])=>r[0]===code)??[])[column]??null;
@@ -51,7 +53,7 @@ async function signIn(page:Page,{trusted=true,install=false}:{trusted?:boolean;i
  await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  if(trusted)await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  await loaded(page);
 }
 async function load(page:Page,tabs:{Daily:any[][];LifeBuckets:any[][]},path:string,options={}){
@@ -107,14 +109,17 @@ test('DC-27 and GS-19: Close day sends the queue first, then checks, then closes
  const order:string[]=[];
  page.on('request',r=>{if(r.method()==='POST'&&/\/api\/tracker\/(changes|cycle)$/.test(r.url()))order.push(r.url().endsWith('changes')?'changes':r.postDataJSON().event)});
  await load(page,F_CLOSE(),'/');await shows(page,'close');
- await button(page,'Mark A1 Mind done').click();await button(page,'Mark A2 Body done').click();
+ await done(page,'A1').click();await done(page,'A2').click();
  await expect(page.getByText('2 changes are waiting. Close day sends them first.')).toBeVisible();
  await button(page,/^Close day, /).click();
- await expect(page.getByText(/Saving 2 changes…/)).toBeVisible();
+ await expect(page.getByText('Saving your changes…')).toBeVisible();   // GUI page 29's first stage
  await shows(page,'closed');
  expect(order).toEqual(['changes','close']);
- const history=(await report()).sheets[SHEET].tabs.History;
- expect(history.filter((r:any[])=>['A1','A2'].includes(r[2])).map((r:any[])=>r[7])).toEqual([2,2]);
+ // SPRINT-012: the day went into a verified copy, which holds both blue squares from before the reset.
+ const copy=Object.entries((await driveReport()).files as Record<string,any>).map(([id,f])=>({id,...f})).find(f=>f.appProperties?.role==='copy')!;
+ const kept=(await report()).sheets[copy.id].tabs.Daily;
+ expect(kept.filter((r:any[])=>['A1','A2'].includes(r[0])).map((r:any[])=>r[5])).toEqual([2,2]);
+ expect((await report()).sheets[SHEET].tabs.History).toBeUndefined();
 });
 
 test('DC-27: a refused change stops Close day at Not saved, and a yellow left after the batch answers still_open',async({page})=>{
@@ -122,7 +127,7 @@ test('DC-27: a refused change stops Close day at Not saved, and a yellow left af
  await page.route('**/api/tracker/changes',async route=>{
   await setTabs('owner',{Daily:base({A1:-2,A2:1,A21:1,B1:2}),LifeBuckets:cycleTab('close')});await route.continue();
  },{times:1});
- await button(page,'Mark A1 Mind done').click();await button(page,'Mark A2 Body done').click();
+ await done(page,'A1').click();await done(page,'A2').click();
  await button(page,/^Close day, /).click();
  // A2 is green now, so Close no longer lists it. The refusal stops this attempt and says so; the next tap on Close
  // day runs the checks again on the fresh rows (UI model page 13).
@@ -264,10 +269,10 @@ test('R1 M1: a change made elsewhere while Close day sends the queue stops the c
   // While the batch is on its way, another device turns Fasting's green square blue.
   await setTabs('owner',{Daily:base({A1:-2,A2:-1,A21:2,B1:2}),LifeBuckets:cycleTab('close')});await route.continue();
  },{times:1});
- await button(page,'Mark A1 Mind done').click();await button(page,'Mark A2 Body done').click();
- await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 3, still open 1');
+ await done(page,'A1').click();await done(page,'A2').click();
+ await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 3, under control 1, not today 0, to resolve 0');
  await button(page,/^Close day, /).click();
- await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 4, still open 0');
+ await expect(page.locator('dl.tiles')).toHaveAttribute('aria-label','Planned 4, done 4, under control 0, not today 0, to resolve 0');
  await shows(page,'close');
  expect(events).toEqual([]);
  await button(page,/^Close day, /).click();await shows(page,'closed');
@@ -346,23 +351,23 @@ test('R1 L2: signing out sends the queue first, and asks before losing what it c
  await load(page,F_PLAN(),'/?step=planning&category=a');
  await tap(page,'A1','Action');
  // Online, sign-out waits for the batch: the change reaches the tracker before the session ends.
- await button(page,'Account').click();await page.getByRole('button',{name:'Sign out and clear this device'}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await button(page,'Account').click();await page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
  expect(await cell('A1',5)).toBe(-1);
  // Offline, it can't send, so it asks; Stay signed in keeps the change, Sign out and lose it drops it.
  await signIn(page);await page.goto('/?step=planning&category=a');await loaded(page);
  await context.setOffline(true);
  await tap(page,'A2','Action');
- await button(page,'Account').click();await page.getByRole('button',{name:'Sign out and clear this device'}).click();
+ await button(page,'Account').click();await page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true}).click();
  // Sign-out first tries to send the queue for up to 15 s, then asks.
  await expect(page.getByText("1 change hasn't reached your tracker. Sign out and lose it?")).toBeVisible({timeout:25_000});
  await page.getByRole('button',{name:'Stay signed in',exact:true}).click();
  await expect(lucket(page,'A2').locator('[data-waiting]')).toHaveCount(1);
- const signOut=page.getByRole('button',{name:'Sign out and clear this device'});
+ const signOut=page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true});
  if(!await signOut.isVisible())await button(page,'Account').click();
  await signOut.click();
  await page.getByRole('button',{name:/^Sign out and lose/}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('lifebuckets.queue.')))).toEqual([]);
  await context.setOffline(false);
  expect(await cell('A2',5)).toBeNull();

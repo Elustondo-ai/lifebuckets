@@ -65,7 +65,7 @@ async function load(page:Page,tabs:{Daily:any[][];LifeBuckets:any[][]},path='/')
  await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  await loaded(page);
  if(path!=='/'){await page.goto(path);await loaded(page)}
 }

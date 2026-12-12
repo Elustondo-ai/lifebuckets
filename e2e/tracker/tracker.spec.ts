@@ -1,12 +1,12 @@
 import {test,expect,chromium,type Page,type BrowserContext} from '@playwright/test';
-import {resetTracker,resetLinks,report,setTabs,setOwner,trackerTabs,sheetLink,sheetId,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../../scripts/fixtures/seed.mjs';
+import {resetTracker,resetLinks,report,setTabs,setOwner,trackerTabs,sheetLink,sheetId,migratedWithoutLink,CANARY_ROW,CANARY_TOKEN,PASSWORD} from '../../scripts/fixtures/seed.mjs';
 
 async function login(page:Page,owner:string,trusted=false){
  await page.goto('/');
  await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  if(trusted)await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
 }
 const linkField=(page:Page)=>page.getByLabel("Paste your tracker's link");
 async function link(page:Page,url:string){await linkField(page).fill(url);await page.getByRole('button',{name:'Link',exact:true}).click()}
@@ -40,8 +40,12 @@ const ADDRESS='lifebuckets-chat@demo-lifebuckets.iam.gserviceaccount.com';
 const addressCount=async(page:Page)=>(await page.locator('body').innerText()).split(ADDRESS).length-1;
 const sheetCalls=async(name:string)=>(await report()).calls.filter((c:any)=>c.sheet===sheetId(name)&&!c.op.startsWith('drive.'));
 test.beforeEach(async()=>{await resetTracker();await resetLinks()});
+// SPRINT-012: pasting a sheet's link is left only to members linked before folders (05's page 26, D3). These tests run
+// as such members: `fresh`, whose link is gone, sees Link your tracker; owner and other keep the shared-sheet path.
+const unlinked=async()=>{await resetLinks({folder:false});await migratedWithoutLink('fresh')};
 
-test('a user with no tracker sees how to link one, and linking adds the LifeBuckets tab',async({page},info)=>{
+test('a member linked before folders with no tracker sees how to link one, and linking adds the LifeBuckets tab',async({page},info)=>{
+ await unlinked();
  await login(page,'fresh');
  await expect(page.getByRole('heading',{name:'Link your tracker'})).toBeVisible();
  await expect(page.getByText('No tracker is linked to this account yet.')).toBeVisible();
@@ -63,6 +67,7 @@ test('a user with no tracker sees how to link one, and linking adds the LifeBuck
  expect(writes[0].values[2]).toEqual(['Revision',0]);
 });
 test('refused links say why, and nothing is stored or created',async({page})=>{
+ await unlinked();
  await login(page,'fresh');
  await link(page,'https://example.com/not-a-sheet');
  await expect(page.getByRole('alert')).toHaveText('Paste the link of a Google Sheets spreadsheet.');
@@ -78,6 +83,7 @@ test('refused links say why, and nothing is stored or created',async({page})=>{
 });
 test('Copy puts the share address on the clipboard',async({page,context})=>{
  await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await unlinked();
  await login(page,'fresh');
  const copy=page.getByRole('button',{name:'Copy',exact:true});
  await expect(copy).toBeVisible();
@@ -96,7 +102,7 @@ test('the avatar shows each user’s own initial and never the email',async({bro
    const page=await context.newPage();await login(page,name);await loaded(page);
    const avatar=page.getByRole('button',{name:'Account',exact:true});
    await expect(avatar).toHaveText(letter);
-   await avatar.click();await expect(page.getByRole('button',{name:'Sign out and clear this device'})).toBeVisible();
+   await avatar.click();await expect(page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
    const html=await page.content();
    for(const email of ['owner@example.test','other@example.test'])expect(html).not.toContain(email);
   }finally{await context.close()}
@@ -134,11 +140,12 @@ test('the round microphone and the full assistant page show only to an allowed u
 });
 test('a sign-in without a verified email cannot use a tracker',async({page})=>{
  await login(page,'unverified');
- await expect(page.getByText('Sign in with your Google account to use a tracker.')).toBeVisible();
+ await expect(page.getByText('Sign in with your Google account to use LifeBuckets.')).toBeVisible();
  await expect(page.locator('.lucket-row')).toHaveCount(0);
  expect((await report()).calls).toEqual([]);
 });
 test('two users see only their own trackers, and linking the other one’s is refused',async({browser})=>{
+ await resetLinks({folder:false});   // Link a different tracker is offered only before the folder step
  const tabs:any=await trackerTabs();
  tabs.Daily.find((r:any[])=>r[0]==='A1')[8]='Only in the other tracker';
  await setTabs('other',tabs);
@@ -198,6 +205,7 @@ test('Open today opens the device’s own date, another device shows that day an
  }finally{await first.close();await second.close()}
 });
 test('a tracker no longer shared with LifeBuckets ends the link and shows no rows',async({page})=>{
+ await resetLinks({folder:false});   // after the folder step the member's own grant reaches the tracker, not a share
  await login(page,'owner',true);await loaded(page);
  await setOwner('owner',null);
  await page.reload();

@@ -14,7 +14,7 @@ test('matrix boundaries, semantic states, ordering and responsive alignment',asy
   }
  }
  await setTabs('matrix',{Daily:daily,LifeBuckets:[['Open day']]});
- await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('matrix@example.test');await page.getByLabel('Password',{exact:true}).fill(PASSWORD);await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('matrix@example.test');await page.getByLabel('Password',{exact:true}).fill(PASSWORD);await page.getByRole('button',{name:'Log in with your Google account'}).click();
  // The whole map is the tree view, which the menu opens in Plan: open the day, pass Awareness and Feel, then the
  // overview, and open the tree (S010-AC32). Its category rows carry page 13's strip.
  await expect(page.locator('.category-row')).toHaveCount(0);

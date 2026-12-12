@@ -1,5 +1,5 @@
 import {test,expect,chromium,type Page,type Browser} from '@playwright/test';
-import {resetTracker,resetLinks,report,setTabs,setFailure,HEADER,PASSWORD} from '../../scripts/fixtures/seed.mjs';
+import {resetTracker,resetLinks,report,setTabs,setFailure,setDriveFailure,driveReport,HEADER,PASSWORD} from '../../scripts/fixtures/seed.mjs';
 
 // The browser DC scenarios of the UI model's page 08, for GUI v2.1. The browser runs in UTC with its clock fixed at noon
 // of the real UTC date, because the test server has no clock hook and `open` accepts only 1 day before to 2 days after it.
@@ -31,6 +31,8 @@ function base(days:Record<string,number>={}){
 const tracker=async()=>(await report()).sheets[SHEET].tabs;
 const b=async(n:number)=>((await tracker()).LifeBuckets[n-1]??[])[1]??null;
 const writes=async()=>(await report()).writes as any[];
+/** SPRINT-012: the owner took the folder step, so Close day makes one verified copy in History instead of History rows. */
+const copies=async()=>Object.entries((await driveReport()).files as Record<string,any>).map(([id,f])=>({id,...f})).filter(f=>f.appProperties?.role==='copy'&&!f.name.startsWith('(not verified)'));
 const screen=(page:Page)=>page.locator('.cycle-screen');
 const button=(page:Page,name:string|RegExp)=>page.getByRole('button',typeof name==='string'?{name,exact:true}:{name});
 const loaded=(page:Page)=>expect(page.getByText(/^Tracker loaded /)).toBeVisible();
@@ -41,7 +43,7 @@ async function signIn(page:Page,{trusted=true,when=at(TODAY)}:{trusted?:boolean;
  await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  if(trusted)await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  await loaded(page);
 }
 async function device(browser:Browser,options:{trusted?:boolean}={}){
@@ -74,11 +76,15 @@ test('DC-01: a whole day writes only the LifeBuckets block, then Close day saves
  await page.screenshot({path:info.outputPath('close-375.png'),fullPage:true});
  await closeDay(page,TODAY);await shows(page,'closed');
  const all=await writes();
- expect(all.slice(0,-1).map(w=>[w.op,w.range])).toEqual(Array(4).fill(['update',BLOCK]));
- expect(all.slice(0,-1).map(w=>w.values[2][1])).toEqual([1,2,3,4]);
- expect(all.at(-1)).toMatchObject({op:'batchUpdate',requests:['addSheet','updateCells','updateCells','updateCells','updateCells']});
- const tabs=await tracker();
- expect(tabs.History.slice(1).map((r:any[])=>r[2])).toEqual(['A','A1','A2','A21','B','B1','B2','Check-in']);
+ const moves=all.filter(w=>w.op==='update'),resets=all.filter(w=>w.op==='batchUpdate');
+ expect(moves.map(w=>[w.op,w.range])).toEqual(Array(4).fill(['update',BLOCK]));
+ expect(moves.map(w=>w.values[2][1])).toEqual([1,2,3,4]);
+ // One reset request, after a verified copy; no History tab is made or appended to (S012-AC05).
+ expect(resets).toHaveLength(1);
+ expect(resets[0].requests).not.toContain('addSheet');expect(resets[0].requests).not.toContain('appendCells');
+ const [copy]=await copies();
+ expect(copy.name.startsWith(TODAY+' — LifeBuckets — ')).toBe(true);
+ expect((await tracker()).History).toBeUndefined();
  expect([await b(1),await b(2),await b(3),await b(6)]).toEqual([null,null,5,TODAY]);
 });
 
@@ -116,7 +122,7 @@ test('DC-04: an open day three days old says so; Go back writes nothing, and aft
  await button(page,'Review and close '+long(old)).click();await shows(page,'close');
  await closeDay(page,old);await shows(page,'new-day');
  await button(page,'Open today, '+long(TODAY)).click();await shows(page,'awareness');
- expect(new Set((await tracker()).History.slice(1).map((r:any[])=>r[0]))).toEqual(new Set([old]));
+ expect((await copies()).map(f=>f.name.slice(0,10))).toEqual([old]);
 });
 
 test('DC-05: after Close day only tomorrow is offered; a day planned ahead resumes next morning at its phase',async({page})=>{
@@ -125,7 +131,7 @@ test('DC-05: after Close day only tomorrow is offered; a day planned ahead resum
  await signIn(page,{when:at(TODAY,22)});await shows(page,'close');
  await closeDay(page,TODAY);await shows(page,'closed');
  await expect(page.getByText(/^Closed at \d{2}:\d{2}$/)).toBeVisible();
- await expect(page.getByText("This day is saved in your tracker's History tab.")).toBeVisible();
+ await expect(page.getByText(/^Saved to History as /)).toBeVisible();
  await expect(button(page,/^Open today/)).toHaveCount(0);
  await button(page,'Plan '+long(tomorrow)+' now').click();await shows(page,'awareness');
  await expect(page.getByText('Planned ahead')).toBeVisible();
@@ -260,17 +266,19 @@ test('DC-20: the four sliders and the note are stored with the move to Plan, as 
  expect([await b(8),await b(9),await b(12)]).toEqual([null,6,'=SUM(A1:A9)']);
 });
 
-test('DC-21: Close day with the check-in and a reflection creates a 20-column History and offers only tomorrow',async({page})=>{
+test('DC-21: Close day keeps the check-in and a reflection in the day\'s copy, resets them, and offers only tomorrow',async({page})=>{
  await setTabs('owner',{Daily:base({A1:2}),LifeBuckets:cycleTab({day:TODAY,phase:'close',revision:4,energy:4,mood:6,note:'Good day',
   reflections:[['A1','Read two chapters']]})});
  await signIn(page);await shows(page,'close');
  await closeDay(page,TODAY);await shows(page,'closed');
  const tabs=await tracker();
- expect(tabs.History[0]).toEqual(['Day','Closed at',...HEADER,'Energy','Mood','Stress','Motivation','Note']);
- const checkIn=tabs.History.at(-1);
- expect([checkIn[0],checkIn[2],...checkIn.slice(15)]).toEqual([TODAY,'Check-in',4,6,null,null,'Good day']);
- const mind=tabs.History.find((r:any[])=>r[2]==='A1');
- expect([mind[7],mind[19]]).toEqual([2,'Read two chapters']);
+ // SPRINT-012: the copy holds the day as it was; the History tab is never made (S012-AC05).
+ const [copy]=await copies();
+ const kept=(await report()).sheets[copy.id].tabs;
+ expect([kept.LifeBuckets[7][1],kept.LifeBuckets[8][1],kept.LifeBuckets[11][1]]).toEqual([4,6,'Good day']);
+ expect(kept.LifeBuckets[13].slice(0,2)).toEqual(['A1','Read two chapters']);
+ expect(kept.Daily.find((r:any[])=>r[0]==='A1')[5]).toBe(2);
+ expect(tabs.History).toBeUndefined();
  expect([await b(8),await b(9),await b(12)]).toEqual([null,null,null]);
  expect(tabs.LifeBuckets.slice(13).every((r:any[])=>r.every(v=>v===null||v===undefined))).toBe(true);
  expect(tabs.Daily.slice(1).every((r:any[])=>r[5]===null||r[5]===undefined)).toBe(true);
@@ -278,20 +286,27 @@ test('DC-21: Close day with the check-in and a reflection creates a 20-column Hi
  await expect(button(page,/^Open today/)).toHaveCount(0);
 });
 
-test('Close day that does not finish keeps the day open and says why (GUI page 09)',async({page})=>{
+test('Close day that does not finish keeps the day open and says why (GUI pages 09 and 29)',async({page})=>{
  await setTabs('owner',{Daily:base(),LifeBuckets:cycleTab({day:TODAY,phase:'close',revision:4})});
  await signIn(page);await shows(page,'close');
+ // A refused copy first: page 29's words, nothing reset, no copy kept.
+ await setDriveFailure(['copy_refused']);
+ try{
+  await closeDay(page,TODAY);
+  await expect(page.getByRole('alert').filter({hasText:/Your day is still open\. The copy couldn.t be saved\./})).toBeVisible();
+  await shows(page,'close');
+ }finally{await setDriveFailure([])}
+ expect([await b(1),(await copies()).length]).toEqual([TODAY,0]);
+ // Then a refused reset after the verified copy: the day stays open, and the retry resumes from that same copy.
  await setFailure('batch_rejected');
  try{
   await closeDay(page,TODAY);
   await expect(page.getByRole('alert').filter({hasText:'Close day did not finish. Nothing changed, and the day is still open. Try again.'})).toBeVisible();
   await shows(page,'close');
  }finally{await setFailure(null)}
- const tabs=await tracker();
- await setTabs('owner',{...tabs,History:[['Date','Item'],[plus(TODAY,-1),'A1']]});
- await closeDay(page,TODAY);
- await expect(page.getByRole('alert').filter({hasText:"Your tracker's History tab already holds rows under other headings. Rename that tab, then close the day."})).toBeVisible();
  expect(await b(1)).toBe(TODAY);
+ await closeDay(page,TODAY);await shows(page,'closed');
+ expect(await copies()).toHaveLength(1);
 });
 
 test('a move the server cannot confirm says so and shows what the tracker holds, with no retry (S010-AC04)',async({page})=>{
@@ -313,8 +328,9 @@ test('the switchover: an old tab still holding a day shows New day, and Open tod
  await expect(page.getByRole('region',{name:/is still open/})).toHaveCount(0);
  await button(page,'Open today, '+long(TODAY)).click();await shows(page,'awareness');
  const tabs=await tracker();
- expect(new Set(tabs.History.slice(1).map((r:any[])=>r[0]))).toEqual(new Set([old]));
- expect(tabs.History.some((r:any[])=>r[2]==='Check-in')).toBe(false);
+ // SPRINT-012 (DC-53): the old day goes into a copy in History, with no still_open check and no History tab.
+ expect((await copies()).map(f=>f.name.slice(0,10))).toEqual([old]);
+ expect(tabs.History).toBeUndefined();
  expect([await b(1),await b(2),await b(6)]).toEqual([TODAY,'feel',old]);
  expect(tabs.LifeBuckets.map((r:any[])=>r[0])).toEqual(LABELS);
  expect(tabs.Daily.slice(1).every((r:any[])=>r[5]===null||r[5]===undefined)).toBe(true);

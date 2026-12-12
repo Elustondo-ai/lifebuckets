@@ -8,7 +8,7 @@ async function login(page:Page,owner='owner',trusted=false){
  await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  if(trusted)await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
 }
 /** The tracker has answered: the footer names its load time, whichever daily-cycle screen shows. */
 async function loaded(page:Page){await expect(page.getByText(/^Tracker loaded /)).toBeVisible()}
@@ -40,8 +40,8 @@ async function shell(page:Page){
 }
 async function signout(page:Page){
  await page.getByRole('button',{name:'Account',exact:true}).click();
- await page.getByRole('button',{name:'Sign out and clear this device'}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
 }
 /** Everything a page keeps on the device: local and session storage, IndexedDB contents and cookies. */
 async function deviceText(page:Page,context:BrowserContext){
@@ -115,7 +115,7 @@ test('a change made in the sheet appears after a reload, at the stored phase',as
 test('session-only sign-in does not survive reload and keeps nothing on the device',async({page,context})=>{
  await login(page);await toPlan(page);await shell(page);
  expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
- await page.reload();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await page.reload();await expect(page.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
  expect(await deviceText(page,context)).not.toContain(CANARY_ROW);
 });
 test('a trusted device opens the last tracker offline at its phase, with phase events disabled',async({},info)=>{
@@ -137,17 +137,18 @@ test('a trusted device opens the last tracker offline at its phase, with phase e
   await expect(offline.locator('[data-code="A1"] .color-trigger').first()).not.toHaveAttribute('aria-disabled','true');
   await offline.getByRole('button',{name:'Account',exact:true}).click();
   await expect(offline.getByRole('button',{name:'Close day'})).toHaveCount(0);
-  await expect(offline.getByRole('button',{name:'Link a different tracker'})).toBeDisabled();
+  // GUI page 32: closing an account needs a connection, so the menu's Close account… is disabled offline.
+  await expect(offline.locator('#account-panel').getByRole('button',{name:'Close account…',exact:true})).toHaveAttribute('aria-disabled','true');
   await offline.screenshot({path:info.outputPath('offline-restart.png'),fullPage:true});
   await context.setOffline(false);
   await expect(offline.getByText(/^Tracker loaded /)).toBeVisible();
   expect((await report()).writes.length).toBe(writes);
-  await offline.getByRole('button',{name:'Sign out and clear this device'}).click();
-  await expect(offline.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  await offline.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true}).click();
+  await expect(offline.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
   const text=await deviceText(offline,context);
   expect(text).not.toContain(CANARY_ROW);expect(text).not.toContain(CANARY_TOKEN);
   await context.setOffline(true);await offline.reload();
-  await expect(offline.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  await expect(offline.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
   await expect(offline.locator('.lucket-row')).toHaveCount(0);
  }finally{await context.close()}
 });
@@ -210,13 +211,13 @@ test('a cleanup blocked by an old tab still removes the saved tracker first',asy
  const holder=await context.newPage();await holder.goto('/');await loaded(holder);
  await holder.evaluate(async()=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('firestore/lifebuckets/demo-lifebuckets/main');r.onerror=()=>reject(r.error);r.onsuccess=()=>{(window as any).held=r.result;r.result.onversionchange=()=>{};resolve()}})});
  await page.getByRole('button',{name:'Account',exact:true}).click();
- await page.getByRole('button',{name:'Sign out and clear this device'}).click();
+ await page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true}).click();
  await expect(page.getByText('Cleanup is blocked.',{exact:false})).toBeVisible({timeout:10000});
  expect(await saved(page)).toEqual([]);
  expect(await page.evaluate(()=>JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage}))).not.toContain(CANARY_ROW);
  await holder.close();
  await page.getByRole('button',{name:'Retry device cleanup'}).click();
- await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Log in with your Google account'})).toBeVisible();
 });
 test('unsupported persistence gives an actionable error',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage unavailable')}}));

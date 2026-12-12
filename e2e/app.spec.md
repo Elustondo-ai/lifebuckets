@@ -23,3 +23,5 @@ flowchart LR
 *Figure: Each test resets the simulated spreadsheets and link records, drives the page, then reads the recorded writes.*
 
 `deviceText` gathers local and session storage, every IndexedDB store and cookies, for the canary scans. `browserOptions` launches persistent profiles in the project's browser channel when the config sets one. Screenshots go to Playwright's output folder, not to `docs/`. The old Firestore cache tests (evicted cache, blocked cache cleanup) were removed with the Firestore runtime. Run with `npm run test:e2e`.
+
+Since SPRINT-012 sign-in uses Log in, Sign out is in the Account menu (GUI page 32), and offline the menu's Close account… is disabled, since closing an account needs a connection.

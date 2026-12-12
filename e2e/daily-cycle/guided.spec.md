@@ -30,3 +30,5 @@ GUI page 14's fixtures: F-NEW and F-FOUR from F-BASE, and F-V21 and F-V21P, v2.1
 | R1 L1 | The tree view shows the color key with all five meanings | S010-AC23 |
 
 Run with `npm run test:e2e`.
+
+Since SPRINT-012, Done for today is a radio in the "For today, Mind" group (GUI pages 20 and 21).

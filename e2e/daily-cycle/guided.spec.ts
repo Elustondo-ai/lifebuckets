@@ -64,7 +64,7 @@ async function signIn(page:Page){
  await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
  await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  await loaded(page);
 }
 async function load(page:Page,tabs:{Daily:any[][];LifeBuckets:any[][]},path='/'){
@@ -174,7 +174,7 @@ test('GS-23: a reflection changes no color; Done for today writes blue and the c
  await button(page,/^Next: /).click();await button(page,'‹ Previous').click();
  await expect(button(lucket(page,'A1'),/^Action for Mind: yellow/)).toBeVisible();
  await expect(page.getByLabel("Today's engagement with Mind",{exact:true})).toHaveValue('Wrote a page');
- await button(page,'Done for today, Mind').or(button(page,'Done for today')).first().click();
+ await page.getByRole('radiogroup',{name:'For today, Mind'}).getByRole('radio',{name:'Done for today',exact:true}).click();
  await expect(button(lucket(page,'A1'),'Action for Mind: blue, done.')).toBeVisible();
  await expect(page.getByText(/Status stays red/)).toBeVisible();
  await expect(page.locator('.sync-chip')).toHaveAttribute('data-state','saved',{timeout:15_000});

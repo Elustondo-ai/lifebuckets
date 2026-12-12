@@ -9,7 +9,7 @@
 | A cell changed in the sheet refuses the change; the row says "Not saved. Your tracker shows red." and shows the sheet's value; nothing is written | S006-AC05, S010-AC28 |
 | A Google failure, and a lost connection: the tapped mark keeps its new color with the waiting dot and the chip counts down to a retry; after Sync now the batch saves it | S006-AC12, S010-AC27, AC28 |
 | An unknown value sends nothing on a tap, opens no palette, and its "More colors" is disabled | S006-AC04, S009-AC06 |
-| Close day is no longer in the account panel | S009-AC09 |
+| Close day is not in the Account menu, which offers Disconnect Google and Close account… to a member with a folder (GUI page 32) | S009-AC09; S012-AC19 |
 
 ```mermaid
 flowchart LR

@@ -7,7 +7,7 @@ const SHEET='sim-owner-tracker-sheet';
 async function login(page:Page,owner='owner'){
  await page.goto('/');await page.getByLabel('Email',{exact:true}).fill(owner+'@example.test');
  await page.getByLabel('Password',{exact:true}).fill(PASSWORD);await page.getByLabel('Remember data').check();
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
  await page.getByRole('button',{name:/^Open today/}).click();
  await page.getByRole('button',{name:'Continue to Feel',exact:true}).click();
  await page.getByRole('button',{name:'Start planning',exact:true}).click();
@@ -106,10 +106,11 @@ test('an unknown value sends nothing and offers no palette',async({page})=>{
  await expect(row(page,'B9').getByRole('button',{name:/^More colors, status for /})).toHaveAttribute('aria-disabled','true');
  await page.waitForTimeout(3000);expect(sent).toEqual([]);
 });
-test('Close day is not in the account panel; it lives on the Close screen',async({page})=>{
+test('Close day is not in the account menu; it lives on the Close screen',async({page})=>{
  await login(page);
  await page.getByRole('button',{name:'Account',exact:true}).click();
- await expect(page.getByRole('button',{name:'Link a different tracker'})).toBeVisible();
- await expect(page.getByRole('button',{name:'Sign out and clear this device'})).toBeVisible();
+ // GUI page 32's three exits for a member with a folder: Disconnect Google, Sign out and Close account.
+ for(const name of ['Disconnect Google','Close account…'])await expect(page.locator('#account-panel').getByRole('button',{name,exact:true})).toBeVisible();
+ await expect(page.locator('#account-panel').getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:/^Close day/})).toHaveCount(0);
 });

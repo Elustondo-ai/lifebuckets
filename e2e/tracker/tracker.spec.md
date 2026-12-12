@@ -4,7 +4,7 @@
 
 | Test | Criteria |
 | --- | --- |
-| A user with no tracker sees numbered steps (`list-style-type: decimal`), the address once and what sharing grants; linking a sheet without the LifeBuckets tab adds it with the thirteen labels and revision 0, and opens no day | S006-AC01, AC16; S010-AC01, AC20 |
+| A member linked before folders whose link is gone (SPRINT-012 leaves pasting a link to them alone) sees numbered steps (`list-style-type: decimal`), the address once and what sharing grants; linking a sheet without the LifeBuckets tab adds it with the thirteen labels and revision 0, and opens no day | S006-AC01, AC16; S010-AC01, AC20 |
 | A non-sheet link and four ownership failures are refused with their message, and the page still names the address once; nothing is written and the other user's sheet is never read | AC01, AC10, AC16 |
 | Copy, with clipboard access granted, is at least 32 px high with 14 px text, reads "Copied", and puts the address on the clipboard | AC16 |
 | `owner` sees O (from the email) and `other` sees Z (from "Zoë Example"); neither page's HTML holds an email | AC17 |
@@ -27,3 +27,5 @@ flowchart LR
 *Figure: Both sheets are shared with the same simulated service account; only the stored link and the owner check keep the users apart.*
 
 The refusal test stays within five link attempts, the server's limit. Run with `npm run test:e2e`.
+
+Since SPRINT-012 the linking tests run as members linked before folders (`resetLinks({folder:false})`, and `migratedWithoutLink('fresh')` for a member with no link), the only members offered Link your tracker or Link a different tracker. The avatar test opens the Account menu's Sign out, and an unverified email reads "Sign in with your Google account to use LifeBuckets."
