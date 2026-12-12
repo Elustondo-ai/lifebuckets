@@ -1,0 +1,152 @@
+"""The credential manager (05's pages 24 and 29): the only code that decrypts a member's refresh token.
+
+One grant record per uid, `credentials/{opaque id}` in the links database, holds the refresh token as Cloud KMS
+ciphertext bound to the project, the uid and the kind `google`, with the granted scopes. Access tokens are refreshed
+from it and kept in memory per uid until shortly before they expire. Routes and adapters ask for an access token and
+never see the refresh token; nothing here logs or returns one.
+"""
+import base64
+import hashlib
+import time
+
+from server.gwi import DRIVE_SCOPE, GoogleError, GwiError
+
+CREDENTIALS = "credentials"
+KIND = "google"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+
+
+def record_id(uid):
+    """An opaque document ID, so the collection's IDs name no uid."""
+    return hashlib.sha256(f"{KIND}:{uid}".encode()).hexdigest()
+
+
+class KmsCipher:
+    """Cloud KMS encrypt and decrypt through its REST API, as the runtime identity, with the project, the uid and the
+    kind as additional authenticated data, so a ciphertext copied to another uid or kind cannot be decrypted."""
+
+    def __init__(self, http, key_name):
+        if not key_name or not key_name.startswith("projects/"):
+            raise ValueError("Declare the KMS key's full resource name")
+        self.http, self.key_name = http, key_name
+
+    async def encrypt(self, plaintext: bytes, aad: bytes) -> str:
+        body = await self.http.request("POST", f"https://cloudkms.googleapis.com/v1/{self.key_name}:encrypt",
+            runtime=True, json={"plaintext": base64.b64encode(plaintext).decode(),
+                                "additionalAuthenticatedData": base64.b64encode(aad).decode()})
+        return body["ciphertext"]
+
+    async def decrypt(self, ciphertext: str, aad: bytes) -> bytes:
+        body = await self.http.request("POST", f"https://cloudkms.googleapis.com/v1/{self.key_name}:decrypt",
+            runtime=True, json={"ciphertext": ciphertext, "additionalAuthenticatedData": base64.b64encode(aad).decode()})
+        return base64.b64decode(body["plaintext"])
+
+
+class GoogleTokens:
+    """Google's token and revoke endpoints with the OAuth client of this environment."""
+
+    def __init__(self, http, client_id, client_secret):
+        if not client_id or not client_secret:
+            raise ValueError("Declare the OAuth client and its secret")
+        self.http, self.client_id, self.client_secret = http, client_id, client_secret
+
+    async def exchange(self, code, redirect_uri):
+        return await self.http.request("POST", TOKEN_URL, data={"code": code, "client_id": self.client_id,
+            "client_secret": self.client_secret, "redirect_uri": redirect_uri, "grant_type": "authorization_code"})
+
+    async def refresh(self, refresh_token):
+        return await self.http.request("POST", TOKEN_URL, data={"refresh_token": refresh_token,
+            "client_id": self.client_id, "client_secret": self.client_secret, "grant_type": "refresh_token"})
+
+    async def revoke(self, token):
+        await self.http.request("POST", REVOKE_URL, data={"token": token})
+
+    async def verify_id_token(self, id_token):
+        """The ID token's verified claims, checked against Google's keys and this client as the audience."""
+        import asyncio
+        from google.auth.transport import requests as transport
+        from google.oauth2 import id_token as verifier
+        try:
+            return await asyncio.to_thread(verifier.verify_oauth2_token, id_token, transport.Request(), self.client_id)
+        except Exception:
+            raise GwiError("account_mismatch") from None
+
+
+class CredentialManager:
+    def __init__(self, docs, cipher, tokens, project, clock=time.time):
+        if not project:
+            raise ValueError("Declare the project the grants are bound to")
+        self.docs, self.cipher, self.tokens, self.project, self.clock = docs, cipher, tokens, project, clock
+        self._cache: dict[str, tuple[str, float, frozenset]] = {}
+
+    def _aad(self, uid):
+        return f"{self.project}|{uid}|{KIND}".encode()
+
+    async def save(self, uid, reg_id, refresh_token, scopes):
+        ciphertext = await self.cipher.encrypt(refresh_token.encode(), self._aad(uid))
+        await self.docs.put(CREDENTIALS, record_id(uid), {"uid": uid, "regId": reg_id, "kind": KIND,
+            "ciphertext": ciphertext, "scopes": sorted(scopes), "savedAt": self.clock()})
+        self._cache.pop(uid, None)
+
+    async def update_scopes(self, uid, scopes):
+        """A later consent without a new refresh token keeps the stored one; the scopes follow Google's answer."""
+        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        if record is not None:
+            await self.docs.put(CREDENTIALS, record_id(uid), {**record, "scopes": sorted(scopes)})
+            self._cache.pop(uid, None)
+
+    async def has(self, uid):
+        return await self.docs.get(CREDENTIALS, record_id(uid)) is not None
+
+    async def scopes(self, uid):
+        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        return set(record["scopes"]) if record else set()
+
+    async def _refresh_token(self, uid, record):
+        return (await self.cipher.decrypt(record["ciphertext"], self._aad(uid))).decode()
+
+    async def access_token(self, uid, scope=DRIVE_SCOPE):
+        """A live access token carrying `scope`. With no record, or once Google answers invalid_grant, the member's
+        routes answer grant_ended; the caller adds the reason from the membership."""
+        cached = self._cache.get(uid)
+        if cached and cached[1] > self.clock() and scope in cached[2]:
+            return cached[0]
+        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        if record is None or scope not in record["scopes"]:
+            raise GwiError("grant_ended")
+        refresh = await self._refresh_token(uid, record)   # a KMS failure is not Google ending the grant
+        try:
+            answer = await self.tokens.refresh(refresh)
+        except GoogleError as error:
+            if error.reason in ("invalid_grant", "unauthorized_client") or error.status in (400, 401):
+                self._cache.pop(uid, None)
+                raise GwiError("grant_ended", "ended") from None
+            raise
+        granted = frozenset((answer.get("scope") or " ".join(record["scopes"])).split())
+        self._cache[uid] = (answer["access_token"], self.clock() + max(0, int(answer.get("expires_in", 0)) - 60), granted)
+        return answer["access_token"]
+
+    async def revoke(self, uid):
+        """Revokes the grant at Google, which ends every scope it holds. No record counts as revoked, and so does a
+        token Google already calls invalid. Any other refusal answers revoke_failed and nothing changes."""
+        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        if record is None:
+            return "none"
+        refresh = await self._refresh_token(uid, record)
+        try:
+            await self.tokens.revoke(refresh)
+        except GoogleError as error:
+            if error.status == 400 and error.reason in ("invalid_token", "invalid_grant", None):
+                return "already"
+            raise GwiError("revoke_failed") from None
+        self._cache.pop(uid, None)
+        return "revoked"
+
+    async def forget(self, uid):
+        """Deletes the grant record and the cached access token, after a revoke."""
+        await self.docs.delete(CREDENTIALS, record_id(uid))
+        self._cache.pop(uid, None)
+
+    def forget_cached(self, uid):
+        self._cache.pop(uid, None)

@@ -14,6 +14,8 @@ from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 from urllib.parse import quote
 
+from server.gwi import GOOGLE_STATUS, RATE_LIMIT_REASONS, GoogleError, error_reason
+
 LOG = logging.getLogger("lifebuckets.tracker")
 LINK_PATTERN = re.compile(r"https://docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]{20,100})(/.*)?")
 DAY_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -54,11 +56,8 @@ MAX_CHANGES = 25
 MAX_ROWS, MAX_CELL = 1000, 1000
 LINKS_DATABASE = "lifebuckets-links"
 SCOPES = ("https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.metadata.readonly")
-# Drive answers 403 with one of these reasons when it is throttling, not refusing; Sheets uses 429.
-RATE_LIMIT_REASONS = {"userRateLimitExceeded", "rateLimitExceeded", "dailyLimitExceeded", "quotaExceeded",
-                      "RATE_LIMIT_EXCEEDED", "RESOURCE_EXHAUSTED"}
-# The HTTP status of the latest Google call in this request, for the log line. Kept per request, never shared.
-GOOGLE_STATUS = contextvars.ContextVar("lifebuckets_google_status", default=None)
+# RATE_LIMIT_REASONS, GOOGLE_STATUS, GoogleError and error_reason come from server.gwi, shared with the member's
+# own Google calls, so one log line and one error type serve both.
 
 # Page 23's answers, with page 27's not_linked and link_refused, which leave the address to the link screen's step 1.
 # <shareWith> is replaced with the address users share their tracker with.
@@ -103,32 +102,6 @@ class TrackerError(Exception):
         status, message = ERRORS[self.code]
         message = message.replace("<shareWith>", share_with).replace("<rows>", ", ".join(map(str, self.rows[:10])))
         return status, {"error": message, "code": self.code, "shareWith": share_with}
-
-
-class GoogleError(Exception):
-    """A Google answer that was not a success: its HTTP status (None if there was none) and, at most, the error's
-    machine-readable reason. timed_out means the call may still be running and may still change the sheet."""
-    def __init__(self, status=None, reason=None, timed_out=False):
-        super().__init__(f"google status {status}")
-        self.status, self.reason, self.timed_out = status, reason, timed_out
-
-    @property
-    def rate_limited(self):
-        return self.status == 429 or (self.status == 403 and self.reason in RATE_LIMIT_REASONS)
-
-
-def error_reason(response):
-    """Only the reason code of a Google error answer. Nothing else from the body is kept, logged or returned."""
-    try:
-        error = response.json().get("error")
-    except Exception:
-        return None
-    if not isinstance(error, dict):
-        return None
-    for item in [*(error.get("errors") or []), *(error.get("details") or [])]:
-        if isinstance(item, dict) and isinstance(item.get("reason"), str):
-            return item["reason"][:64]
-    return error["status"][:64] if isinstance(error.get("status"), str) else None
 
 
 class StoreUnavailable(Exception):

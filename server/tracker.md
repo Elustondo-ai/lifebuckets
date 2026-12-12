@@ -14,6 +14,8 @@ flowchart LR
 
 *Figure: Tracker reaches Google through one of two interchangeable clients and finds the caller's sheet only in the link store.*
 
+`GoogleError`, `GOOGLE_STATUS`, `RATE_LIMIT_REASONS` and `error_reason` now come from [the integration package](gwi/README.md), shared with a member's own Google calls, so one error type and one log status serve both.
+
 ## Public classes
 
 | Name | Responsibility |

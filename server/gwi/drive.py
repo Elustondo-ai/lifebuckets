@@ -1,0 +1,240 @@
+"""The Drive adapter (05's page 30): every Drive call a member's grant makes, held to the member's root folder.
+
+A file is inside when its parent chain reaches the root, walked up to 20 levels, with folders already known to be
+inside cached, failing closed on any error. The tracker recorded for a D3 member is the one file allowed outside, by
+its ID. A shortcut is followed only when both it and its target are inside. Create and copy need a destination inside.
+Only the closed list of operations runs; anything else answers operation_not_allowed, and there is no code path for
+deletion, trash, permissions, ownership, revisions or a Drive-wide search: every listing names a parent folder.
+"""
+from dataclasses import dataclass, field
+
+from server.gwi import FOLDER_MIME, SHORTCUT_MIME, GoogleError, GwiError
+
+# 05's page 30, the closed list. The Sheets and Docs adapters use the same gate for their operations.
+OPERATIONS = frozenset({
+    "drive.get", "drive.list", "drive.browse", "drive.create", "drive.copy", "drive.properties",
+    "sheets.read", "sheets.write", "sheets.metadata", "docs.read", "docs.append",
+})
+MAX_DEPTH = 20
+FILE_FIELDS = "id,name,mimeType,parents,driveId,trashed,appProperties,shortcutDetails(targetId,targetMimeType)"
+APP_TAG = "lifebuckets"   # appProperties key on every file LifeBuckets makes, holding the regId
+
+
+@dataclass
+class Principal:
+    """The member a call is made for: their uid and regId, the root folder, and the tracker that may sit outside it."""
+    uid: str
+    reg_id: str
+    root_id: str | None = None
+    tracker_id: str | None = None
+    history_id: str | None = None
+    inside: set = field(default_factory=set)
+
+
+class GoogleDriveApi:
+    """Drive v3 over REST with the member's access token. My Drive only: no call asks for shared drives."""
+    BASE = "https://www.googleapis.com/drive/v3/files"
+
+    def __init__(self, http):
+        self.http = http
+
+    @staticmethod
+    def _quote(value):
+        return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+    async def get(self, token, file_id):
+        return await self.http.request("GET", f"{self.BASE}/{file_id}", token=token, params={"fields": FILE_FIELDS})
+
+    async def list(self, token, parent_id, mime=None, name=None, prop=None, folders_only=False):
+        terms = [f"{self._quote(parent_id)} in parents", "trashed = false"]
+        if folders_only or mime:
+            terms.append(f"mimeType = {self._quote(FOLDER_MIME if folders_only else mime)}")
+        if name is not None:
+            terms.append(f"name = {self._quote(name)}")
+        if prop is not None:
+            terms.append(f"appProperties has {{ key={self._quote(prop[0])} and value={self._quote(prop[1])} }}")
+        found, page = [], None
+        while True:
+            params = {"q": " and ".join(terms), "fields": f"nextPageToken,files({FILE_FIELDS})", "spaces": "drive",
+                      "corpora": "user", "pageSize": 1000}
+            if page:
+                params["pageToken"] = page
+            answer = await self.http.request("GET", self.BASE, token=token, params=params)
+            found.extend(answer.get("files", []))
+            page = answer.get("nextPageToken")
+            if not page or len(found) >= 5000:
+                return found
+
+    async def create(self, token, name, mime, parent_id, props):
+        return await self.http.request("POST", self.BASE, token=token, params={"fields": FILE_FIELDS},
+            json={"name": name, "mimeType": mime, "parents": [parent_id], "appProperties": props})
+
+    async def copy(self, token, file_id, name, parent_id, props):
+        return await self.http.request("POST", f"{self.BASE}/{file_id}/copy", token=token,
+            params={"fields": FILE_FIELDS}, json={"name": name, "parents": [parent_id], "appProperties": props})
+
+    async def update(self, token, file_id, name=None, props=None):
+        body = {k: v for k, v in (("name", name), ("appProperties", props)) if v is not None}
+        return await self.http.request("PATCH", f"{self.BASE}/{file_id}", token=token, params={"fields": FILE_FIELDS},
+                                       json=body)
+
+
+class MemberDrive:
+    """Drive for one member, bound to their principal. Every method gates its operation, checks the boundary, then
+    calls Google with the member's own access token, and records the call in the audit."""
+
+    def __init__(self, api, credentials, audit, principal: Principal):
+        self.api, self.credentials, self.audit, self.p = api, credentials, audit, principal
+        if principal.root_id:
+            principal.inside.add(principal.root_id)
+
+    async def token(self):
+        return await self.credentials.access_token(self.p.uid)
+
+    async def gate(self, op, file_id=None):
+        if op not in OPERATIONS:
+            await self.audit.record(self.p.reg_id, op, file_id, "operation_not_allowed")
+            raise GwiError("operation_not_allowed")
+
+    async def _refuse(self, op, file_id):
+        await self.audit.record(self.p.reg_id, op, file_id, "outside_root")
+        raise GwiError("outside_root")
+
+    async def _meta(self, token, file_id):
+        try:
+            return await self.api.get(token, file_id)
+        except GoogleError as error:
+            if error.status in (403, 404):
+                return None
+            raise
+
+    async def _reaches_root(self, token, meta):
+        """Walks the parent chain from `meta`; True only when it reaches the root within 20 levels."""
+        seen, current = [], meta
+        for _ in range(MAX_DEPTH):
+            if current is None or current.get("driveId") or current.get("trashed"):
+                return False
+            if current["id"] in self.p.inside:
+                self.p.inside.update(seen)
+                return True
+            seen.append(current["id"])
+            parents = current.get("parents") or []
+            if len(parents) != 1:
+                return False
+            if parents[0] in self.p.inside:
+                self.p.inside.update(seen)   # every item on a chain that reaches the root is inside
+                return True
+            current = await self._meta(token, parents[0])
+        return False
+
+    async def check(self, op, file_id, allow_tracker=True):
+        """The file's metadata when it is inside the root, or the recorded tracker; else outside_root."""
+        await self.gate(op, file_id)
+        if not isinstance(file_id, str) or not file_id:
+            await self._refuse(op, file_id)
+        token = await self.token()
+        if allow_tracker and self.p.tracker_id and file_id == self.p.tracker_id:
+            meta = await self._meta(token, file_id)
+            if meta is None or meta.get("trashed"):
+                await self._refuse(op, file_id)
+            return token, meta
+        if not self.p.root_id:
+            await self._refuse(op, file_id)
+        try:
+            meta = await self._meta(token, file_id)
+            inside = meta is not None and await self._reaches_root(token, meta)
+            if inside and meta.get("mimeType") == SHORTCUT_MIME:
+                target = await self._meta(token, (meta.get("shortcutDetails") or {}).get("targetId", ""))
+                inside = target is not None and await self._reaches_root(token, target)
+        except GoogleError:
+            inside = False   # fail closed
+        if not inside:
+            await self._refuse(op, file_id)
+        return token, meta
+
+    async def get(self, file_id):
+        token, meta = await self.check("drive.get", file_id)
+        await self.audit.record(self.p.reg_id, "drive.get", file_id, "ok")
+        return meta
+
+    async def children(self, parent_id, mime=None, name=None, prop=None):
+        token, meta = await self.check("drive.list", parent_id, allow_tracker=False)
+        if meta.get("mimeType") != FOLDER_MIME:
+            await self._refuse("drive.list", parent_id)
+        found = await self.api.list(token, parent_id, mime=mime, name=name, prop=prop)
+        if meta["id"] in self.p.inside:
+            self.p.inside.update(f["id"] for f in found if f.get("mimeType") == FOLDER_MIME and not f.get("driveId"))
+        await self.audit.record(self.p.reg_id, "drive.list", parent_id, "ok")
+        return [f for f in found if not f.get("driveId") and not f.get("trashed")]
+
+    async def find(self, name=None, mime=None, max_depth=8, limit=500):
+        """Files anywhere inside the root matching name and type, found by walking folders by parent: never a
+        Drive-wide search (05's page 26)."""
+        if not self.p.root_id:
+            await self._refuse("drive.list", None)
+        found, queue, visited = [], [(self.p.root_id, 0)], set()
+        while queue and len(visited) < limit:
+            folder, depth = queue.pop(0)
+            if folder in visited:
+                continue
+            visited.add(folder)
+            for item in await self.children(folder):
+                if (name is None or item.get("name") == name) and (mime is None or item.get("mimeType") == mime):
+                    found.append(item)
+                if item.get("mimeType") == FOLDER_MIME and depth + 1 < max_depth:
+                    queue.append((item["id"], depth + 1))
+        return found
+
+    async def create(self, name, mime, parent_id, props):
+        token, parent = await self.check("drive.create", parent_id, allow_tracker=False)
+        if parent.get("mimeType") != FOLDER_MIME:
+            await self._refuse("drive.create", parent_id)
+        made = await self.api.create(token, name, mime, parent_id, {APP_TAG: self.p.reg_id, **props})
+        if mime == FOLDER_MIME:
+            self.p.inside.add(made["id"])
+        await self.audit.record(self.p.reg_id, "drive.create", made.get("id"), "ok")
+        return made
+
+    async def copy(self, file_id, name, parent_id, props):
+        token, _ = await self.check("drive.copy", file_id)
+        _, parent = await self.check("drive.copy", parent_id, allow_tracker=False)
+        if parent.get("mimeType") != FOLDER_MIME:
+            await self._refuse("drive.copy", parent_id)
+        made = await self.api.copy(token, file_id, name, parent_id, {APP_TAG: self.p.reg_id, **props})
+        await self.audit.record(self.p.reg_id, "drive.copy", made.get("id"), "ok")
+        return made
+
+    async def set_properties(self, file_id, props, name=None):
+        """LifeBuckets' own appProperties, and a new name only for a file it made (a copy marked "(not verified)")."""
+        token, meta = await self.check("drive.properties", file_id)
+        if name is not None and (meta.get("appProperties") or {}).get(APP_TAG) != self.p.reg_id:
+            await self.gate("drive.rename")
+        updated = await self.api.update(token, file_id, name=name, props=props)
+        await self.audit.record(self.p.reg_id, "drive.properties", file_id, "ok")
+        return updated
+
+    async def perform(self, op, file_id=None):
+        """For any operation outside the closed list, such as delete, trash or a sharing change: refused and recorded.
+        No code path exists to carry one out."""
+        await self.gate(op, file_id)
+        raise GwiError("operation_not_allowed")
+
+
+class FolderBrowser:
+    """The server-side folder browser that picks the root (05's page 30): My Drive folders only, by parent, names
+    only. The one listing allowed before a root exists; no Google token reaches the browser."""
+
+    def __init__(self, api, credentials, audit):
+        self.api, self.credentials, self.audit = api, credentials, audit
+
+    async def folders(self, uid, reg_id, parent_id="root"):
+        token = await self.credentials.access_token(uid)
+        if parent_id != "root":
+            meta = await self.api.get(token, parent_id)
+            if meta.get("driveId") or meta.get("trashed") or meta.get("mimeType") != FOLDER_MIME:
+                await self.audit.record(reg_id, "drive.browse", parent_id, "outside_root")
+                raise GwiError("outside_root")
+        found = await self.api.list(token, parent_id, folders_only=True)
+        await self.audit.record(reg_id, "drive.browse", parent_id, "ok")
+        return sorted(({"id": f["id"], "name": f.get("name", "")} for f in found if not f.get("driveId")),
+                      key=lambda f: f["name"].casefold())

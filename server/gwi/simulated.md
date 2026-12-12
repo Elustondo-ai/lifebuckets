@@ -1,0 +1,15 @@
+# Simulated links database and Google
+
+[Source: simulated.py](simulated.py) lets the integration component and the routes run with no live call: in Python tests, and in local and browser runs with the simulated tracker.
+
+| Name | Stands in for |
+| --- | --- |
+| `MemoryDocs` | The links database: `get`, `put`, `add`, `delete`, `where(field, value)`, and `transact(work)`, which runs `work(tx)` under a lock and restores the data on any failure, as a Firestore transaction would |
+| `SimulatedGoogle(sheets)` | Google's token endpoints (`exchange`, `refresh`, `revoke`, `verify_id_token`), Drive (`get`, `list`, `create`, `copy`, `update`), Sheets (the tracker's calls plus developer metadata, kept in a `SimulatedTracker`), Docs (`text`, `append`) and Cloud KMS (`encrypt`, `decrypt`, bound to the AAD) |
+| `SimulatedComponent` | The whole component wired as the server wires it: credentials, OAuth, audit, and `drive`, `sheets`, `documents` and `browser` per member, plus `connect(uid, reg_id, email)` that runs the consent end to end |
+
+- **Accounts** are emails, each with a My Drive root `root:{email}`, which the `root` alias names. A token reaches only its own account's files, as a grant does under the `drive` scope.
+- **Helpers for tests:** `add_folder`, `add_sheet`, `add_doc`, `add_shortcut`, `add_shared_drive_folder` and `issue_code(email, scopes, refresh, verified)`.
+- **Failures on demand,** through `fail`: `invalid_grant`, `revoke_refused`, `create_refused`, `copy_refused` and `copy_differs`, a copy whose values no longer match.
+- **A tracker made before folders existed**, a file of the `SimulatedTracker` alone, appears in Drive at the top of its owner's My Drive.
+- `calls` records each call by kind and file ID, never content.
