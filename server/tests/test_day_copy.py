@@ -291,3 +291,36 @@ async def test_a_linked_members_question_reads_their_own_tracker_under_their_gra
     assert answer.status_code == 200, answer.json()
     assert [entry["itemId"] for entry in env.provider.asked[0]["items"]] == [item]
     assert not any(c["op"].startswith(("drive.copy", "drive.create")) for c in env.google.calls)
+
+
+async def test_the_browser_suites_members_control_seeds_linked_accounts_through_the_real_folder_step(env):
+    tracker_tabs = env.sheets_world.files[simulated_id("owner")]["tabs"]
+    tracker_tabs["LifeBuckets"] = local_tracker()["lifebuckets"]
+    for row in tracker_tabs["Daily"][1:]:
+        if len(row) > 5:
+            row[5] = None
+    seeded = await env.call("POST", "/api/drive/simulated",
+                            {"members": [{"uid": "owner", "email": EMAIL.upper(), "sheet": simulated_id("owner")}]})
+    assert seeded.status_code == 200
+    registration = (await env.call("GET", "/api/registration")).json()
+    assert registration["state"] == "linked" and registration["driveAllowed"] is True
+    env.reg["id"] = registration["regId"]
+    member = env.docs.data[MEMBERS]["owner"]
+    assert member["trackerId"] == simulated_id("owner") and member["trackerOutside"] is True
+    assert (await env.call("GET", "/api/tracker")).status_code == 200
+    done = await env.close(shown())
+    assert done.status_code == 200 and env.google.files[done.json()["copy"]["id"]]["parents"] == [member["historyId"]]
+    assert env.google._meta(simulated_id("owner"))["parents"] == [f"root:{EMAIL}"]   # never moved
+
+
+async def test_the_members_control_without_a_folder_leaves_a_member_linked_before_folders(env):
+    seeded = await env.call("POST", "/api/drive/simulated",
+                            {"members": [{"uid": "owner", "email": EMAIL, "sheet": simulated_id("owner"), "folder": False}]})
+    assert seeded.status_code == 200
+    registration = (await env.call("GET", "/api/registration")).json()
+    assert registration["state"] == "linked_no_folder"
+    env.reg["id"] = registration["regId"]
+    assert (await env.call("GET", "/api/tracker")).status_code == 200
+    assert (await env.call("POST", "/api/drive/simulated", {"members": "owner"})).status_code == 400
+    report = (await env.call("GET", "/api/drive/simulated")).json()
+    assert set(report) == {"files", "calls"} and report["files"] == {}

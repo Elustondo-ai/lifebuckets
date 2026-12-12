@@ -11,6 +11,11 @@ export const DISPLAY_NAMES={other:'Zoë Example'};
 export const PASSWORD='password';
 export const TAXONOMY='docs/08-low-level-design/taxonomy.json';
 export const TRACKER='http://127.0.0.1:8001/api/tracker/simulated';
+// SPRINT-012: the simulated Google's Drive, consent and the links database's membership collections.
+export const DRIVE='http://127.0.0.1:8001/api/drive/simulated';
+// Accounts on the Drive allowlist besides the linked ones: `fresh` may connect a folder; `other` is linked but the
+// allowlist entry it gets from migration is what lets it connect, as for every migrated member.
+export const INVITED=['fresh'];
 export const CANARY_ROW='Canary-Row-7f3a';
 export const CANARY_TOKEN='ya29.LIFEBUCKETS-CANARY-TOKEN';
 export const HEADER=['Item ID','Category','Bucket','Sub-bucket','Status','Action Status - Day','Description','Friction',
@@ -64,9 +69,23 @@ export async function report() {
   if(!response.ok)throw Error('The simulated tracker is unavailable');
   return response.json();
 }
-/** Links owner, other and matrix to their own sheets in the emulator's lifebuckets-links database, and nobody else. */
-export async function resetLinks() {
+async function drive(body) {
+  const response=await fetch(DRIVE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!response.ok)throw Error('The simulated Drive refused a fixture: '+response.status);
+  return response.json();
+}
+async function serverUp() {
+  try {return (await fetch('http://127.0.0.1:8001/api/chatkit/health',{signal:AbortSignal.timeout(1000)})).ok} catch {return false}
+}
+/** Links owner, other and matrix to their own sheets in the emulator's lifebuckets-links database, and nobody else.
+ *  With the server running (every spec's beforeEach), it also empties the simulated Drive and the membership
+ *  collections, then makes each linked account a member: by default one that took the folder step, so its tracker
+ *  stays where it is as D3's exception and Close day copies into its History folder; with `{folder:false}`, one
+ *  linked before folders, whose next close asks for a folder. `fresh` is on the allowlist and has no membership. */
+export async function resetLinks({folder=true}={}) {
   assertLocal();
+  const up=await serverUp();
+  if(up)await drive({reset:true});
   const app=initializeApp({projectId:'demo-lifebuckets'},'links-'+Math.random().toString(36).slice(2));
   try {
     const db=getFirestore(app,'lifebuckets-links');
@@ -79,6 +98,18 @@ export async function resetLinks() {
       await db.doc('sheets/'+sheetId(name)).set({uid:name});
     }
   } finally {await deleteApp(app)}
+  if(!up)return;
+  await drive({allowlist:INVITED.map(name=>name+'@example.test')});
+  await drive({members:LINKED.map(name=>({uid:name,email:name+'@example.test',sheet:sheetId(name),folder}))});
+}
+/** Sets the simulated Drive's failures: `invalid_grant`, `revoke_refused`, `create_refused`, `copy_refused` or
+ *  `copy_differs`; an empty list clears them. `driveReport()` reads its files and calls and changes nothing. */
+export const setDriveFailure=fail=>drive({fail});
+export const allowlist=emails=>drive({allowlist:emails});
+export async function driveReport() {
+  const response=await fetch(DRIVE);
+  if(!response.ok)throw Error('The simulated Drive is unavailable');
+  return response.json();
 }
 export async function seed() {
   assertLocal();

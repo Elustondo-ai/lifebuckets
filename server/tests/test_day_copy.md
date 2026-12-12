@@ -16,6 +16,7 @@
 | Too new | A tracker whose schema is newer than the code answers `tracker_too_new` | S012-AC08 |
 | Outside the root | A tracker moved out of the root answers `outside_root` | S012-AC08 |
 | The assistant's read | A linked member's question reads their own tracker under their grant, sending only the item shown, and copies or creates nothing | S012-AC08 |
+| The browser suites' members control | Seeded with a folder, an account reads as `linked` with its regId, its tracker recorded as outside the root, readable, and its close copied into History with the tracker unmoved; without a folder it reads as `linked_no_folder`; a malformed control answers 400; the simulated Drive's report changes nothing | S012-AC15 |
 
 The outcome changes, the reset of A14:D1012 for a tracker with no membership, and the outcome shape checks are in [test_tracker.md](test_tracker.md).
 Run with `server/.venv/bin/python -m pytest server/tests -q`. Google is simulated; no live Google call is made.

@@ -7,6 +7,7 @@ flowchart LR
     s["seed()"] --> auth["Auth emulator:<br/>owner, other, fresh, unverified, matrix"]
     s --> links["Firestore emulator, lifebuckets-links:<br/>owner, other, matrix linked"]
     r["resetTracker()"] --> sim["Python /api/tracker/simulated:<br/>reset, taxonomy Daily tab for owner and other"]
+    l["resetLinks(), server running"] --> drive["Python /api/drive/simulated:<br/>reset, allowlist, members"]
     t["taxonomy.json<br/>docs/08-low-level-design/"] --> r
 ```
 
@@ -18,10 +19,11 @@ flowchart LR
 | --- | --- |
 | `assertLocal(env)` | Throws unless the project is `demo-lifebuckets` and both emulators are on loopback. |
 | `seed()` | Creates or updates the accounts with the password `password` (Pablo's choice, 4 December 2026: easy to remember; the accounts exist only in the local emulator); every email is verified except `unverified`. `other` gets the display name "Zoë Example" (`DISPLAY_NAMES`), so its avatar shows Z; the others have none and show their email's initial. Then `resetLinks()`. |
-| `resetLinks()` | Replaces every link record with those of `owner`, `other` and `matrix`. |
+| `resetLinks({folder=true})` | Replaces every link record with those of `owner`, `other` and `matrix`. When the Python server is running, as in every spec's `beforeEach`, it first empties the simulated Drive and the membership collections, puts `fresh` on the allowlist, and makes each linked account a member (SPRINT-012): by default one that took the real folder step (simulated consent, then setup), so its tracker stays where it is as D3's exception and Close day copies it into History; with `{folder:false}`, a member linked before folders, whose next close answers `folder_needed`. `seed()` runs before the server, so it writes the links only. The browser reads each member's `regId` from `GET /api/registration`. |
+| `allowlist(emails)`, `setDriveFailure(fail)`, `driveReport()` | The simulated Drive's allowlist, its failures (`invalid_grant`, `revoke_refused`, `create_refused`, `copy_refused`, `copy_differs`; `[]` clears them), and a read of its files and calls that changes nothing. |
 | `trackerTabs()` | A Daily tab from the taxonomy: 7 categories and 49 buckets, sub-buckets `A1a` and `A1b` (the canary row `Canary-Row-7f3a`), a blank row, an unknown value in `B9`, and Current Focus on A1 and C8. |
 | `resetTracker()`, `setTabs`, `setOwner`, `setFailure`, `report` | Thin calls to the test-only simulated routes. |
-| `sheetId(name)`, `sheetLink(name)`, `CANARY_ROW`, `CANARY_TOKEN`, `HEADER` | Shared fixture names. |
+| `sheetId(name)`, `sheetLink(name)`, `CANARY_ROW`, `CANARY_TOKEN`, `HEADER`, `DRIVE`, `INVITED` | Shared fixture names. |
 
 ## The taxonomy path fix
 

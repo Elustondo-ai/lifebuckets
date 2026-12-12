@@ -23,7 +23,7 @@ from chatkit.types import (ChatKitReq, AudioInput, TranscriptionResult, Assistan
     AssistantMessageContentPartTextDelta, ErrorEvent, UserMessageItem)
 
 from server.auth import FirebaseVerifier, AuthenticationError
-from server.membership import CURRENT_MEMBER, REG_HEADER, FirestoreDocs, MemberError, Membership
+from server.membership import CURRENT_MEMBER, MEMBERS, REG_HEADER, FirestoreDocs, MemberError, Membership, migrate
 from server.drive_setup import DriveSetup, SetupError, starter
 from server.gwi import GwiError, GoogleError
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
@@ -707,6 +707,15 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
                                      refresh=params.get("norefresh") is None)
             return RedirectResponse("/api/drive/callback?" + urlencode({"code": code, "state": state}), status_code=302)
 
+        def drive_report():
+            files = {k: {"name": v["name"], "mimeType": v["mimeType"], "parents": v["parents"],
+                         "appProperties": v.get("appProperties", {})} for k, v in google.files.items()}
+            return JSONResponse({"files": files, "calls": google.calls}, headers=HEADERS)
+
+        @app.get("/api/drive/simulated")
+        async def simulated_drive_report():
+            return drive_report()
+
         @app.post("/api/drive/simulated")
         async def simulated_drive(request: Request):
             body = await request.json()
@@ -724,11 +733,22 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
                     await docs.put("allowlist", str(email).casefold(), {"addedAt": time.time(), "by": "test"})
             elif isinstance(body, dict) and set(body) == {"fail"} and isinstance(body["fail"], list):
                 google.fail = set(body["fail"])
+            elif isinstance(body, dict) and set(body) == {"members"} and isinstance(body["members"], list):
+                # The browser suites' linked accounts (T8): each is migrated as a member linked before folders,
+                # keeping its link; with "folder" it then takes the real folder step, consent and setup, so its
+                # tracker stays where it is as the D3 exception and its closes copy into History.
+                for entry in body["members"]:
+                    uid, email, sheet = entry["uid"], entry["email"].casefold(), entry["sheet"]
+                    await setup.link_store.link(uid, sheet, email, "2026-12-01T00:00:00Z")
+                    await migrate(docs, {uid: {"sheetId": sheet}}, {uid: email}, now=time.time())
+                    if entry.get("folder", True):
+                        reg_id = (await docs.get(MEMBERS, uid))["regId"]
+                        await setup.gwi.connect(uid, reg_id, email)
+                        root = google.add_folder(email, "LifeBuckets")
+                        await setup.setup(await membership.member(uid, reg_id), email, root)
             else:
                 return JSONResponse({"error": "Unknown control.", "code": "invalid_request"}, status_code=400, headers=HEADERS)
-            files = {k: {"name": v["name"], "mimeType": v["mimeType"], "parents": v["parents"],
-                         "appProperties": v.get("appProperties", {})} for k, v in google.files.items()}
-            return JSONResponse({"files": files, "calls": google.calls}, headers=HEADERS)
+            return drive_report()
 
 
 def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tracker=None, accept_password=False,
