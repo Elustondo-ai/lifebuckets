@@ -25,6 +25,7 @@ stateDiagram-v2
 | 2 | Link button, 44 px, in the notice | Connect Google Drive | The same | Opens [page 28](28-connect-a-folder.md). Missing offline |
 | 2a | When Drive isn't open to the account, `driveAllowed: false` | The notice ends after "…can erase your work.", with no link | – | From `GET /api/registration` (05's [page 25](../../05-high-level-design-and-architecture/25-sprint-012-membership-and-local-store.md)), so it never offers a step that can only refuse |
 | 3 | Sync chip | Saved in this browser | "Saved in this browser. Show details" | Grey dot (UI model [page 15](../ui-model/15-local-storage.md)). Local mode has no queue: a change shows as saved once the browser has written it |
+| 3a | The chip's panel, when tapped | Your tracker is saved only in this browser. Connect Google Drive to save it there too. Then **Connect Google Drive** (opens [page 28](28-connect-a-folder.md)) and Close | Dialog "Sync" | No Sync now: there is no queue to send. With `driveAllowed: false` the text ends after "…this browser." and there is no Connect button, as in row 2a. Offline, the Connect button is missing, as in row 2. Proposed by 08, 12 December, after the dev test (F3) |
 
 ## The profile menu, in local mode
 

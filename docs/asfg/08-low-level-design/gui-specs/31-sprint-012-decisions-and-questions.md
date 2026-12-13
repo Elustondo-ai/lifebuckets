@@ -42,7 +42,7 @@ D1 names the sprint. The brief's wording is used as given: the local notice, the
 
 | Page | What changed |
 | --- | --- |
-| [28](28-connect-a-folder.md) | "What approving allows" says plainly that Google's permission covers every Drive file, and that LifeBuckets works only inside the chosen folder, files added later included. A new line explains Google's "unverified app" warning before the pop-up: why it appears, that it's expected for now, and that the user can stop. "Who can see it" stays beside it |
+| [28](28-connect-a-folder.md) | "What approving allows" says plainly that Google's permission covers every Drive file, and that LifeBuckets works only inside the chosen folder, files added later included, and in a linked user's existing tracker where it already is (D3). A new line explains Google's "unverified app" warning before the pop-up: why it appears, that it's expected for now, and that the user can stop. "Who can see it" stays beside it |
 | [32](32-account-menu-and-drive-approval.md), [30](30-close-account.md) | Disconnect Google and Close account end LifeBuckets' access to Drive, and to Calendar and Tasks once built |
 | [29](29-close-copy-and-recovery.md), 32, 28 | Settled by 05: the folder is chosen in LifeBuckets' own folder list, not Google's picker; D3's step needs only the folder, and the recorded tracker opens by its ID where it is; Reconnect resumes with no picking; a tracker found in the folder can be used as it is, never overwritten; a copy that fails its check is kept as "(not verified)", never trashed |
 
