@@ -2,7 +2,7 @@
 
 Close is the review before the day ends, usually at night. The LifeBuckets user sees how the planned luckets ended: done, under control, not today, or still to resolve. A short list of checks follows. Close day stays disabled until every check passes, so a day never closes with loose ends or numbers that disagree with the tracker. Closing saves a copy of the whole tracker, in Google Drive or in this browser, then clears today's Action squares and returns to New day. It is final.
 
-**Status.** Updated on 11 December 2026 for SPRINT-012 (R3, R6), on Pablo's D1 to D8 ([07 page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)): the copy replaces the History tab (D2, D3), and Not today is a white square with an outcome (D5). Sprint 010 built the earlier version; Git keeps it, last at `7a338b8`. This is a GUI Specs proposal: not reviewed, and not built. What happens after the Close day tap is on [page 29](29-close-copy-and-recovery.md).
+**Status.** Updated on 11 December 2026 for SPRINT-012 (R3, R6), on Pablo's D1 to D8 ([07 page 40](../../07-planning/40-sprint-012-decisions-and-scope.md)): the copy replaces the History tab (D2, D3), and Not today is a white square with an outcome (D5). Sprint 010 built the earlier version; Git keeps it, last at `7a338b8`. This is a GUI Specs proposal: not reviewed, and not built. What happens after the Close day tap is on [page 29](29-close-copy-and-recovery.md). Updated on 14 December 2026 for SPRINT-013: the rows to resolve as one list, after the dev test's R7, which Pablo took in with Q3 ([07 page 46](../../07-planning/46-sprint-013-pablos-decisions.md)), **Proposed** by 08.
 
 <a href="v2/images/19-close-shared.png"><img src="v2/images/19-close-shared.png" width="640" alt="MOCKUP. Close as Sprint 009 specified it, beside panels listing what v2.1 added: the menu and sync chip in the header, the round microphone in the action bar, and Close day waiting for an empty queue."></a>
 
@@ -15,7 +15,7 @@ Close is the review before the day ends, usually at night. The LifeBuckets user 
 | – | Heading, `<h2>` | Review Tuesday, Dec 8 | The same | The open day, which may be an older one |
 | 1 | Tiles, `<dl>` | {n} planned · {d} done · {g} under control · {t} not today · {u} to resolve | "Planned 12, done 3, under control 2, not today 7, to resolve 0" | Each planned item counts once, from its square and outcome: blue done, green under control, white with the outcome not today, red or yellow to resolve. Zero tiles stay, so the sum is visible. **Confirmed by Pablo**, green's own count included ([07 page 41](../../07-planning/41-sprint-012-backlog.md)) |
 | 2 | Checks card | Ready to close?, then one line per check with ✓, ◷ or ✕ | Each line starts "Passed:", "Waiting:" or "Not yet:" | Icons are `aria-hidden` |
-| 3 | Row to resolve | {code} {name}, then the For today group: Done · Not today · Still to do | Group "For today, A34 Family" | Every red or yellow item, in map order. Still to do starts selected. Done writes blue; Not today writes white with the outcome (D5). The row stays in place after a choice, so it can be changed back ([page 02](02-shared-layout-and-states.md)) |
+| 3 | Row to resolve | {code} {name}, then the For today group: Done for today · Still to do today · Not today | Group "For today, A34 Family" | Every red or yellow item, in map order. Still to do starts selected. Done writes blue; Not today writes white with the outcome (D5). The row stays in place after a choice, so it can be changed back ([page 02](02-shared-layout-and-states.md)) |
 | 4 | Reason line | {u} to resolve. Choose Done or Not today for each to close the day. | Linked to Close day | Names the first failing check; only red and yellow count, since green may stay |
 | 5 | Back slot | ‹ Back to Do | "Back to Do" | Sends `back` to `do`; the steps bar reaches Plan or Opening |
 | 6 | Forward, dark | Close day | "Close day, Tuesday, Dec 8" | `aria-disabled` until every check passes or waits. Then it runs [page 29](29-close-copy-and-recovery.md)'s steps. No dialog ([GQ-07](11-open-questions.md)) |
@@ -24,6 +24,8 @@ Close is the review before the day ends, usually at night. The LifeBuckets user 
 | 9 | Header and microphone | ☰ · sync chip · round microphone | As on [page 02](02-shared-layout-and-states.md) | The assistant reads and answers; it never resolves a lucket |
 
 The brief's example: with 12 planned, 3 done and the other 9 marked Not today, the tiles read 12 · 3 · 0 · 9 · 0 and Close day is enabled. With 8 marked Not today and 1 still yellow, they read 12 · 3 · 0 · 8 · 1, and Close day stays disabled.
+
+**The rows to resolve are one full-width list (R7).** Each row is at least 76 px tall, with a 1 px rule between rows, and rows never sit side by side. "{code} {name}" fills the first line, at 15 px. Under it, the For today group is one segmented control of three equal parts, 44 px tall, each label on one line; exactly one shows as selected ([page 02](02-shared-layout-and-states.md)). At 320 px the visible labels shorten to "Done · Still to do · Not today", and each keeps its full words as its accessible name. Close shows no help line under its rows: that line belongs to [page 21](21-detailed-thinking.md). In the dev test, each row was a narrow column with tall stacked buttons and the help text wrapping word by word.
 
 ## Checks
 

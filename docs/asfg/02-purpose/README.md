@@ -20,6 +20,8 @@ Start with [Why LifeBuckets exists](01-purpose.md); its illustration shows the i
 | [The daily cycle in the purpose](09-daily-cycle-purpose.md) | Pablo's decisions of 8 and 9 December and what the check-in is for; its History-tab close is superseded by page 11 |
 | [The Assistant's read-only help](10-assistant-help.md) | Pablo's decision of 10 December on what the help may see, and its terms |
 | [The purpose for SPRINT-012](11-sprint-012-purpose.md) | Registration, local work, full Drive access held to the User's root folder, "Verifiable by Design", a verified copy per closed day, and closing an account |
+| [SPRINT-013: the purpose against the five commitments](12-sprint-013-purpose-check.md) | Where page 11 meets or conflicts with Pablo's five commitments for hybrid Google access, and what changes from D2 |
+| [SPRINT-013: restatements for Pablo](13-sprint-013-restatements.md) | The restatements Pablo must approve, with recommended wording, and what Purpose records once the direction is approved |
 
 ## Related stages
 

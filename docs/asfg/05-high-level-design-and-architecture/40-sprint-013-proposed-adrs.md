@@ -1,0 +1,44 @@
+# SPRINT-013: proposed ADRs, and four decisions for Pablo
+
+This page is deliverable 3. It proposes ADR-10 to ADR-16 for the hybrid model of [page 39](39-sprint-013-hybrid-access-alternatives.md), and gives a recommended option for each of the four decisions 07 asked 05 to frame. [Page 29](29-sprint-012-proposed-adrs.md)'s ADR-01, 02, 03, 05, 06, 07, 08 and 09 stay. ADR-10 replaces ADR-04's full `drive` scope.
+
+**Status.** ASFG-05, proposed, 13 December 2026. Not reviewed; nothing is built. Every decision below goes to Pablo through 07 and 00, one at a time. The google-verification sub-session reviews them on page 47.
+
+```mermaid
+flowchart TB
+    a10["ADR-10 hybrid access"] --> a11["ADR-11 dedicated<br/>service account"]
+    a10 --> a12["ADR-12 folder bound<br/>by owner check"]
+    a10 --> a13["ADR-13 routing<br/>inside the component"]
+    a10 --> a14["ADR-14 full drive retired"]
+    a13 --> a15["ADR-15 no OAuth code<br/>in logs"]
+    a10 --> a16["ADR-16 Drive for durable<br/>information, Firestore for state"]
+```
+
+*Figure: ADR-10 sets the direction; the others make it safe and testable.*
+
+## The ADRs
+
+| ADR | Proposed decision | Why |
+| --- | --- | --- |
+| 10 | **Hybrid access.** The user shares a root folder with our integration service account as Editor; user OAuth asks only `drive.file` plus `openid`, with no `email` scope now that identity is compared by Google subject, and the code asks for no scope the consent screen does not list (page 47). Replaces ADR-04 | Reads what exists and creates what the user owns, without a restricted scope (page 39) |
+| 11 | **Decided by Pablo, 13 December (Q1, option A): a dedicated integration service account** per environment, with no unrelated permissions, and partitioning kept possible. It has no keys, and the Cloud Run runtime identity impersonates it for short-lived tokens. Those tokens ask for the `drive` scope, which is outside any consent screen and reaches only what users share with the account (experiment A confirms) | Its address is shown to users and shared on many folders. Keeping it apart from the identity that holds Firestore, KMS and secrets limits what one compromise reaches (decision b) |
+| 12 | **Decided by Pablo, 13 December** ([07's page 46](../07-planning/46-sprint-013-pablos-decisions.md)): four steps with a pasted folder URL. On the backend, the integration account checks five things: the folder exists and is accessible; it is a Drive folder; the account has effective editing capabilities; the owner is the signed-in Google identity; no other user has registered it. Only folders the user owns are accepted. No Picker and no Google token in the browser, as Pablo's start rules for SPRINT-013 confirm | A URL or the account's access alone proves nothing: with one shared account, a user could paste someone else's shared folder |
+| 13 | **Routing inside the integration component.** A fixed table (page 41) picks the identity for each operation. Agents and routes never hold or choose credentials | §4.4, and page 30's closed list of operations |
+| 14 | **Decided by Pablo at SPRINT-013's start: full `drive` retired from user consent** for everyone, after dev's one stored full-drive grant moves (11's page 30). No "advanced" full-drive option is kept | One restricted scope in the project brings back restricted-scope verification for the whole app (decision c) |
+| 15 | **No OAuth code in logs.** The callback lands on a static Hosting page, which POSTs the code to the API in the request body | Today `GET /api/drive/callback` carries the code in its URL, which request logs record (decision d, F5, with 11) |
+| 16 | **Drive holds durable user information; Firestore holds application state.** Tokens never go in Drive | §14; page 46 draws the boundary |
+
+## The four decisions, each with a recommendation
+
+- **(a) How a folder is bound to its owner: decided by Pablo** on 13 December (ADR-12). His binding is a pasted URL and five backend checks by the integration account, with no Drive tree. That fits the first tester's discomfort with a Drive tree. *If experiment C1 fails* (`drive.file` cannot create in the registered folder without a pick), the only options are Pablo's A1 (C6, under Q12) and the app-created folder (C3), and the evidence goes to Pablo at the gate:
+  - **Pablo's A1, create then place: decided as a narrow exception on 13 December (Q12, [07's page 46](../07-planning/46-sprint-013-pablos-decisions.md)), conditional on C6's evidence that it is needed to avoid the Picker.** Direct creation inside the folder stays preferred, the exception covers new LifeBuckets files only, it lives inside the integration component, and no service or agent sees it. The file's ID is tracked, it is moved at once, and its location, owner and sharing are verified before success is reported. Partial failures, retries and orphans are handled safely. How it works: the user's `drive.file` token creates the file at the My Drive root, so the user owns it. The same token shares the file with our account, and our account moves it into the registered folder. The owner never changes.
+    - It needs three operations the closed list forbids today: a share, a move, and then deleting the direct share, so that removing the folder share still ends access. Pablo would authorize them, and the code narrows them: share only with our own account, act only on files the app just created and tagged, and move only from the My Drive root into the bound root.
+    - If the move fails, the user's token removes the share, the page says where the file is, and a retry finds it by its tag.
+    - The disclosure must say that LifeBuckets creates the file at the top of My Drive and then moves it in.
+    - Whether a non-owner can take a file out of the owner's My Drive root is unverified (06's variant of C; page 47's reviewer rates A1 a risk).
+  - the app-created folder (C3): LifeBuckets creates one "LifeBuckets" folder, which the user shares themselves, as in step 2, and fills; no existing folder can be chosen;
+
+  Pablo's start rules for SPRINT-013 rule out the Picker, Google access tokens in the browser and full-Drive consent.
+- **(b) Which service-account identity: decided by Pablo** (Q1, option A). 00 has created `lifebuckets-drive` on dev, with no keys, no roles, and Token Creator for `lifebuckets-chat` only. Earlier recommendation: a dedicated integration service account per environment, keyless, impersonated by the runtime identity, which holds only Token Creator on it (ADR-11). *Alternative:* the runtime identity `lifebuckets-chat`, which is simpler but shows users the identity that also decrypts tokens. Release 1's legacy shares point at it, so 11 migrates them. 11's page 28 proposes `lifebuckets-drive` in the dev project: no keys and no project role, Token Creator for the runtime identity only, disabled alone as a kill switch, and a recurring check that no keys exist. 05 agrees.
+- **(c) The legacy full-drive path: decided by Pablo** at SPRINT-013's start ("No full-Drive OAuth authorization"): retire it. Keep its code switched off until experiments A to G pass, then remove it, after revoking the one stored full-drive grant on dev and re-consenting (11's page 30). Q4, as 07 records it, keeps 11's step S12: `drive` comes off dev's consent screen at M5. Until then it is never requested, and the code refuses any grant that includes it, so no full-Drive authorization happens, as Pablo's start rule requires. A rollback therefore cannot re-consent to full `drive`; it means sending traffic back to revision `00011-qqw` (11's page 30). Page 47 advises removing `drive` at the start; that timing stays with 07 and Pablo. Production never lists it. *Alternative:* keep it as an advanced option, which costs restricted-scope verification and a yearly assessment for the whole app.
+- **(d) F5, OAuth codes in Cloud Run logs.** *Recommended:* ADR-15's static callback page with a body POST, plus a Cloud Logging exclusion for the callback path, owned by 11. Codes are single use and useless without the client secret, but security assessors treat credentials in logs as findings. 11's page 31 adds PKCE, which binds the code to a secret the server holds, so a logged code is useless. Page 47 found PKCE undocumented for web-server clients: Google documents it only in its installed-app guide. So keep `state`, and rely on PKCE only after dev shows that the token endpoint accepts `code_verifier` with a client secret. Page 47 adds that the static page loads nothing from other sites, sends no referrer, clears the code from the URL, and the server checks the state. The redirect URI must be settled before brand verification, since changing it later starts a new review. *Alternative:* the log exclusion alone, which still lets the code reach the request log before it is excluded.

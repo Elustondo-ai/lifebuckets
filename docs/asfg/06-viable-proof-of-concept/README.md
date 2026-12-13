@@ -35,6 +35,13 @@ flowchart TB
 | [SPRINT-012 Drive proof: setup](14-sprint-012-drive-proof-setup.md) | Accounts A and B, the dev project changes Pablo approved, who does what, the evidence |
 | [SPRINT-012 Drive proof: steps](15-sprint-012-drive-proof-steps.md) | What dev has today, Pablo's eight steps with the exact commands, and the dummy proof tracker |
 | [SPRINT-012 Drive proof: what the docs settle](16-sprint-012-drive-proof-docs-research.md) | P3 to P6 and refresh tokens from Google's documentation, and what still needs the real run |
+| [SPRINT-013 hybrid proof: plan](17-sprint-013-hybrid-proof-plan.md) | The hypothesis for service-account folder sharing plus `drive.file` under Pablo's 13 December binding decision; experiments A to G, which only confirm Google's pages, and what each decides |
+| [SPRINT-013 hybrid proof: setup](18-sprint-013-hybrid-proof-setup.md) | Test accounts T1 and T2, the integration service account, the test folders, the proof endpoint on deployed dev, evidence and stop rules |
+| [SPRINT-013 experiments A to D](19-sprint-013-experiments-a-to-d.md) | Discovery, editing, user-owned creation and nested folders: setup, steps, evidence, pass rule, what a failure means |
+| [SPRINT-013 experiments E and F](20-sprint-013-experiments-e-to-g.md) | Offline work, and negative security tests with Pablo's five binding checks, the owner check by permission ID, and overlap both ways |
+| [SPRINT-013 proof: gate and options](21-sprint-013-proof-gate-and-options.md) | When the hybrid build may start, and Pablo's options if creating in the pasted folder, copying a tracker or creating in a subfolder fails |
+| [SPRINT-013 proof: if C1 fails](22-sprint-013-if-c1-fails.md) | Follow-up steps only if `drive.file` can't create in the pasted folder: create then place (Pablo's A1), then the app-made folder |
+| [SPRINT-013 experiment G](23-sprint-013-experiment-g-revocation.md) | Revocation of each access path, the service account removing its own share, and 11's migration check M |
 
 ## How claims are labeled
 
@@ -44,4 +51,4 @@ Old documents are cited by path at commit `5737a9b`, because the old folders are
 ## Status
 
 Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
-No experiment is running or planned. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026). Pablo stopped the SPRINT-012 Drive proof on 12 December 2026 after P0 to P2 passed. SPRINT-012's unit tests and his live test on dev replace the rest (pages 13 to 16).
+No experiment is running. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026). Pablo stopped the SPRINT-012 Drive proof on 12 December 2026 after P0 to P2 passed. SPRINT-012's unit tests and his live test on dev replace the rest (pages 13 to 16). For SPRINT-013, experiments A to G for hybrid Google access are planned as the sprint's gate (pages 17 to 23, 13 December 2026). They are phase 1 of the approved sprint, on deployed dev, and phase 2 is the go/no-go gate with Pablo's review.

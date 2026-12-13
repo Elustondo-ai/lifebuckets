@@ -56,7 +56,6 @@ D1 names the sprint. The brief's wording is used as given: the local notice, the
 
 ## Still to confirm
 
-- **11:** the exact address of Google's "Third-party apps with account access" page (30).
 - **Pablo's dev walkthrough (S012-AC16)**, which replaced 06's Drive proof on 12 December: Google's unverified-app screen, the folder list, a found tracker, a copy and its "(not verified)" case, and Reconnect, checked live on dev.
 
 ## Proposed by GUI Specs

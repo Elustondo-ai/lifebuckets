@@ -42,6 +42,10 @@ flowchart TB
 | [Before the old folders go](13-before-the-old-folders-go.md) | Copied evidence, and the code that still writes into the old folders |
 | [Old-folder inventory](14-old-folder-inventory.md) | The decision for each of the 46 old files |
 | [Follow-up: taxonomy path](15-follow-up-taxonomy-path.md) | Open coding item: three callers read a folder that no longer exists |
+| [SPRINT-013 feasibility: code and risks](16-sprint-013-feasibility-code-and-risks.md) | Planning: what hybrid Google access reuses, changes or adds in `server/gwi/`, and the main risks |
+| [SPRINT-013 feasibility: sizes](17-sprint-013-feasibility-sizes.md) | Planning: sizes for the ten mandatory candidates and 08's dev-test queue |
+| [SPRINT-013, A3: a generic Google layer](18-sprint-013-a3-generic-integration.md) | Planning: what in `server/gwi/` serves artifacts beyond the tracker, and what a generic seam would cost |
+| [SPRINT-013 phase 1: experiment paths](19-sprint-013-experiment-paths.md) | Planning: the code, paths, callback and size for running 06's experiments on dev ([path list](19-sprint-013-experiment-paths.json)) |
 | [GUI — React sub-specialist](gui-react/README.md) | The focus of 09's sub-specialist for the React frontend in `app/` |
 
 ## How to read the results

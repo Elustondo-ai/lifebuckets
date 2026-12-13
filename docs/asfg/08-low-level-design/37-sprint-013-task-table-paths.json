@@ -1,0 +1,1091 @@
+{
+ "id": "SPRINT-013",
+ "page": "docs/asfg/08-low-level-design/37-sprint-013-task-table.md",
+ "owner": "ASFG-08",
+ "date": "2026-12-14",
+ "checked_against": "e7eb7f9",
+ "status": "Proposed, planning only: nothing built or committed. Pablo authorized the start on 07 page 46: \"No Google Picker. No Google access tokens in the browser. No full-Drive OAuth authorization. No production changes.\"",
+ "rules": [
+  "Every brace group on page 37 is expanded; each path appears once, under the task that owns it.",
+  "'also' names other tasks that change the same file, as on page 37's Shared files line.",
+  "status is 'existing' if the path exists at checked_against (git cat-file), else 'new'.",
+  "QA and QB are the dev-test queue groups taken in by Pablo's Q3 answer, option B, \"Trust + 3 quick (Rec.)\" (07 page 46). QC (R3 with R6, R8a) is out of this sprint.",
+  "Rows 'only if Pablo chooses' on page 37 add no paths here. The Picker is ruled out."
+ ],
+ "sources": {
+  "T1": "docs/asfg/09-build-and-test-cycle/19-sprint-013-experiment-paths.json (sha256 a0ee945b2343)"
+ },
+ "counts": {
+  "total": 169,
+  "existing": 117,
+  "new": 52,
+  "by_task": {
+   "QA": {
+    "existing": 12,
+    "new": 0
+   },
+   "QB": {
+    "existing": 13,
+    "new": 0
+   },
+   "T1": {
+    "existing": 4,
+    "new": 25
+   },
+   "T2": {
+    "existing": 30,
+    "new": 4
+   },
+   "T3": {
+    "existing": 4,
+    "new": 0
+   },
+   "T4": {
+    "existing": 4,
+    "new": 4
+   },
+   "T5": {
+    "existing": 22,
+    "new": 11
+   },
+   "T6": {
+    "existing": 14,
+    "new": 0
+   },
+   "T7": {
+    "existing": 14,
+    "new": 4
+   },
+   "T8": {
+    "existing": 0,
+    "new": 4
+   }
+  }
+ },
+ "paths": [
+  {
+   "path": "server/proof.py",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "server/proof.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "server/tests/test_proof.py",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "server/tests/test_proof.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "server/gwi/folders.py",
+   "task": "T1",
+   "status": "new",
+   "also": [
+    "T3"
+   ]
+  },
+  {
+   "path": "server/gwi/folders.md",
+   "task": "T1",
+   "status": "new",
+   "also": [
+    "T3"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_folders.py",
+   "task": "T1",
+   "status": "new",
+   "also": [
+    "T3"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_folders.md",
+   "task": "T1",
+   "status": "new",
+   "also": [
+    "T3"
+   ]
+  },
+  {
+   "path": "public/proof-callback.html",
+   "task": "T1",
+   "status": "new",
+   "note": "ADR-15's static callback, settled by 06 (its page 18): POSTs the code to /api/proof/callback"
+  },
+  {
+   "path": "app/routes/proof.tsx",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/routes/proof.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/features/proof/README.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/features/proof/ProofPanel.tsx",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/features/proof/ProofPanel.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/features/proof/proof.css",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/data/proof.ts",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/data/proof.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/data/proof.test.ts",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/data/proof.test.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "e2e/proof/proof.spec.ts",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "e2e/proof/proof.spec.md",
+   "task": "T1",
+   "status": "new"
+  },
+  {
+   "path": "app/routes.ts",
+   "task": "T1",
+   "status": "existing"
+  },
+  {
+   "path": "app/routes/README.md",
+   "task": "T1",
+   "status": "existing"
+  },
+  {
+   "path": "server/gwi/placement.py",
+   "task": "T1",
+   "status": "new",
+   "note": "Used only if C6 runs (Pablo's Q12, create-then-place); callable only inside server/gwi"
+  },
+  {
+   "path": "server/gwi/placement.md",
+   "task": "T1",
+   "status": "new",
+   "note": "Used only if C6 runs (Pablo's Q12, create-then-place); callable only inside server/gwi"
+  },
+  {
+   "path": "server/tests/test_gwi_placement.py",
+   "task": "T1",
+   "status": "new",
+   "note": "Used only if C6 runs (Pablo's Q12, create-then-place); callable only inside server/gwi"
+  },
+  {
+   "path": "server/tests/test_gwi_placement.md",
+   "task": "T1",
+   "status": "new",
+   "note": "Used only if C6 runs (Pablo's Q12, create-then-place); callable only inside server/gwi"
+  },
+  {
+   "path": "server/auth.py",
+   "task": "T1",
+   "status": "existing",
+   "note": "The Admin SDK subject lookup in the proof callback"
+  },
+  {
+   "path": "server/auth.md",
+   "task": "T1",
+   "status": "existing",
+   "note": "The Admin SDK subject lookup in the proof callback"
+  },
+  {
+   "path": "server/gwi/README.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/__init__.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/oauth.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/gwi/oauth.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/gwi/credentials.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/credentials.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/integration.py",
+   "task": "T2",
+   "status": "new",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/integration.md",
+   "task": "T2",
+   "status": "new",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/drive.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T3",
+    "T7"
+   ]
+  },
+  {
+   "path": "server/gwi/drive.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T3",
+    "T7"
+   ]
+  },
+  {
+   "path": "server/gwi/audit.py",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/gwi/audit.md",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/gwi/simulated.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/gwi/simulated.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_oauth.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_oauth.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_credentials.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_credentials.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_integration.py",
+   "task": "T2",
+   "status": "new",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_integration.md",
+   "task": "T2",
+   "status": "new",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_gwi_drive.py",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_drive.md",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_sheets.py",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_sheets.md",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_docs.py",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_docs.md",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/app.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1",
+    "T5",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/app.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1",
+    "T5",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/tests/test_hosted.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_hosted.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "scripts/chatkit/deploy.py",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "scripts/chatkit/deploy.md",
+   "task": "T2",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "scripts/check-production.mjs",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "scripts/check-production.md",
+   "task": "T2",
+   "status": "existing"
+  },
+  {
+   "path": "server/membership.py",
+   "task": "T3",
+   "status": "existing",
+   "also": [
+    "T6",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/membership.md",
+   "task": "T3",
+   "status": "existing",
+   "also": [
+    "T6",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "server/tests/test_membership.py",
+   "task": "T3",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_membership.md",
+   "task": "T3",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_gwi_isolation.py",
+   "task": "T4",
+   "status": "new"
+  },
+  {
+   "path": "server/tests/test_gwi_isolation.md",
+   "task": "T4",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/tenants.spec.ts",
+   "task": "T4",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/tenants.spec.md",
+   "task": "T4",
+   "status": "new"
+  },
+  {
+   "path": "scripts/fixtures/seed.mjs",
+   "task": "T4",
+   "status": "existing"
+  },
+  {
+   "path": "scripts/fixtures/seed.md",
+   "task": "T4",
+   "status": "existing"
+  },
+  {
+   "path": "tests/rules/ownership.test.mjs",
+   "task": "T4",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "tests/rules/ownership.test.md",
+   "task": "T4",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "public/drive-callback.html",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "vite.config.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/tests/test_drive_folder.py",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "server/tests/test_drive_folder.md",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/data/drive.ts",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/drive.md",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/drive.test.ts",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/drive.test.md",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/registration.ts",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/registration.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/registration.test.ts",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/registration.test.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/client.ts",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/client.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/client.test.ts",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/data/client.test.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T7",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/features/account/README.md",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/ConnectFolder.tsx",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/ConnectFolder.md",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/FolderLink.tsx",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/FolderLink.md",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/WhyBoth.tsx",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/WhyBoth.md",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/account.css",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/account.test.ts",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/account.test.md",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/DailyCycle.tsx",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T8"
+   ]
+  },
+  {
+   "path": "app/features/daily-cycle/DailyCycle.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "QA",
+    "T8"
+   ]
+  },
+  {
+   "path": "e2e/account/connect-folder.spec.ts",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/connect-folder.spec.md",
+   "task": "T5",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/drive.spec.ts",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/drive.spec.md",
+   "task": "T5",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/README.md",
+   "task": "T5",
+   "status": "existing",
+   "also": [
+    "T1"
+   ]
+  },
+  {
+   "path": "server/drive_setup.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/drive_setup.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/day_copy.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/day_copy.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tracker.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tracker.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_drive_setup.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_drive_setup.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_day_copy.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_day_copy.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_tracker.py",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_tracker.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/close-copy.spec.ts",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/close-copy.spec.md",
+   "task": "T6",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_account_close.py",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_account_close.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "server/tests/test_drive_access.py",
+   "task": "T7",
+   "status": "new"
+  },
+  {
+   "path": "server/tests/test_drive_access.md",
+   "task": "T7",
+   "status": "new"
+  },
+  {
+   "path": "app/data/account.ts",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/account.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/account.test.ts",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/data/account.test.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/AccountMenu.tsx",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/AccountMenu.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/DriveApproval.tsx",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/DriveApproval.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/CloseAccount.tsx",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/account/CloseAccount.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/close-account.spec.ts",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/close-account.spec.md",
+   "task": "T7",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/access.spec.ts",
+   "task": "T7",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/access.spec.md",
+   "task": "T7",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/LessAccess.tsx",
+   "task": "T8",
+   "status": "new"
+  },
+  {
+   "path": "app/features/account/LessAccess.md",
+   "task": "T8",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/migrate.spec.ts",
+   "task": "T8",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/migrate.spec.md",
+   "task": "T8",
+   "status": "new"
+  },
+  {
+   "path": "e2e/account/register.spec.ts",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/register.spec.md",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/SyncChip.tsx",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/SyncChip.md",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/cycle.test.ts",
+   "task": "QA",
+   "status": "existing",
+   "also": [
+    "QB"
+   ]
+  },
+  {
+   "path": "app/features/daily-cycle/cycle.test.md",
+   "task": "QA",
+   "status": "existing",
+   "also": [
+    "QB"
+   ]
+  },
+  {
+   "path": "e2e/account/local.spec.ts",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/account/local.spec.md",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/Menu.tsx",
+   "task": "QA",
+   "status": "existing",
+   "also": [
+    "QB"
+   ]
+  },
+  {
+   "path": "app/features/daily-cycle/Menu.md",
+   "task": "QA",
+   "status": "existing",
+   "also": [
+    "QB"
+   ]
+  },
+  {
+   "path": "e2e/daily-cycle/screens.spec.ts",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/screens.spec.md",
+   "task": "QA",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/Overview.tsx",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/Overview.md",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/CloseDay.tsx",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/CloseDay.md",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/Workspace.tsx",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/Workspace.md",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "app/features/daily-cycle/cycle.css",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/outcomes.spec.ts",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/outcomes.spec.md",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/guided.spec.ts",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/guided.spec.md",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/queue.spec.ts",
+   "task": "QB",
+   "status": "existing"
+  },
+  {
+   "path": "e2e/daily-cycle/queue.spec.md",
+   "task": "QB",
+   "status": "existing"
+  }
+ ]
+}

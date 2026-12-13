@@ -10,7 +10,7 @@ This folder explains how that is built and why, and keeps the ideas that are sti
 ```mermaid
 flowchart TB
     built["<b>Built: described from the code</b><br/>01 At a glance · 17 Tracker sheet design<br/>03 Assistant chat path · 04 Deployment<br/>05 Scaling and state"]
-    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration<br/>21 to 23 v2.1, built on dev<br/>24 to 30 SPRINT-012 design"]
+    proposed["<b>Proposed: not built</b><br/>06 Proposed evolution<br/>07 Agent collaboration<br/>21 to 23 v2.1, built on dev<br/>24 to 38 SPRINT-012 design<br/>39 to 47 SPRINT-013 planning"]
     records["<b>Records</b><br/>02 Life map before Sprint 006<br/>08 Documented versus built<br/>09 Migration record · decisions/"]
     built -->|"may grow toward"| proposed
     built -->|"checked and traced in"| records
@@ -46,6 +46,7 @@ flowchart TB
 | SPRINT-012 design: [24 files and grant](24-sprint-012-user-owned-files.md), [25 membership](25-sprint-012-membership-and-local-store.md), [26 folder](26-sprint-012-connecting-a-folder.md), [27 close](27-sprint-012-close-into-a-copy.md) | The member's stored Google grant and full `drive` scope; membership and local store; choosing the root and finding files; Close into a verified copy |
 | SPRINT-012 decisions: [28 token models](28-sprint-012-token-models-compared.md), [29 proposed ADRs](29-sprint-012-proposed-adrs.md), [30 root boundary](30-sprint-012-root-boundary-and-risk.md), [31 verifiable by design](31-sprint-012-verifiable-by-design.md) | Pablo's stored-key choice; the review's ADRs with 05's view; the root boundary, the allowlist and the remaining risk; the data lifecycle and future verification |
 | SPRINT-012 verification readiness: [32 checklist and sources](32-sprint-012-verification-readiness.md), [33 brand and policy](33-sprint-012-brand-domain-and-policy.md), [34 scope and Limited Use](34-sprint-012-drive-scope-and-limited-use.md), [35 security and CASA](35-sprint-012-security-and-casa.md), [36 deletion](36-sprint-012-deleting-and-keeping-data.md), [37 risks and decisions](37-sprint-012-rejection-risks-and-decisions.md), [38 decisions rated](38-sprint-012-decisions-reviewed-for-verification.md) | What Google's brand, restricted-scope and CASA reviews require, where the design meets it, each gap's owner and due stage, the choices left to Pablo, and pages 24 to 31's decisions rated pass, risk or fail |
+| SPRINT-013 hybrid access, planning: [39 alternatives](39-sprint-013-hybrid-access-alternatives.md), [40 ADRs](40-sprint-013-proposed-adrs.md), [41 components](41-sprint-013-components-and-routing.md), [42 registration](42-sprint-013-registration-sequence.md), [43 credentials](43-sprint-013-credential-lifecycle.md), [44 trust boundaries](44-sprint-013-trust-boundaries.md), [45 threats](45-sprint-013-threat-model.md), [46 lifecycle and stores](46-sprint-013-information-lifecycle-and-stores.md), [47 verification readiness](47-sprint-013-verification-readiness.md) | Folder sharing plus `drive.file` replacing full `drive`; the four decisions for Pablo; unproven until 06's experiments pass |
 
 ## Decisions
 

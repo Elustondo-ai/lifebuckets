@@ -1,0 +1,130 @@
+{
+  "id": "SPRINT-013",
+  "phase": "Phase 1 of 'SPRINT-013 — Constrained Google Drive Integration': the experiments on deployed lifebuckets-dev (07 page 46)",
+  "status": "From ASFG-09, 13 December 2026, for 08's page 37 T1 row and 07's start definition. Planning only: nothing started, nothing committed.",
+  "checked_against": "e7eb7f9",
+  "callback": {
+    "redirect_uri": "https://lifebuckets-dev.web.app/proof-callback.html",
+    "how": "public/proof-callback.html, served by Hosting ahead of the ** rewrite: loads nothing from other sites, sends no referrer, clears the code from the address, and POSTs {code, state} to /api/proof/callback, which accepts POST only; no code reaches Cloud Run's request log (ADR-15)",
+    "status": "Settled by 06 and 09 on 13 December 2026 (06 page 18, 2f7e18a1d40c); supersedes the GET value",
+    "javascript_origin": "none; no localhost redirect"
+  },
+  "routes_new": [
+    "GET /api/proof/start",
+    "POST /api/proof/callback",
+    "POST /api/proof/run",
+    "POST /api/proof/disconnect"
+  ],
+  "steps": "06's A to G plus page 22's C6 and C3, one scripted step per POST /api/proof/run. Each run also returns, without values, whether the access token was minted on the server from the stored grant after the earlier one expired, and the scopes Google returned with it (06's E evidence).",
+  "excluded": [
+    "C2's one-folder Picker and E4: Pablo's sprint authorization rules out the Picker and any Google token in the browser (06 removed both)."
+  ],
+  "paths_for_08_T1_only": {
+    "new": [
+      "server/proof.py",
+      "server/proof.md",
+      "server/tests/test_proof.py",
+      "server/tests/test_proof.md",
+      "server/gwi/folders.py",
+      "server/gwi/folders.md",
+      "server/tests/test_gwi_folders.py",
+      "server/tests/test_gwi_folders.md",
+      "server/gwi/placement.py",
+      "server/gwi/placement.md",
+      "server/tests/test_gwi_placement.py",
+      "server/tests/test_gwi_placement.md",
+      "public/proof-callback.html",
+      "app/routes/proof.tsx",
+      "app/routes/proof.md",
+      "app/features/proof/README.md",
+      "app/features/proof/ProofPanel.tsx",
+      "app/features/proof/ProofPanel.md",
+      "app/features/proof/proof.css",
+      "app/data/proof.ts",
+      "app/data/proof.md",
+      "app/data/proof.test.ts",
+      "app/data/proof.test.md",
+      "e2e/proof/proof.spec.ts",
+      "e2e/proof/proof.spec.md"
+    ],
+    "existing_changed": [
+      "app/routes.ts",
+      "app/routes/README.md",
+      "server/auth.py",
+      "server/auth.md"
+    ],
+    "note": "server/gwi/folders.py holds Pablo's five checks and the overlap checks; the experiments use it first and T3 reuses it. server/gwi/placement.py is Q12's create-then-place path, inside gwi only and never callable by a route, service or agent; it is used only if C6 runs. server/auth.py gains the Admin SDK subject lookup."
+  },
+  "paths_shared_with_other_rows": {
+    "already_in_T2": [
+      "server/gwi/__init__.py",
+      "server/gwi/README.md",
+      "server/gwi/integration.py (new)",
+      "server/gwi/integration.md (new)",
+      "server/tests/test_gwi_integration.py (new)",
+      "server/tests/test_gwi_integration.md (new)",
+      "server/gwi/oauth.py",
+      "server/gwi/oauth.md",
+      "server/gwi/credentials.py",
+      "server/gwi/credentials.md",
+      "server/gwi/simulated.py",
+      "server/gwi/simulated.md",
+      "server/tests/test_gwi_oauth.py",
+      "server/tests/test_gwi_oauth.md",
+      "server/tests/test_gwi_credentials.py",
+      "server/tests/test_gwi_credentials.md",
+      "server/app.py",
+      "server/app.md",
+      "server/tests/test_hosted.py",
+      "server/tests/test_hosted.md",
+      "scripts/chatkit/deploy.py",
+      "scripts/chatkit/deploy.md"
+    ],
+    "already_in_T4": [
+      "tests/rules/ownership.test.mjs",
+      "tests/rules/ownership.test.md"
+    ],
+    "already_in_T5": [
+      "vite.config.md (documents public/proof-callback.html, since everything in public/ is published)",
+      "e2e/README.md"
+    ]
+  },
+  "unchanged_on_purpose": [
+    "firebase.json (the /api/** rewrite and static serving already cover both callback options)",
+    "server/Dockerfile (it copies server/*.py and server/gwi/*.py)",
+    "e2e/serve.mjs (it forwards every /api path)",
+    "server/requirements.lock and package-lock.json (no new dependency: google-auth 2.58.0 covers IAM Credentials over REST)",
+    "Today's Register, Connect and Close files during phase 1: server/drive_setup.py, server/day_copy.py, server/membership.py, server/tracker.py, server/gwi/drive.py, server/gwi/sheets.py, server/gwi/docs.py"
+  ],
+  "deploy_settings_dev_only": {
+    "LIFEBUCKETS_PROOF": "on; deploy and the server's start-up check refuse it for production; off means every /api/proof route answers 404",
+    "LIFEBUCKETS_INTEGRATION_ACCOUNT": "lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com",
+    "LIFEBUCKETS_PROOF_CLIENT_ID": "the 'LifeBuckets hybrid proof' web client",
+    "LIFEBUCKETS_PROOF_REDIRECT_URI": "the callback chosen above",
+    "LIFEBUCKETS_PROOF_CLIENT_SECRET": "secret lifebuckets-hybrid-proof-client-secret, northamerica-northeast1, accessor lifebuckets-chat only (11 page 29)",
+    "api_enabled": "iamcredentials.googleapis.com"
+  },
+  "firestore_new_collections": [
+    "proof_roots: the proof's folder registry for the overlap checks",
+    "proof_credentials: the drive.file refresh token under SPRINT-012's KMS key, apart from the full-drive grant",
+    "proof_items: item names to IDs, read only on the server, so logs and answers carry names only",
+    "All three are closed to clients like every links collection, and deleted at cleanup"
+  ],
+  "size": "Phase 1: L to XL, about 7 to 9 days with the dev session, about 1 more if C6 runs; about 3 days are T2 and T3 work done early, counted once. Whole sprint: 18 to 31 days; with 08's queue by Q3, A 19.5 to 32.5, B 20.5 to 33.5, C 21 to 35 (page 17).",
+  "quota_headroom": "Every log line names the API and the identity, so each action's calls per minute per identity can be counted; after the session 11 reads lifebuckets-drive's Sheets per-user quota use in Cloud Monitoring (11 page 28: 60 reads and 60 writes a minute for all tenants together).",
+  "identity_rule": "No email enters an identity decision (05 page 43): owner checks compare Drive permission IDs; the grant is tied to the Firebase user through Google's subject ID; email only matches the allowlist invitation and is shown on screen.",
+  "scopes": "openid and drive.file only, no email scope; a grant that includes drive is refused",
+  "account_check": "The callback validates the ID token's aud, iss and exp; its sub must equal the Google subject in the Admin SDK's getUser(uid).providerData (google.com entry). One run shows both clients give T1 the same sub; consenting as T2 gets account_mismatch. firebase_admin 7.5.0 is already locked.",
+  "proof_switches": [
+    "withhold one piece of evidence at a time (F4, failing closed)",
+    "lower the subfolder-scan limit for one step (F6, folder_too_large)",
+    "set a registration aside and restore it (F6, folder_contains_other)",
+    "cut C6 off after its create, so the next run finds the file by its tracked ID (Q12)"
+  ],
+  "f6_codes": [
+    "folder_nested",
+    "folder_contains_other",
+    "folder_too_large",
+    "refusal on the next operation of a root moved under another member's root"
+  ]
+}
