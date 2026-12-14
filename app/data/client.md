@@ -38,6 +38,7 @@ sequenceDiagram
 | `connectDrive`, `continueConsentHere`, `consumeDriveOutcome`, `driveFolders`, `connectFolder`, `retryUploads`, `disconnectGoogle` | [drive.ts](drive.md) for this user. The consent runs in a pop-up, or in this window when pop-ups are blocked, and `/?drive=` is read once and cleared. `connectFolder` answers `choose` when the root holds trackers. Changes pause while it runs; once linked, the page switches to the Sheet and earlier days upload, resuming at the next load. A `grant_ended` read shows Drive needs approval. At boot, a page opened in the consent pop-up only relays the outcome. The local store is seeded from the server's starter. |
 | `closeAccountStart`, `closeAccountConfirm`, `localDownload` | [account.ts](account.md): after confirm, a local-only member's store is deleted, then the page signs out. |
 | `linkTracker`, `boot`, `getChatToken` | As before; the assistant is refused in local mode (D8). Every request carries the regId header, and `not_registered` or `membership_changed` signs the page out. |
+| `idToken()` | The signed-in account's ID token in any phase, or null; only the hidden [proof page](../routes/proof.md) uses it, through [proof.ts](proof.md). |
 
 ## Behavior worth knowing
 

@@ -1,0 +1,24 @@
+# Proof endpoint (SPRINT-013 phase 1)
+
+[Source: proof.py](proof.py) runs 06's experiments A to G on deployed lifebuckets-dev (06's pages 18 to 26; 09's page 19). It exists only with `LIFEBUCKETS_PROOF=on`, which the server accepts on lifebuckets-dev and in local runs only, and answers only the Firebase uids in `LIFEBUCKETS_PROOF_UIDS`. Today's registration, Connect and Close don't use it.
+
+```mermaid
+flowchart LR
+    screen["/proof screen<br/>Firebase sign-in"] --> routes["/api/proof/*"]
+    routes -->|"walks, reads, updates"| sa["Integration account<br/>(integration.py)"]
+    routes -->|"creates"| grant["drive.file grant<br/>proof_credentials"]
+    consent["Google consent"] --> page["/proof-callback.html"] -->|"POST code"| routes
+    routes --> rows["One row and log line per call"]
+```
+
+*Figure: Two identities into one folder, every step through folders.py's checks.*
+
+| Route | Contract |
+| --- | --- |
+| `GET /api/proof/status` | Consent state, the root's name, item names, the steps, and the account's peak calls a minute (06's F7). |
+| `POST /api/proof/start` | The consent URL: `openid` and `drive.file`, no email, no `include_granted_scopes`. `{second: true}` stores a second grant for G. |
+| `POST /api/proof/callback` | From the static page, with the state only. Answers `{outcome}`: `connected`, `denied`, `account_mismatch`, `scope_refused`, `scope_missing`, `state_invalid`, `consent_needed` or `google_unavailable`. |
+| `POST /api/proof/run` | One step: `bind`, `aside`, `root`, `discover`, `name`, A, B, C1, C5, D1, D3 to D6, E1 to E3, F1 to F3, F5, G1 to G6, and page 22's C6, C3, C3-list and C3-create. Switches: `withhold`, `scanLimit`, `aside`, `cutAfterCreate`. Answers the verdict, the step's facts and the rows. |
+| `POST /api/proof/disconnect` | Revokes and forgets the first grant, or the second with `{grant: 2}`. |
+
+Every row and log line carries the step, the identity, the call, the item's name, the status, Google's reason, `ownedByMe`, `isAppAuthorized` and capability flags, never a token, secret, code, email or file ID. `proof_items` keeps names to IDs on the server; an outside item enters it by name only (`name` step) and never the tenant map. The callback compares the ID token's `sub` with the Google subject Firebase records ([auth.md](auth.md)). The deployed run uses `GoogleRest`; local runs use `SimulatedProofDrive`. C4 waits for `server/gwi/sheet_copy.py`, which the restart adds. Tests: [test_proof.md](tests/test_proof.md).

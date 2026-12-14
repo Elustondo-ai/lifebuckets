@@ -4,6 +4,11 @@ One grant record per uid, `credentials/{opaque id}` in the links database, holds
 ciphertext bound to the project, the uid and the kind `google`, with the granted scopes. Access tokens are refreshed
 from it and kept in memory per uid until shortly before they expire. Routes and adapters ask for an access token and
 never see the refresh token; nothing here logs or returns one.
+
+The collection, the kind bound into the ciphertext and the default scope are parameters, so SPRINT-013's proof keeps
+its drive.file grant in `proof_credentials`, apart from the full-drive grant, under the same KMS key. `evidence` keeps,
+per uid, whether the last access token was minted from the stored grant, whether an earlier one had expired, and the
+scopes Google returned: facts for the proof's experiment E, never a token.
 """
 import base64
 import hashlib
@@ -17,9 +22,9 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 
 
-def record_id(uid):
+def record_id(uid, kind=KIND):
     """An opaque document ID, so the collection's IDs name no uid."""
-    return hashlib.sha256(f"{KIND}:{uid}".encode()).hexdigest()
+    return hashlib.sha256(f"{kind}:{uid}".encode()).hexdigest()
 
 
 class KmsCipher:
@@ -74,45 +79,54 @@ class GoogleTokens:
 
 
 class CredentialManager:
-    def __init__(self, docs, cipher, tokens, project, clock=time.time):
+    def __init__(self, docs, cipher, tokens, project, clock=time.time, collection=CREDENTIALS, kind=KIND,
+                 default_scope=DRIVE_SCOPE):
         if not project:
             raise ValueError("Declare the project the grants are bound to")
         self.docs, self.cipher, self.tokens, self.project, self.clock = docs, cipher, tokens, project, clock
+        self.collection, self.kind, self.default_scope = collection, kind, default_scope
         self._cache: dict[str, tuple[str, float, frozenset]] = {}
+        self.evidence: dict[str, dict] = {}
 
     def _aad(self, uid):
-        return f"{self.project}|{uid}|{KIND}".encode()
+        return f"{self.project}|{uid}|{self.kind}".encode()
+
+    def _id(self, uid):
+        return record_id(uid, self.kind)
 
     async def save(self, uid, reg_id, refresh_token, scopes):
         ciphertext = await self.cipher.encrypt(refresh_token.encode(), self._aad(uid))
-        await self.docs.put(CREDENTIALS, record_id(uid), {"uid": uid, "regId": reg_id, "kind": KIND,
+        await self.docs.put(self.collection, self._id(uid), {"uid": uid, "regId": reg_id, "kind": self.kind,
             "ciphertext": ciphertext, "scopes": sorted(scopes), "savedAt": self.clock()})
         self._cache.pop(uid, None)
 
     async def update_scopes(self, uid, scopes):
         """A later consent without a new refresh token keeps the stored one; the scopes follow Google's answer."""
-        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        record = await self.docs.get(self.collection, self._id(uid))
         if record is not None:
-            await self.docs.put(CREDENTIALS, record_id(uid), {**record, "scopes": sorted(scopes)})
+            await self.docs.put(self.collection, self._id(uid), {**record, "scopes": sorted(scopes)})
             self._cache.pop(uid, None)
 
     async def has(self, uid):
-        return await self.docs.get(CREDENTIALS, record_id(uid)) is not None
+        return await self.docs.get(self.collection, self._id(uid)) is not None
 
     async def scopes(self, uid):
-        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        record = await self.docs.get(self.collection, self._id(uid))
         return set(record["scopes"]) if record else set()
 
     async def _refresh_token(self, uid, record):
         return (await self.cipher.decrypt(record["ciphertext"], self._aad(uid))).decode()
 
-    async def access_token(self, uid, scope=DRIVE_SCOPE):
-        """A live access token carrying `scope`. With no record, or once Google answers invalid_grant, the member's
-        routes answer grant_ended; the caller adds the reason from the membership."""
+    async def access_token(self, uid, scope=None):
+        """A live access token carrying `scope` (the manager's default if none). With no record, or once Google answers
+        invalid_grant, the member's routes answer grant_ended; the caller adds the reason from the membership."""
+        scope = scope or self.default_scope
         cached = self._cache.get(uid)
         if cached and cached[1] > self.clock() and scope in cached[2]:
+            self.evidence[uid] = {**self.evidence.get(uid, {}), "minted": False}
             return cached[0]
-        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        had_expired = cached is not None and cached[1] <= self.clock()
+        record = await self.docs.get(self.collection, self._id(uid))
         if record is None or scope not in record["scopes"]:
             raise GwiError("grant_ended")
         refresh = await self._refresh_token(uid, record)   # a KMS failure is not Google ending the grant
@@ -125,12 +139,14 @@ class CredentialManager:
             raise
         granted = frozenset((answer.get("scope") or " ".join(record["scopes"])).split())
         self._cache[uid] = (answer["access_token"], self.clock() + max(0, int(answer.get("expires_in", 0)) - 60), granted)
+        self.evidence[uid] = {"minted": True, "previousExpired": had_expired, "scopes": sorted(granted),
+                              "mintedAt": self.clock()}
         return answer["access_token"]
 
     async def revoke(self, uid):
         """Revokes the grant at Google, which ends every scope it holds. No record counts as revoked, and so does a
         token Google already calls invalid. Any other refusal answers revoke_failed and nothing changes."""
-        record = await self.docs.get(CREDENTIALS, record_id(uid))
+        record = await self.docs.get(self.collection, self._id(uid))
         if record is None:
             return "none"
         refresh = await self._refresh_token(uid, record)
@@ -145,7 +161,7 @@ class CredentialManager:
 
     async def forget(self, uid):
         """Deletes the grant record and the cached access token, after a revoke."""
-        await self.docs.delete(CREDENTIALS, record_id(uid))
+        await self.docs.delete(self.collection, self._id(uid))
         self._cache.pop(uid, None)
 
     def forget_cached(self, uid):

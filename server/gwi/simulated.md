@@ -13,3 +13,5 @@
 - **Failures on demand,** through `fail`: `invalid_grant`, `revoke_refused`, `create_refused`, `copy_refused` and `copy_differs`, a copy whose values no longer match.
 - **A tracker made before folders existed**, a file of the `SimulatedTracker` alone, appears in Drive at the top of its owner's My Drive.
 - `calls` records each call by kind and file ID, never content.
+
+**SPRINT-013.** Simulated ID tokens carry `sub` (`subject_for(email)`, stable and never the email), `aud` and `iss`. `SimulatedProofDrive` is Drive as phase 1's proof meets it: the integration account reaches a file only under a folder shared with it, sees only parents it reaches, edits only under a writer share and owns nothing (`storageQuotaExceeded`); a member's drive.file grant reaches only files the app made with it. `drive_file_parents` chooses experiment C1's unknown: `any` lets the grant create in a folder the member owns, `app` only in one the app made. `identity(who)` gives the calls the proof makes, recorded by kind and item name.

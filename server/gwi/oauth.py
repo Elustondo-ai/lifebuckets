@@ -5,6 +5,12 @@ only when no refresh token is stored. Its state is a random value kept in the li
 valid for 10 minutes, so it survives a restart. The callback at /api/drive/callback takes the code, exchanges it with
 the client secret, checks that the consenting account is the signed-in one and that drive was granted, and only then
 stores the grant through the credential manager. A refusal stores nothing.
+
+SPRINT-013's constrained grant uses the same manager with other parameters (05's page 43): it requires drive.file,
+refuses any answer that still holds full drive (revoking it at once, so nothing broader stays granted), asks without
+`include_granted_scopes`, and decides the account by Google's subject ID, never by email. The ID token's signature,
+`aud`, `iss` and `exp` are checked by Google's verifier; its `sub` must equal the Google subject Firebase records for
+the signed-in user.
 """
 import hashlib
 import secrets
@@ -24,12 +30,16 @@ def state_key(state):
 
 class OAuthManager:
     def __init__(self, docs, tokens, credentials, client_id, redirect_uri, clock=time.time, token=secrets.token_urlsafe,
-                 authorize_url=AUTHORIZE_URL):
+                 authorize_url=AUTHORIZE_URL, required_scope=DRIVE_SCOPE, refused_scopes=(), include_granted_scopes=True,
+                 subject=None):
         if not client_id or not redirect_uri or not redirect_uri.startswith(("https://", "http://127.0.0.1")):
             raise ValueError("Declare the OAuth client and its redirect URI")
         self.docs, self.tokens, self.credentials = docs, tokens, credentials
         self.client_id, self.redirect_uri, self.clock, self.token = client_id, redirect_uri, clock, token
         self.authorize_url = authorize_url   # Google's, except the simulated consent of local runs
+        self.required_scope, self.refused_scopes = required_scope, frozenset(refused_scopes)
+        self.include_granted_scopes = include_granted_scopes
+        self.subject = subject   # async uid -> the Google subject Firebase records; when set, no email is compared
 
     async def start(self, uid, reg_id, email, scopes=CONNECT_SCOPES, purpose="connect"):
         """The URL the page opens, in a pop-up or a full-page redirect. Asks for consent again only when no refresh
@@ -38,8 +48,11 @@ class OAuthManager:
         await self.docs.put(STATES, state_key(state), {"uid": uid, "regId": reg_id, "email": email,
             "scopes": list(scopes), "purpose": purpose, "expires": self.clock() + STATE_SECONDS})
         params = {"client_id": self.client_id, "redirect_uri": self.redirect_uri, "response_type": "code",
-                  "scope": " ".join(scopes), "access_type": "offline", "include_granted_scopes": "true",
-                  "state": state, "login_hint": email}
+                  "scope": " ".join(scopes), "access_type": "offline", "state": state}
+        if self.include_granted_scopes:
+            params["include_granted_scopes"] = "true"
+        if email:
+            params["login_hint"] = email
         if not await self.credentials.has(uid):
             params["prompt"] = "consent"
         return f"{self.authorize_url}?{urlencode(params)}"
@@ -68,15 +81,24 @@ class OAuthManager:
         if not isinstance(code, str) or not 1 <= len(code) <= 2048:
             raise GwiError("state_invalid")
         answer = await self.tokens.exchange(code, self.redirect_uri)
+        granted = set((answer.get("scope") or "").split())
+        if granted & self.refused_scopes:
+            await self._revoke_answer(answer)   # nothing broader than asked may stay granted
+            raise GwiError("scope_refused")
         claims = await self.tokens.verify_id_token(answer.get("id_token") or "")
-        email = claims.get("email")
-        if claims.get("email_verified") is not True or not isinstance(email, str) or \
-                email.casefold() != record["email"].casefold():
-            raise GwiError("account_mismatch")
+        if self.subject is not None:
+            expected, sub = await self.subject(record["uid"]), claims.get("sub")
+            if not isinstance(expected, str) or not expected or not isinstance(sub, str) or sub != expected:
+                raise GwiError("account_mismatch")
+            email = None
+        else:
+            email = claims.get("email")
+            if claims.get("email_verified") is not True or not isinstance(email, str) or \
+                    email.casefold() != (record.get("email") or "").casefold():
+                raise GwiError("account_mismatch")
         if allow is not None and not await allow(email):
             raise GwiError("not_invited")
-        granted = set((answer.get("scope") or "").split())
-        if DRIVE_SCOPE not in granted:
+        if self.required_scope not in granted:
             raise GwiError("scope_missing")
         refresh = answer.get("refresh_token")
         if refresh:
@@ -87,3 +109,13 @@ class OAuthManager:
             # No token stored and none returned: the page runs Connect again, which then asks prompt=consent.
             raise GwiError("consent_needed")
         return record
+
+    async def _revoke_answer(self, answer):
+        """Revokes a grant LifeBuckets refuses to keep. Google's answer is not awaited for success: nothing is stored either
+        way, and the revoke ends every scope the grant holds."""
+        token = answer.get("refresh_token") or answer.get("access_token")
+        if token:
+            try:
+                await self.tokens.revoke(token)
+            except Exception:
+                pass

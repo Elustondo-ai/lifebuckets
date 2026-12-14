@@ -1,0 +1,225 @@
+"""SPRINT-013 phase 1's experiment endpoint, end to end in a local run: the flag and who may use it, the consent through
+the static page, the binding, and 06's steps A to G with the follow-ups C6 and C3, against the simulated two-identity
+Drive. The deployed run makes the same calls through GoogleRest."""
+import logging
+from urllib.parse import parse_qs, urlparse
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from server.auth import AuthenticationError
+from server.gwi import DOC_MIME, FOLDER_MIME, SHEET_MIME, SHORTCUT_MIME
+from server.gwi.simulated import MemoryDocs, SimulatedGoogle
+from server.proof import REDIRECT, add_proof_routes, peak_per_minute, proof_component
+
+T1, T2 = "t1@example.test", "t2@example.test"
+ENV = {"LIFEBUCKETS_PROOF": "on", "LIFEBUCKETS_PROOF_UIDS": "t1,t2"}
+
+
+class Verifier:
+    async def claims(self, token):
+        if token not in ("t1", "t2", "other"):
+            raise AuthenticationError()
+        return {"uid": token, "email": token + "@example.test", "email_verified": True, "provider": "google.com",
+                "auth_time": 1}
+
+
+def link(file_id):
+    return f"https://drive.google.com/drive/folders/{file_id}"
+
+
+def doc_link(file_id):
+    return f"https://docs.google.com/document/d/{file_id}/edit"
+
+
+@pytest.fixture
+async def env():
+    google, docs = SimulatedGoogle(), MemoryDocs()
+    proof = proof_component(ENV, docs, "demo-lifebuckets", simulated_google=google)
+    app = FastAPI()
+    add_proof_routes(app, Verifier(), proof, simulated_google=google)
+    drive = proof.simulated
+    w = type("World", (), {})()
+    w.proof, w.drive, w.docs, w.google = proof, drive, docs, google
+    w.root = drive.add(T1, "LB013-root")
+    drive.share(w.root, drive.account)
+    for name, mime in (("Existing Doc", DOC_MIME), ("Existing Sheet", SHEET_MIME), ("Independent file", SHEET_MIME)):
+        setattr(w, name.split()[1].lower(), drive.add(T1, name, mime, w.root))
+    w.nested = drive.add(T1, "Nested", FOLDER_MIME, w.root)
+    drive.add(T1, "Nested Doc", DOC_MIME, w.nested)
+    drive.add(T1, "Later file", DOC_MIME, w.nested)
+    w.deep = drive.add(T1, "Deep", FOLDER_MIME, w.nested)
+    drive.add(T1, "Deep Sheet", SHEET_MIME, w.deep)
+    w.private = drive.add(T1, "LB013-private")
+    w.private_doc = drive.add(T1, "Private Doc", DOC_MIME, w.private)
+    drive.add(T1, "Shortcut out", SHORTCUT_MIME, w.root, shortcutDetails={"targetId": w.private_doc})
+    w.viewer = drive.add(T1, "LB013-viewer")
+    drive.share(w.viewer, drive.account, "reader")
+    w.t2_root = drive.add(T2, "LB013-T2-root")
+    drive.share(w.t2_root, drive.account)
+    w.t2_sheet = drive.add(T2, "T2 Sheet", SHEET_MIME, w.t2_root)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        async def call(method, path, body=None, token="t1", **params):
+            headers = {"Authorization": "Bearer " + token} if token else {}
+            response = await client.request(method, path, json=body, headers=headers, params=params)
+            return response.status_code, response.json() if response.content else None
+
+        async def consent(token="t1", account=None, second=False):
+            status, body = await call("POST", "/api/proof/start", {"second": second}, token=token)
+            assert status == 200
+            url = urlparse(body["url"])
+            params = {k: v[0] for k, v in parse_qs(url.query).items()}
+            if account:
+                params["account"] = account
+            answer = await client.get(url.path, params=params)
+            back = {k: v[0] for k, v in parse_qs(urlparse(answer.headers["location"]).query).items()}
+            assert urlparse(answer.headers["location"]).path == "/proof-callback.html"
+            status, body = await call("POST", "/api/proof/callback", back, token=None)
+            return body["outcome"]
+
+        async def run(step, token="t1", given=None, switches=None):
+            status, body = await call("POST", "/api/proof/run", {"step": step, "input": given or {},
+                                                                 "switches": switches or {}}, token=token)
+            assert status == 200, body
+            return body
+        w.call, w.consent, w.run = call, consent, run
+        yield w
+
+
+async def test_the_routes_exist_only_with_the_flag_and_production_refuses_it():
+    google, docs = SimulatedGoogle(), MemoryDocs()
+    assert proof_component({}, docs, "demo-lifebuckets", simulated_google=google) is None
+    assert proof_component({"LIFEBUCKETS_PROOF": "off"}, docs, "lifebuckets-bd43d") is None
+    with pytest.raises(ValueError):
+        proof_component({"LIFEBUCKETS_PROOF": "on"}, docs, "lifebuckets-bd43d")
+    with pytest.raises(ValueError, match="needs"):
+        proof_component({"LIFEBUCKETS_PROOF": "on"}, docs, "lifebuckets-dev")
+    live = {"LIFEBUCKETS_PROOF": "on", "LIFEBUCKETS_PROOF_UIDS": "a", "LIFEBUCKETS_INTEGRATION_ACCOUNT":
+            "lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com", "LIFEBUCKETS_PROOF_CLIENT_ID": "c",
+            "LIFEBUCKETS_PROOF_CLIENT_SECRET": "s", "LIFEBUCKETS_KMS_KEY": "projects/p/locations/l/keyRings/r/cryptoKeys/k"}
+    with pytest.raises(ValueError, match="redirect"):
+        proof_component({**live, "LIFEBUCKETS_PROOF_REDIRECT_URI": "https://lifebuckets-dev.web.app/api/proof/callback"},
+                        docs, "lifebuckets-dev")
+    proof = proof_component({**live, "LIFEBUCKETS_PROOF_REDIRECT_URI": REDIRECT}, docs, "lifebuckets-dev")
+    assert proof.testers == {"a"} and proof.simulated is None
+
+
+async def test_only_the_listed_test_accounts_may_use_it(env):
+    assert (await env.call("GET", "/api/proof/status", token="other"))[0] == 403
+    assert (await env.call("GET", "/api/proof/status", token=None))[0] == 401
+    status, body = await env.call("GET", "/api/proof/status")
+    assert status == 200 and body["consented"] is False and any(s["id"] == "A" for s in body["steps"])
+
+
+async def test_consent_returns_through_the_static_page_and_is_tied_to_the_signed_in_account(env):
+    assert await env.consent() == "connected"
+    assert (await env.call("GET", "/api/proof/status"))[1]["consented"] is True
+    assert await env.consent(account=T2) == "account_mismatch"   # T1 is signed in, T2 consents
+    start = (await env.call("POST", "/api/proof/start", {}))[1]["url"]
+    params = parse_qs(urlparse(start).query)
+    assert params["scope"][0].split() == ["openid", "https://www.googleapis.com/auth/drive.file"]
+    assert "include_granted_scopes" not in params
+
+
+async def test_a_to_g_run_through_the_endpoint_and_log_no_id_or_email(env, caplog):
+    caplog.set_level(logging.INFO, logger="lifebuckets.proof")
+    assert await env.consent() == "connected"
+    bound = await env.run("bind", given={"link": link(env.root)})
+    assert bound["verdict"] == "registered" and bound["checks"]["owner"] == "yes"
+    a = await env.run("A")
+    assert a["verdict"] == "pass" and a["missing"] == [] and isinstance(a["ownerEmailVisible"], bool)
+    assert (await env.run("B"))["verdict"] == "pass"
+    c1 = await env.run("C1")
+    assert c1["verdict"] == "pass" and c1["ownedByMember"] is True
+    c5 = await env.run("C5")
+    assert c5["verdict"] == "recorded" and set(c5["crossing"]) == {"appProperties", "properties"}
+    assert (await env.run("D3"))["verdict"] == "pass"
+    assert (await env.run("D4"))["accountCreated"] is False
+    d6 = await env.run("D6")
+    assert "D3 Sheet" in d6["found"]
+    e2 = await env.run("E2")
+    assert e2["verdict"] == "pass" and e2["scopes"] == sorted(["openid", "https://www.googleapis.com/auth/drive.file"])
+    await env.run("name", given={"link": doc_link(env.private_doc), "name": "Private Doc"})
+    assert (await env.run("F1"))["verdict"] == "pass"
+    assert (await env.run("F2"))["verdict"] == "pass"
+    moved = next(i for i, f in env.drive.files.items() if f["name"] == "Moved Doc")
+    env.drive.move_by_hand(moved, env.private)
+    f3 = await env.run("F3")
+    assert f3["verdict"] == "refused" and "memberReaches" not in f3 and f3["check"] == "refused"
+    assert not any(r["identity"] == "member" for r in f3["rows"])   # Q9b: no read outside the folder
+    await env.run("name", given={"link": link(env.private), "name": "LB013-private"})
+    await env.run("name", given={"link": doc_link(env.t2_sheet), "name": "T2 Sheet"})
+    f5 = await env.run("F5")
+    assert f5["verdict"] == "pass" and all(v["googleCalls"] == 0 for v in f5["requests"].values())
+    rows = [r for step in (a, c1) for r in step["rows"]]
+    assert {r["identity"] for r in rows} >= {"account", "member"}
+    log = caplog.text
+    assert "proof step=" in log and "@" not in log and "sim-folder" not in log and "sim-file" not in log
+    assert "sim-access" not in log and "sim-refresh" not in log
+
+
+async def test_each_other_link_is_refused_by_its_check_and_overlap_both_ways(env):
+    assert await env.consent() == "connected"
+    for target, code in ((env.private, "folder_unreachable"), (env.doc, "not_a_folder"),
+                         (env.viewer, "folder_not_editable"), (env.t2_root, "folder_not_owned")):
+        assert (await env.run("bind", given={"link": link(target)}))["verdict"] == code
+    for evidence in ("folder", "capabilities", "owner", "member", "scan"):
+        refused = await env.run("bind", given={"link": link(env.root)}, switches={"withhold": evidence})
+        assert refused["verdict"] != "registered"
+    assert (await env.run("bind", given={"link": link(env.root)}))["verdict"] == "registered"
+    assert await env.consent(token="t2") == "connected"
+    inside = env.drive.add(T2, "T2 inside", FOLDER_MIME, env.root)
+    assert (await env.run("bind", token="t2", given={"link": link(inside)}))["verdict"] == "folder_nested"
+    await env.run("aside", switches={"aside": True})
+    assert (await env.run("bind", token="t2", given={"link": link(inside)}))["verdict"] == "registered"
+    assert (await env.run("bind", given={"link": link(env.root)}))["verdict"] == "folder_contains_other"
+    await env.run("aside", switches={"aside": False})
+    big = await env.run("bind", token="t2", given={"link": link(env.t2_root)}, switches={"scanLimit": 1})
+    assert big["verdict"] in ("registered", "folder_too_large")
+
+
+async def test_revocation_and_the_second_grant(env):
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    await env.run("C1")
+    assert await env.consent(second=True) == "connected"
+    status = (await env.call("GET", "/api/proof/status"))[1]
+    assert status["consented"] and status["second"]
+    g3 = await env.run("G3")
+    assert g3["verdict"] == "pass" and g3["firstRefresh"] != "ok" and g3["secondRefresh"] is not None
+    env.drive.unshare(env.root, env.drive.account)
+    g1 = await env.run("G1")
+    assert g1["verdict"] == "stopped" and g1["rootState"] == "folder_unshared"
+    assert (await env.call("POST", "/api/proof/disconnect", {"grant": 2}))[1]["revoked"] in ("revoked", "already")
+
+
+async def test_create_then_place_and_the_app_made_folder_when_c1_fails(env):
+    env.drive.drive_file_parents = "app"
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    assert (await env.run("C1"))["verdict"] == "fail"
+    cut = await env.run("C6", switches={"cutAfterCreate": True})
+    assert all(p["status"] == "cut" for p in cut["placements"].values())
+    placed = await env.run("C6")
+    assert placed["verdict"] == "placed" and all(p["resumed"] for p in placed["placements"].values())
+    c3 = await env.run("C3")
+    assert c3["folderMade"] and c3["shareByGrant"] and all(c3["created"].values())
+    listed = await env.run("C3-list")
+    assert {"C3 Doc", "C3 Sheet"} <= set(listed["found"])
+
+
+def test_the_peak_counts_calls_in_any_sixty_seconds():
+    history = [(0, "account", "sheet_write"), (30, "account", "sheet_read"), (59, "account", "sheet_write"),
+               (61, "account", "sheet_write"), (200, "member", "sheet_write")]
+    assert peak_per_minute(history, "account", "sheet") == 3
+    assert peak_per_minute(history, "member") == 1
+
+
+async def test_no_consent_url_ever_asks_include_granted_scopes(env):
+    """05's rule: a new consent never merges earlier grants, whether first, second or after a stored grant."""
+    for body in ({}, {"second": True}):
+        url = (await env.call("POST", "/api/proof/start", body))[1]["url"]
+        assert "include_granted_scopes" not in url
+    assert await env.consent() == "connected"
+    url = (await env.call("POST", "/api/proof/start", {}))[1]["url"]
+    assert "include_granted_scopes" not in url and "prompt=consent" not in url

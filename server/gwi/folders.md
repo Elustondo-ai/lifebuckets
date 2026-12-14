@@ -1,0 +1,24 @@
+# Folder binding and root guard
+
+[Source: folders.py](folders.py) binds a member's folder by its pasted link and keeps every later operation inside it (Pablo's Q2 and Q1, 13 December 2026; 05's pages 30, 42 and 43). It runs as the integration account, and uses the member's own drive.file grant only for `about.get`.
+
+```mermaid
+flowchart LR
+    link["Pasted link"] --> parse["A Drive folder link?"]
+    parse --> reach["The account reaches it"] --> folder["A My Drive folder"]
+    folder --> edit["canEdit and canAddChildren"] --> owner["Owner permission ID equals<br/>the member's own"]
+    owner --> free["Not registered, not under or<br/>above another member's root"] --> claim["One transaction:<br/>proof_roots"]
+```
+
+*Figure: The five checks in order. Missing evidence at any step refuses.*
+
+| Interface | Contract |
+| --- | --- |
+| `parse_folder_link(text)` | The ID in `https://drive.google.com/drive/[u/N/]folders/<id>` or `…/open?id=<id>`, else None. |
+| `FolderChecks.bind(uid, reg_id, link, account, member, withhold, scan_limit)` | Registers the folder or raises `FolderRefused` with its code and which checks passed, as yes or no: `folder_link_invalid`, `folder_unreachable`, `not_a_folder`, `folder_not_editable`, `owner_unverified`, `folder_not_owned`, `folder_claimed`, `folder_nested`, `folder_contains_other`, `folder_too_large`, `registry_unavailable`, `google_unavailable`. Ownership compares Drive permission IDs only, never an email. `withhold` (`folder`, `capabilities`, `owner`, `member`, `scan`) drops one piece of evidence for 06's F4. The subfolder scan stops at `scan_limit` folders (200) and refuses. |
+| `Registry` | `proof_roots/{folderId}` with the uid and regId: `active()`, `owner_of`, `root_of`, `claim` (replaces the member's earlier root), `set_aside`, `release`. |
+| `RootGuard.root(uid, account)` | The member's root, again: still reachable (`folder_unshared`) and not under another member's root (`folder_nested`). |
+| `RootGuard.inside(uid, root, file_id, account, known)` | Refuses an ID outside the member's tenant map before any Google call, then needs the parent chain to reach the root without crossing another member's root, and a shortcut's target inside too: else `outside_root`. |
+| `RootGuard.discover(uid, root, account)` | The tenant map: every item below the root, by parent, skipping another member's root and what is under it. |
+
+The clients are identity-bound: `get`, `children` and `about`, raising `GoogleError`. Tests: [test_gwi_folders.md](../tests/test_gwi_folders.md).

@@ -12,3 +12,5 @@
 | Refused revoke | `revoke_failed`, with the record and the grant unchanged | S012-AC13, AC19 |
 | Plaintext | No refresh token in the store or in an access token, and no method returns one | S012-AC03 |
 | KMS | Encrypt and decrypt go as the runtime identity with the binding as base64 AAD; a key name that isn't a full resource name is refused | 05's page 24 |
+| Proof store | A drive.file grant lives in `proof_credentials` under its own kind, apart from the full-drive grant | S013-AC26 |
+| Mint evidence | Each token is recorded as minted or cached, after an expiry or not, with Google's scopes and never the token | S013-AC26 |

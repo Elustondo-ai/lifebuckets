@@ -28,3 +28,5 @@ claims = await verifier.claims(id_token)
 ```
 
 **SPRINT-012.** `claims` also returns `auth_time`, the time of the user's last sign-in as a number, or None. Close account's start compares it with the last 5 minutes and answers `recent_sign_in_needed` when it is older (05's page 25; [membership.md](membership.md)).
+
+**SPRINT-013.** `google_subject(uid)` reads the user's `providerData` through the Admin SDK and returns the `uid` of the `google.com` entry: Google's subject ID, the namespace of an OAuth ID token's `sub` (05's page 43). None when there is no Google sign-in or the lookup fails, so the caller refuses. A Firebase uid is never compared with it.

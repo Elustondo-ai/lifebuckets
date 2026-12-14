@@ -945,9 +945,18 @@ def configured_app():
     membership = Membership(docs)
     setup = DriveSetup(membership, gwi, tracker.store) if gwi is not None else None
     tracker.attach(membership, gwi)
-    app = create_app(FirebaseVerifier(project), provider, allowed_owner=owner if production else None,
+    verifier = FirebaseVerifier(project)
+    # SPRINT-013 phase 1's experiment endpoint (server/proof.py): only with LIFEBUCKETS_PROOF=on, which it refuses
+    # anywhere but lifebuckets-dev and local runs, so a production start with the flag fails instead of serving it.
+    from server.proof import add_proof_routes, proof_component, proof_enabled
+    simulated_google = None if production else gwi.google
+    proof = proof_component(os.environ, docs, project, simulated_google=simulated_google,
+                            subject=getattr(verifier, "google_subject", None)) if proof_enabled(os.environ) else None
+    app = create_app(verifier, provider, allowed_owner=owner if production else None,
                      tracker=tracker, accept_password=not production, membership=membership,
                      credentials=gwi.credentials if gwi is not None else None, setup=setup)
+    if proof is not None:
+        add_proof_routes(app, verifier, proof, simulated_google=simulated_google)
     return app
 
 

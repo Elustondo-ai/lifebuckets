@@ -112,3 +112,46 @@ async def test_kms_is_called_as_the_runtime_identity_with_the_binding_as_aad():
     assert kwargs["json"]["additionalAuthenticatedData"] == "cHx1MXxnb29nbGU="
     with pytest.raises(ValueError):
         KmsCipher(http, "my-key")
+
+
+# ---- SPRINT-013: a second store for the drive.file grant, and the facts experiment E records -------------------------
+
+async def test_a_proof_grant_lives_in_its_own_collection_bound_to_its_own_kind():
+    from server.gwi import DRIVE_FILE_SCOPE
+    from server.gwi.credentials import CredentialManager, record_id
+    from server.gwi.simulated import MemoryDocs, SimulatedGoogle
+    google, docs = SimulatedGoogle(), MemoryDocs()
+    proof = CredentialManager(docs, google, google, "demo-lifebuckets", collection="proof_credentials",
+                              kind="google-proof", default_scope=DRIVE_FILE_SCOPE)
+    full = CredentialManager(docs, google, google, "demo-lifebuckets")
+    await proof.save("u1", "reg-1", "refresh-proof", {"openid", DRIVE_FILE_SCOPE})
+    assert list(docs.data) == ["proof_credentials"] and record_id("u1", "google-proof") != record_id("u1")
+    assert await proof.has("u1") and not await full.has("u1")
+    stored = docs.data["proof_credentials"][record_id("u1", "google-proof")]
+    assert stored["kind"] == "google-proof" and "refresh-proof" not in str(stored)
+
+
+async def test_the_manager_records_whether_each_token_was_minted_after_the_last_one_expired():
+    from server.gwi import DRIVE_FILE_SCOPE
+    from server.gwi.credentials import CredentialManager
+    from server.gwi.simulated import MemoryDocs, SimulatedGoogle
+
+    class Clock:
+        now = 1_000_000.0
+
+        def __call__(self):
+            return self.now
+    clock, google, docs = Clock(), SimulatedGoogle(), MemoryDocs()
+    code = google.issue_code("t1@example.test", ("openid", DRIVE_FILE_SCOPE))
+    answer = await google.exchange(code, "x")
+    proof = CredentialManager(docs, google, google, "demo-lifebuckets", clock=clock, collection="proof_credentials",
+                              kind="google-proof", default_scope=DRIVE_FILE_SCOPE)
+    await proof.save("u1", "reg-1", answer["refresh_token"], {"openid", DRIVE_FILE_SCOPE})
+    first = await proof.access_token("u1")
+    assert proof.evidence["u1"]["minted"] is True and proof.evidence["u1"]["previousExpired"] is False
+    assert proof.evidence["u1"]["scopes"] == sorted(["openid", DRIVE_FILE_SCOPE])
+    assert await proof.access_token("u1") == first and proof.evidence["u1"]["minted"] is False
+    clock.now += 3600
+    assert await proof.access_token("u1") != first
+    assert proof.evidence["u1"] == {**proof.evidence["u1"], "minted": True, "previousExpired": True}
+    assert first not in str(proof.evidence)

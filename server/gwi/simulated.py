@@ -36,6 +36,11 @@ class _Tx:
         return [(k, copy.deepcopy(v)) for k, v in self.data.get(col, {}).items() if v.get(field) == value]
 
 
+def subject_for(email):
+    """The simulated Google subject ID of an account: stable, and never the email itself."""
+    return "sim-sub-" + hashlib.sha256(email.casefold().encode()).hexdigest()[:16]
+
+
 class MemoryDocs:
     """The links database in memory: one process, a lock for transactions, and a copy restored on any failure."""
     mode = "memory"
@@ -151,7 +156,9 @@ class SimulatedGoogle:
         if grant is None:
             raise GoogleError(400, "invalid_grant")
         id_token = "sim-id-" + self._new_id("i")
-        self.id_tokens[id_token] = {"email": grant["email"], "email_verified": grant["verified"]}
+        self.id_tokens[id_token] = {"email": grant["email"], "email_verified": grant["verified"],
+                                    "sub": subject_for(grant["email"]), "aud": "sim-client",
+                                    "iss": "https://accounts.google.com"}
         answer = {"access_token": self._access(grant["email"], grant["scopes"]), "expires_in": 3599,
                   "scope": " ".join(grant["scopes"]), "id_token": id_token, "token_type": "Bearer"}
         if grant["refresh"]:
@@ -422,3 +429,255 @@ class SimulatedComponent:
         url = await self.oauth.start(uid, reg_id, email)
         state = parse_qs(urlparse(url).query)["state"][0]
         return await self.oauth.callback(self.google.issue_code(email, scopes, refresh), state)
+
+
+class ProofIdentity:
+    """One identity's view of `SimulatedProofDrive`, with the calls phase 1's proof makes. Each call is recorded by
+    kind and item name only, and a refusal raises `GoogleError` as Google would."""
+
+    def __init__(self, world, who):
+        self.world, self.who = world, who
+
+    async def get(self, file_id, fields=None, item=None):
+        return self.world.get(self.who, file_id, item)
+
+    async def children(self, parent_id, folders_only=False, item=None):
+        return self.world.children(self.who, parent_id, folders_only, item)
+
+    async def about(self, item=None):
+        return self.world.about(self.who, item)
+
+    async def create(self, name, mime, parent_id, item=None):
+        return self.world.create(self.who, name, mime, parent_id, item)
+
+    async def share(self, file_id, address, item=None):
+        return self.world.share_as(self.who, file_id, address, item)
+
+    async def unshare(self, file_id, permission_id, item=None):
+        return self.world.unshare_as(self.who, file_id, permission_id, item)
+
+    async def move(self, file_id, add_parent, remove_parents, item=None):
+        return self.world.move(self.who, file_id, add_parent, remove_parents, item)
+
+    async def copy(self, file_id, name, parent_id, item=None):
+        return self.world.copy(self.who, file_id, name, parent_id, item)
+
+    async def list_all(self, item=None):
+        self.world._log(self.who, "drive.list_all", item)
+        found = [f for f in self.world.files.values() if self.world._role(self.who, f["id"])]
+        return {"files": len(found), "folders": sum(f["mimeType"] == FOLDER_MIME for f in found)}
+
+    async def update_props(self, file_id, app=None, public=None, item=None):
+        if self.world._role(self.who, file_id) not in ("owner", "writer"):
+            self.world._deny(self.who, "drive.properties", item)
+        meta = self.world.files[file_id]
+        if app:
+            meta.setdefault("appProperties", {}).setdefault(self.who if self.who == "account" else "member", {}).update(app)
+        if public:
+            meta.setdefault("properties", {}).update(public)
+        self.world._log(self.who, "drive.properties", item)
+        return {"id": file_id}
+
+    async def read_props(self, file_id, item=None):
+        meta = self.world.get(self.who, file_id, item)
+        raw = self.world.files[file_id]
+        mine = (raw.get("appProperties") or {}).get(self.who if self.who == "account" else "member", {})
+        return {**meta, "appProperties": dict(mine), "properties": dict(raw.get("properties") or {})}
+
+    async def query_props(self, parent_id, key, value, public=False, item=None):
+        found = []
+        for f in self.world.children(self.who, parent_id, False, item):
+            raw = self.world.files[f["id"]]
+            bag = raw.get("properties") or {} if public else (raw.get("appProperties") or {}).get(
+                self.who if self.who == "account" else "member", {})
+            if bag.get(key) == value:
+                found.append(f)
+        return len(found)
+
+    async def revisions(self, file_id, item=None):
+        self.world.get(self.who, file_id, item)
+        return self.world.files[file_id].get("revisions", 1)
+
+    async def doc_append(self, file_id, text, item=None):
+        if self.world._role(self.who, file_id) not in ("owner", "writer"):
+            self.world._deny(self.who, "docs.append", item, 403, "PERMISSION_DENIED")
+        meta = self.world.files[file_id]
+        meta["revisions"] = meta.get("revisions", 1) + 1
+        self.world._log(self.who, "docs.append", item)
+        return {}
+
+    async def doc_text(self, file_id, item=None):
+        self.world.get(self.who, file_id, item)
+        return 0
+
+    async def sheet_write(self, file_id, cell, value, item=None):
+        return await self.doc_append(file_id, value, item=item)
+
+    async def sheet_read(self, file_id, cells, item=None):
+        self.world.get(self.who, file_id, item)
+        return 0
+
+
+class SimulatedProofDrive:
+    """Drive as phase 1's proof meets it (06's pages 18 to 23). The integration account reaches a file only when the
+    file or a folder above it is shared with the account, sees a parent only when it reaches that parent, edits only
+    under a writer share, and owns nothing (`storageQuotaExceeded`). A member's drive.file grant reaches only files the
+    app created with it. Whether that grant may create inside a folder it didn't create is experiment C1's unknown, so
+    `drive_file_parents` chooses: "any" lets it, "app" allows only parents the app created."""
+
+    def __init__(self, account="lifebuckets-drive@demo-lifebuckets.iam.gserviceaccount.com", drive_file_parents="any"):
+        self.account, self.drive_file_parents = account, drive_file_parents
+        self.files: dict[str, dict] = {}
+        self.people: dict[str, str] = {}
+        self.calls: list[dict] = []
+        self.ids = itertools.count(1)
+
+    # ---- the world, for tests ---------------------------------------------------------------------------------------
+
+    def person(self, who):
+        """The Drive permission ID of an account or of the integration account."""
+        if who not in self.people:
+            self.people[who] = f"perm-{len(self.people) + 1}"
+        return self.people[who]
+
+    def root(self, email):
+        key = "root:" + email
+        if key not in self.files:
+            self.files[key] = {"id": key, "name": "My Drive", "mimeType": FOLDER_MIME, "parents": [], "owner": email,
+                               "shares": {}, "app": None}
+        return key
+
+    def add(self, owner, name, mime=FOLDER_MIME, parent=None, app=None, **extra):
+        file_id = f"sim-{'folder' if mime == FOLDER_MIME else 'file'}-{next(self.ids):04d}xx"
+        self.files[file_id] = {"id": file_id, "name": name, "mimeType": mime, "parents": [parent or self.root(owner)],
+                               "owner": owner, "shares": {}, "app": app, **extra}
+        return file_id
+
+    def share(self, file_id, who, role="writer"):
+        self.files[file_id]["shares"][who] = {"id": self.person(who) + "-on-" + file_id, "role": role}
+
+    def unshare(self, file_id, who):
+        self.files[file_id]["shares"].pop(who, None)
+
+    def move_by_hand(self, file_id, parent):
+        self.files[file_id]["parents"] = [parent]
+
+    def identity(self, who):
+        """`who` is "account" for the integration account, or an email for that member's drive.file grant."""
+        return ProofIdentity(self, who)
+
+    # ---- visibility -------------------------------------------------------------------------------------------------
+
+    def _chain(self, file_id):
+        seen, current = [], self.files.get(file_id)
+        while current is not None and len(seen) < 40:
+            seen.append(current)
+            parents = current.get("parents") or []
+            current = self.files.get(parents[0]) if parents else None
+        return seen
+
+    def _role(self, who, file_id):
+        """The role `who` has on the file: owner, writer, reader or None."""
+        meta = self.files.get(file_id)
+        if meta is None or meta.get("trashed"):
+            return None
+        if who == "account":
+            for node in self._chain(file_id):
+                share = node["shares"].get(self.account)
+                if share:
+                    return share["role"]
+            return None
+        if meta.get("app") == who:
+            return "owner" if meta["owner"] == who else "writer"
+        return None
+
+    def _log(self, who, op, item):
+        self.calls.append({"who": "account" if who == "account" else "member", "op": op, "item": item})
+
+    def _deny(self, who, op, item, status=404, reason="notFound"):
+        self._log(who, op + " refused", item)
+        raise GoogleError(status, reason)
+
+    def _view(self, who, meta):
+        role = self._role(who, meta["id"])
+        parents = [p for p in meta.get("parents") or [] if self._role(who, p)]
+        found = {"id": meta["id"], "name": meta["name"], "mimeType": meta["mimeType"], "parents": parents,
+                 "trashed": bool(meta.get("trashed")), "owners": [{"permissionId": self.person(meta["owner"])}],
+                 "ownedByMe": who != "account" and meta["owner"] == who,
+                 "capabilities": {"canEdit": role in ("owner", "writer"), "canAddChildren":
+                                  role in ("owner", "writer") and meta["mimeType"] == FOLDER_MIME,
+                                  "canMoveItemWithinDrive": role in ("owner", "writer")},
+                 "permissions": [{"id": share["id"], "role": share["role"], "type": "user"}
+                                 for share in meta["shares"].values()]}
+        if meta.get("shortcutDetails"):
+            found["shortcutDetails"] = dict(meta["shortcutDetails"])
+        if meta.get("driveId"):
+            found["driveId"] = meta["driveId"]
+        return found
+
+    # ---- calls ------------------------------------------------------------------------------------------------------
+
+    def get(self, who, file_id, item):
+        if not self._role(who, file_id):
+            self._deny(who, "drive.get", item)
+        self._log(who, "drive.get", item)
+        return self._view(who, self.files[file_id])
+
+    def children(self, who, parent_id, folders_only, item):
+        if not self._role(who, parent_id) and who == "account":
+            self._deny(who, "drive.list", item)
+        self._log(who, "drive.list", item)
+        return [self._view(who, f) for f in self.files.values() if (f.get("parents") or [None])[0] == parent_id
+                and self._role(who, f["id"]) and not f.get("trashed")
+                and (not folders_only or f["mimeType"] == FOLDER_MIME)]
+
+    def about(self, who, item):
+        self._log(who, "drive.about", item)
+        return {"user": {"permissionId": self.person(self.account if who == "account" else who)}}
+
+    def create(self, who, name, mime, parent_id, item):
+        if who == "account":
+            self._deny(who, "drive.create", item, 403, "storageQuotaExceeded")
+        parent = parent_id or self.root(who)
+        meta = self.files.get(parent)
+        allowed = meta is not None and (parent == self.root(who) or self._role(who, parent) or
+                                        (self.drive_file_parents == "any" and meta["owner"] == who))
+        if not allowed:
+            self._deny(who, "drive.create", item)
+        file_id = self.add(who, name, mime, parent, app=who)
+        self._log(who, "drive.create", item)
+        return self._view(who, self.files[file_id])
+
+    def share_as(self, who, file_id, address, item):
+        if self._role(who, file_id) not in ("owner", "writer"):
+            self._deny(who, "drive.share", item)
+        self.share(file_id, address)
+        self._log(who, "drive.share", item)
+        return {"id": self.files[file_id]["shares"][address]["id"]}
+
+    def unshare_as(self, who, file_id, permission_id, item):
+        meta = self.files.get(file_id)
+        own = who == "account" and any(s["id"] == permission_id for k, s in (meta or {}).get("shares", {}).items()
+                                       if k == self.account)
+        if not own and self._role(who, file_id) not in ("owner", "writer"):
+            self._deny(who, "drive.unshare", item)
+        for key, share in list(meta["shares"].items()):
+            if share["id"] == permission_id:
+                del meta["shares"][key]
+                self._log(who, "drive.unshare", item)
+                return {}
+        self._deny(who, "drive.unshare", item)
+
+    def move(self, who, file_id, add_parent, remove_parents, item):
+        if self._role(who, file_id) not in ("owner", "writer") or self._role(who, add_parent) not in ("owner", "writer"):
+            self._deny(who, "drive.move", item, 403, "insufficientFilePermissions")
+        self.files[file_id]["parents"] = [add_parent]
+        self._log(who, "drive.move", item)
+        return self._view(who, self.files[file_id])
+
+    def copy(self, who, file_id, name, parent_id, item):
+        if who == "account":
+            self._deny(who, "drive.copy", item, 403, "storageQuotaExceeded")
+        if not self._role(who, file_id):
+            self._deny(who, "drive.copy", item)
+        return self.create(who, name, self.files[file_id]["mimeType"], parent_id, item)

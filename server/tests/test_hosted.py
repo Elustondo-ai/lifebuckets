@@ -501,3 +501,39 @@ def test_the_hosted_build_check_keeps_drive_settings_off_the_browser(key, refuse
     assert (result.returncode != 0) is refused, result.stderr[-300:]
     if refused:
         assert 'Google Drive settings stay on the server; remove ' + key in result.stderr
+
+
+# ---- SPRINT-013 phase 1: the experiment endpoint is dev-only, and production refuses its flag -----------------------
+
+def test_production_refuses_the_proof_flag(production, monkeypatch):
+    monkeypatch.setenv('LIFEBUCKETS_PROOF', 'on')
+    with pytest.raises(ValueError):
+        module.configured_app()
+
+
+async def test_the_proof_routes_are_absent_while_the_flag_is_off(production):
+    app = module.configured_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        for method, path in (('GET', '/api/proof/status'), ('POST', '/api/proof/start'), ('POST', '/api/proof/callback'),
+                             ('POST', '/api/proof/run'), ('POST', '/api/proof/disconnect')):
+            assert (await client.request(method, path, json={})).status_code in (404, 405), path
+
+
+def test_backend_sets_the_proof_settings_on_dev_only(monkeypatch):
+    deployment = deployment_module()
+    deployment.use_target('dev')
+    proof = {'uids': ['T1uid', 'T2uid'], 'integrationAccount': 'lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com',
+             'clientId': '123-abc.apps.googleusercontent.com', 'secretVersion': '2'}
+    settings, secrets = backend_settings(monkeypatch, deployment, {'proof': proof})
+    assert 'LIFEBUCKETS_PROOF=on' in settings and 'LIFEBUCKETS_PROOF_UIDS=T1uid;T2uid' in settings
+    assert 'LIFEBUCKETS_PROOF_REDIRECT_URI=https://lifebuckets-dev.web.app/proof-callback.html' in settings
+    assert 'LIFEBUCKETS_INTEGRATION_ACCOUNT=lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com' in settings
+    assert secrets.endswith('LIFEBUCKETS_PROOF_CLIENT_SECRET=lifebuckets-hybrid-proof-client-secret:2')
+    for broken in ({**proof, 'uids': []}, {**proof, 'integrationAccount': 'someone@example.test'},
+                   {**proof, 'clientId': 'GOCSPX-x'}, {**proof, 'secretVersion': 'latest'}):
+        with pytest.raises(RuntimeError):
+            deployment.proof_settings({'proof': broken})
+    deployment.use_target('prod')
+    with pytest.raises(RuntimeError, match='only on dev'):
+        deployment.proof_settings({'proof': proof})
+    assert deployment.proof_settings({}) == ({}, [])

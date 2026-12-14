@@ -7,7 +7,7 @@
 | Owner reads | An account reads its own profile and filtered rows, not the whole collection. | `firestore.rules` |
 | Cross-owner and anonymous reads | Refused. | `firestore.rules` |
 | Writes | Every life-map write is refused, even to the owner. | `firestore.rules` |
-| Tracker link database | Signed-in and anonymous browsers can neither read, list, write nor delete any of the ten collections in `lifebuckets-links`: `links` and `sheets`, and SPRINT-012's `members`, `former_links`, `allowlist`, `close_challenges`, `close_records`, `audit`, `credentials` and `oauth_states`, a member's own record included; every server record is unchanged afterwards. | `firestore.links.rules` |
+| Tracker link database | Signed-in and anonymous browsers can neither read, list, write nor delete any of the thirteen collections in `lifebuckets-links`: `links` and `sheets`; SPRINT-012's `members`, `former_links`, `allowlist`, `close_challenges`, `close_records`, `audit`, `credentials` and `oauth_states`; and SPRINT-013 phase 1's `proof_roots`, `proof_credentials` and `proof_items`, a member's own record included; every server record is unchanged afterwards. | `firestore.links.rules` |
 
 ```mermaid
 flowchart LR

@@ -15,3 +15,5 @@
 - Nothing logs, returns or stores a refresh token in plaintext.
 
 Tests: [test_gwi_credentials.md](../tests/test_gwi_credentials.md).
+
+**SPRINT-013.** `CredentialManager(..., collection, kind, default_scope)`: the proof keeps its drive.file grants in `proof_credentials`, with the kinds `google-proof` and `google-proof-2`, under the same KMS key and apart from the full-drive grant; `record_id(uid, kind)` keeps the IDs opaque. `access_token(uid, scope=None)` uses the default scope. `evidence[uid]` holds whether the last token was minted from the stored grant, whether an earlier one had expired, the scopes Google returned and when: facts for experiment E, never a token.

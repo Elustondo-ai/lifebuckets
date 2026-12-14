@@ -25,11 +25,14 @@ async function loadDatabaseRules(database,file){
  if(!response.ok)throw Error('The emulator refused the '+database+' rules');
 }
 // SPRINT-012 keeps members, their grants and their close records in the same database, read and written only by
-// the server: none of them may reach a browser, its own member record included.
+// the server: none of them may reach a browser, its own member record included. SPRINT-013 phase 1 adds the proof's
+// registered roots, its drive.file grants and its names-to-IDs map, which stay on the server too.
 const LINK_DOCS={'links/a':{sheetId:'sim-owner-tracker-sheet'},'sheets/sim-owner-tracker-sheet':{uid:'a'},
  'members/a':{state:'linked',regId:'reg-a'},'former_links/a':{sheetId:'old'},'allowlist/a@example.test':{addedAt:1},
  'close_challenges/a':{hash:'x'},'close_records/r':{regId:'reg-a',state:'done'},'audit/e':{regId:'reg-a',kind:'drive.copy'},
- 'credentials/c':{ciphertext:'x'},'oauth_states/s':{uid:'a'}};
+ 'credentials/c':{ciphertext:'x'},'oauth_states/s':{uid:'a'},
+ 'proof_roots/f':{uid:'a',regId:'reg-a',aside:false},'proof_credentials/p':{ciphertext:'x',kind:'google-proof'},
+ 'proof_items/i':{uid:'a',known:{},named:{}}};
 test('browsers cannot read or write the tracker link database',async()=>{
  await loadDatabaseRules('lifebuckets-links','firestore.links.rules');
  const admin=initializeAdmin({projectId:'demo-lifebuckets'},'links-admin');

@@ -120,3 +120,74 @@ def test_the_manager_needs_a_client_and_an_https_or_local_redirect():
     for client, redirect in [("", "https://x.test/cb"), ("c", ""), ("c", "http://evil.test/cb")]:
         with pytest.raises(ValueError):
             OAuthManager(MemoryDocs(), None, None, client, redirect)
+
+
+# ---- SPRINT-013's constrained grant (05's page 43): drive.file only, full drive refused, identity by subject ID -------
+
+def proof_manager(world, subjects):
+    from server.gwi import DRIVE_FILE_SCOPE
+    from server.gwi.credentials import CredentialManager
+
+    async def subject(uid):
+        return subjects.get(uid)
+    world.proof_credentials = CredentialManager(world.docs, world.google, world.google, "demo-lifebuckets",
+                                                clock=world.clock_, collection="proof_credentials",
+                                                kind="google-proof", default_scope=DRIVE_FILE_SCOPE)
+    return OAuthManager(world.docs, world.google, world.proof_credentials, "sim-proof-client",
+                        "https://lifebuckets-dev.web.app/proof-callback.html", clock=world.clock_,
+                        required_scope=DRIVE_FILE_SCOPE, refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False,
+                        subject=subject)
+
+
+async def test_the_constrained_start_asks_only_openid_and_drive_file_with_no_email_and_no_merged_grants(world):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world, {})
+    params = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES, purpose="proof"))
+    assert params["scope"].split() == ["openid", "https://www.googleapis.com/auth/drive.file"]
+    assert "include_granted_scopes" not in params and "login_hint" not in params
+    assert params["redirect_uri"] == "https://lifebuckets-dev.web.app/proof-callback.html"
+
+
+async def test_the_constrained_callback_ties_the_grant_to_the_firebase_users_google_subject(world):
+    from server.gwi import PROOF_SCOPES
+    from server.gwi.simulated import subject_for
+    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
+    state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
+    record = await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), state)
+    assert record["uid"] == "u1"
+    assert record_id("u1", "google-proof") in world.docs.data["proof_credentials"]
+    assert "credentials" not in world.docs.data   # never mixed with the full-drive grant
+
+
+async def test_another_google_account_or_a_missing_subject_gets_account_mismatch_and_nothing_is_stored(world):
+    from server.gwi import PROOF_SCOPES
+    from server.gwi.simulated import subject_for
+    for subjects in ({"u1": subject_for("t2@example.test")}, {}):
+        manager = proof_manager(world, subjects)
+        state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
+        with pytest.raises(GwiError) as refused:
+            await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), state)
+        assert refused.value.code == "account_mismatch"
+    assert "proof_credentials" not in world.docs.data
+
+
+async def test_an_answer_that_still_holds_full_drive_is_revoked_and_refused(world):
+    from server.gwi import DRIVE_FILE_SCOPE, PROOF_SCOPES
+    from server.gwi.simulated import subject_for
+    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
+    state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
+    code = world.google.issue_code(EMAIL, ("openid", DRIVE_FILE_SCOPE, DRIVE_SCOPE))
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(code, state)
+    assert refused.value.code == "scope_refused"
+    assert all(grant["revoked"] for grant in world.google.refresh_tokens.values())
+    assert "proof_credentials" not in world.docs.data
+
+
+async def test_an_answer_without_drive_file_is_scope_missing(world):
+    from server.gwi.simulated import subject_for
+    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
+    state = query(await manager.start("u1", "reg-1", None, scopes=("openid",)))["state"]
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(world.google.issue_code(EMAIL, ("openid",)), state)
+    assert refused.value.code == "scope_missing"

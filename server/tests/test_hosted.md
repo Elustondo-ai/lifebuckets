@@ -25,3 +25,5 @@ flowchart LR
 *Figure: Every command the release script would run is recorded by a fake; none reaches the cloud.*
 
 Run with `npm run test:chat`. These tests do not prove the hosted service works; that is AC15.
+
+**SPRINT-013 phase 1.** Production refuses `LIFEBUCKETS_PROOF=on` at start; with the flag off, every `/api/proof` route is absent; the release script sets the proof's settings on dev only (`LIFEBUCKETS_PROOF`, `LIFEBUCKETS_PROOF_UIDS` joined by semicolons, `LIFEBUCKETS_INTEGRATION_ACCOUNT`, `LIFEBUCKETS_PROOF_CLIENT_ID`, the static-page redirect, `LIFEBUCKETS_KMS_KEY` and the secret `lifebuckets-hybrid-proof-client-secret`), refuses malformed values, and refuses them for prod (S013-AC24, AC25).

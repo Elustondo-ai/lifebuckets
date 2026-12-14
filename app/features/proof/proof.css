@@ -1,0 +1,26 @@
+/* The hidden /proof page (SPRINT-013 phase 1). A plain working page: every control is at least 44 px. */
+.proof{display:grid;gap:16px;max-width:1100px;margin:auto;padding:16px 12px 48px;line-height:1.5}
+.proof-header{display:flex;align-items:baseline;gap:16px}.proof-header h1{margin:0;font-size:26px;font-weight:500}
+.proof-panel{display:grid;gap:14px}
+.proof-section{display:grid;gap:8px;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#ffffff}
+.proof-section h2{margin:0;font-size:18px;font-weight:600}
+.proof button,.proof input,.proof select{font:inherit;min-height:44px}.proof button{padding:0 14px;border-radius:8px}
+.proof input:not([type=checkbox]),.proof select{padding:6px 8px;border:1px solid #6b7280;border-radius:8px}
+.proof input[type=checkbox]{min-height:0;width:20px;height:20px}
+.proof-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.proof-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.proof-form label{display:grid;gap:4px;font-weight:600}
+.proof-form label:first-child{flex:1 1 320px}
+.proof-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.proof-steps li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #f3f4f6}
+.proof-steps li button{min-width:120px}
+.proof-check{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.proof-inline{display:inline-flex;align-items:center;gap:6px}
+.proof-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}.proof-facts dt{font-weight:600}.proof-facts dd{margin:0}
+.proof-note{margin:0;font-size:13px;color:#4b5563}
+.proof-outcome{margin:0;padding:10px 12px;border:1px solid #2563eb;border-radius:10px;background:#eff6ff}
+.proof-alert{margin:0;color:#8c2828;font-weight:600}
+.proof-runs{margin:0;padding-left:20px;display:grid;gap:8px}.proof-runs h3{margin:0;font-size:15px}
+.proof-runs pre{margin:4px 0 0;padding:8px;overflow:auto;border-radius:8px;background:#f3f4f6;font-size:12px}
+.proof-table{overflow:auto}.proof-table table{border-collapse:collapse;font-size:12px}
+.proof-table th,.proof-table td{padding:4px 6px;border:1px solid #e5e7eb;text-align:left;vertical-align:top;white-space:nowrap}
+.proof-blocked{display:grid;gap:8px}

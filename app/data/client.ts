@@ -571,6 +571,14 @@ export async function getChatToken():Promise<string>{
   throw Error('Your session changed. Sign in again.');
  return token;
 }
+/** The signed-in account's ID token, or null when no one is signed in, whatever the phase: the hidden proof page sends it
+ *  as `Authorization: Bearer` (SPRINT-013 phase 1). It waits for Firebase to restore a remembered sign-in. */
+export async function idToken():Promise<string|null>{
+ const r=runtime;if(!r)return null;
+ await r.auth.authStateReady();
+ const user=r.auth.currentUser;
+ return user&&runtime===r&&!blocked()?user.getIdToken():null;
+}
 /** Reads the tracker again, for Try again. The page then shows what is stored, so refused colors are let go. */
 export async function reload():Promise<void>{
  const {r,user,token}=session();

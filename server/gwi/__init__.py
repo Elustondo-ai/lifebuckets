@@ -13,6 +13,10 @@ import contextvars
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
 SIGN_IN_SCOPES = ("openid", "email")
 CONNECT_SCOPES = (DRIVE_SCOPE, *SIGN_IN_SCOPES)
+# SPRINT-013's constrained grant (05's page 43): only drive.file and openid, with no email scope, and a full drive grant
+# is refused. The proof client of phase 1 asks for exactly these.
+DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file"
+PROOF_SCOPES = ("openid", DRIVE_FILE_SCOPE)
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
 SHEET_MIME = "application/vnd.google-apps.spreadsheet"

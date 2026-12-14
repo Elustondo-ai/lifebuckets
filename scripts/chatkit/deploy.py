@@ -20,6 +20,11 @@ LINKS_DATABASE = "lifebuckets-links"
 OAUTH_SECRET = "lifebuckets-oauth-client-secret"
 KEY_RING, KEY = "lifebuckets", "refresh-tokens"
 CLIENT_ID_PATTERN = re.compile(r"[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com")
+# SPRINT-013 phase 1's experiment endpoint (server/proof.py), on dev only: its separate OAuth client's secret, the
+# integration account it impersonates, and the Firebase uids of the test accounts that may use it.
+PROOF_SECRET = "lifebuckets-hybrid-proof-client-secret"
+ACCOUNT_PATTERN = re.compile(r"[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com")
+UID_PATTERN = re.compile(r"[A-Za-z0-9]{1,128}")
 # The two approved targets. Each is released only from its own branch into its own project, with its own
 # release state and build (S007-AC02). Only prod reads the local key file; dev's key is stored by Pablo (S007-AC05).
 TARGETS = {
@@ -120,6 +125,7 @@ def provision(state):
     cloud("services", "enable", "run.googleapis.com", "cloudbuild.googleapis.com",
           "artifactregistry.googleapis.com", "secretmanager.googleapis.com",
           "sheets.googleapis.com", "drive.googleapis.com", "firestore.googleapis.com", "cloudkms.googleapis.com",
+          "iamcredentials.googleapis.com",
           "docs.googleapis.com")
     repositories = cloud("artifacts", "repositories", "list", f"--location={REGION}", structured=True)
     if not any(r["name"].endswith("/" + REPOSITORY) for r in repositories):
@@ -205,6 +211,24 @@ def drive_settings(state):
     return env, [f"LIFEBUCKETS_OAUTH_CLIENT_SECRET={OAUTH_SECRET}:{state['oauthSecretVersion']}"]
 
 
+def proof_settings(state):
+    """The proof's settings for Cloud Run, all or none, on dev only. Production refuses them, as the server does.
+    The test uids are joined with semicolons, since gcloud splits settings on commas."""
+    proof = state.get("proof")
+    if not proof:
+        return {}, []
+    if TARGET != "dev":
+        raise RuntimeError("The SPRINT-013 proof runs only on dev")
+    uids, account = proof.get("uids") or [], proof.get("integrationAccount", "")
+    if not uids or not all(UID_PATTERN.fullmatch(u) for u in uids) or not ACCOUNT_PATTERN.fullmatch(account) \
+            or not CLIENT_ID_PATTERN.fullmatch(proof.get("clientId", "")) or not str(proof.get("secretVersion", "")).isdigit():
+        raise RuntimeError("The proof needs its test uids, integration account, client ID and secret version")
+    env = {"LIFEBUCKETS_PROOF": "on", "LIFEBUCKETS_PROOF_UIDS": ";".join(uids),
+           "LIFEBUCKETS_INTEGRATION_ACCOUNT": account, "LIFEBUCKETS_PROOF_CLIENT_ID": proof["clientId"],
+           "LIFEBUCKETS_PROOF_REDIRECT_URI": f"{HOST}/proof-callback.html", "LIFEBUCKETS_KMS_KEY": KMS_KEY}
+    return env, [f"LIFEBUCKETS_PROOF_CLIENT_SECRET={PROOF_SECRET}:{proof['secretVersion']}"]
+
+
 def backend(state):
     if not state.get("provisioned") or not state.get("secretVersion"):
         raise RuntimeError("Run provision first")
@@ -229,7 +253,9 @@ def backend(state):
            "LIFEBUCKETS_TRACKER": "google", "LIFEBUCKETS_TRACKER_SHARE_WITH": IDENTITY}
     drive_env, drive_secrets = drive_settings(state)
     env.update(drive_env)
-    secrets = [f"OPENAI_API_KEY={SECRET}:{state['secretVersion']}", *drive_secrets]
+    proof_env, proof_secrets = proof_settings(state)
+    env.update(proof_env)
+    secrets = [f"OPENAI_API_KEY={SECRET}:{state['secretVersion']}", *drive_secrets, *proof_secrets]
     cloud("run", "deploy", SERVICE, f"--image={image}", f"--region={REGION}",
           f"--service-account={IDENTITY}", "--allow-unauthenticated", "--ingress=all",
           "--min=0", "--max=1", "--min-instances=0", "--max-instances=1", "--concurrency=8",
@@ -288,6 +314,8 @@ def main():
     parser.add_argument("--commit", help="Full reviewed release commit SHA")
     parser.add_argument("--execute", action="store_true", help="Permit this explicit cloud mutation step")
     parser.add_argument("--oauth-client-id", help="This target's OAuth web client ID, saved for backend (not a secret)")
+    parser.add_argument("--proof", help="dev only: 'uid1;uid2|integration-account|proof-client-id|secret-version' for "
+                        "SPRINT-013's experiment endpoint, or 'off' to remove it (no secret value is passed)")
     args = parser.parse_args()
     os.chdir(ROOT)
     use_target(args.target)
@@ -308,6 +336,15 @@ def main():
         if not CLIENT_ID_PATTERN.fullmatch(args.oauth_client_id):
             raise RuntimeError("That is not an OAuth web client ID")
         state["oauthClientId"] = args.oauth_client_id
+    if args.proof == "off":
+        state.pop("proof", None)
+    elif args.proof:
+        parts = args.proof.split("|")
+        if len(parts) != 4:
+            raise RuntimeError("--proof takes four parts: uids, integration account, client ID, secret version")
+        state["proof"] = {"uids": [u for u in parts[0].split(";") if u], "integrationAccount": parts[1],
+                          "clientId": parts[2], "secretVersion": parts[3]}
+        proof_settings(state)   # refuses a wrong target or a malformed value before anything is saved
     save(state)
     {"provision": provision, "backend": backend, "hosting": hosting}[args.step](state)
 

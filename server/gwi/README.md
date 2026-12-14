@@ -26,9 +26,12 @@ flowchart LR
 | `docs.py` | Read a Doc and append text, for S012-AC18 | [docs.md](docs.md) |
 | `audit.py` | One record per call: kind, file ID and outcome, never content | [audit.md](audit.md) |
 | `simulated.py` | The in-memory links database and a simulated Google for tests and local runs | [simulated.md](simulated.md) |
+| `integration.py` | SPRINT-013: the integration account's short-lived token, by impersonation, with no key | [integration.md](integration.md) |
+| `folders.py` | SPRINT-013: binding a folder by its pasted link (Pablo's five checks) and the root guard on every later operation | [folders.md](folders.md) |
+| `placement.py` | SPRINT-013, Q12: create then place, used only if experiment C6 needs it | [placement.md](placement.md) |
 
 **No new Python package.** The task table expected a Cloud KMS client library. `KmsCipher` calls KMS's REST API through `google-auth`'s authorized session instead, which the server already uses, so `pyproject.toml` and `requirements.lock` are unchanged and nothing new is downloaded.
 
 **What only dev can show** (05's pages 27 and 29, S012-AC16): the code exchange in Cloud Run, a refresh token stored as KMS ciphertext, the folder browser and shortcut targets under the real `drive` scope, and a Doc appended that LifeBuckets neither made nor picked. The simulation proves LifeBuckets' own rules; Google's behavior is Pablo's live test.
 
-Tests: `server/tests/test_gwi_oauth.py`, `test_gwi_credentials.py`, `test_gwi_drive.py`, `test_gwi_sheets.py` and `test_gwi_docs.py`.
+Tests: `server/tests/test_gwi_oauth.py`, `test_gwi_credentials.py`, `test_gwi_drive.py`, `test_gwi_sheets.py`, `test_gwi_docs.py`, and SPRINT-013's `test_gwi_integration.py`, `test_gwi_folders.py` and `test_gwi_placement.py`.

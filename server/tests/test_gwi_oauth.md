@@ -13,3 +13,8 @@
 | Malformed state | Empty, short, overlong or missing states are refused | |
 | Logs | No refresh token, access token or email reaches a log | S012-AC03 |
 | Construction | A client and an `https://` or local redirect are required | |
+| Constrained start | `openid` and `drive.file` only, no `include_granted_scopes`, no `login_hint` | S013-AC26 |
+| Subject | The grant is stored only when the ID token's `sub` equals the Firebase user's Google subject, in `proof_credentials` | S013-AC26, AC29 |
+| Another account | Another subject, or none, answers `account_mismatch` and stores nothing | S013-AC29 |
+| Full drive | An answer still holding full drive is revoked and refused | S013-AC07 |
+| No drive.file | `scope_missing` | S013-AC26 |

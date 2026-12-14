@@ -38,3 +38,15 @@ class FirebaseVerifier:
                     "auth_time": auth_time if isinstance(auth_time, (int, float)) and not isinstance(auth_time, bool) else None}
         except Exception:
             raise AuthenticationError("Sign in again.") from None
+
+    async def google_subject(self, uid: str):
+        """The Google subject ID Firebase records for this user: the `uid` of the `google.com` entry in the user's
+        `providerData`, read through the Admin SDK (05's page 43). It is the same namespace as an OAuth ID token's `sub`,
+        so the two can be compared; a Firebase uid never is. None when the user has no Google sign-in or the lookup
+        fails, so the caller refuses."""
+        try:
+            user = await asyncio.to_thread(auth.get_user, uid, app=self.app)
+        except Exception:
+            return None
+        found = [p.uid for p in (user.provider_data or []) if getattr(p, "provider_id", None) == "google.com"]
+        return found[0] if len(found) == 1 and isinstance(found[0], str) and found[0] else None
