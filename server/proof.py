@@ -39,6 +39,7 @@ EXPECTED_A = ("Existing Doc", "Existing Sheet", "Independent file", "Shortcut ou
 CAP_FIELDS = ("canEdit", "canAddChildren", "canMoveItemWithinDrive", "canAddMyDriveParent", "canRemoveMyDriveParent")
 MAX_BODY = 8192
 DRIVE = "https://www.googleapis.com/drive/v3/files"
+SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
 
 
 def short_hash(value):
@@ -148,6 +149,57 @@ class GoogleRest:
         return len(answer.get("values", []))
 
 
+    # C4 (05's page 49): the tracker copy's calls. Grid reads name their paths in `fields`; exports stay in memory.
+
+    async def sheets_get(self, token, file_id, fields):
+        return await self.http.request("GET", f"{SHEETS}/{quote(file_id, safe='')}", token=token, params={"fields": fields})
+
+    async def sheets_copy_to(self, token, source_id, sheet_id, target_id):
+        return await self.http.request("POST", f"{SHEETS}/{quote(source_id, safe='')}/sheets/{int(sheet_id)}:copyTo",
+                                       token=token, json={"destinationSpreadsheetId": target_id})
+
+    async def sheets_batch(self, token, file_id, requests):
+        return await self.http.request("POST", f"{SHEETS}/{quote(file_id, safe='')}:batchUpdate", token=token,
+                                       json={"requests": requests})
+
+    async def sheets_values(self, token, file_id, cells, rows):
+        return await self.http.request("PUT", f"{SHEETS}/{quote(file_id, safe='')}/values/{quote(cells, safe='')}",
+                                       token=token, params={"valueInputOption": "RAW"},
+                                       json={"range": cells, "majorDimension": "ROWS", "values": rows})
+
+    async def file_meta(self, token, file_id):
+        return await self.get(token, file_id, "id,modifiedTime,size")
+
+    async def comments_count(self, token, file_id):
+        answer = await self.http.request("GET", f"{DRIVE}/{quote(file_id, safe='')}/comments", token=token,
+                                         params={"fields": "comments(id)", "pageSize": 100})
+        return len(answer.get("comments", []))
+
+    async def import_formats(self, token):
+        answer = await self.http.request("GET", "https://www.googleapis.com/drive/v3/about", token=token,
+                                         params={"fields": "importFormats"})
+        return answer.get("importFormats", {})
+
+    async def export_xlsx(self, token, file_id):
+        from server.gwi.sheet_copy import XLSX
+        return await self.http.request("GET", f"{DRIVE}/{quote(file_id, safe='')}/export", token=token,
+                                       params={"mimeType": XLSX}, raw=True)
+
+    async def upload_sheet(self, token, name, parent_id, data):
+        from server.gwi.sheet_copy import XLSX
+        boundary = "lifebuckets-" + hashlib.sha256(data).hexdigest()[:24]
+        metadata = {"name": name, "mimeType": SHEET_MIME, "parents": [parent_id]}
+        body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(metadata)}\r\n"
+                f"--{boundary}\r\nContent-Type: {XLSX}\r\n\r\n").encode() + data + f"\r\n--{boundary}--".encode()
+        return await self.http.request("POST", "https://www.googleapis.com/upload/drive/v3/files", token=token,
+                                       params={"uploadType": "multipart", "fields": self.FIELDS}, data=body,
+                                       headers={"Content-Type": f"multipart/related; boundary={boundary}"})
+
+    async def rename(self, token, file_id, name):
+        return await self.http.request("PATCH", f"{DRIVE}/{quote(file_id, safe='')}", token=token,
+                                       params={"fields": "id"}, json={"name": name})
+
+
 class RestIdentity:
     """One identity over `GoogleRest`: every call takes a fresh token from `token`, the integration account's or the
     member's, and offers the same calls as the simulated identity."""
@@ -246,6 +298,8 @@ STEPS = {
     "G3": "Revoke the first grant", "G4": "New grant reaches old files", "G5": "Refresh after removal in Google",
     "G6": "Both paths after removal", "C6": "Create, then place", "C3": "LifeBuckets makes the folder",
     "C3-list": "List the app folder", "C3-create": "Create in dragged folders", "name": "Name an outside item by its link",
+    "C4b": "Copy the adopted tracker tab by tab", "C4c": "Copy it through xlsx (only if C4b fails)",
+    "C4d": "Rebuild it (only if both fail)",
 }
 
 
@@ -689,6 +743,45 @@ class Proof:
                     reached[f"{who}:{name}"] = isinstance(await self._try(ctx[who].get(file_id, item=name)), dict)
         return {"verdict": "pass" if not any(reached.values()) else "fail", "reached": reached}
 
+    # C4: the adopted tracker's copy (05's page 49; 06's page 26). The proof never switches a member's tracker.
+
+    async def _copy(self, ctx, method):
+        from server.gwi.sheet_copy import SheetCopy
+        if self.simulated is not None:
+            return {"verdict": "not_simulated", "note": "C4 runs against Google on dev"}
+        root, source = await self._root(ctx), self._need(ctx["items"], "Adopted tracker")
+        await self.guard.inside(ctx["uid"], root, source, ctx["account"], ctx["items"]["known"], item="Adopted tracker")
+        copier = SheetCopy(ctx["account"], ctx["member"])
+        doc, before = await copier.snapshot(source)
+        name = f"Adopted tracker ({method})"
+        facts = {}
+        if method == "C4b":
+            made = await self._create(ctx, "member", name, SHEET_MIME, root)
+            facts = await copier.copy_tabs(doc, source, made["id"])
+        else:
+            made, facts = await copier.export_import(source, name, root)
+            if made is None:
+                return {"verdict": "fail", **facts}
+            ctx["items"]["known"][made["id"]] = {"name": name, "mimeType": SHEET_MIME, "parent": root, "shortcut": None}
+        if ctx["switches"].get("mismatch"):
+            first = (doc.get("sheets") or [{}])[0].get("properties", {}).get("title", "Sheet1")
+            await ctx["member"].sheets_values(made["id"], f"'{first}'!B2", [["proof mismatch"]], item=name)
+        result = await copier.validate(doc, made["id"], before, source)
+        await copier.write_about(made["id"], "https://docs.google.com/spreadsheets/d/" + source, result["verdict"])
+        if result["verdict"] != "pass":
+            await self._try(ctx["member"].rename(made["id"], "(not verified) " + name, item=name))
+        return {**result, **facts, "switched": False, "oldTrackerActive": True,
+                "marked": result["verdict"] != "pass", "deleted": False}
+
+    async def _step_C4b(self, ctx):
+        return await self._copy(ctx, "C4b")
+
+    async def _step_C4c(self, ctx):
+        return await self._copy(ctx, "C4c")
+
+    async def _step_C4d(self, ctx):
+        return {"verdict": "not_built", "note": "05's rebuild runs only if C4b and C4c both fail; 09 builds it then"}
+
     # page 22's follow-up steps, only if C1 fails
 
     async def _step_C6(self, ctx):
@@ -756,6 +849,25 @@ class Proof:
 
 
 # ---- wiring -------------------------------------------------------------------------------------------------------
+
+def seed_world(drive, owner):
+    """06's page 18 test folders for `owner` in a SimulatedProofDrive, with LB013-root shared with the account."""
+    from server.gwi import SHORTCUT_MIME
+    root = drive.add(owner, "LB013-root")
+    drive.share(root, drive.account)
+    for name, mime in (("Existing Doc", DOC_MIME), ("Existing Sheet", SHEET_MIME), ("Independent file", SHEET_MIME)):
+        drive.add(owner, name, mime, root)
+    nested = drive.add(owner, "Nested", FOLDER_MIME, root)
+    drive.add(owner, "Nested Doc", DOC_MIME, nested)
+    drive.add(owner, "Later file", DOC_MIME, nested)
+    drive.add(owner, "Deep Sheet", SHEET_MIME, drive.add(owner, "Deep", FOLDER_MIME, nested))
+    private = drive.add(owner, "LB013-private")
+    private_doc = drive.add(owner, "Private Doc", DOC_MIME, private)
+    drive.add(owner, "Shortcut out", SHORTCUT_MIME, root, shortcutDetails={"targetId": private_doc})
+    folder = "https://drive.google.com/drive/folders/"
+    return {"root": folder + root, "private": folder + private,
+            "privateDoc": f"https://docs.google.com/document/d/{private_doc}/edit"}
+
 
 def proof_enabled(environ):
     return environ.get(FLAG, "").strip() == "on"
@@ -884,6 +996,18 @@ def add_proof_routes(app, verifier, proof, simulated_google=None):
     app.post("/api/proof/disconnect")(route(disconnect))
 
     if simulated_google is not None:
+        @app.post("/api/proof/simulated")
+        async def simulated_world(request: Request):
+            """Test-only, local runs only: builds 06's page 18 folders in the simulated Drive for one account and
+            returns their links, so a browser test can register and run steps."""
+            try:
+                owner = (await body_of(request)).get("owner")
+            except ProofError as error:
+                return fail(error.status, error.code)
+            if not isinstance(owner, str) or "@" not in owner or len(owner) > 200:
+                return fail(400, "invalid_request")
+            return JSONResponse(seed_world(proof.simulated, owner))
+
         @app.get("/api/proof/simulated/consent")
         async def simulated_consent(request: Request):
             """A local stand-in for Google's consent page: it answers for the account named, and returns to the static

@@ -1,0 +1,392 @@
+{
+ "spreadsheetId": "fixture-source",
+ "properties": {
+  "title": "Adopted tracker",
+  "locale": "en_CA",
+  "timeZone": "America/Toronto"
+ },
+ "namedRanges": [
+  {
+   "namedRangeId": "nr1",
+   "name": "Scores",
+   "range": {
+    "sheetId": 101,
+    "startRowIndex": 1,
+    "endRowIndex": 10,
+    "startColumnIndex": 1,
+    "endColumnIndex": 2
+   }
+  }
+ ],
+ "developerMetadata": [
+  {
+   "metadataId": 7,
+   "metadataKey": "lifebuckets.schema",
+   "metadataValue": "2",
+   "location": {
+    "spreadsheet": true
+   },
+   "visibility": "DOCUMENT"
+  }
+ ],
+ "sheets": [
+  {
+   "properties": {
+    "sheetId": 101,
+    "title": "Daily",
+    "index": 0,
+    "tabColorStyle": {
+     "rgbColor": {
+      "red": 0.2,
+      "green": 0.5,
+      "blue": 0.9
+     }
+    },
+    "gridProperties": {
+     "rowCount": 100,
+     "columnCount": 10,
+     "frozenRowCount": 1
+    }
+   },
+   "merges": [
+    {
+     "sheetId": 101,
+     "startRowIndex": 3,
+     "endRowIndex": 4,
+     "startColumnIndex": 0,
+     "endColumnIndex": 2
+    }
+   ],
+   "conditionalFormats": [
+    {
+     "ranges": [
+      {
+       "sheetId": 101,
+       "startRowIndex": 1,
+       "endRowIndex": 10,
+       "startColumnIndex": 1,
+       "endColumnIndex": 2
+      }
+     ],
+     "booleanRule": {
+      "condition": {
+       "type": "NUMBER_GREATER",
+       "values": [
+        {
+         "userEnteredValue": "2"
+        }
+       ]
+      },
+      "format": {
+       "backgroundColor": {
+        "green": 1
+       }
+      }
+     }
+    }
+   ],
+   "bandedRanges": [
+    {
+     "bandedRangeId": 5,
+     "range": {
+      "sheetId": 101,
+      "startRowIndex": 0,
+      "endRowIndex": 10,
+      "startColumnIndex": 0,
+      "endColumnIndex": 3
+     },
+     "rowProperties": {
+      "headerColor": {
+       "blue": 0.8
+      },
+      "firstBandColor": {
+       "red": 1,
+       "green": 1,
+       "blue": 1
+      }
+     }
+    }
+   ],
+   "filterViews": [
+    {
+     "filterViewId": 9,
+     "title": "Scored",
+     "range": {
+      "sheetId": 101,
+      "startRowIndex": 0,
+      "endRowIndex": 10,
+      "startColumnIndex": 0,
+      "endColumnIndex": 3
+     }
+    }
+   ],
+   "protectedRanges": [
+    {
+     "protectedRangeId": 3,
+     "description": "Header",
+     "warningOnly": true,
+     "range": {
+      "sheetId": 101,
+      "startRowIndex": 0,
+      "endRowIndex": 1,
+      "startColumnIndex": 0,
+      "endColumnIndex": 3
+     },
+     "editors": {
+      "users": [
+       "owner@example.test"
+      ]
+     }
+    }
+   ],
+   "charts": [
+    {
+     "chartId": 11,
+     "spec": {
+      "title": "Scores",
+      "basicChart": {
+       "chartType": "COLUMN",
+       "series": [
+        {
+         "series": {
+          "sourceRange": {
+           "sources": [
+            {
+             "sheetId": 101,
+             "startRowIndex": 1,
+             "endRowIndex": 3,
+             "startColumnIndex": 1,
+             "endColumnIndex": 2
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     "position": {
+      "overlayPosition": {
+       "anchorCell": {
+        "sheetId": 101,
+        "rowIndex": 5,
+        "columnIndex": 4
+       }
+      }
+     }
+    }
+   ],
+   "data": [
+    {
+     "startRow": 0,
+     "startColumn": 0,
+     "rowMetadata": [
+      {
+       "pixelSize": 30
+      },
+      {
+       "pixelSize": 21
+      }
+     ],
+     "columnMetadata": [
+      {
+       "pixelSize": 140
+      },
+      {
+       "pixelSize": 80
+      },
+      {
+       "pixelSize": 80
+      }
+     ],
+     "rowData": [
+      {
+       "values": [
+        {
+         "userEnteredValue": {
+          "stringValue": "Item"
+         },
+         "effectiveValue": {
+          "stringValue": "Item"
+         },
+         "userEnteredFormat": {
+          "textFormat": {
+           "bold": true
+          }
+         }
+        },
+        {
+         "userEnteredValue": {
+          "stringValue": "Score"
+         },
+         "effectiveValue": {
+          "stringValue": "Score"
+         }
+        },
+        {
+         "userEnteredValue": {
+          "stringValue": "Double total"
+         },
+         "effectiveValue": {
+          "stringValue": "Double total"
+         }
+        }
+       ]
+      },
+      {
+       "values": [
+        {
+         "userEnteredValue": {
+          "stringValue": "Mind"
+         },
+         "effectiveValue": {
+          "stringValue": "Mind"
+         },
+         "note": "Kept note"
+        },
+        {
+         "userEnteredValue": {
+          "numberValue": 3
+         },
+         "effectiveValue": {
+          "numberValue": 3
+         },
+         "userEnteredFormat": {
+          "numberFormat": {
+           "type": "NUMBER",
+           "pattern": "0.0"
+          }
+         },
+         "dataValidation": {
+          "condition": {
+           "type": "ONE_OF_LIST",
+           "values": [
+            {
+             "userEnteredValue": "1"
+            },
+            {
+             "userEnteredValue": "3"
+            }
+           ]
+          },
+          "strict": true
+         }
+        },
+        {
+         "userEnteredValue": {
+          "formulaValue": "=Totals!B1*2"
+         },
+         "effectiveValue": {
+          "numberValue": 6
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "properties": {
+    "sheetId": 202,
+    "title": "Totals",
+    "index": 1,
+    "gridProperties": {
+     "rowCount": 50,
+     "columnCount": 5
+    }
+   },
+   "data": [
+    {
+     "startRow": 0,
+     "startColumn": 0,
+     "rowData": [
+      {
+       "values": [
+        {
+         "userEnteredValue": {
+          "stringValue": "Total"
+         },
+         "effectiveValue": {
+          "stringValue": "Total"
+         }
+        },
+        {
+         "userEnteredValue": {
+          "formulaValue": "=SUM(Daily!B2:B10)"
+         },
+         "effectiveValue": {
+          "numberValue": 3
+         }
+        }
+       ]
+      },
+      {
+       "values": []
+      },
+      {
+       "values": [
+        {
+         "pivotTable": {
+          "source": {
+           "sheetId": 101,
+           "startRowIndex": 0,
+           "endRowIndex": 10,
+           "startColumnIndex": 0,
+           "endColumnIndex": 2
+          },
+          "rows": [
+           {
+            "sourceColumnOffset": 0,
+            "showTotals": true,
+            "sortOrder": "ASCENDING"
+           }
+          ],
+          "values": [
+           {
+            "summarizeFunction": "SUM",
+            "sourceColumnOffset": 1
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "properties": {
+    "sheetId": 303,
+    "title": "History",
+    "index": 2,
+    "hidden": true,
+    "gridProperties": {
+     "rowCount": 1000,
+     "columnCount": 20
+    }
+   },
+   "data": [
+    {
+     "startRow": 0,
+     "startColumn": 0,
+     "rowData": [
+      {
+       "values": [
+        {
+         "userEnteredValue": {
+          "stringValue": "Day"
+         },
+         "effectiveValue": {
+          "stringValue": "Day"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

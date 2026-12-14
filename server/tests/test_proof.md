@@ -12,3 +12,6 @@
 | G | A second grant kept apart; revoking the first stops its refreshes; unsharing stops the account | S013-AC31 |
 | C6 and C3 | With C1 failing, a cut run resumes and places; the app-made folder and its files | S013-AC28 |
 | Peak | Calls in any 60 seconds per identity | 06's F7 |
+| No merged grants | No consent URL, first, second or later, asks `include_granted_scopes` | S013-AC07 |
+| Local folders | A local run builds 06's folders for an account, which then bind | |
+| C4 | C4b copies the adopted tracker and every kept item compares yes; a mismatch marks the new file without deleting or switching; C4d answers not built | S013-AC05, Q9 |

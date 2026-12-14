@@ -29,6 +29,7 @@ flowchart LR
 | `integration.py` | SPRINT-013: the integration account's short-lived token, by impersonation, with no key | [integration.md](integration.md) |
 | `folders.py` | SPRINT-013: binding a folder by its pasted link (Pablo's five checks) and the root guard on every later operation | [folders.md](folders.md) |
 | `placement.py` | SPRINT-013, Q12: create then place, used only if experiment C6 needs it | [placement.md](placement.md) |
+| `sheet_copy.py` | SPRINT-013, Q9: the adopted tracker's copy and its comparison | [sheet_copy.md](sheet_copy.md) |
 
 **No new Python package.** The task table expected a Cloud KMS client library. `KmsCipher` calls KMS's REST API through `google-auth`'s authorized session instead, which the server already uses, so `pyproject.toml` and `requirements.lock` are unchanged and nothing new is downloaded.
 

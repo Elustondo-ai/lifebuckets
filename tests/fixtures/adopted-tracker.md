@@ -1,0 +1,3 @@
+# Adopted tracker fixture
+
+[adopted-tracker.json](adopted-tracker.json) is a synthetic tracker in the shape of a Sheets API `spreadsheets.get` read with grid data, for [the tracker copy](../../server/gwi/sheet_copy.md) and its tests. It holds one of each item 05's page 49 keeps: a formula across tabs and a sum across tabs, a number format, a bold header, a note, a validation list, a merge, a frozen row, row and column sizes, a conditional format, banding, a filter view, a protected range with an editor, a chart, a pivot table over another tab, a hidden History tab, a tab colour, a named range, LifeBuckets' schema metadata, and a locale and time zone. Its emails and values are synthetic.

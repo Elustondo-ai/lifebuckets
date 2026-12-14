@@ -89,12 +89,15 @@ class HttpClient:
         return self._plain
 
     def _send(self, method, url, token, runtime, kwargs):
+        raw = kwargs.pop("raw", False)   # an export's bytes, held in memory only, never parsed or logged
         headers = dict(kwargs.pop("headers", None) or {})
         if token:
             headers["Authorization"] = "Bearer " + token
         response = self._session(runtime).request(method, url, headers=headers, timeout=self.timeout, **kwargs)
         if response.status_code >= 300:
             raise GoogleError(response.status_code, error_reason(response))
+        if raw:
+            return response.status_code, response.content
         try:
             return response.status_code, (response.json() if response.content else {})
         except ValueError:

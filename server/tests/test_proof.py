@@ -223,3 +223,57 @@ async def test_no_consent_url_ever_asks_include_granted_scopes(env):
     assert await env.consent() == "connected"
     url = (await env.call("POST", "/api/proof/start", {}))[1]["url"]
     assert "include_granted_scopes" not in url and "prompt=consent" not in url
+
+
+async def test_a_local_run_can_build_the_test_folders_for_an_account(env):
+    status, links = await env.call("POST", "/api/proof/simulated", {"owner": T1}, token=None)
+    assert status == 200 and set(links) == {"root", "private", "privateDoc"}
+    assert (await env.call("POST", "/api/proof/simulated", {"owner": "not-an-email"}, token=None))[0] == 400
+    assert await env.consent() == "connected"
+    assert (await env.run("bind", given={"link": links["root"]}))["verdict"] == "registered"
+
+
+async def test_c4b_copies_the_adopted_tracker_and_a_mismatch_marks_the_new_one_without_deleting(env, monkeypatch):
+    """C4 through the endpoint, with the copy tests' fake Sheets world standing in for Google's Sheets API."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("sheet_copy_tests", Path(__file__).with_name("test_gwi_sheet_copy.py"))
+    helpers = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helpers)
+    sheets = helpers.World()
+    adopted = env.drive.add(T1, "Adopted tracker", SHEET_MIME, env.root)
+    for store in (sheets.docs, sheets.meta, sheets.revisions, sheets.comments):
+        store[adopted] = store.pop("source")
+    sheets.docs["source"] = sheets.docs[adopted]   # the fake recomputes results from "source"
+    renamed = []
+
+    class Combo:
+        def __init__(self, who):
+            self.drive, self.sheet = env.drive.identity("account" if who == "account" else T1), helpers.Client(sheets, who)
+
+        def __getattr__(self, name):
+            return getattr(self.sheet, name) if hasattr(self.sheet, name) else getattr(self.drive, name)
+
+        async def create(self, name, mime, parent, item=None):
+            made = await self.drive.create(name, mime, parent, item=item)
+            if mime == SHEET_MIME:
+                sheets.empty(made["id"])
+            return made
+
+        async def rename(self, file_id, name, item=None):
+            renamed.append(name)
+            return {}
+    proof = env.proof
+    monkeypatch.setattr(proof, "_account", lambda: Combo("account"))
+    monkeypatch.setattr(proof, "_member", lambda uid, email, store=None: Combo("member"))
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    monkeypatch.setattr(proof, "simulated", None)
+    copied = await env.run("C4b")
+    assert copied["verdict"] == "pass", copied
+    assert copied["switched"] is False and copied["deleted"] is False and all(copied["originalUntouched"].values())
+    assert all(v["result"] == "yes" for v in copied["kept"].values())
+    altered = await env.run("C4b", switches={"mismatch": True})
+    assert altered["verdict"] == "mismatch" and altered["marked"] is True and altered["deleted"] is False
+    assert renamed == ["(not verified) Adopted tracker (C4b)"]
+    assert (await env.run("C4d"))["verdict"] == "not_built"

@@ -9,6 +9,7 @@
 - [Life map](app.spec.md) covers sign-in, loading the map, offline access, and sign-out. The [color tests](colors.spec.md) and [matrix tests](matrix.spec.md) cover editing and reading the indicators.
 - [Tracker](tracker/tracker.spec.md) covers linking a spreadsheet (now only for members linked before folders), opening the device's own date, and keeping each account’s data separate.
 - [Assistant](chatkit/assistant.spec.md) follows a conversation from the life map into chat and back.
+- [The proof page](proof/proof.spec.md) checks SPRINT-013 phase 1's hidden `/proof`: absent with the flag off; with `LIFEBUCKETS_PROOF=on` exported, consent through the static callback page, binding by link and discovery.
 
 Every suite reaches Plan as a person does: New day, Open today, Awareness, Feel, then the overview. The whole map is the tree view, which the menu opens while a day is open.
 
