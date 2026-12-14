@@ -1,6 +1,6 @@
 # SPRINT-013: start definition
 
-Status: **final**, assembled by 07 on 13 December 2026 after Pablo authorized the start ([page 46](46-sprint-013-pablos-decisions.md)): 169 scope paths (117 existing at `e7eb7f9`, 52 new) and 34 criteria, from owners' files that each owner confirmed final. The exact values are in [51-sprint-013-start-definition.json](51-sprint-013-start-definition.json), built mechanically from the owners' files named under "sources". 00 runs `asfg sprint start` from it on a clean tree; 07 starts nothing and writes no sprint state.
+Status: **final for the restart**, rebuilt by 07 on 14 December 2026: 181 scope paths (121 existing at `e7eb7f9`, 60 new) and 35 criteria, after Pablo's Q9 and Q9b answers ([page 46](46-sprint-013-pablos-decisions.md)), from owners' files each owner confirmed final.
 
 ```mermaid
 flowchart LR
@@ -12,6 +12,8 @@ flowchart LR
 
 *Figure: Where each part of the definition comes from, and what happens before `asfg sprint start` runs.*
 
+**Started on 13 December 2026** on `codex/sprint-013-constrained-drive` from `e3cd640` (169 paths, 34 criteria; 00 also applied page 47's registry rows). Before any product code, AC04 was found to contradict 05's routing, so 00 restarts it with this corrected definition: 04's rows AC03–05, AC12, AC13 and AC23 corrected, AC35 added, and 12 paths added for the migration and routing.
+
 ## The definition
 
 | Field | Value |
@@ -20,8 +22,8 @@ flowchart LR
 | Branch | `codex/sprint-013-constrained-drive` |
 | Base | `codex/sprint-012-register-drive-close`, after 00's commit of the planning package: dev's `ab386a8`, SPRINT-012's closure commits and the docs |
 | Objective | Composed by 07 from Pablo's words of 13 December and approved by Pablo the same day ("Approve"). Its text is in the JSON |
-| Scope | Exact paths from [08's path list](../08-low-level-design/37-sprint-013-task-table-paths.json): T1 to T8 (the experiments and the build) plus QA and QB (Q3: "Trust + 3 quick (Rec.)"). QC is left out. No path under `docs/asfg`, which the CLI refuses |
-| Acceptance | Every row of [04 page 21](../04-benchmarks-and-eval-strategy/21-sprint-013-criteria.md), copied exactly as "S013-ACnn: text" |
+| Scope | 181 exact paths from [08's path list](../08-low-level-design/37-sprint-013-task-table-paths.json): T1 to T8 (the experiments and the build) plus QA and QB (Q3: "Trust + 3 quick (Rec.)"). QC is left out. No path under `docs/asfg`, which the CLI refuses |
+| Acceptance | 35 rows, S013-AC01 to AC35: [04 page 21](../04-benchmarks-and-eval-strategy/21-sprint-013-criteria.md) and [page 23](../04-benchmarks-and-eval-strategy/23-sprint-013-proof-criteria.md), copied exactly as "S013-ACnn: text" |
 | Phases | Pablo's seven, on [page 49](49-sprint-013-scope-order-and-owners.md); the gate after phase 1 stops the build for Pablo's review |
 
 ## Values settled for the setup

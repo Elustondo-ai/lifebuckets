@@ -42,6 +42,8 @@ flowchart TB
 | [SPRINT-013 proof: gate and options](21-sprint-013-proof-gate-and-options.md) | When the hybrid build may start, and Pablo's options if creating in the pasted folder, copying a tracker or creating in a subfolder fails |
 | [SPRINT-013 proof: if C1 fails](22-sprint-013-if-c1-fails.md) | Follow-up steps only if `drive.file` can't create in the pasted folder: create then place (Pablo's A1), then the app-made folder |
 | [SPRINT-013 experiment G](23-sprint-013-experiment-g-revocation.md) | Revocation of each access path, the service account removing its own share, and 11's migration check M |
+| [SPRINT-013 phase 1: session script](25-sprint-013-session-script.md) | What Pablo does, in which account, in the half-day session on deployed dev, with the expected result of each step |
+| [SPRINT-013 C4: copying an adopted tracker](26-sprint-013-c4-copying-an-adopted-tracker.md) | Copying a tracker LifeBuckets didn't make into a new one the member owns, per tab first and by 05's rebuild if needed, validated item by item for Pablo's Q9 |
 
 ## How claims are labeled
 
@@ -51,4 +53,4 @@ Old documents are cited by path at commit `5737a9b`, because the old folders are
 ## Status
 
 Proposed by ASFG-06 (POC) on 30 November 2026 for review; no person has reviewed or accepted these pages. Approvals recorded in the old documents do not carry over to them.
-No experiment is running. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026). Pablo stopped the SPRINT-012 Drive proof on 12 December 2026 after P0 to P2 passed. SPRINT-012's unit tests and his live test on dev replace the rest (pages 13 to 16). For SPRINT-013, experiments A to G for hybrid Google access are planned as the sprint's gate (pages 17 to 23, 13 December 2026). They are phase 1 of the approved sprint, on deployed dev, and phase 2 is the go/no-go gate with Pablo's review.
+No experiment is running yet; SPRINT-013 is active, and its phase 1 session is scripted on page 25. The Sprint 006 Drive spike never ran and is superseded; the rescoped sprint's proof is part of its hosted walk-through. The daily-cycle Close day needs no proof (page 12, 8 December 2026). Pablo stopped the SPRINT-012 Drive proof on 12 December 2026 after P0 to P2 passed. SPRINT-012's unit tests and his live test on dev replace the rest (pages 13 to 16). For SPRINT-013, experiments A to G for hybrid Google access are planned as the sprint's gate (pages 17 to 23, 13 December 2026). They are phase 1 of the approved sprint, on deployed dev, and phase 2 is the go/no-go gate with Pablo's review.

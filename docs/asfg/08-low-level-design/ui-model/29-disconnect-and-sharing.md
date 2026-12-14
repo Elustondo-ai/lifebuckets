@@ -31,7 +31,7 @@ stateDiagram-v2
 | `stillon` | Every tracker route answers 403 `grant_ended`, `reason` `disconnected`. LifeBuckets reads no content through the share | "Disconnected · sharing still on", with Open sharing for {folder} ↗ and Check again |
 | `gone` | A check through our account can't reach the folder | "Fully disconnected. LifeBuckets can no longer see {folder}. Your files are still in Drive." |
 
-- **The check** is `GET /api/drive/access` (for 05). It runs on Check again, and once at each load of a disconnected member.
+- **The check** is `GET /api/drive/access` (05's [page 48](../../05-high-level-design-and-architecture/48-sprint-013-api-answers-for-ui-model.md)). It runs on Check again, and once at each load of a disconnected member. It allows one call every 10 seconds per member, because of the shared quota, so Check again stays disabled for 10 seconds after each check (Proposed by 08).
   - It tests whether our account can still reach the folder, not only its sharing list. So a folder anyone with the link can open stays `stillon`, with a line saying so (the wording is GUI Specs').
   - The server touches only the bound folder.
 - **Version (a)**, 05's default: the dialog adds that the member should remove {integration address} from the folder's sharing, which LifeBuckets can't do for them.

@@ -1,7 +1,7 @@
 # SPRINT-013: F5, OAuth authorization codes in Cloud Run logs
 
 This page is 11's half of F5 from 08's dev-test feedback: Google's authorization `code` appears in the request log of `/api/drive/callback`. 05 decides, and this page gives the operational facts and options (assignment §9.5: no credentials in logs).
-**Status.** ASFG-11, 13 December 2026. Planning only: no exclusion added, no log deleted. Codes are counted, never printed.
+**Status.** ASFG-11, 13 December 2026. **Option 1 is in place** since 13 December (page 32, S9; it also covers `/api/proof/callback`). No log was deleted. Codes are counted, never printed.
 
 ## Facts (read-only, lifebuckets-dev)
 

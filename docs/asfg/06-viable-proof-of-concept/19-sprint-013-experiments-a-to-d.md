@@ -6,7 +6,7 @@
 flowchart TB
     subgraph c["C: T1's token, in the registered LB013-root"]
         direction LR
-        c1["C1 create a Doc<br/>and a Sheet"] ~~~ c4a["C4 copy Existing<br/>Sheet, T1's token"] ~~~ c4b["C4 the same copy,<br/>by the SA"]
+        c1["C1 create a Doc<br/>and a Sheet"] ~~~ c4["C4 copy an adopted<br/>tracker (page 26)"]
         c5["C5 appProperties,<br/>across identities"]
     end
     subgraph d["D: nested folders"]
@@ -18,8 +18,8 @@ flowchart TB
     classDef no fill:#fee2e2,stroke:#b91c1c,color:#1f2937
     classDef unk fill:#fef3c7,stroke:#b45309,color:#1f2937
     classDef yes fill:#dcfce7,stroke:#15803d,color:#1f2937
-    class c4b,d4 no
-    class c1,c4a,c5,d1,d5 unk
+    class d4 no
+    class c1,c4,c5,d1,d5 unk
     class d3 yes
 ```
 
@@ -43,11 +43,11 @@ flowchart TB
 - **Setup:** T1 consents on the proof screen to `openid` and `drive.file` only, through the real callback, with offline access. Pablo screenshots the consent screen and records whether an "unverified app" screen appears. LB013-root is registered only by its pasted URL, so nothing is picked.
 - **Steps:**
   - C1: T1's token creates a Doc and a Sheet in LB013-root (`files.create` with a parent). The SA then lists and edits them, as in B.
-  - C4: T1's token copies Existing Sheet into LB013-root (`files.copy`), and the SA tries the same.
+  - C4, for Pablo's Q9: "Adopted tracker" is copied into a new tracker T1 owns: per tab first, then by `.xlsx`, then by 05's rebuild, stopping at the first that passes. Each is compared item by item, with the original left unchanged ([page 26](26-sprint-013-c4-copying-an-adopted-tracker.md)).
   - C5, for 09's risk 3: T1's token sets an `appProperties` key on a C1 file, and the SA reads it and queries for it. The SA sets one on another C1 file, and T1's token reads and queries it. If either side can't see the other's key, the same runs with public `properties`.
 - **Evidence:** for each attempt, the status and error reason; `isAppAuthorized` and `canAddChildren` on LB013-root, as T1's token sees it; `ownedByMe` on each new file; the SA's list and edit statuses; what each side's reads and queries return; the screenshots.
-- **Pass:** C1 creates both files, with `ownedByMe` true, and the SA then finds and edits them. C4 and C5 are recorded. Only T1's copy counts in C4: a copy by the SA is expected to fail, because an SA can't own files, and if it works it is still not acceptable, since T1 would not own it.
-- **Failure means:** if C1 fails, `drive.file` can't create in a folder registered by URL, so Pablo's four steps can't work as decided. Page 22's follow-up steps then run, and the evidence goes back to him. If T1's copy fails, a native Close copy of an adopted tracker needs one of 05's two options (05 page 42). If `appProperties` don't cross identities, 09's lookups move to `properties` or to Firestore IDs, which 09 already recommends.
+- **Pass:** C1 creates both files, with `ownedByMe` true, and the SA then finds and edits them. C4's comparison has its own pass rule (page 26), and C5 is recorded.
+- **Failure means:** if C1 fails, `drive.file` can't create in a folder registered by URL, so Pablo's four steps can't work as decided. Page 22's follow-up steps then run, and the evidence goes back to him. C4 picks and validates Q9's copy method (page 26). If `appProperties` don't cross identities, 09's lookups move to `properties` or to Firestore IDs, which 09 already recommends.
 
 ## D. Nested folders (unknown, except D4)
 - **Setup:** C's grants, with nothing picked. T1 made Nested and Deep.

@@ -48,7 +48,7 @@ This folder holds the screen-by-screen specifications for LifeBuckets' daily cyc
 | [34 Connect your folder: steps 1 and 2](34-connect-your-folder-four-steps.md) | SPRINT-013 planning: the intro, choosing a folder in My Drive, and sharing it with the integration address | Connecting, hybrid |
 | [35 Checking the folder and file creation](35-checking-the-folder-and-file-creation.md) | SPRINT-013 planning: the folder link's checks and their texts, the `drive.file` permission, and the finish | Connecting, hybrid |
 | [36 Why both permissions, and recovery](36-why-both-permissions-and-recovery.md) | SPRINT-013 planning: the explainer, checking in Google, a band for each missing permission, Disconnect for both, moving full-Drive users | Drive access, hybrid |
-| [37 Move into a new tracker](37-move-into-a-new-tracker.md) | SPRINT-013 planning: the offer when LifeBuckets finds a tracker it didn't make, the move, and Q9 | Connecting, hybrid |
+| [37 Move into a new tracker](37-move-into-a-new-tracker.md) | SPRINT-013 planning: the one-time move when LifeBuckets finds a tracker it didn't make, as Pablo decided in Q9 and Q9b | Connecting, hybrid |
 | [v2.1 proposal](v2/README.md) | The daily lifecycle after PME's 9 December review: storyboard, mockups, definitions, journeys and decisions | All |
 
 ## Inputs

@@ -19,7 +19,7 @@ flowchart LR
 - share the root with the integration account and re-consent with `drive.file`;
 - check that no `drive` scope remains, then end the legacy shares with the runtime identity.
 
-Rollback is revision `00011-qqw` plus an explicit full-drive re-consent, which is why `drive` leaves the consent screen last. Each revoke and unshare needs Pablo's yes.
+Rollback is traffic back to the last good revision (`00012-4bl` since the dev secret rotation on 14 December), never a full-drive re-consent: Pablo ruled out full-Drive authorization, and a D3 user stays in local mode until Q14 is answered. `drive` leaves the consent screen last, at M5. Each revoke and unshare needs Pablo's yes.
 
 ## Dependencies and risks (deliverable 14)
 

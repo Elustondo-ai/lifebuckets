@@ -28,7 +28,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | Proof experiments A to G on the deployed lifebuckets-dev, behind a test path, with the gate of 06 page 21, as AC24 to AC32 on [page 23](23-sprint-013-proof-criteria.md) and the gate AC20 set it | 06 and Pablo, T1 and T2, one session of about half a day | How Google really treats shares, drive.file grants, offline use and revocation | AC03 to AC05, AC07 to AC12, AC19, AC20, AC23 |
 | Python with simulated Google | 09, in CI | Routing, root and tenant checks, idempotency, credential storage, Close day | AC02, AC04 to AC13, AC17, AC23 |
-| Browser with simulated Google | 09, in CI | The four steps, messages, copy control and the dev-test fixes, at 320 px and on desktop | AC01, AC02, AC06, AC12, AC15, AC34 |
+| Browser with simulated Google | 09, in CI | The four steps, messages, copy control and the dev-test fixes, at 320 px and on desktop | AC01, AC02, AC06, AC12, AC15, AC34, AC35 |
 | Security scans | 09, in CI | No token or code outside the store, no stray Google import, no broad scope | AC07, AC11, AC17 |
 | Walkthrough on dev, phases 6 and 7 | Pablo, disposable account, from the URL and instructions | The whole flow with real Google, as screenshots | AC01, AC07, AC11, AC16, AC18, AC22, AC33 |
 | People test on dev, 08 page 36 | Pablo observes P1 and P2 | That the steps, the checks in Google and Disconnect make sense without technical knowledge | AC14, AC16 |
@@ -59,5 +59,5 @@ flowchart TB
 ## Open points
 
 - Settled: the pass rules and the gate are on 06 pages 19 to 21, and M is recorded only. 06 may still add Pablo's A1 as a variant of C.
-- One integration account means every member shares its rate limit (09's risk 7); 11 found it counts as one Sheets user for every tenant, at 60 requests a minute. The walkthrough records any 429 answer. If 05 moves tracker reads and writes to the token of the member, AC05 changes and a quota row joins the criteria.
+- One integration account means every member shares its rate limit (09's risk 7); 11 found it counts as one Sheets user for every tenant, at 60 requests a minute. The walkthrough records any 429 answer. 05 moved the reads and writes of a tracker LifeBuckets created to the token of the member, and AC35 checks both quotas.
 - Settled: the dev consent screen is In production and unverified, not in Testing (07, from its pages 40 and 43 and 11's page 26). So the seven-day expiry of refresh tokens does not apply to Experiment E.

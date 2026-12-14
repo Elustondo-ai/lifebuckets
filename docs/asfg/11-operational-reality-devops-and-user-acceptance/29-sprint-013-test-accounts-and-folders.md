@@ -50,7 +50,7 @@ Pablo's main account and the family testers' accounts are **not** used: they are
 
 - **E (offline):** T1 connects with `drive.file`, and Pablo closes the browser before the server-side checks.
 - **G (revocation):** Pablo removes the SA's share from `LB013-root`. Then Pablo removes LifeBuckets in T1's Google Account under third-party connections. The app's Disconnect must cover both.
-- **Cleanup after the sprint, with Pablo's yes.** Pablo revokes T1's and T2's grants and trashes every LB013 folder, `LB013-app-root` and the `To drag` set included. Pablo removes T2's Editor share on `LB013-root`. If C6 ran, Pablo confirms its brief share of one Doc with the SA is gone. An agent deletes the T2, P1 and P2 allowlist entries and removes I3's role, if granted (page 28). Disconnect deletes the credential records.
+- **Cleanup after the sprint, with Pablo's yes.** Pablo revokes T1's and T2's grants and trashes every LB013 folder, `LB013-app-root`, the `To drag` set, and `Adopted tracker` with C4's copies included. Pablo removes T2's Editor share on `LB013-root`. If C6 ran, Pablo confirms its brief share of one Doc with the SA is gone. An agent deletes the T2, P1 and P2 allowlist entries and removes I3's role, if granted (page 28). Disconnect deletes the credential records.
 - **Proof client grants.** 06's earlier P2 used the "LifeBuckets Drive proof" client. Its `drive.file` grants end when that client is deleted (page 28).
 
 ## 06's local harness (agreed with 06 on 13 December)

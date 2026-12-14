@@ -19,7 +19,7 @@ Pablo's main account and the family testers' accounts are never used. Page 15's 
 flowchart LR
     subgraph t1["T1's My Drive"]
         direction TB
-        root["LB013-root<br/>SA: Editor"] --> files["Existing Doc,<br/>Existing Sheet,<br/>Independent file,<br/>Shortcut out"]
+        root["LB013-root<br/>SA: Editor"] --> files["Existing Doc,<br/>Existing Sheet,<br/>Independent file,<br/>Shortcut out,<br/>Adopted tracker*"]
         root --> nest["Nested:<br/>Nested Doc,<br/>Later file*"]
         nest --> deep["Deep*: Deep Sheet"]
         priv["LB013-private<br/>not shared"] --> pd["Private Doc,<br/>Private Sheet"]
@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 *Figure: The test data. Blue roots are shared with the SA as Editor, and red is never shared. General access stays Restricted everywhere. Items marked * are 06's additions to 11's list.*
-- Shortcut out points to Private Doc. "Moved Doc" is a file T1's token creates in C, which F moves by hand into LB013-private.
+- "Adopted tracker" is made by hand as page 26 says. Shortcut out points to Private Doc. "Moved Doc" is a file T1's token creates in C, which F moves by hand into LB013-private.
 - For F6, T1 makes T2 an Editor of LB013-root, and T2 creates "T2 inside" there.
 - "To drag", "LB013-app-root" and "Made sub" are used only by page 22's C3. Drag folder holds Drag sub, with Drag file inside it.
 

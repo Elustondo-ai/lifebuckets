@@ -39,7 +39,7 @@ A disconnected member never falls back to `local`, because the tracker in Drive 
 
 ## Drive needs approval
 
-- **Under the four steps it splits in two** ([page 28](28-two-permissions-after-connecting.md)): 409 `folder_unshared` when the share is gone, and `grant_ended` with `reason` `ended` refusing creates only, while marks still save through the share. `reason` `disconnected` still refuses every tracker route.
+- **Under the four steps it splits in two** ([page 28](28-two-permissions-after-connecting.md)): 409 `folder_unshared` when the share is gone, and 403 `grant_ended` when the file permission ends. That stops the tracker too, since LifeBuckets reads and writes the tracker it created through the member's grant (05's page 41).
 - **Only for `linked` members.** A `linked_no_folder` member reads and writes through the service account's share, so their tracker routes keep working without a grant, and only Close answers 409 `folder_needed`.
 - **When.** Every tracker route answers 403 `grant_ended` with a `reason`. It is `disconnected` after Disconnect Google. It is `ended` when Google answers `invalid_grant`, which does not say whether the grant was revoked or expired. On dev, a consent screen left in Testing ends tokens after 7 days, which 11 checks (05's page 29).
 - **What each screen may still do.** A trusted device shows its saved copy with its read time. Steps and views work, and marks and reflections queue as they do offline, to be sent after Reconnect. Phase events are disabled. An untrusted device shows only the Reconnect screen.
@@ -59,4 +59,4 @@ Pablo chose it on 12 December ("i agree with gpt general direccion"), over D2's 
 - Reconnect, above: the recorded root and tracker, with nothing re-picked;
 - [page 19](19-closing-an-account.md) and Disconnect Google: the revoke ends Drive-wide access.
 
-SPRINT-013 retires it once the experiments pass and Pablo decides Q4, and [page 30](30-moving-off-full-drive.md) moves its grants.
+Pablo's start terms of 13 December rule out full-Drive OAuth authorization, which 00 reads as Q4 answered (07's page 46). [Page 30](30-moving-off-full-drive.md) moves its grants.

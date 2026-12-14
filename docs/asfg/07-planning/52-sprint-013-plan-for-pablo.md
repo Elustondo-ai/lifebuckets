@@ -13,7 +13,7 @@ flowchart LR
 
 ## What you get at the end (your Definition of Done)
 
-A working app on lifebuckets-dev with the complete new registration. You choose a folder, share it with the LifeBuckets integration account, paste its link, and allow file creation (`drive.file`). The server checks ownership, sharing and isolation, and LifeBuckets creates your tracker as your file in that folder. Security and revocation are verified. You get a live URL and clear instructions. There is no Picker, no Google token in the browser, no full-Drive request and no production change. 04's 34 criteria check each item ([04 page 21](../04-benchmarks-and-eval-strategy/21-sprint-013-criteria.md), and [page 23](../04-benchmarks-and-eval-strategy/23-sprint-013-proof-criteria.md) for phases 1 and 2).
+A working app on lifebuckets-dev with the complete new registration. You choose a folder, share it with the LifeBuckets integration account, paste its link, and allow file creation (`drive.file`). The server checks ownership, sharing and isolation, and LifeBuckets creates your tracker as your file in that folder. Security and revocation are verified. You get a live URL and clear instructions. There is no Picker, no Google token in the browser, no full-Drive request and no production change. 04's 35 criteria check each item ([04 page 21](../04-benchmarks-and-eval-strategy/21-sprint-013-criteria.md), and [page 23](../04-benchmarks-and-eval-strategy/23-sprint-013-proof-criteria.md) for phases 1 and 2).
 
 ## Your manual steps before the start ([11 page 32](../11-operational-reality-devops-and-user-acceptance/32-sprint-013-manual-setup-before-start.md), exact values there)
 
@@ -33,15 +33,16 @@ A working app on lifebuckets-dev with the complete new registration. You choose 
 | 6 Deploy to dev and migration | 09 and 11 | Each revoke needs your yes |
 | 7 Your live test | You | The live URL and instructions (AC24) |
 
-09's estimate, with the queue fixes you chose, is about 20.5–33.5 working days, before the gate, the people test and your test ([09 page 17](../09-build-and-test-cycle/17-sprint-013-feasibility-sizes.md)).
+09's estimate, with the queue fixes you chose and the one-time tracker copy (Q9), is about 22–37 working days, or about 19–33 if the per-tab copy works in experiment C4, before the gate, the people test and your test ([09 page 17](../09-build-and-test-cycle/17-sprint-013-feasibility-sizes.md)).
 
 ## Decided on 13 December
 
-The four-step baseline, the binding by owner check (Q2), the dedicated account (Q1), one sprint in seven phases, the create-then-place exception (Q12), the start with your constraints, retiring full Drive (Q4), the queue (Q3) and the objective ("Approve").
+The four-step baseline, the binding by owner check (Q2), the dedicated account (Q1), one sprint in seven phases, the create-then-place exception (Q12), the start with your constraints, retiring full Drive (Q4), the queue (Q3), the objective ("Approve"), the one-time tracker copy (Q9) and no reads outside the folder (Q9b).
 
 ## Still to ask you, one at a time, during the sprint (none blocks the start)
 
-- **Q9**, before T6: offer to move an older tracker's data into a new one LifeBuckets creates, keeping the old one.
+- **Q15**, before T6: the new tracker keeps an extra tab, "About this migration", because nothing may be deleted. Keep it (Rec.), or rebuild the first tab instead.
+- **Q13 and Q14**, before T8: may a failing folder be swapped during the move (Rec. yes); and a rollback runs in local mode only (Rec.).
 - **Q10:** warn or block a folder anyone with the link can open.
 - **F2:** an "Account" row in the menu.
 - **Q8**, after experiment G: who removes the share at Disconnect.

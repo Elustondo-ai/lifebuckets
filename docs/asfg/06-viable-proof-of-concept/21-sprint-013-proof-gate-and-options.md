@@ -41,7 +41,7 @@ If both fail, 05 reopens its alternatives ([page 39](../05-high-level-design-and
 
 ## Smaller options, recommended first
 
-- **C4 fails (no native copy of an adopted tracker):** at registration LifeBuckets creates a new tracker and moves the data into it, so later Close copies are native. Otherwise each copy is a Sheet filled with values, without formatting or formulas (05 page 42).
+- **C4, Q9's copy method:** the first of the per-tab copy, the `.xlsx` round trip and 05's rebuild that keeps every kept row of 05 page 49 wins. If none does, especially for charts or pivot tables, Pablo decides at the gate, shown what is lost (page 26).
 - **C5 fails (`appProperties` stay with one identity):** lookups move to public `properties` or to Firestore IDs (09).
 - **D1 fails (no create in existing subfolders):** LifeBuckets writes only in its root and in subfolders it made, and reads user-made ones through the SA. If D5 passes, the SA could move a file into a subfolder instead.
 - **D3 fails while C1 passes:** LifeBuckets keeps no subfolders of its own, and its files stay at the top of the root.
