@@ -567,7 +567,7 @@ def test_the_constrained_flow_builds_a_drive_file_grant_by_subject_and_the_integ
     from server.app import google_component
     from server.gwi import DRIVE_FILE_SCOPE, DRIVE_SCOPE
     from server.gwi.simulated import MemoryDocs
-    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', CONSTRAINED)
+    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', CONSTRAINED, reported=lambda: 'lifebuckets-dev')
     assert gwi.flow == 'constrained' and callable(gwi.account)
     assert gwi.oauth.by_subject is True and gwi.oauth.include_granted_scopes is False
     assert gwi.oauth.required_scope == DRIVE_FILE_SCOPE and gwi.oauth.refused_scopes == {DRIVE_SCOPE}
@@ -580,7 +580,7 @@ def test_the_legacy_flow_is_unchanged_and_has_no_account():
     from server.gwi.simulated import MemoryDocs
     legacy = {**{k: v for k, v in CONSTRAINED.items() if k not in ('LIFEBUCKETS_DRIVE_FLOW', 'LIFEBUCKETS_INTEGRATION_ACCOUNT')},
               'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-dev.web.app/api/drive/callback'}
-    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', legacy)
+    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', legacy, reported=lambda: 'lifebuckets-dev')
     assert gwi.flow == 'legacy' and gwi.account is None and gwi.oauth.by_subject is False
     assert gwi.credentials.default_scope == DRIVE_SCOPE
 
@@ -588,14 +588,15 @@ def test_the_legacy_flow_is_unchanged_and_has_no_account():
 @pytest.mark.parametrize('change,message', [
     ({'LIFEBUCKETS_DRIVE_FLOW': 'full'}, 'constrained or unset'),
     ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': ''}, 'needs LIFEBUCKETS_INTEGRATION_ACCOUNT'),
-    ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'someone@example.test'}, "integration account's full address"),
+    ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'someone@example.test'}, 'belong to this project'),
+    ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'lifebuckets-drive@lifebuckets-bd43d.iam.gserviceaccount.com'}, 'belong to this project'),
     ({'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-dev.web.app/api/drive/callback'}, 'drive-callback.html'),
 ])
 def test_the_constrained_flow_refuses_an_incomplete_or_wrong_setting(change, message):
     from server.app import google_component
     from server.gwi.simulated import MemoryDocs
     with pytest.raises(ValueError, match=message):
-        google_component(MemoryDocs(), 'lifebuckets-dev', {**CONSTRAINED, **change})
+        google_component(MemoryDocs(), 'lifebuckets-dev', {**CONSTRAINED, **change}, reported=lambda: 'lifebuckets-dev')
 
 
 def test_the_routed_drive_and_sheets_get_the_account_only_in_the_constrained_flow():
@@ -607,3 +608,54 @@ def test_the_routed_drive_and_sheets_get_the_account_only_in_the_constrained_flo
         setup = DriveSetup.__new__(DriveSetup)
         setup.gwi = SimpleNamespace(drive_api=None, credentials=None, audit=None, account=given)
         assert setup.drive(setup.principal({'uid': 'u1', 'regId': 'r1'})).account is expected
+
+
+# ---- Production refuses the constrained flow until Pablo's release (05's page 41, 32bc918c8178; 11's page 04) --------
+
+PROD_CONSTRAINED = {**CONSTRAINED, 'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-bd43d.web.app/drive-callback.html',
+                    'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'lifebuckets-drive@lifebuckets-bd43d.iam.gserviceaccount.com'}
+
+
+def test_production_refuses_the_constrained_flow_and_keeps_the_legacy_one():
+    from server.app import google_component
+    from server.gwi.simulated import MemoryDocs
+    with pytest.raises(ValueError, match="isn't released"):
+        google_component(MemoryDocs(), 'lifebuckets-bd43d', PROD_CONSTRAINED, reported=lambda: 'lifebuckets-bd43d')
+    legacy = {k: v for k, v in PROD_CONSTRAINED.items() if k not in ('LIFEBUCKETS_DRIVE_FLOW', 'LIFEBUCKETS_INTEGRATION_ACCOUNT')}
+    legacy['LIFEBUCKETS_OAUTH_REDIRECT_URI'] = 'https://lifebuckets-bd43d.web.app/api/drive/callback'
+    assert google_component(MemoryDocs(), 'lifebuckets-bd43d', legacy, reported=lambda: 'lifebuckets-bd43d').flow == 'legacy'
+
+
+def test_a_runtime_reporting_another_project_refuses_the_constrained_flow():
+    from server.app import google_component
+    from server.gwi.simulated import MemoryDocs
+    with pytest.raises(ValueError, match="isn't released"):   # a setting that names dev can't lift it in production
+        google_component(MemoryDocs(), 'lifebuckets-dev', CONSTRAINED, reported=lambda: 'lifebuckets-bd43d')
+    assert google_component(MemoryDocs(), 'lifebuckets-dev', CONSTRAINED, reported=lambda: None).flow == 'constrained'
+
+
+def test_the_released_list_is_dev_only_and_the_same_in_both_checks():
+    from server.app import CONSTRAINED_RELEASED_PROJECTS
+    deployment = deployment_module()
+    assert CONSTRAINED_RELEASED_PROJECTS == ('lifebuckets-dev',)   # Pablo's release changes this line, in review
+    assert deployment.CONSTRAINED_RELEASED_PROJECTS == CONSTRAINED_RELEASED_PROJECTS
+
+
+def test_deploy_sets_the_constrained_flow_on_dev_and_refuses_it_for_prod(monkeypatch):
+    deployment = deployment_module()
+    deployment.use_target('dev')
+    base = {'oauthClientId': '123-abc.apps.googleusercontent.com', 'oauthSecretVersion': '3',
+            'kmsKey': 'projects/lifebuckets-dev/locations/l/keyRings/r/cryptoKeys/k', 'driveFlow': 'constrained',
+            'integrationAccount': 'lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com'}
+    env, _ = deployment.drive_settings(base)
+    assert env['LIFEBUCKETS_DRIVE_FLOW'] == 'constrained'
+    assert env['LIFEBUCKETS_OAUTH_REDIRECT_URI'] == 'https://lifebuckets-dev.web.app/drive-callback.html'
+    for broken in ({**base, 'integrationAccount': 'lifebuckets-drive@lifebuckets-bd43d.iam.gserviceaccount.com'},
+                   {**base, 'driveFlow': 'full'}):
+        with pytest.raises(RuntimeError):
+            deployment.drive_settings(broken)
+    assert 'LIFEBUCKETS_DRIVE_FLOW' not in deployment.drive_settings({k: v for k, v in base.items() if k != 'driveFlow'})[0]
+    deployment.use_target('prod')
+    with pytest.raises(RuntimeError, match="isn't released for prod"):
+        deployment.drive_settings({**base, 'integrationAccount': 'lifebuckets-drive@lifebuckets-bd43d.iam.gserviceaccount.com'})
+

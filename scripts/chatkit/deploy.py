@@ -24,6 +24,9 @@ CLIENT_ID_PATTERN = re.compile(r"[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com"
 # integration account it impersonates, and the Firebase uids of the test accounts that may use it.
 PROOF_SECRET = "lifebuckets-hybrid-proof-client-secret"
 ACCOUNT_PATTERN = re.compile(r"[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com")
+# The projects where SPRINT-013's constrained Drive flow is released: the same list as server/app.py (a test keeps them
+# equal). Pablo's release adds lifebuckets-bd43d in one reviewed commit (05's page 41).
+CONSTRAINED_RELEASED_PROJECTS = ("lifebuckets-dev",)
 UID_PATTERN = re.compile(r"[A-Za-z0-9]{1,128}")
 # The two approved targets. Each is released only from its own branch into its own project, with its own
 # release state and build (S007-AC02). Only prod reads the local key file; dev's key is stored by Pablo (S007-AC05).
@@ -202,12 +205,25 @@ def drive(state):
 
 
 def drive_settings(state):
-    """The four Drive settings for Cloud Run, all or none: the server refuses to start with only some of them."""
+    """The four Drive settings for Cloud Run, all or none: the server refuses to start with only some of them. With
+    `driveFlow: constrained` (SPRINT-013), also the flow and this project's own integration account, with the redirect
+    at the static page; refused for a project where the flow isn't released, as the server refuses it."""
+    flow = state.get("driveFlow")
+    if flow not in (None, "constrained"):
+        raise RuntimeError("driveFlow must be constrained or absent")
+    if flow == "constrained" and PROJECT not in CONSTRAINED_RELEASED_PROJECTS:
+        raise RuntimeError(f"The constrained Drive flow isn't released for {TARGET}")
     if not (state.get("oauthClientId") and state.get("oauthSecretVersion") and state.get("kmsKey")):
         print("Drive stays off: provision with --oauth-client-id once the client and its secret exist.")
         return {}, []
     env = {"LIFEBUCKETS_OAUTH_CLIENT_ID": state["oauthClientId"],
            "LIFEBUCKETS_OAUTH_REDIRECT_URI": f"{HOST}/api/drive/callback", "LIFEBUCKETS_KMS_KEY": state["kmsKey"]}
+    if flow == "constrained":
+        account = state.get("integrationAccount", "")
+        if not ACCOUNT_PATTERN.fullmatch(account) or not account.endswith(f"@{PROJECT}.iam.gserviceaccount.com"):
+            raise RuntimeError("The constrained flow needs this project's own integration account (ADR-11)")
+        env.update({"LIFEBUCKETS_DRIVE_FLOW": "constrained", "LIFEBUCKETS_INTEGRATION_ACCOUNT": account,
+                    "LIFEBUCKETS_OAUTH_REDIRECT_URI": f"{HOST}/drive-callback.html"})
     return env, [f"LIFEBUCKETS_OAUTH_CLIENT_SECRET={OAUTH_SECRET}:{state['oauthSecretVersion']}"]
 
 
@@ -254,6 +270,9 @@ def backend(state):
     drive_env, drive_secrets = drive_settings(state)
     env.update(drive_env)
     proof_env, proof_secrets = proof_settings(state)
+    if proof_env.get("LIFEBUCKETS_INTEGRATION_ACCOUNT", env.get("LIFEBUCKETS_INTEGRATION_ACCOUNT")) != \
+            env.get("LIFEBUCKETS_INTEGRATION_ACCOUNT", proof_env.get("LIFEBUCKETS_INTEGRATION_ACCOUNT")):
+        raise RuntimeError("The proof and the constrained flow must name the same integration account")
     env.update(proof_env)
     secrets = [f"OPENAI_API_KEY={SECRET}:{state['secretVersion']}", *drive_secrets, *proof_secrets]
     cloud("run", "deploy", SERVICE, f"--image={image}", f"--region={REGION}",

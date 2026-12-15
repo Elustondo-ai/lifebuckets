@@ -903,6 +903,9 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
 
 # The two approved hosted projects: production and dev (S007-AC03). Any other declared project is refused.
 APPROVED_PROJECTS = ("lifebuckets-bd43d", "lifebuckets-dev")
+# SPRINT-013's constrained Drive flow starts only in a project listed here (05's page 41, 32bc918c8178). Pablo's release
+# adds lifebuckets-bd43d in one reviewed commit to main: no setting lifts it. scripts/chatkit/deploy.py keeps the same list.
+CONSTRAINED_RELEASED_PROJECTS = ("lifebuckets-dev",)
 
 
 def configured_app():
@@ -984,7 +987,16 @@ INTEGRATION_SETTING = "LIFEBUCKETS_INTEGRATION_ACCOUNT"
 STATIC_CALLBACK = "/drive-callback.html"   # ADR-15: Google returns to a static page, which POSTs the code
 
 
-def google_component(docs, project, environ=None):
+def runtime_project():
+    """The project the runtime's own credentials report (the metadata server on Cloud Run), or None."""
+    try:
+        import google.auth
+        return google.auth.default()[1]
+    except Exception:
+        return None
+
+
+def google_component(docs, project, environ=None, reported=runtime_project):
     """The integration component against real Google, from the environment, or None while Drive isn't configured."""
     environ = os.environ if environ is None else environ
     values = {key: environ.get(key, "").strip() for key in DRIVE_SETTINGS}
@@ -1000,8 +1012,15 @@ def google_component(docs, project, environ=None):
             not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].endswith(ending):
         raise ValueError(f"The OAuth redirect must be https://<hosting>{ending}")
     address = environ.get(INTEGRATION_SETTING, "").strip()
-    if flow == "constrained" and not address:
-        raise ValueError(f"The constrained flow needs {INTEGRATION_SETTING}")
+    if flow == "constrained":
+        # A refused start, like the proof flag in production: the previous revision keeps serving (05's page 41).
+        runtime = reported()
+        if project not in CONSTRAINED_RELEASED_PROJECTS or (runtime is not None and runtime != project):
+            raise ValueError("The constrained Drive flow isn't released for this project")
+        if not address:
+            raise ValueError(f"The constrained flow needs {INTEGRATION_SETTING}")
+        if not address.endswith(f"@{project}.iam.gserviceaccount.com"):
+            raise ValueError("The integration account must belong to this project (ADR-11)")
     from types import SimpleNamespace
     from server.gwi import HttpClient
     from server.gwi.audit import AuditManager
