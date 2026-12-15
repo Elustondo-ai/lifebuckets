@@ -9,7 +9,9 @@ named and protected ranges, the developer metadata, the locale and the time zone
 renamed, rewrites each broken formula, chart source or pivot source from the source's text. After 06's phase 1 run
 (page 24, finding 5; 05's page 49) it also re-enters every formula that reads another tab or a named range, even when
 its text already matches, since a reference made before its tab had its name stays unresolved; recreates the named
-ranges against the new sheet IDs, updating one the copy brought rather than adding a second; and restores each row's
+ranges against the new sheet IDs, updating one the copy brought rather than adding a second, and renaming one the copy
+brought under another name at the same place (06's page 27, day 2), so a range is added only when nothing matches and
+a copied range left over is counted, never deleted; and restores each row's
 and column's size where the copy differs. Before restoring, it records a diagnosis of what the copy itself kept, in
 counts and lengths only. No tab is ever deleted: the new file's empty default tab becomes "About this migration",
 placed last, and the comparison skips it; a file without one (an import) gets it added. If the tab copy loses a kept
@@ -277,18 +279,7 @@ class SheetCopy:
         await self.member.sheets_batch(target_id, restore, item="restore tabs")
         copied = await self.read(self.member, target_id, "new tracker")
         after_copy = diagnose(source_doc, copied)   # what copyTo kept by itself, before anything is restored
-        by_name = {n.get("name"): n for n in copied.get("namedRanges") or []}
-        extra, named = [], {"updated": 0, "added": 0}
-        for wanted in source_doc.get("namedRanges") or []:
-            mapped = _map(wanted, ids)
-            there = by_name.get(wanted.get("name"))
-            if there is None:
-                extra.append({"addNamedRange": {"namedRange": mapped}})
-                named["added"] += 1
-            elif not _same(there.get("range"), mapped.get("range")):
-                extra.append({"updateNamedRange": {"namedRange": {"namedRangeId": there["namedRangeId"],
-                              "name": wanted.get("name"), "range": mapped.get("range")}, "fields": "range"}})
-                named["updated"] += 1
+        extra, named = self._named_requests(source_doc.get("namedRanges") or [], copied.get("namedRanges") or [], ids)
         for sheet in source_doc.get("sheets") or []:
             extra += [{"addProtectedRange": {"protectedRange": _map(p, ids)}} for p in sheet.get("protectedRanges") or []]
         extra += [{"createDeveloperMetadata": {"developerMetadata": _map(m, ids)}}
@@ -302,6 +293,36 @@ class SheetCopy:
         return {"givenTitles": given, "tabs": count, "fixed": fixed, "afterCopy": after_copy,
                 "restored": {"namedRanges": named, "sizeRequests": sum("updateDimensionProperties" in r for r in sizes),
                              "gridAppends": sum("appendDimension" in r for r in sizes)}}
+
+    @staticmethod
+    def _named_requests(wanted_ranges, copied_ranges, ids):
+        """Restores the source's named ranges on the copy (06's page 27, day 2): a range copyTo brought under the same
+        name is updated where its range differs; one it brought under another name at the same place is renamed; only
+        a name nothing matches is added. A copied range left unmatched is counted, never deleted."""
+        requests, named = [], {"updated": 0, "renamed": 0, "added": 0, "leftOver": 0}
+        by_name = {n.get("name"): n for n in copied_ranges}
+        used = {by_name[w.get("name")]["namedRangeId"] for w in wanted_ranges if w.get("name") in by_name}
+        for wanted in wanted_ranges:
+            mapped = _map(wanted, ids)
+            there = by_name.get(wanted.get("name"))
+            if there is not None:
+                if not _same(there.get("range"), mapped.get("range")):
+                    requests.append({"updateNamedRange": {"namedRange": {"namedRangeId": there["namedRangeId"],
+                                     "name": wanted.get("name"), "range": mapped.get("range")}, "fields": "range"}})
+                    named["updated"] += 1
+                continue
+            placed = next((n for n in copied_ranges if n["namedRangeId"] not in used
+                           and _same(n.get("range"), mapped.get("range"))), None)
+            if placed is not None:
+                used.add(placed["namedRangeId"])
+                requests.append({"updateNamedRange": {"namedRange": {"namedRangeId": placed["namedRangeId"],
+                                 "name": wanted.get("name")}, "fields": "name"}})
+                named["renamed"] += 1
+            else:
+                requests.append({"addNamedRange": {"namedRange": mapped}})
+                named["added"] += 1
+        named["leftOver"] = sum(n["namedRangeId"] not in used for n in copied_ranges)
+        return requests, named
 
     def _size_requests(self, source_doc, target):
         """Restores row and column sizes and hidden states where the copy differs, and appends rows or columns where

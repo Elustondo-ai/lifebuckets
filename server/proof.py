@@ -263,6 +263,9 @@ class Recorded:
             except GoogleError as error:
                 self.recorder.row(self.who, name, item, error.status, error.reason)
                 raise
+            except GwiError as refused:   # the grant's token refused before any call, e.g. grant_ended after G3
+                self.recorder.row(self.who, name, item, None, refused.code)
+                raise
             self.recorder.row(self.who, name, item, GOOGLE_STATUS.get() or 200, None,
                               result if isinstance(result, dict) else None,
                               result if isinstance(result, int) and not isinstance(result, bool) else None)
@@ -459,6 +462,23 @@ class Proof:
             return await coro
         except GoogleError as error:
             return error
+
+    async def _reach(self, coro):
+        """`_try` that also keeps a grant refusal (grant_ended after G3), for the G steps that run after a revoke: the
+        step records that identity as not reached instead of losing its map (06's page 27, day 2)."""
+        try:
+            return await coro
+        except (GoogleError, GwiError) as error:
+            return error
+
+    @staticmethod
+    def _why(result):
+        """The reason a `_reach` failed: Google's reason (or status), or the grant refusal's code; None on success."""
+        if isinstance(result, GwiError):
+            return result.code
+        if isinstance(result, GoogleError):
+            return result.reason or (str(result.status) if result.status else None)
+        return None
 
     # registration and the check (F4, F6)
 
@@ -757,9 +777,10 @@ class Proof:
         first = await self._refresh_with(ctx, self.credentials, "first")
         second = await self._refresh_with(ctx, self.second, "second") if await self.second.has(ctx["uid"]) else None
         # After G1 unshares the root, `_root` itself may refuse; the revoke has already happened, so keep the result.
-        made = await self._try(self._created_in_root(ctx, "G3 Doc", DOC_MIME))
+        made = await self._reach(self._created_in_root(ctx, "G3 Doc", DOC_MIME))
         return {"verdict": "pass" if first != "ok" else "fail", "revoked": revoked if isinstance(revoked, str) else None,
-                "firstRefresh": first, "secondRefresh": second, "createdAfterRevoke": isinstance(made, dict)}
+                "firstRefresh": first, "secondRefresh": second, "createdAfterRevoke": isinstance(made, dict),
+                "createdAfterRevokeReason": self._why(made)}   # folder_unshared after G1, grant_ended otherwise
 
     async def _created_in_root(self, ctx, name, mime):
         try:
@@ -769,7 +790,7 @@ class Proof:
         return await self._create(ctx, "member", name, mime, root)
 
     async def _step_G4(self, ctx):
-        found = {name: isinstance(await self._try(ctx["member"].get(self._need(ctx["items"], name), item=name)), dict)
+        found = {name: isinstance(await self._reach(ctx["member"].get(self._need(ctx["items"], name), item=name)), dict)
                  for name in ("C1 Doc", "C1 Sheet") if self._id(ctx["items"], name)}
         return {"verdict": "recorded", "reached": found}
 
@@ -783,7 +804,7 @@ class Proof:
             for name in ("Existing Doc", "C1 Doc"):
                 file_id = self._id(ctx["items"], name)
                 if file_id:
-                    reached[f"{who}:{name}"] = isinstance(await self._try(ctx[who].get(file_id, item=name)), dict)
+                    reached[f"{who}:{name}"] = isinstance(await self._reach(ctx[who].get(file_id, item=name)), dict)
         return {"verdict": "pass" if not any(reached.values()) else "fail", "reached": reached}
 
     # C4: the adopted tracker's copy (05's page 49; 06's page 26). The proof never switches a member's tracker.

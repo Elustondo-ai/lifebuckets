@@ -3,7 +3,8 @@ fake copyTo behaves as Google is expected to and as C4 must cope with: it names 
 a tab not copied yet broken, keeps references to other tabs pointing at the source, and carries no named range,
 protected range, developer metadata, locale or time zone. Three switches add what 06's phase 1 run suggested
 (page 24, finding 5): `keep_text` keeps a broken reference's text but not its result, `drop_sizes` resets row and
-column sizes, and `copies_named` brings a named range along with the wrong range. No live call."""
+column sizes, and `copies_named` brings a named range along with the wrong range. Day 2 (06's page 27) adds
+`renames_named`: copyTo brings the range at its place but under another name. No live call."""
 import copy
 import json
 import re
@@ -22,7 +23,7 @@ class World:
         self.meta = {"source": {"modifiedTime": "2026-12-14T10:00:00Z"}}
         self.revisions, self.comments, self.batches = {"source": 4}, {"source": 1}, []
         self.next_id = 1000
-        self.keep_text = self.drop_sizes = self.copies_named = False
+        self.keep_text = self.drop_sizes = self.copies_named = self.renames_named = False
 
     def empty(self, file_id):
         self.docs[file_id] = {"spreadsheetId": file_id, "properties": {"title": "New", "locale": "en_US",
@@ -65,6 +66,12 @@ class World:
                     self.next_id += 1
                     dst.setdefault("namedRanges", []).append({"namedRangeId": f"copied{self.next_id}",
                                                              "name": named["name"], "range": {"sheetId": new_id}})
+        if self.renames_named:
+            for named in src.get("namedRanges") or []:
+                if named["range"]["sheetId"] == sheet_id:
+                    self.next_id += 1
+                    dst.setdefault("namedRanges", []).append({"namedRangeId": f"copied{self.next_id}",
+                        "name": named["name"] + "1", "range": {**named["range"], "sheetId": new_id}})
         sheet.pop("protectedRanges", None)
         sheet.pop("developerMetadata", None)
         sheet["properties"].update(sheetId=new_id, title="Copy of " + sheet["properties"]["title"],
@@ -314,10 +321,31 @@ async def test_a_named_range_the_copy_brought_is_updated_not_added_twice(world):
     assert facts["afterCopy"]["namedRanges"] == {"source": 1, "target": 1, "sameName": 1,
                                                  "keysDiffer": ["range.endColumnIndex", "range.endRowIndex",
                                                                 "range.startColumnIndex", "range.startRowIndex"]}
-    assert facts["restored"]["namedRanges"] == {"updated": 1, "added": 0}
+    assert facts["restored"]["namedRanges"] == {"updated": 1, "renamed": 0, "added": 0, "leftOver": 0}
     result = await world.copy.validate(source, "target", before, "source")
     assert result["verdict"] == "pass", result.get("diagnosis")
     assert len(world.docs["target"]["namedRanges"]) == 1
+
+
+async def test_a_named_range_the_copy_brought_under_another_name_is_renamed_not_added(world):
+    world.renames_named = True   # day 2 on dev: source 1, target 2, sameName 0 (06's page 27)
+    source, before = await world.copy.snapshot("source")
+    facts = await world.copy.copy_tabs(source, "source", "target")
+    assert facts["afterCopy"]["namedRanges"] == {"source": 1, "target": 1, "sameName": 0, "keysDiffer": []}
+    assert facts["restored"]["namedRanges"] == {"updated": 0, "renamed": 1, "added": 0, "leftOver": 0}
+    assert [n["name"] for n in world.docs["target"]["namedRanges"]] == [source["namedRanges"][0]["name"]]
+    result = await world.copy.validate(source, "target", before, "source")
+    assert result["verdict"] == "pass", result.get("diagnosis")
+
+
+async def test_a_copied_range_matching_nothing_is_counted_and_kept(world):
+    world.renames_named = True
+    source, before = await world.copy.snapshot("source")
+    moved = copy.deepcopy(source)
+    moved["namedRanges"][0]["range"]["endRowIndex"] += 5   # the copy's range sits elsewhere: no name, no place
+    facts = await world.copy.copy_tabs(moved, "source", "target")
+    assert facts["restored"]["namedRanges"] == {"updated": 0, "renamed": 0, "added": 1, "leftOver": 1}
+    assert len(world.docs["target"]["namedRanges"]) == 2   # nothing is deleted
 
 
 async def test_a_mismatch_carries_a_diagnosis_without_titles_names_or_values(world):

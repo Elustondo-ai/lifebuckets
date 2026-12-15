@@ -195,7 +195,35 @@ async def test_revocation_and_the_second_grant(env):
     assert g1["verdict"] == "stopped" and g1["rootState"] == "folder_unshared"
     after = await env.run("G3")   # 06's day 2: G3 after G1 keeps its result although the root now refuses
     assert after["firstRefresh"] != "ok" and after["createdAfterRevoke"] is False
+    assert after["createdAfterRevokeReason"] == "folder_unshared"
     assert (await env.call("POST", "/api/proof/disconnect", {"grant": 2}))[1]["revoked"] in ("revoked", "already")
+
+
+class Ended:
+    """A member identity whose token Google has ended, as the deployed `RestIdentity` behaves after G3's revoke."""
+    def __getattr__(self, name):
+        async def call(*args, **kwargs):
+            from server.gwi import GwiError
+            raise GwiError("grant_ended", "ended")
+        return call
+
+
+async def test_the_g_steps_after_a_revoke_record_the_member_as_not_reached(env, monkeypatch):
+    # 06's page 27, day 2: G6's member half raised grant_ended before its map was recorded.
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    await env.run("C1")
+    monkeypatch.setattr(env.proof, "_member", lambda uid, email, store=None: Ended())
+    g6 = await env.run("G6")
+    member = {k: v for k, v in g6["reached"].items() if k.startswith("member:")}
+    assert member and not any(member.values()) and set(g6["reached"]) >= {"account:Existing Doc", "member:Existing Doc"}
+    assert g6["verdict"] in ("pass", "fail")
+    rows = [r for r in g6["rows"] if r["identity"] == "member"]
+    assert rows and all(r["status"] is None and r["reason"] == "grant_ended" for r in rows)
+    g4 = await env.run("G4")
+    assert g4["verdict"] == "recorded" and g4["reached"] and not any(g4["reached"].values())
+    g3 = await env.run("G3")
+    assert g3["createdAfterRevoke"] is False and g3["createdAfterRevokeReason"] == "grant_ended"
 
 
 async def test_create_then_place_and_the_app_made_folder_when_c1_fails(env):

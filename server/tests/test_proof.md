@@ -10,7 +10,8 @@
 | A to F | The binding, A, B, C1, C5, D3, D4, D6, E2, F1, F2, F3 and F5 pass; D4's account makes its folder and D4b's Sheet is refused with `storageQuotaExceeded`; no log line holds an email, file ID or token | S013-AC25, AC27 to AC30; 06's D4b |
 | D4b finding | A Sheet the account manages to make is recorded as a finding and kept, never trashed by the step | 06's D4b; 00, 15 Dec |
 | F4 and F6 | Each other link refused by its check; each withheld piece refuses; overlap both ways | S013-AC29, AC30 |
-| G | A second grant kept apart; revoking the first stops its refreshes; unsharing stops the account; G3 run after G1 keeps its result although the root now refuses | S013-AC31; 06's day 2 |
+| G | A second grant kept apart; revoking the first stops its refreshes; unsharing stops the account; G3 run after G1 keeps its result although the root now refuses, with `folder_unshared` as its reason | S013-AC31; 06's day 2 |
+| G after a revoke | With the member's grant ended, G6 and G4 keep their maps with every member entry false, each member call is a row with reason `grant_ended`, and G3 gives `grant_ended` as the reason it created nothing | 06's page 27, day 2 |
 | C6 and C3 | With C1 failing, a cut run resumes and places; the app-made folder and its files | S013-AC28 |
 | Peak | Calls in any 60 seconds per identity | 06's F7 |
 | No merged grants | No consent URL, first, second or later, asks `include_granted_scopes` | S013-AC07 |

@@ -15,4 +15,6 @@
 | Text kept, result lost | Cross-tab formulas are re-entered after the renames; the diagnosis counts the errors the copy left | finding 5; 05's page 49 |
 | Sizes dropped | The diagnosis counts the sizes the copy changed, then they are restored and every item compares yes | finding 5; 05's page 49 |
 | Named range brought | A same-name range is updated, not added twice; the diagnosis names the differing key paths | finding 5; 05's page 49 |
+| Named range renamed | A range the copy brought under another name at the same place is renamed, not added: one range, every item compares yes | 06's page 27, day 2 |
+| Named range unmatched | A copied range matching no name and no place is counted as left over and kept; the source's is added | 06's page 27, day 2 |
 | Diagnosis | A mismatch carries counts, lengths and key paths, never a title, a range's name or a value | S013-AC05 |
