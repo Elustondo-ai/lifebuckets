@@ -99,6 +99,14 @@ describe('runBody keeps only what the step uses',()=>{
   expect(runBody('C6',{target:'  '})).toEqual({step:'C6',input:{},switches:{}});
   expect(runBody('F3',form)).toEqual({step:'F3',input:{},switches:{}});
  });
+ it('mismatch: sent for C4b and C4c when ticked, never for other steps or when unticked',()=>{
+  for(const step of ['C4b','C4c']){
+   expect(runBody(step,{mismatch:true})).toEqual({step,input:{},switches:{mismatch:true}});
+   expect(runBody(step,{mismatch:false}).switches).toEqual({});
+   expect(runBody(step,{}).switches).toEqual({});
+  }
+  for(const step of ['C6','C1','A','bind','aside'])expect(runBody(step,{mismatch:true}).switches).not.toHaveProperty('mismatch');
+ });
  it('drops empty fields and a scan limit that is not a whole number above 0',()=>{
   for(const scanLimit of ['', ' ', '0', '-2', '2.5', 'ten', 0])
    expect(runBody('bind',{link:'',withhold:'',scanLimit}).switches).toEqual({});

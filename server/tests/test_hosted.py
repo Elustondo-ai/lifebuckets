@@ -519,6 +519,20 @@ async def test_the_proof_routes_are_absent_while_the_flag_is_off(production):
             assert (await client.request(method, path, json={})).status_code in (404, 405), path
 
 
+@pytest.mark.parametrize('flag', [None, 'off', ''])
+async def test_a_start_without_the_flag_never_imports_or_wires_the_experiment_code(production, monkeypatch, flag):
+    """05's guard on page 41 (15 Dec): the proof's Drive client can create, so nothing that ships may reach it. With the
+    module blocked, a production start still succeeds and serves no proof route."""
+    import sys
+    if flag is not None:
+        monkeypatch.setenv('LIFEBUCKETS_PROOF', flag)
+    monkeypatch.setitem(sys.modules, 'server.proof', None)   # any import of it now fails
+    app = module.configured_app()
+    assert not [r.path for r in app.routes if getattr(r, 'path', '').startswith('/api/proof')]
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        assert (await client.get('/api/proof/status')).status_code == 404
+
+
 def test_backend_sets_the_proof_settings_on_dev_only(monkeypatch):
     deployment = deployment_module()
     deployment.use_target('dev')

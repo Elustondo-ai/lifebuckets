@@ -521,7 +521,8 @@ class ProofIdentity:
 class SimulatedProofDrive:
     """Drive as phase 1's proof meets it (06's pages 18 to 23). The integration account reaches a file only when the
     file or a folder above it is shared with the account, sees a parent only when it reaches that parent, edits only
-    under a writer share, and owns nothing (`storageQuotaExceeded`). A member's drive.file grant reaches only files the
+    under a writer share, and owns no file (`storageQuotaExceeded`). It can make a folder under a writer share and owns
+    it, as 06's D4 showed on dev (page 27), since a folder uses no storage. A member's drive.file grant reaches only files the
     app created with it. Whether that grant may create inside a folder it didn't create is experiment C1's unknown, so
     `drive_file_parents` chooses: "any" lets it, "app" allows only parents the app created."""
 
@@ -636,8 +637,10 @@ class SimulatedProofDrive:
         return {"user": {"permissionId": self.person(self.account if who == "account" else who)}}
 
     def create(self, who, name, mime, parent_id, item):
-        if who == "account":
+        if who == "account" and mime != FOLDER_MIME:
             self._deny(who, "drive.create", item, 403, "storageQuotaExceeded")
+        if who == "account" and (parent_id is None or self._role(who, parent_id) not in ("owner", "writer")):
+            self._deny(who, "drive.create", item)
         parent = parent_id or self.root(who)
         meta = self.files.get(parent)
         allowed = meta is not None and (parent == self.root(who) or self._role(who, parent) or

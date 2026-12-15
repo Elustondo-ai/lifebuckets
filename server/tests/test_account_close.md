@@ -11,3 +11,5 @@
 | Bad confirmations | An unknown challenge, a wrong text, an expired or replayed challenge, and another identity each change nothing; after a wrong text the right one still works | S012-AC13 |
 | Linked tracker | The tracker and its share are untouched, the answer says it was shared, and the link record is gone | S012-AC13 |
 | No membership | Neither step runs | S012-AC13 |
+| Consent states | Close account deletes the member's pending consent states, both formats, and no one else's | 05's page 31 |
+| Next request | An expired consent state of the member's goes at their next account request; a valid one stays until Close account | 05's page 43 |

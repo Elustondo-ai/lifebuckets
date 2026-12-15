@@ -20,6 +20,7 @@ flowchart LR
 | Run | The request shape, and the answer split into verdict, rows and extra fields. |
 | Disconnect | `{}` for the first grant, `{grant: 2}` for the second. |
 | runBody | Each step keeps only its own fields; empty fields and a bad scan limit are dropped. |
+| Mismatch | Sent for C4b and C4c only when ticked; never for another step or when unticked. |
 | `?proof=` | Read once and cleared, other parameters and the hash kept; absent changes nothing; malformed is cleared and ignored; each outcome worded. |
 | Repeat | Now, then every 30 s, 21 runs and then stopped after 10 minutes; Stop works once; a tick is skipped during a slow run. |
 

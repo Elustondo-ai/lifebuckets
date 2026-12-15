@@ -80,6 +80,7 @@ async def test_another_account_or_a_grant_without_drive_stores_nothing(world, em
     with pytest.raises(GwiError) as refused:
         await world.oauth.callback(world.google.issue_code(email, scopes, verified=verified), state)
     assert refused.value.code == code and "credentials" not in world.docs.data
+    assert revoked(world) == [True]   # 06's page 24, finding 8: nothing refused stays granted at Google
 
 
 async def test_a_later_consent_without_a_refresh_token_keeps_the_stored_one(world):
@@ -124,70 +125,138 @@ def test_the_manager_needs_a_client_and_an_https_or_local_redirect():
 
 # ---- SPRINT-013's constrained grant (05's page 43): drive.file only, full drive refused, identity by subject ID -------
 
-def proof_manager(world, subjects):
+def proof_manager(world, recorded=None, seen=None):
     from server.gwi import DRIVE_FILE_SCOPE
     from server.gwi.credentials import CredentialManager
 
-    async def subject(uid):
-        return subjects.get(uid)
+    async def lookup(uid):
+        return (recorded or {}).get(uid)
     world.proof_credentials = CredentialManager(world.docs, world.google, world.google, "demo-lifebuckets",
                                                 clock=world.clock_, collection="proof_credentials",
                                                 kind="google-proof", default_scope=DRIVE_FILE_SCOPE)
     return OAuthManager(world.docs, world.google, world.proof_credentials, "sim-proof-client",
                         "https://lifebuckets-dev.web.app/proof-callback.html", clock=world.clock_,
                         required_scope=DRIVE_FILE_SCOPE, refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False,
-                        subject=subject)
+                        by_subject=True, recorded=lookup,
+                        observe=(lambda uid, purpose, facts: seen.append((uid, purpose, facts))) if seen is not None else None)
+
+
+def subject(email=EMAIL):
+    from server.gwi.simulated import subject_for
+    return subject_for(email)
+
+
+async def proof_start(manager, uid="u1", google="default", scopes=None):
+    from server.gwi import PROOF_SCOPES
+    google = subject() if google == "default" else google
+    return query(await manager.start(uid, "reg-" + uid, None, scopes=scopes or PROOF_SCOPES, purpose="proof",
+                                     google=google))["state"]
+
+
+def revoked(world):
+    return [grant["revoked"] for grant in world.google.refresh_tokens.values()]
 
 
 async def test_the_constrained_start_asks_only_openid_and_drive_file_with_no_email_and_no_merged_grants(world):
     from server.gwi import PROOF_SCOPES
-    manager = proof_manager(world, {})
-    params = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES, purpose="proof"))
+    manager = proof_manager(world)
+    params = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES, purpose="proof", google=subject()))
     assert params["scope"].split() == ["openid", "https://www.googleapis.com/auth/drive.file"]
     assert "include_granted_scopes" not in params and "login_hint" not in params
     assert params["redirect_uri"] == "https://lifebuckets-dev.web.app/proof-callback.html"
+    stored = world.docs.data[STATES][state_key(params["state"])]
+    assert stored["google"] == subject() and "email" not in stored   # the state keeps the subject, never an email
 
 
-async def test_the_constrained_callback_ties_the_grant_to_the_firebase_users_google_subject(world):
+@pytest.mark.parametrize("google", [None, "", ["x"], 7])
+async def test_without_a_single_google_identity_the_start_refuses_before_writing_any_state(world, google):
     from server.gwi import PROOF_SCOPES
-    from server.gwi.simulated import subject_for
-    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
-    state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
-    record = await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), state)
+    manager = proof_manager(world)
+    with pytest.raises(GwiError) as refused:
+        await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES, purpose="proof", google=google)
+    assert refused.value.code == "account_mismatch" and not world.docs.data.get(STATES)
+
+
+async def test_the_constrained_callback_ties_the_grant_to_the_start_tokens_google_subject(world):
+    from server.gwi import PROOF_SCOPES
+    seen = []
+    manager = proof_manager(world, recorded={"u1": subject()}, seen=seen)
+    record = await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
     assert record["uid"] == "u1"
     assert record_id("u1", "google-proof") in world.docs.data["proof_credentials"]
     assert "credentials" not in world.docs.data   # never mixed with the full-drive grant
+    assert seen == [("u1", "proof", {"claimSub": True, "claimRecorded": True})]
 
 
-async def test_another_google_account_or_a_missing_subject_gets_account_mismatch_and_nothing_is_stored(world):
+@pytest.mark.parametrize("recorded,expected", [({}, None), ({"u1": subject("t2@example.test")}, False)])
+async def test_the_recorded_subject_only_reports_and_never_decides(world, recorded, expected):
     from server.gwi import PROOF_SCOPES
-    from server.gwi.simulated import subject_for
-    for subjects in ({"u1": subject_for("t2@example.test")}, {}):
-        manager = proof_manager(world, subjects)
-        state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
-        with pytest.raises(GwiError) as refused:
-            await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), state)
-        assert refused.value.code == "account_mismatch"
+    seen = []
+    manager = proof_manager(world, recorded=recorded, seen=seen)
+    await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    assert record_id("u1", "google-proof") in world.docs.data["proof_credentials"]
+    assert seen[0][2] == {"claimSub": True, "claimRecorded": expected}
+
+
+async def test_another_google_account_gets_account_mismatch_its_grant_is_revoked_and_nothing_is_stored(world):
+    from server.gwi import PROOF_SCOPES
+    seen = []
+    manager = proof_manager(world, recorded={"u1": subject()}, seen=seen)
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(world.google.issue_code("t2@example.test", PROOF_SCOPES), await proof_start(manager))
+    assert refused.value.code == "account_mismatch"
+    assert revoked(world) == [True]   # 06's page 24, finding 8: a refused callback leaves no grant at Google
     assert "proof_credentials" not in world.docs.data
+    assert seen == [("u1", "proof", {"claimSub": False, "claimRecorded": True})]
 
 
 async def test_an_answer_that_still_holds_full_drive_is_revoked_and_refused(world):
-    from server.gwi import DRIVE_FILE_SCOPE, PROOF_SCOPES
-    from server.gwi.simulated import subject_for
-    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
-    state = query(await manager.start("u1", "reg-1", None, scopes=PROOF_SCOPES))["state"]
+    from server.gwi import DRIVE_FILE_SCOPE
+    manager = proof_manager(world)
     code = world.google.issue_code(EMAIL, ("openid", DRIVE_FILE_SCOPE, DRIVE_SCOPE))
     with pytest.raises(GwiError) as refused:
-        await manager.callback(code, state)
+        await manager.callback(code, await proof_start(manager))
     assert refused.value.code == "scope_refused"
-    assert all(grant["revoked"] for grant in world.google.refresh_tokens.values())
+    assert revoked(world) == [True]
     assert "proof_credentials" not in world.docs.data
 
 
-async def test_an_answer_without_drive_file_is_scope_missing(world):
-    from server.gwi.simulated import subject_for
-    manager = proof_manager(world, {"u1": subject_for(EMAIL)})
-    state = query(await manager.start("u1", "reg-1", None, scopes=("openid",)))["state"]
+async def test_an_answer_without_drive_file_is_scope_missing_and_revoked(world):
+    manager = proof_manager(world)
     with pytest.raises(GwiError) as refused:
-        await manager.callback(world.google.issue_code(EMAIL, ("openid",)), state)
-    assert refused.value.code == "scope_missing"
+        await manager.callback(world.google.issue_code(EMAIL, ("openid",)), await proof_start(manager, scopes=("openid",)))
+    assert refused.value.code == "scope_missing" and revoked(world) == [True]
+
+
+async def test_a_refusal_never_revokes_the_members_own_stored_grant(world):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)
+    await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(world.google.issue_code(EMAIL, ("openid",)), await proof_start(manager, scopes=("openid",)))
+    assert refused.value.code == "scope_missing" and revoked(world) == [False, False]
+    assert await world.proof_credentials.access_token("u1")
+
+
+async def test_a_new_start_replaces_the_members_earlier_state_and_no_other(world):
+    manager = proof_manager(world)
+    first, other = await proof_start(manager), await proof_start(manager, uid="u2", google=subject("t2@example.test"))
+    second = await proof_start(manager)
+    assert set(world.docs.data[STATES]) == {state_key(second), state_key(other)}
+    with pytest.raises(GwiError) as refused:
+        await manager.take_state(first)
+    assert refused.value.code == "state_invalid"
+
+
+async def test_the_members_next_request_deletes_their_expired_states_of_both_formats(world):
+    from server.gwi.oauth import sweep_states
+    manager = proof_manager(world)
+    await proof_start(manager)
+    old = query(await world.oauth.start("u2", "reg-2", EMAIL))["state"]   # SPRINT-012's format, with the email
+    world.docs.data[STATES]["legacy"] = {"uid": "u1", "regId": "reg-1", "email": EMAIL, "expires": 5}
+    world.clock_.now += 601
+    fresh = await proof_start(manager, uid="u3", google=subject("t3@example.test"))
+    await sweep_states(world.docs, "u1", world.clock_.now)
+    assert set(world.docs.data[STATES]) == {state_key(old), state_key(fresh)}   # u2 keeps theirs until they return
+    await sweep_states(world.docs, "u2", world.clock_.now)
+    assert set(world.docs.data[STATES]) == {state_key(fresh)}

@@ -7,10 +7,17 @@ the client secret, checks that the consenting account is the signed-in one and t
 stores the grant through the credential manager. A refusal stores nothing.
 
 SPRINT-013's constrained grant uses the same manager with other parameters (05's page 43): it requires drive.file,
-refuses any answer that still holds full drive (revoking it at once, so nothing broader stays granted), asks without
-`include_granted_scopes`, and decides the account by Google's subject ID, never by email. The ID token's signature,
-`aud`, `iss` and `exp` are checked by Google's verifier; its `sub` must equal the Google subject Firebase records for
-the signed-in user.
+refuses any answer that still holds full drive, asks without `include_granted_scopes`, and decides the account by
+Google's subject ID, never by email. The subject comes from the `google.com` identity claim of the verified Firebase ID
+token that starts the consent: start refuses at once, before writing a state or sending anyone to Google, unless there
+is exactly one, and the state keeps it. The callback's ID token (signature, `aud`, `iss` and `exp` checked by Google's
+verifier) must carry that `sub`. While the claim is unverified on dev, the subject Firebase records (`recorded`) is
+looked up only to report, as booleans, whether the two agree; it never decides.
+
+Every refusal after the exchange revokes the grant Google just made, unless the consenting account is the member's own
+and a grant of theirs is already stored, which the revoke would end too. A state holds a Google subject (or, in the
+SPRINT-012 format, an email), so it is deleted when taken, when the member starts again (at most one per member), at the
+member's next request once expired (`sweep_states`), and at Close account.
 """
 import hashlib
 import secrets
@@ -28,10 +35,17 @@ def state_key(state):
     return hashlib.sha256(state.encode()).hexdigest()
 
 
+async def sweep_states(docs, uid, now):
+    """Deletes the member's expired states, both formats. Called at the member's next request (05's page 43)."""
+    for doc_id, record in await docs.where(STATES, "uid", uid):
+        if not isinstance((record or {}).get("expires"), (int, float)) or record["expires"] < now:
+            await docs.delete(STATES, doc_id)
+
+
 class OAuthManager:
     def __init__(self, docs, tokens, credentials, client_id, redirect_uri, clock=time.time, token=secrets.token_urlsafe,
                  authorize_url=AUTHORIZE_URL, required_scope=DRIVE_SCOPE, refused_scopes=(), include_granted_scopes=True,
-                 subject=None):
+                 by_subject=False, recorded=None, observe=None):
         if not client_id or not redirect_uri or not redirect_uri.startswith(("https://", "http://127.0.0.1")):
             raise ValueError("Declare the OAuth client and its redirect URI")
         self.docs, self.tokens, self.credentials = docs, tokens, credentials
@@ -39,14 +53,27 @@ class OAuthManager:
         self.authorize_url = authorize_url   # Google's, except the simulated consent of local runs
         self.required_scope, self.refused_scopes = required_scope, frozenset(refused_scopes)
         self.include_granted_scopes = include_granted_scopes
-        self.subject = subject   # async uid -> the Google subject Firebase records; when set, no email is compared
+        self.by_subject = by_subject   # decide the account by the start's Google identity claim, never by email
+        self.recorded = recorded   # async uid -> the subject Firebase records, only to report agreement (booleans)
+        self.observe = observe     # (uid, purpose, {"claimSub": bool, "claimRecorded": bool | None}), never values
 
-    async def start(self, uid, reg_id, email, scopes=CONNECT_SCOPES, purpose="connect"):
+    async def start(self, uid, reg_id, email, scopes=CONNECT_SCOPES, purpose="connect", google=None):
         """The URL the page opens, in a pop-up or a full-page redirect. Asks for consent again only when no refresh
-        token is stored, since Google returns one only at the first authorization (refinement 2)."""
+        token is stored, since Google returns one only at the first authorization (refinement 2). By subject, `google`
+        is the start token's single `google.com` identity; without one it refuses before anything is written. The new
+        state replaces the member's others in one transaction."""
+        if self.by_subject and not (isinstance(google, str) and google):
+            raise GwiError("account_mismatch")
         state = self.token(32)
-        await self.docs.put(STATES, state_key(state), {"uid": uid, "regId": reg_id, "email": email,
-            "scopes": list(scopes), "purpose": purpose, "expires": self.clock() + STATE_SECONDS})
+        record = {"uid": uid, "regId": reg_id, "scopes": list(scopes), "purpose": purpose,
+                  "expires": self.clock() + STATE_SECONDS, **({"google": google} if self.by_subject else {"email": email})}
+        key = state_key(state)
+
+        def work(tx):
+            for doc_id, _ in tx.where(STATES, "uid", uid):   # reads first: a transaction writes only after reading
+                tx.delete(STATES, doc_id)
+            tx.put(STATES, key, record)
+        await self.docs.transact(work)
         params = {"client_id": self.client_id, "redirect_uri": self.redirect_uri, "response_type": "code",
                   "scope": " ".join(scopes), "access_type": "offline", "state": state}
         if self.include_granted_scopes:
@@ -81,34 +108,54 @@ class OAuthManager:
         if not isinstance(code, str) or not 1 <= len(code) <= 2048:
             raise GwiError("state_invalid")
         answer = await self.tokens.exchange(code, self.redirect_uri)
-        granted = set((answer.get("scope") or "").split())
-        if granted & self.refused_scopes:
-            await self._revoke_answer(answer)   # nothing broader than asked may stay granted
-            raise GwiError("scope_refused")
-        claims = await self.tokens.verify_id_token(answer.get("id_token") or "")
-        if self.subject is not None:
-            expected, sub = await self.subject(record["uid"]), claims.get("sub")
-            if not isinstance(expected, str) or not expected or not isinstance(sub, str) or sub != expected:
-                raise GwiError("account_mismatch")
-            email = None
-        else:
+        own_grant = False   # true once the account is the member's and a grant of theirs is stored
+        try:
+            granted = set((answer.get("scope") or "").split())
+            if granted & self.refused_scopes:
+                raise GwiError("scope_refused")   # nothing broader than asked may stay granted
+            claims = await self.tokens.verify_id_token(answer.get("id_token") or "")
+            email = await self._same_account(record, claims)
+            own_grant = await self.credentials.has(record["uid"])
+            if allow is not None and not await allow(email):
+                raise GwiError("not_invited")
+            if self.required_scope not in granted:
+                raise GwiError("scope_missing")
+            refresh = answer.get("refresh_token")
+            if refresh:
+                await self.credentials.save(record["uid"], record["regId"], refresh, granted)
+            elif own_grant:
+                await self.credentials.update_scopes(record["uid"], granted)
+            else:
+                # No token stored and none returned: the page runs Connect again, which then asks prompt=consent.
+                raise GwiError("consent_needed")
+        except Exception:
+            if not own_grant:
+                await self._revoke_answer(answer)   # a refused grant never stays at Google (06's page 24, finding 8)
+            raise
+        return record
+
+    async def _same_account(self, record, claims):
+        """The consenting account must be the signed-in member: by Google subject, or by verified email in the
+        SPRINT-012 flow. Returns the email the allowlist asks about (None by subject)."""
+        if not self.by_subject:
             email = claims.get("email")
             if claims.get("email_verified") is not True or not isinstance(email, str) or \
                     email.casefold() != (record.get("email") or "").casefold():
                 raise GwiError("account_mismatch")
-        if allow is not None and not await allow(email):
-            raise GwiError("not_invited")
-        if self.required_scope not in granted:
-            raise GwiError("scope_missing")
-        refresh = answer.get("refresh_token")
-        if refresh:
-            await self.credentials.save(record["uid"], record["regId"], refresh, granted)
-        elif await self.credentials.has(record["uid"]):
-            await self.credentials.update_scopes(record["uid"], granted)
-        else:
-            # No token stored and none returned: the page runs Connect again, which then asks prompt=consent.
-            raise GwiError("consent_needed")
-        return record
+            return email
+        claim, sub = record.get("google"), claims.get("sub")
+        matches = isinstance(claim, str) and bool(claim) and isinstance(sub, str) and sub == claim
+        if self.observe is not None:
+            try:
+                recorded = await self.recorded(record["uid"]) if self.recorded is not None else None
+            except Exception:
+                recorded = None
+            self.observe(record["uid"], record.get("purpose"), {
+                "claimSub": matches,
+                "claimRecorded": None if not isinstance(recorded, str) or not recorded else claim == recorded})
+        if not matches:
+            raise GwiError("account_mismatch")
+        return None
 
     async def _revoke_answer(self, answer):
         """Revokes a grant LifeBuckets refuses to keep. Google's answer is not awaited for success: nothing is stored either

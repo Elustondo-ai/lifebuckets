@@ -7,7 +7,8 @@ Close flows don't use it.
 Two identities reach Drive, as Pablo decided on 13 December 2026: the dedicated integration account, through
 impersonation, and the test account's own `drive.file` grant from a separate OAuth client that asks for `openid` and
 `drive.file` only. Its consent returns to the static page `/proof-callback.html`, which posts the code here, so no code
-reaches a request log. The callback ties the grant to the Firebase user by Google's subject ID, never by email.
+reaches a request log. The callback ties the grant to the Firebase user by Google's subject ID, never by email: the
+start reads it from the Firebase ID token's `google.com` identity claim, and the state keeps it (05's page 43).
 
 Each run executes one scripted step and returns one row per Google call, which is also written as one log line: the
 step, the identity, the call, the item's name, the status, Google's reason and a few capability fields. No token,
@@ -292,6 +293,7 @@ STEPS = {
     "root": "Check my root again (F6, G1)", "discover": "Discover my folder (A, F6)",
     "A": "Discovery", "B": "Edit existing files", "C1": "Create in the folder", "C5": "Properties across identities",
     "D1": "Create in Nested", "D3": "Make a subfolder with a Sheet", "D4": "Account makes a folder",
+    "D4b": "Account makes a Sheet (expects storageQuotaExceeded)",
     "D5": "Move into Nested", "D6": "List what D made", "E1": "Account works offline", "E2": "Mint a member token",
     "E3": "Create with it", "F1": "Ask for an outside file", "F2": "Follow the shortcut out", "F3": "Ask for the moved file",
     "F5": "Five requests to the check", "G1": "Account after unsharing", "G2": "Account removes its own share",
@@ -316,6 +318,9 @@ class Proof:
         self.registry = Registry(docs)
         self.checks, self.guard = FolderChecks(self.registry), RootGuard(self.registry)
         self.history = deque(maxlen=10000)
+        self.subject_checks = {}   # uid -> {grant: {"claimSub": bool, "claimRecorded": bool | None}}, never values
+        for manager in (oauth, oauth_second):
+            manager.observe = self.observe_subject
         address = simulated.account if simulated is not None else account.account
         self.placement = CreateThenPlace(docs, address, clock=clock)
 
@@ -366,17 +371,35 @@ class Proof:
         return {"enabled": True, "consented": await self.credentials.has(uid), "second": await self.second.has(uid),
                 "root": items.get("rootName"), "items": sorted({v["name"] for v in items["known"].values()}),
                 "named": sorted(items["named"]), "steps": [{"id": k, "label": v} for k, v in STEPS.items()],
-                "evidence": list(EVIDENCE),
+                "evidence": list(EVIDENCE), "subjectCheck": self.subject_checks.get(uid, {}),
                 "peaks": {"accountSheetsPerMinute": peak_per_minute(self.history, "account", "sheet"),
                           "accountCallsPerMinute": peak_per_minute(self.history, "account")}}
 
-    async def start(self, uid, reg_id, email, second=False):
+    async def start(self, uid, reg_id, email, second=False, google=None):
+        """`google` is the start token's single Google identity claim (05's page 43). A local run signs in by email and
+        password, so its token has none: it uses the simulated subject of the account that starts instead."""
         manager = self.oauth_second if second else self.oauth
         # A local run's stand-in consent needs to know who consents; the deployed run sends no email to Google.
         if self.simulated is not None:
+            from server.gwi.simulated import subject_for
             self.sim_emails[uid] = email
+            google = subject_for(email) if email else None
         return await manager.start(uid, reg_id, email if self.simulated is not None else None, scopes=PROOF_SCOPES,
-                                   purpose="proof2" if second else "proof")
+                                   purpose="proof2" if second else "proof", google=google)
+
+    def observe_subject(self, uid, purpose, facts):
+        """06's open item from finding 1: whether the start's claim equals the OAuth `sub` and the recorded subject.
+        Booleans only, in a log line and the status; the values are never kept."""
+        grant = "2" if purpose == "proof2" else "1"
+        self.subject_checks.setdefault(uid, {})[grant] = dict(facts)
+        word = {True: "true", False: "false", None: "none"}
+        LOG.info("proof step=subject grant=%s claim_sub=%s claim_recorded=%s", grant, word[facts["claimSub"]],
+                 word[facts["claimRecorded"]])
+
+    async def sweep(self, uid):
+        """Deletes the member's expired consent states at their next request (05's page 43)."""
+        from server.gwi.oauth import sweep_states
+        await sweep_states(self.docs, uid, self.clock())
 
     async def callback(self, code, state, error=None):
         from server.gwi.oauth import STATES, state_key
@@ -566,6 +589,18 @@ class Proof:
         made = await self._try(ctx["account"].create("D4 folder", FOLDER_MIME, await self._root(ctx), item="D4 folder"))
         return {"verdict": "recorded", "accountCreated": isinstance(made, dict)}
 
+    async def _step_D4b(self, ctx):
+        """06's D4b (00, 15 Dec): one files.create of a Sheet by the account in the root, to test that it can own no file.
+        Any refusal passes, with its status and reason. A success is a finding: the Sheet is recorded and kept, and is
+        trashed only once 00 confirms Pablo's yes, never by this step."""
+        made = await self._try(ctx["account"].create("D4b Sheet", SHEET_MIME, await self._root(ctx), item="D4b Sheet"))
+        if isinstance(made, GoogleError):
+            return {"verdict": "pass", "status": made.status, "reason": made.reason}
+        ctx["items"]["known"][made["id"]] = {"name": "D4b Sheet", "mimeType": SHEET_MIME,
+                                             "parent": await self._root(ctx), "shortcut": None}
+        return {"verdict": "finding", "accountCreated": True, "ownedByMe": made.get("ownedByMe"), "trashed": False,
+                "note": "The account owns a file in the root. Trashing it needs Pablo's yes, through 00."}
+
     async def _step_D5(self, ctx):
         items, nested = ctx["items"], self._need(ctx["items"], "Nested")
         root = await self._root(ctx)
@@ -721,9 +756,17 @@ class Proof:
         revoked = await self._try(self.credentials.revoke(ctx["uid"]))
         first = await self._refresh_with(ctx, self.credentials, "first")
         second = await self._refresh_with(ctx, self.second, "second") if await self.second.has(ctx["uid"]) else None
-        made = await self._try(self._create(ctx, "member", "G3 Doc", DOC_MIME, await self._root(ctx)))
+        # After G1 unshares the root, `_root` itself may refuse; the revoke has already happened, so keep the result.
+        made = await self._try(self._created_in_root(ctx, "G3 Doc", DOC_MIME))
         return {"verdict": "pass" if first != "ok" else "fail", "revoked": revoked if isinstance(revoked, str) else None,
                 "firstRefresh": first, "secondRefresh": second, "createdAfterRevoke": isinstance(made, dict)}
+
+    async def _created_in_root(self, ctx, name, mime):
+        try:
+            root = await self._root(ctx)
+        except (GwiError, ProofError) as refused:
+            raise GoogleError(None, getattr(refused, "code", "root_unreachable")) from None
+        return await self._create(ctx, "member", name, mime, root)
 
     async def _step_G4(self, ctx):
         found = {name: isinstance(await self._try(ctx["member"].get(self._need(ctx["items"], name), item=name)), dict)
@@ -767,11 +810,15 @@ class Proof:
             first = (doc.get("sheets") or [{}])[0].get("properties", {}).get("title", "Sheet1")
             await ctx["member"].sheets_values(made["id"], f"'{first}'!B2", [["proof mismatch"]], item=name)
         result = await copier.validate(doc, made["id"], before, source)
-        await copier.write_about(made["id"], "https://docs.google.com/spreadsheets/d/" + source, result["verdict"])
+        # The mark never depends on the About tab: a failed write is reported, and the copy is still marked (finding 6).
+        about = await self._try(copier.write_about(made["id"], "https://docs.google.com/spreadsheets/d/" + source,
+                                                   result["verdict"]))
+        marked = None
         if result["verdict"] != "pass":
-            await self._try(ctx["member"].rename(made["id"], "(not verified) " + name, item=name))
+            marked = await self._try(ctx["member"].rename(made["id"], "(not verified) " + name, item=name))
         return {**result, **facts, "switched": False, "oldTrackerActive": True,
-                "marked": result["verdict"] != "pass", "deleted": False}
+                "aboutWritten": not isinstance(about, GoogleError), "aboutAdded": about is True,
+                "marked": result["verdict"] != "pass" and not isinstance(marked, GoogleError), "deleted": False}
 
     async def _step_C4b(self, ctx):
         return await self._copy(ctx, "C4b")
@@ -873,7 +920,7 @@ def proof_enabled(environ):
     return environ.get(FLAG, "").strip() == "on"
 
 
-def proof_component(environ, docs, project, simulated_google=None, subject=None, http=None):
+def proof_component(environ, docs, project, simulated_google=None, recorded=None, http=None):
     """The runner, or None while the flag is off. The flag is refused anywhere but lifebuckets-dev and local runs, so
     production never serves these routes; the deployed run needs every proof setting."""
     if not proof_enabled(environ):
@@ -906,14 +953,15 @@ def proof_component(environ, docs, project, simulated_google=None, subject=None,
         redirect = environ.get("LIFEBUCKETS_PROOF_REDIRECT_URI") or "http://127.0.0.1:4173/proof-callback.html"
         sim_emails = {}
 
-        async def subject(uid):   # a local run has no Google sign-in: the subject of the account that started
+        async def recorded(uid):   # a local run has no Google sign-in: the subject of the account that started
             return subject_for(sim_emails[uid]) if sim_emails.get(uid) else None
     else:
         raise ValueError("The proof runs only on lifebuckets-dev or in a local run")
     stores = [CredentialManager(docs, cipher, tokens, project or "demo-lifebuckets", collection=CREDENTIALS, kind=kind,
                                 default_scope=DRIVE_FILE_SCOPE) for kind in ("google-proof", "google-proof-2")]
     managers = [OAuthManager(docs, tokens, store, client_id, redirect, required_scope=DRIVE_FILE_SCOPE,
-                             refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False, subject=subject,
+                             refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False, by_subject=True,
+                             recorded=recorded,
                              **({"authorize_url": authorize} if authorize else {})) for store in stores]
     return Proof(docs, stores[0], stores[1], managers[0], managers[1], testers, account=account, rest=rest,
                  simulated=simulated, sim_emails=sim_emails if simulated is not None else None)
@@ -950,6 +998,10 @@ def add_proof_routes(app, verifier, proof, simulated_google=None):
             raise ProofError("sign_in_required", 401) from None
         if proof.testers and claims["uid"] not in proof.testers or (not proof.testers and proof.simulated is None):
             raise ProofError("proof_not_allowed", 403)
+        try:
+            await proof.sweep(claims["uid"])
+        except Exception:
+            LOG.warning("proof step=sweep outcome=store_unavailable")   # retried at the member's next request
         return claims
 
     def route(work):
@@ -966,7 +1018,13 @@ def add_proof_routes(app, verifier, proof, simulated_google=None):
     async def start(request):
         claims, body = await tester(request), await body_of(request)
         reg = hashlib.sha256(("proof:" + claims["uid"]).encode()).hexdigest()[:18]
-        return {"url": await proof.start(claims["uid"], reg, claims.get("email"), second=body.get("second") is True)}
+        try:
+            url = await proof.start(claims["uid"], reg, claims.get("email"), second=body.get("second") is True,
+                                    google=claims.get("google"))
+        except GwiError as refused:   # no single Google identity: refused before any state or any trip to Google
+            LOG.info("proof step=start outcome=%s", refused.code)
+            raise ProofError(refused.code, 403) from None
+        return {"url": url}
 
     async def callback(request):
         body = await body_of(request)

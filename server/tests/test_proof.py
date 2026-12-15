@@ -1,6 +1,7 @@
 """SPRINT-013 phase 1's experiment endpoint, end to end in a local run: the flag and who may use it, the consent through
 the static page, the binding, and 06's steps A to G with the follow-ups C6 and C3, against the simulated two-identity
 Drive. The deployed run makes the same calls through GoogleRest."""
+import copy
 import logging
 from urllib.parse import parse_qs, urlparse
 
@@ -134,9 +135,11 @@ async def test_a_to_g_run_through_the_endpoint_and_log_no_id_or_email(env, caplo
     c5 = await env.run("C5")
     assert c5["verdict"] == "recorded" and set(c5["crossing"]) == {"appProperties", "properties"}
     assert (await env.run("D3"))["verdict"] == "pass"
-    assert (await env.run("D4"))["accountCreated"] is False
+    assert (await env.run("D4"))["accountCreated"] is True   # as on dev (06's page 27): a folder uses no storage
+    d4b = await env.run("D4b")   # but a file needs storage the account doesn't have
+    assert d4b["verdict"] == "pass" and (d4b["status"], d4b["reason"]) == (403, "storageQuotaExceeded")
     d6 = await env.run("D6")
-    assert "D3 Sheet" in d6["found"]
+    assert {"D3 Sheet", "D4 folder"} <= set(d6["found"])
     e2 = await env.run("E2")
     assert e2["verdict"] == "pass" and e2["scopes"] == sorted(["openid", "https://www.googleapis.com/auth/drive.file"])
     await env.run("name", given={"link": doc_link(env.private_doc), "name": "Private Doc"})
@@ -190,6 +193,8 @@ async def test_revocation_and_the_second_grant(env):
     env.drive.unshare(env.root, env.drive.account)
     g1 = await env.run("G1")
     assert g1["verdict"] == "stopped" and g1["rootState"] == "folder_unshared"
+    after = await env.run("G3")   # 06's day 2: G3 after G1 keeps its result although the root now refuses
+    assert after["firstRefresh"] != "ok" and after["createdAfterRevoke"] is False
     assert (await env.call("POST", "/api/proof/disconnect", {"grant": 2}))[1]["revoked"] in ("revoked", "already")
 
 
@@ -263,6 +268,11 @@ async def test_c4b_copies_the_adopted_tracker_and_a_mismatch_marks_the_new_one_w
         async def rename(self, file_id, name, item=None):
             renamed.append(name)
             return {}
+
+        async def upload_sheet(self, name, folder, data, item=None):   # C4c's import: the tabs, and no blank one
+            made = await self.drive.create(name, SHEET_MIME, folder, item=item)
+            sheets.docs[made["id"]] = {**copy.deepcopy(sheets.docs[adopted]), "spreadsheetId": made["id"]}
+            return made
     proof = env.proof
     monkeypatch.setattr(proof, "_account", lambda: Combo("account"))
     monkeypatch.setattr(proof, "_member", lambda uid, email, store=None: Combo("member"))
@@ -276,4 +286,116 @@ async def test_c4b_copies_the_adopted_tracker_and_a_mismatch_marks_the_new_one_w
     altered = await env.run("C4b", switches={"mismatch": True})
     assert altered["verdict"] == "mismatch" and altered["marked"] is True and altered["deleted"] is False
     assert renamed == ["(not verified) Adopted tracker (C4b)"]
+    imported = await env.run("C4c")   # 06's page 24, finding 6: the import gets the About tab it lacked
+    assert imported["verdict"] == "pass" and imported["aboutAdded"] is True and imported["aboutWritten"] is True
+
+    write = helpers.Client.sheets_values
+
+    async def refused(self, file_id, cells, rows, item=None):   # only the About tab's write fails
+        from server.gwi import GoogleError
+        if helpers.ABOUT_TAB in cells:
+            raise GoogleError(400, "badRequest")
+        return await write(self, file_id, cells, rows, item=item)
+    monkeypatch.setattr(helpers.Client, "sheets_values", refused)
+    unwritten = await env.run("C4c", switches={"mismatch": True})
+    assert unwritten["verdict"] == "mismatch" and unwritten["aboutWritten"] is False and unwritten["marked"] is True
+    assert renamed[-1] == "(not verified) Adopted tracker (C4c)"
     assert (await env.run("C4d"))["verdict"] == "not_built"
+
+
+# ---- 05's page 43 after phase 1: the Google identity claim, read when consent starts ----------------------------------
+
+async def test_consent_reports_with_booleans_only_whether_the_claim_matches(env, caplog):
+    caplog.set_level(logging.INFO)
+    assert await env.consent() == "connected"
+    checks = (await env.call("GET", "/api/proof/status"))[1]["subjectCheck"]
+    assert checks == {"1": {"claimSub": True, "claimRecorded": True}}
+    assert "proof step=subject grant=1 claim_sub=true claim_recorded=true" in caplog.text
+    assert await env.consent(account=T2) == "account_mismatch"
+    assert (await env.call("GET", "/api/proof/status"))[1]["subjectCheck"]["1"]["claimSub"] is False
+    assert "sim-sub-" not in caplog.text and T1 not in caplog.text and T2 not in caplog.text
+
+
+async def test_the_members_expired_states_go_at_their_next_request(env):
+    from server.gwi.oauth import STATES
+    env.docs.data.setdefault(STATES, {}).update({
+        "old-t1": {"uid": "t1", "email": T1, "expires": 5}, "old-t2": {"uid": "t2", "email": T2, "expires": 5}})
+    assert (await env.call("GET", "/api/proof/status"))[0] == 200
+    assert set(env.docs.data[STATES]) == {"old-t2"}
+
+
+def live_proof():
+    from server.gwi.simulated import MemoryDocs
+    docs = MemoryDocs()
+    env = {"LIFEBUCKETS_PROOF": "on", "LIFEBUCKETS_PROOF_UIDS": "a", "LIFEBUCKETS_PROOF_REDIRECT_URI": REDIRECT,
+           "LIFEBUCKETS_INTEGRATION_ACCOUNT": "lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com",
+           "LIFEBUCKETS_PROOF_CLIENT_ID": "c", "LIFEBUCKETS_PROOF_CLIENT_SECRET": "s",
+           "LIFEBUCKETS_KMS_KEY": "projects/p/locations/l/keyRings/r/cryptoKeys/k"}
+    return docs, proof_component(env, docs, "lifebuckets-dev")
+
+
+@pytest.mark.parametrize("google,status", [(None, 403), ("google-sub-1", 200)])
+async def test_the_deployed_start_needs_the_tokens_single_google_identity(google, status):
+    from server.gwi.oauth import STATES
+
+    class LiveVerifier:
+        async def claims(self, token):
+            return {"uid": "a", "email": "a@example.test", "email_verified": True, "auth_time": 1, "google": google}
+    docs, proof = live_proof()
+    app = FastAPI()
+    add_proof_routes(app, LiveVerifier(), proof)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        answer = await client.post("/api/proof/start", json={}, headers={"Authorization": "Bearer a"})
+    assert answer.status_code == status
+    if google is None:   # refused before any state is written or anyone is sent to Google
+        assert answer.json() == {"code": "account_mismatch"} and not docs.data.get(STATES)
+    else:
+        (record,) = docs.data[STATES].values()
+        assert record["google"] == google and "email" not in record
+        assert "login_hint" not in answer.json()["url"]
+
+
+@pytest.mark.parametrize("firebase,expected", [
+    ({"identities": {"google.com": ["g-1"], "email": ["a@example.test"]}}, "g-1"),
+    ({"identities": {"google.com": ["g-1", "g-2"]}}, None),
+    ({"identities": {"google.com": []}}, None),
+    ({"identities": {"google.com": [""]}}, None),
+    ({"identities": {"google.com": "g-1"}}, None),
+    ({"identities": {"email": ["a@example.test"]}}, None),
+    ({}, None), (None, None)])
+def test_the_google_identity_is_the_single_non_empty_google_entry(firebase, expected):
+    from server.auth import google_identity
+    assert google_identity(firebase) == expected
+
+
+async def test_the_verifier_reads_the_claim_from_the_verified_token_without_check_revoked(monkeypatch):
+    from server import auth as module
+    seen = {}
+
+    def verify(token, app=None, **options):
+        seen.update(options)
+        return {"uid": "u1", "email": "a@example.test", "email_verified": True, "auth_time": 1,
+                "firebase": {"sign_in_provider": "google.com", "identities": {"google.com": ["g-1"]}}}
+    monkeypatch.setenv("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099")
+    monkeypatch.setattr(module.auth, "verify_id_token", verify)
+    claims = await module.FirebaseVerifier("demo-lifebuckets").claims("token")
+    assert claims["google"] == "g-1" and claims["provider"] == "google.com" and "check_revoked" not in seen
+
+
+async def test_d4b_records_a_created_sheet_as_a_finding_and_never_trashes_it(env, monkeypatch):
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    drive, made = env.drive, {}
+    real = drive.create
+
+    def lenient(who, name, mime, parent_id, item):   # a Google that would let the account own a file
+        if who == "account":
+            file_id = drive.add(drive.account, name, mime, parent_id)
+            made["id"] = file_id
+            return drive._view(who, drive.files[file_id])
+        return real(who, name, mime, parent_id, item)
+    monkeypatch.setattr(drive, "create", lenient)
+    found = await env.run("D4b")
+    assert found["verdict"] == "finding" and found["accountCreated"] is True and found["trashed"] is False
+    assert not drive.files[made["id"]].get("trashed")   # kept until 00 confirms Pablo's yes
+    assert "D4b Sheet" in (await env.call("GET", "/api/proof/status"))[1]["items"]

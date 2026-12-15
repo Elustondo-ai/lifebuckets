@@ -7,7 +7,7 @@ import {proofStatus,proofStart,proofRun,proofDisconnect,outcomeText,repeat,Proof
  *  which sends no file ID or email; the links typed here are sent once and never shown back. */
 type Entry={n:number;label:string;verdict?:string;extra?:Record<string,unknown>;error?:string};
 type Row=ProofRow&{run:number};
-const OWN_FORM=new Set(['bind','name']),REPEATS=new Set(['F3','G1']);
+const OWN_FORM=new Set(['bind','name']),REPEATS=new Set(['F3','G1']),MISMATCH=new Set(['C4b','C4c']);
 const NAMES=['Private Doc','LB013-private','T2 Sheet'];
 const COLUMNS=['at','step','identity','api','item','status','reason','ownedByMe','isAppAuthorized','capabilities','note'] as const;
 const cell=(v:unknown)=>v===undefined||v===null?'—':typeof v==='object'?JSON.stringify(v):String(v);
@@ -23,6 +23,7 @@ export default function ProofPanel({deps,outcome,assign}:{deps:ProofDeps;outcome
  const [note,setNote]=useState(outcome?outcomeText(outcome):''),[alert,setAlert]=useState('');
  const [busy,setBusy]=useState(''),[entries,setEntries]=useState<Entry[]>([]),[rows,setRows]=useState<Row[]>([]);
  const [form,setForm]=useState({bindLink:'',withhold:'',scanLimit:'',nameLink:'',itemName:'',target:'',aside:false,cutAfterCreate:false});
+ const [mismatch,setMismatch]=useState<Record<string,boolean>>({});
  const [repeating,setRepeating]=useState<Record<string,boolean>>({});
  const runs=useRef(0),stops=useRef(new Map<string,()=>void>()),loaded=useRef(false);
  const set=<K extends keyof typeof form>(key:K,value:(typeof form)[K])=>setForm(f=>({...f,[key]:value}));
@@ -112,12 +113,13 @@ export default function ProofPanel({deps,outcome,assign}:{deps:ProofDeps;outcome
   </Section>
   <Section id="proof-steps" title="Steps">
    <ul className="proof-steps">{steps.map(s=><li key={s.id}>
-    <button type="button" onClick={()=>void run(s.id,{aside:form.aside,target:form.target,cutAfterCreate:form.cutAfterCreate})}
+    <button type="button" onClick={()=>void run(s.id,{aside:form.aside,target:form.target,cutAfterCreate:form.cutAfterCreate,mismatch:mismatch[s.id]===true})}
      disabled={disabled} aria-describedby={'proof-step-'+s.id}>Run {s.id}</button>
     <span id={'proof-step-'+s.id}>{s.label}</span>
     {s.id==='aside'&&<label className="proof-check"><input type="checkbox" checked={form.aside} onChange={e=>set('aside',e.target.checked)}/>Set aside</label>}
     {s.id==='C6'&&<><label className="proof-inline">Target<input value={form.target} onChange={e=>set('target',e.target.value)} placeholder="root" autoComplete="off"/></label>
      <label className="proof-check"><input type="checkbox" checked={form.cutAfterCreate} onChange={e=>set('cutAfterCreate',e.target.checked)}/>Cut after create</label></>}
+    {MISMATCH.has(s.id)&&<label className="proof-check"><input type="checkbox" checked={mismatch[s.id]===true} onChange={e=>{const on=e.target.checked;setMismatch(m=>({...m,[s.id]:on}))}}/>Mismatch {s.id}</label>}
     {REPEATS.has(s.id)&&<label className="proof-check"><input type="checkbox" checked={repeating[s.id]===true} onChange={e=>toggleRepeat(s.id,e.target.checked)}/>Repeat {s.id} every 30 s</label>}
    </li>)}</ul>
    <p className="proof-note">A repeat runs at once, then every 30 seconds, and stops by itself after 10 minutes.</p>

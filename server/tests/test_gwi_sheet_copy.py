@@ -1,7 +1,9 @@
 """The adopted tracker's copy (05's page 49; 06's page 26, C4) against a fake Sheets world built from the fixture. The
 fake copyTo behaves as Google is expected to and as C4 must cope with: it names each tab itself, leaves a reference to
 a tab not copied yet broken, keeps references to other tabs pointing at the source, and carries no named range,
-protected range, developer metadata, locale or time zone. No live call."""
+protected range, developer metadata, locale or time zone. Three switches add what 06's phase 1 run suggested
+(page 24, finding 5): `keep_text` keeps a broken reference's text but not its result, `drop_sizes` resets row and
+column sizes, and `copies_named` brings a named range along with the wrong range. No live call."""
 import copy
 import json
 import re
@@ -20,6 +22,7 @@ class World:
         self.meta = {"source": {"modifiedTime": "2026-12-14T10:00:00Z"}}
         self.revisions, self.comments, self.batches = {"source": 4}, {"source": 1}, []
         self.next_id = 1000
+        self.keep_text = self.drop_sizes = self.copies_named = False
 
     def empty(self, file_id):
         self.docs[file_id] = {"spreadsheetId": file_id, "properties": {"title": "New", "locale": "en_US",
@@ -49,8 +52,19 @@ class World:
                     formula = (cell.get("userEnteredValue") or {}).get("formulaValue")
                     for ref in re.findall(r"([A-Za-z]+)!", formula or ""):
                         if ref not in titles_now:
-                            cell["userEnteredValue"] = {"formulaValue": "=#REF!"}
+                            if not self.keep_text:
+                                cell["userEnteredValue"] = {"formulaValue": "=#REF!"}
                             cell["effectiveValue"] = {"errorValue": {"type": "REF"}}
+        if self.drop_sizes:
+            for block in sheet.get("data") or []:
+                for key, size in (("rowMetadata", 21), ("columnMetadata", 100)):
+                    block[key] = [{"pixelSize": size} for _ in block.get(key) or []]
+        if self.copies_named:
+            for named in src.get("namedRanges") or []:
+                if named["range"]["sheetId"] == sheet_id:
+                    self.next_id += 1
+                    dst.setdefault("namedRanges", []).append({"namedRangeId": f"copied{self.next_id}",
+                                                             "name": named["name"], "range": {"sheetId": new_id}})
         sheet.pop("protectedRanges", None)
         sheet.pop("developerMetadata", None)
         sheet["properties"].update(sheetId=new_id, title="Copy of " + sheet["properties"]["title"],
@@ -71,7 +85,25 @@ class World:
                 for field in body["fields"].split(","):
                     props[field] = body["properties"][field]
             elif kind == "addNamedRange":
-                doc.setdefault("namedRanges", []).append(body["namedRange"])
+                if any(n["name"] == body["namedRange"]["name"] for n in doc.get("namedRanges") or []):
+                    raise GoogleError(400, "badRequest")   # Google refuses a second range with the same name
+                doc.setdefault("namedRanges", []).append({"namedRangeId": f"added{len(self.batches)}",
+                                                          **body["namedRange"]})
+            elif kind == "updateNamedRange":
+                named = next(n for n in doc["namedRanges"] if n["namedRangeId"] == body["namedRange"]["namedRangeId"])
+                for field in body["fields"].split(","):
+                    named[field] = body["namedRange"][field]
+            elif kind == "updateDimensionProperties":
+                rng = body["range"]
+                block = self.sheet(doc, rng["sheetId"])["data"][0]
+                key = "rowMetadata" if rng["dimension"] == "ROWS" else "columnMetadata"
+                for i in range(rng["startIndex"], rng["endIndex"]):
+                    block[key][i] = {k: v for k, v in body["properties"].items() if v is not False}
+            elif kind == "appendDimension":
+                raise AssertionError("the fake grid never shrinks")
+            elif kind == "addSheet":
+                self.next_id += 1
+                doc["sheets"].append({"properties": {"sheetId": self.next_id, **body["properties"]}})
             elif kind == "addProtectedRange":
                 rng = body["protectedRange"]
                 self.sheet(doc, rng["range"]["sheetId"]).setdefault("protectedRanges", []).append(rng)
@@ -110,7 +142,8 @@ class Client:
         self.world, self.who, self.calls = world, who, []
 
     async def sheets_get(self, file_id, fields, item=None):
-        assert "includeGridData" not in fields and "rowData" in fields   # grid paths named in the mask
+        assert "includeGridData" not in fields   # grid paths are named in the mask when the grid is read
+        assert "rowData" in fields or fields == "sheets(properties(sheetId,title,index))"
         self.calls.append("get")
         return copy.deepcopy(self.world.docs[file_id])
 
@@ -237,5 +270,64 @@ async def test_the_xlsx_fallback_checks_the_import_format_and_the_size_limit(wor
 
 
 async def test_the_about_tab_holds_the_link_and_the_verdict(world):
-    await world.copy.write_about("target", "https://docs.google.com/spreadsheets/d/source", "pass")
+    source, _ = await world.copy.snapshot("source")
+    await world.copy.copy_tabs(source, "source", "target")
+    assert await world.copy.write_about("target", "https://docs.google.com/spreadsheets/d/source", "pass") is False
     assert world.docs["target"]["about"][2] == ["Validation: pass"]
+
+
+async def test_a_file_without_the_about_tab_gets_it_added_last_and_nothing_deleted(world):
+    world.docs["imported"] = copy.deepcopy(FIXTURE)   # C4c's import: no blank tab to rename (page 24, finding 6)
+    assert await world.copy.write_about("imported", "https://docs.google.com/spreadsheets/d/source", "pass") is True
+    titles = [s["properties"]["title"] for s in world.docs["imported"]["sheets"]]
+    assert titles == ["Daily", "Totals", "History", ABOUT_TAB]
+    assert world.docs["imported"]["sheets"][-1]["properties"]["index"] == 3
+    assert world.docs["imported"]["about"][2] == ["Validation: pass"]
+
+
+async def test_a_formula_whose_text_survived_but_not_its_result_is_re_entered_after_the_renames(world):
+    world.keep_text = True   # 06's C4b: the text matched, the result didn't
+    source, before = await world.copy.snapshot("source")
+    facts = await world.copy.copy_tabs(source, "source", "target")
+    assert facts["fixed"]["formulas"] == 0 and facts["fixed"]["reentered"] == 2
+    assert [t["errors"] for t in facts["afterCopy"]["tabs"]] == [[0, 1], [0, 1], [0, 0]]
+    result = await world.copy.validate(source, "target", before, "source")
+    assert result["verdict"] == "pass", result.get("diagnosis")
+
+
+async def test_sizes_the_copy_drops_are_diagnosed_then_restored(world):
+    world.drop_sizes = True
+    source, before = await world.copy.snapshot("source")
+    facts = await world.copy.copy_tabs(source, "source", "target")
+    daily = facts["afterCopy"]["tabs"][0]
+    assert daily["rows"]["sizeDiffer"] == 1 and daily["columns"] == {"lengths": [3, 3], "sizeDiffer": 3,
+                                                                    "hiddenDiffer": 0, "toUsual": 3}
+    assert facts["restored"]["sizeRequests"] >= 2 and facts["restored"]["gridAppends"] == 0
+    result = await world.copy.validate(source, "target", before, "source")
+    assert result["verdict"] == "pass", result.get("diagnosis")
+
+
+async def test_a_named_range_the_copy_brought_is_updated_not_added_twice(world):
+    world.copies_named = True
+    source, before = await world.copy.snapshot("source")
+    facts = await world.copy.copy_tabs(source, "source", "target")
+    assert facts["afterCopy"]["namedRanges"] == {"source": 1, "target": 1, "sameName": 1,
+                                                 "keysDiffer": ["range.endColumnIndex", "range.endRowIndex",
+                                                                "range.startColumnIndex", "range.startRowIndex"]}
+    assert facts["restored"]["namedRanges"] == {"updated": 1, "added": 0}
+    result = await world.copy.validate(source, "target", before, "source")
+    assert result["verdict"] == "pass", result.get("diagnosis")
+    assert len(world.docs["target"]["namedRanges"]) == 1
+
+
+async def test_a_mismatch_carries_a_diagnosis_without_titles_names_or_values(world):
+    world.drop_sizes = True
+    source, before = await world.copy.snapshot("source")
+    await world.copy.copy_tabs(source, "source", "target")
+    world.docs["target"]["namedRanges"][0]["range"]["endRowIndex"] = 99
+    result = await world.copy.validate(source, "target", before, "source")
+    assert result["verdict"] == "mismatch"
+    assert result["diagnosis"]["namedRanges"]["keysDiffer"] == ["range.endRowIndex"]
+    text = json.dumps(result)
+    for word in ("Daily", "Totals", "History", "Scores", "Mind", "SUM("):
+        assert word not in text

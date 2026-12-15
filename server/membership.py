@@ -257,10 +257,16 @@ class Membership:
             raise MemberError("challenge_expired")
         return record
 
+    async def sweep_states(self, uid):
+        """Deletes the member's expired consent states, both formats, at their next request (05's page 43)."""
+        from server.gwi.oauth import sweep_states
+        await sweep_states(self.docs, uid, self.clock())
+
     async def close_confirm(self, uid, reg_id, challenge, text, credentials, link_store=None):
         """Checks the challenge and the text without using the challenge up, revokes the grant while its record still
         holds the token, then one transaction uses the challenge and deletes the membership, its close records, audit
-        records and grant record. A refused revoke deletes nothing; the same challenge works again while valid."""
+        records, grant record and any pending consent state. A refused revoke deletes nothing; the same challenge works
+        again while valid."""
         member = await self.member(uid, reg_id)
         await self._challenge(uid, reg_id, challenge)
         if text != CLOSE_TEXT:
@@ -274,15 +280,19 @@ class Membership:
         link = await link_store.get(uid) if link_store is not None else None
         key, now = digest(challenge), self.clock()
         from server.gwi.credentials import record_id
+        from server.gwi.oauth import STATES as OAUTH_STATES
 
         def work(tx):
             record = tx.get(CHALLENGES, key)
             current = tx.get(MEMBERS, uid)
+            pending = tx.where(OAUTH_STATES, "uid", uid)   # a consent state holds a Google subject or an email (page 31)
             if record is None or record["used"] or record["expires"] < now:
                 raise MemberError("challenge_expired")
             if current is None or current["regId"] != reg_id:
                 raise MemberError("membership_changed")
             tx.put(CHALLENGES, key, {**record, "used": True})
+            for doc_id, _ in pending:
+                tx.delete(OAUTH_STATES, doc_id)
             tx.delete(MEMBERS, uid)
             tx.delete(CREDENTIALS, record_id(uid))
             for col, found in ((CLOSE_RECORDS, closes), (AUDIT, audits)):

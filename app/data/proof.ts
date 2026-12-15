@@ -30,7 +30,7 @@ export interface ProofRow{
 }
 export interface RunResult{step:string;verdict?:string;rows:ProofRow[];extra:Record<string,unknown>}
 export interface RunInput{link?:string;name?:string;target?:string}
-export interface RunSwitches{withhold?:string;scanLimit?:number;aside?:boolean;cutAfterCreate?:boolean}
+export interface RunSwitches{withhold?:string;scanLimit?:number;aside?:boolean;cutAfterCreate?:boolean;mismatch?:boolean}
 export interface RunBody{step:string;input:RunInput;switches:RunSwitches}
 
 const object=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -87,10 +87,10 @@ export async function proofDisconnect(deps:ProofDeps,grant:1|2=1):Promise<Record
 }
 
 /** What the page's forms hold; `runBody` keeps only what the step uses. */
-export interface ProofForm{link?:string;name?:string;target?:string;withhold?:string;scanLimit?:string|number;aside?:boolean;cutAfterCreate?:boolean}
+export interface ProofForm{link?:string;name?:string;target?:string;withhold?:string;scanLimit?:string|number;aside?:boolean;cutAfterCreate?:boolean;mismatch?:boolean}
 /** The run request: bind takes the link, withhold and scan limit; name the link and name; aside its switch, sent as
- *  true or false; C6 the target and cut-after-create. Empty fields are left out, and the scan limit only when it is a
- *  whole number above 0. */
+ *  true or false; C6 the target and cut-after-create; C4b and C4c `mismatch`, only when ticked (06's page 24, finding 4).
+ *  Empty fields are left out, and the scan limit only when it is a whole number above 0. */
 export function runBody(step:string,form:ProofForm={}):RunBody{
  const text=(v?:string)=>v?.trim()||undefined;
  const input:RunInput={},switches:RunSwitches={};
@@ -104,6 +104,7 @@ export function runBody(step:string,form:ProofForm={}):RunBody{
  }
  if(step==='aside')switches.aside=form.aside===true;
  if(step==='C6'){if(target)input.target=target;if(form.cutAfterCreate)switches.cutAfterCreate=true}
+ if((step==='C4b'||step==='C4c')&&form.mismatch)switches.mismatch=true;
  return {step,input,switches};
 }
 /** `POST /api/proof/run`. */

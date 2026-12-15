@@ -69,6 +69,8 @@ Collaborators: [auth.md](auth.md) for claims, [tracker.md](tracker.md) for the w
 
 Their log lines are `account op=<route> code=<code>`, with no email, regId or challenge.
 
+**SPRINT-013.** After the limit, the account and Drive routes call `sweep_states_quietly`, which deletes the member's expired consent states, both formats (05's page 43; [oauth.md](gwi/oauth.md)). A store error defers that to the next request and never refuses this one.
+
 ## SPRINT-012: Connect Google Drive
 
 `create_app` also takes `setup`, a [DriveSetup](drive_setup.md). `add_drive_routes` adds these routes, each after sign-in, the verified email, the limit and the membership guard, except Google's callback, whose state names the member:
@@ -87,4 +89,4 @@ An ended grant answers 403 `grant_ended` with `reason`, on these routes and on t
 
 `configured_app` builds the membership on the links database, and the integration component: in production from `LIFEBUCKETS_OAUTH_CLIENT_ID`, `LIFEBUCKETS_OAUTH_CLIENT_SECRET`, `LIFEBUCKETS_OAUTH_REDIRECT_URI` (`https://…/api/drive/callback`) and `LIFEBUCKETS_KMS_KEY` (`google_component`): none of them leaves Drive off, and only some of them stops the server from starting. Local runs use the simulated Google on the tracker's spreadsheets, with two test-only routes: `GET /api/drive/simulated/consent`, a stand-in for Google's consent page (`account=` to answer as another account, `deny=1` to refuse), and `POST /api/drive/simulated` to reset the links database, set the allowlist, set failures, or seed `members` for the browser suites: each `{uid, email, sheet, folder}` is migrated as a member linked before folders, keeping its link, and with `folder` (the default) takes the real folder step, consent then setup. `folders` (`[{email, name, parent?}]`) and `trackers` (`[{email, name, parent}]`, Sheets made from the starter) place files in an account's simulated My Drive for the folder browser and choose-tracker. `GET /api/drive/simulated` reads the simulated Drive's files and calls.
 
-**SPRINT-013 phase 1.** `configured_app` adds the experiment endpoint ([proof.md](proof.md)) only when `LIFEBUCKETS_PROOF=on`. The flag is refused at start on any project but lifebuckets-dev and local demo runs, so production fails rather than serve it; on dev it needs every proof setting. Local runs use the simulated Google and `SimulatedProofDrive`.
+**SPRINT-013 phase 1.** `configured_app` adds the experiment endpoint ([proof.md](proof.md)) only when `LIFEBUCKETS_PROOF=on`; without it, `server/proof.py` isn't even imported, so its Drive client, which can create, never runs in anything that ships (05's page 41). The flag is refused at start on any project but lifebuckets-dev and local demo runs, so production fails rather than serve it; on dev it needs every proof setting. Local runs use the simulated Google and `SimulatedProofDrive`.

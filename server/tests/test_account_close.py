@@ -164,3 +164,24 @@ async def test_a_linked_member_keeps_the_tracker_and_its_share_and_is_told_so(en
 async def test_without_a_membership_neither_step_runs(env):
     assert (await env.start("anything")).json()["code"] == "not_registered"
     assert (await env.confirm("anything", "x" * 40)).json()["code"] == "not_registered"
+
+
+async def test_close_account_deletes_the_members_pending_consent_states_and_no_one_elses(env):
+    from server.gwi.oauth import STATES
+    reg = await env.register()
+    later = env.clock.now + 300   # still valid: only Close account removes these
+    await env.docs.put(STATES, "owner-subject", {"uid": "owner", "google": "g-owner", "expires": later})
+    await env.docs.put(STATES, "owner-email", {"uid": "owner", "email": "owner@example.test", "expires": later})
+    await env.docs.put(STATES, "other", {"uid": "other", "google": "g-other", "expires": later})
+    challenge = (await env.start(reg)).json()["challenge"]
+    assert (await env.confirm(reg, challenge)).status_code == 200
+    assert list(env.docs.data[STATES]) == ["other"]   # 05's page 31: a pending state holds a Google subject
+
+
+async def test_an_expired_consent_state_goes_at_the_members_next_account_request(env):
+    from server.gwi.oauth import STATES
+    await env.docs.put(STATES, "expired", {"uid": "owner", "email": "owner@example.test", "expires": env.clock.now - 1})
+    await env.docs.put(STATES, "valid", {"uid": "owner", "google": "g-owner", "expires": env.clock.now + 300})
+    await env.docs.put(STATES, "other", {"uid": "other", "google": "g-other", "expires": env.clock.now - 1})
+    assert (await env.call("GET", "/api/registration")).status_code == 200
+    assert set(env.docs.data[STATES]) == {"valid", "other"}   # the other member's goes at their own next request

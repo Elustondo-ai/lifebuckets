@@ -6,17 +6,24 @@ an empty tracker in the folder. The integration account copies each tab into it 
 the only time it writes the tracker, before any switch. The member's grant then renames each tab to its source's
 title (taken from the sheet properties copyTo returns, since Google documents no title), restores the order, the
 named and protected ranges, the developer metadata, the locale and the time zone, and, once every tab is copied and
-renamed, rewrites each broken formula, chart source or pivot source from the source's text. No tab is ever deleted:
-the new file's empty default tab becomes "About this migration", placed last, and the comparison skips it. If the
-tab copy loses a kept item, C4c exports the source as xlsx (held in memory only) and the member's grant imports it.
+renamed, rewrites each broken formula, chart source or pivot source from the source's text. After 06's phase 1 run
+(page 24, finding 5; 05's page 49) it also re-enters every formula that reads another tab or a named range, even when
+its text already matches, since a reference made before its tab had its name stays unresolved; recreates the named
+ranges against the new sheet IDs, updating one the copy brought rather than adding a second; and restores each row's
+and column's size where the copy differs. Before restoring, it records a diagnosis of what the copy itself kept, in
+counts and lengths only. No tab is ever deleted: the new file's empty default tab becomes "About this migration",
+placed last, and the comparison skips it; a file without one (an import) gets it added. If the tab copy loses a kept
+item, C4c exports the source as xlsx (held in memory only) and the member's grant imports it.
 
 Both trackers are read in full with the grid paths named in `fields` (Google ignores `includeGridData` when a field
 mask is set), held in memory only, and compared item by item against 05's kept rows. Only counts, verdicts and hashes
-leave this module: never a cell's content, a formula or a tab title.
+leave this module: never a cell's content, a formula, a range's name or a tab title. Tabs are named by their order.
 """
 import copy
 import hashlib
 import json
+import re
+from collections import Counter
 
 ABOUT_TAB = "About this migration"
 CELL_FIELDS = "userEnteredValue,effectiveValue,userEnteredFormat,note,dataValidation,pivotTable"
@@ -26,6 +33,7 @@ GRID_FIELDS = ("spreadsheetId,properties(title,locale,timeZone),namedRanges,deve
                f"columnMetadata(pixelSize,hiddenByUser),rowData(values({CELL_FIELDS}))))")
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 EXPORT_LIMIT = 10 * 1024 * 1024
+BATCH = 500   # requests per batchUpdate
 # 05's page 49: what C4 compares, in order.
 KEPT = ("values", "formulas", "results", "numberFormats", "styles", "sizes", "frozen", "merges", "notes", "validation",
         "conditionalFormats", "banding", "filterViews", "charts", "pivots", "tabs", "namedRanges", "protectedRanges",
@@ -125,6 +133,82 @@ def compare(source, target):
     return verdicts
 
 
+def _paths(a, b, prefix=""):
+    """The key paths where two structures differ: schema field names only, never their values."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        found = set()
+        for key in set(a) | set(b):
+            found |= _paths(a.get(key), b.get(key), f"{prefix}.{key}" if prefix else key)
+        return found
+    return set() if json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True) else {prefix or "."}
+
+
+def _size_diff(want, got):
+    """Counts for one dimension of one tab: the lengths on both sides and how the shared indices differ."""
+    common = min(len(want), len(got))
+    usual = Counter(size for _, size, _ in got).most_common(1)
+    usual = usual[0][0] if usual else None
+    sizes = [i for i in range(common) if want[i][1] is not None and want[i][1] != got[i][1]]
+    return {"lengths": [len(want), len(got)], "sizeDiffer": len(sizes),
+            "hiddenDiffer": sum(want[i][2] != got[i][2] for i in range(common)),
+            "toUsual": sum(got[i][1] == usual for i in sizes)}
+
+
+def _errors(sheet):
+    return sum("errorValue" in (c.get("effectiveValue") or {}) for c in _cells(sheet).values())
+
+
+def diagnose(source, target, skip=(ABOUT_TAB,)):
+    """What differs in sizes, named ranges and formula results, in counts, lengths and key paths only (06's page 24,
+    finding 5). Tabs are matched by title and named by their order in the source."""
+    mine = {s["properties"]["title"]: s for s in target.get("sheets") or []
+            if s["properties"]["title"] not in skip}
+    tabs = []
+    for order, sheet in enumerate(source.get("sheets") or []):
+        got = mine.get(sheet["properties"]["title"])
+        if got is None:
+            tabs.append({"tab": order, "missing": True})
+            continue
+        a, b = _sizes(sheet), _sizes(got)
+        grid_a, grid_b = (sheet["properties"].get("gridProperties") or {}), (got["properties"].get("gridProperties") or {})
+        tabs.append({"tab": order, "rows": _size_diff(a["rows"], b["rows"]), "columns": _size_diff(a["columns"], b["columns"]),
+                     "grid": [[grid_a.get("rowCount"), grid_a.get("columnCount")],
+                              [grid_b.get("rowCount"), grid_b.get("columnCount")]],
+                     "errors": [_errors(sheet), _errors(got)]})
+    titles_a = {s["properties"]["sheetId"]: s["properties"]["title"] for s in source.get("sheets") or []}
+    titles_b = {s["properties"]["sheetId"]: s["properties"]["title"] for s in target.get("sheets") or []}
+    want = {n.get("name"): _canon(n, titles_a) for n in source.get("namedRanges") or []}
+    got = {n.get("name"): _canon(n, titles_b) for n in target.get("namedRanges") or []}
+    paths = set()
+    for name in set(want) & set(got):
+        paths |= _paths(want[name], got[name])
+    return {"tabs": tabs, "namedRanges": {"source": len(want), "target": len(target.get("namedRanges") or []),
+                                          "sameName": len(set(want) & set(got)), "keysDiffer": sorted(paths)}}
+
+
+def _runs(want, got, sheet_id, dimension):
+    """updateDimensionProperties for each run of indices whose size or hidden state differs, from the source's."""
+    requests, i, common = [], 0, min(len(want), len(got))
+    while i < common:
+        if want[i][1] is None or (want[i][1], want[i][2]) == (got[i][1], got[i][2]):
+            i += 1
+            continue
+        j = i + 1
+        while j < common and want[j][1:] == want[i][1:] and want[j][1:] != got[j][1:]:
+            j += 1
+        requests.append({"updateDimensionProperties": {
+            "range": {"sheetId": sheet_id, "dimension": dimension, "startIndex": i, "endIndex": j},
+            "properties": {"pixelSize": want[i][1], "hiddenByUser": bool(want[i][2])}, "fields": "pixelSize,hiddenByUser"}})
+        i = j
+    return requests
+
+
+def _cross_tab(formula, names):
+    """Whether a formula reads another tab or a named range, so it is re-entered after every tab has its name."""
+    return "!" in formula or any(re.search(r"(?<![\w.])" + re.escape(n) + r"(?![\w.])", formula, re.IGNORECASE)
+                                 for n in names if n)
+
+
 def fingerprint(doc, meta=None, revisions=None):
     """Hashes of the source, for `changed_during_copy` and to show the original untouched: its modified time, its
     revision count, and every tab's values and formulas. Never the values themselves."""
@@ -191,7 +275,20 @@ class SheetCopy:
         restore.append({"updateSheetProperties": {"properties": {"sheetId": default, "title": ABOUT_TAB, "index": count},
                                                   "fields": "title,index"}})
         await self.member.sheets_batch(target_id, restore, item="restore tabs")
-        extra = [{"addNamedRange": {"namedRange": _map(n, ids)}} for n in source_doc.get("namedRanges") or []]
+        copied = await self.read(self.member, target_id, "new tracker")
+        after_copy = diagnose(source_doc, copied)   # what copyTo kept by itself, before anything is restored
+        by_name = {n.get("name"): n for n in copied.get("namedRanges") or []}
+        extra, named = [], {"updated": 0, "added": 0}
+        for wanted in source_doc.get("namedRanges") or []:
+            mapped = _map(wanted, ids)
+            there = by_name.get(wanted.get("name"))
+            if there is None:
+                extra.append({"addNamedRange": {"namedRange": mapped}})
+                named["added"] += 1
+            elif not _same(there.get("range"), mapped.get("range")):
+                extra.append({"updateNamedRange": {"namedRange": {"namedRangeId": there["namedRangeId"],
+                              "name": wanted.get("name"), "range": mapped.get("range")}, "fields": "range"}})
+                named["updated"] += 1
         for sheet in source_doc.get("sheets") or []:
             extra += [{"addProtectedRange": {"protectedRange": _map(p, ids)}} for p in sheet.get("protectedRanges") or []]
         extra += [{"createDeveloperMetadata": {"developerMetadata": _map(m, ids)}}
@@ -199,16 +296,44 @@ class SheetCopy:
         props = source_doc.get("properties") or {}
         extra.append({"updateSpreadsheetProperties": {"properties": {"locale": props.get("locale"),
                       "timeZone": props.get("timeZone")}, "fields": "locale,timeZone"}})
-        await self.member.sheets_batch(target_id, extra, item="restore ranges")
+        sizes = self._size_requests(source_doc, copied)
+        await self._batch(target_id, extra + sizes, "restore ranges")
         fixed = await self.fix_references(source_doc, target_id, ids)
-        return {"givenTitles": given, "tabs": count, "fixed": fixed}
+        return {"givenTitles": given, "tabs": count, "fixed": fixed, "afterCopy": after_copy,
+                "restored": {"namedRanges": named, "sizeRequests": sum("updateDimensionProperties" in r for r in sizes),
+                             "gridAppends": sum("appendDimension" in r for r in sizes)}}
+
+    def _size_requests(self, source_doc, target):
+        """Restores row and column sizes and hidden states where the copy differs, and appends rows or columns where
+        its grid is smaller. Nothing is deleted, so a larger grid is only reported."""
+        mine = {s["properties"]["title"]: s for s in target.get("sheets") or []}
+        requests = []
+        for sheet in source_doc.get("sheets") or []:
+            got = mine.get(sheet["properties"]["title"])
+            if got is None:
+                continue
+            sheet_id = got["properties"]["sheetId"]
+            a, b = _sizes(sheet), _sizes(got)
+            for key, dimension in (("rows", "ROWS"), ("columns", "COLUMNS")):
+                short = len(a[key]) - len(b[key])
+                if short > 0 and b[key]:
+                    requests.append({"appendDimension": {"sheetId": sheet_id, "dimension": dimension, "length": short}})
+                    b[key] = b[key] + [(len(b[key]) + i, None, False) for i in range(short)]
+                requests += _runs(a[key], b[key], sheet_id, dimension)
+        return requests
+
+    async def _batch(self, target_id, requests, item):
+        for start in range(0, len(requests), BATCH):
+            await self.member.sheets_batch(target_id, requests[start:start + BATCH], item=item)
 
     async def fix_references(self, source_doc, target_id, ids):
         """After every tab is copied and renamed: rewrites each formula, chart source or pivot source that differs
-        from the source's, from the source's own text. Returns how many of each were fixed."""
+        from the source's, from the source's own text, and re-enters every formula that reads another tab or a named
+        range even when its text matches (05's page 49). Returns how many of each were fixed or re-entered."""
         target = await self.read(self.member, target_id, "new tracker")
         by_title = {s["properties"]["title"]: s for s in target.get("sheets") or []}
-        requests, fixed = [], {"formulas": 0, "charts": 0, "pivots": 0}
+        names = [n.get("name") for n in source_doc.get("namedRanges") or []]
+        requests, fixed = [], {"formulas": 0, "reentered": 0, "charts": 0, "pivots": 0}
         for sheet in source_doc.get("sheets") or []:
             title, mine = sheet["properties"]["title"], by_title.get(sheet["properties"]["title"])
             if mine is None:
@@ -223,6 +348,10 @@ class SheetCopy:
                     fields.append("userEnteredValue")
                     value["userEnteredValue"] = {"formulaValue": want}
                     fixed["formulas"] += 1
+                elif want is not None and _cross_tab(want, names):
+                    fields.append("userEnteredValue")
+                    value["userEnteredValue"] = {"formulaValue": want}
+                    fixed["reentered"] += 1
                 if pivot is not None and _same(got.get("pivotTable"), _map(pivot, ids)) is False:
                     fields.append("pivotTable")
                     value["pivotTable"] = _map(pivot, ids)
@@ -237,8 +366,7 @@ class SheetCopy:
                 if _same(got.get("spec"), spec) is False:
                     requests.append({"updateChartSpec": {"chartId": got["chartId"], "spec": spec}})
                     fixed["charts"] += 1
-        if requests:
-            await self.member.sheets_batch(target_id, requests, item="fix references")
+        await self._batch(target_id, requests, "fix references")
         return fixed
 
     async def export_import(self, source_id, name, folder_id):
@@ -255,10 +383,19 @@ class SheetCopy:
         return made, {"importable": True, "bytes": size}
 
     async def write_about(self, target_id, source_url, verdict):
-        """The "About this migration" tab: where the tracker came from and how it compared. No cell content."""
+        """The "About this migration" tab: where the tracker came from and how it compared. No cell content. A file
+        without the tab, such as C4c's import, gets it added last first (06's page 24, finding 6). Returns whether it
+        was added."""
+        doc = await self.member.sheets_get(target_id, "sheets(properties(sheetId,title,index))", item="about tab")
+        sheets = doc.get("sheets") or []
+        added = all((s.get("properties") or {}).get("title") != ABOUT_TAB for s in sheets)
+        if added:
+            await self.member.sheets_batch(target_id, [{"addSheet": {"properties": {"title": ABOUT_TAB,
+                                                                                    "index": len(sheets)}}}], item="about tab")
         rows = [["This tracker was copied from your earlier tracker, which stays unchanged."], [source_url],
                 ["Validation: " + verdict]]
         await self.member.sheets_values(target_id, f"'{ABOUT_TAB}'!A1:A3", rows, item="about tab")
+        return added
 
     async def validate(self, source_doc, target_id, before, source_id):
         """Reads the new tracker, compares every kept item, and takes the source's fingerprint again."""
@@ -267,4 +404,7 @@ class SheetCopy:
         _, after = await self.snapshot(source_id)
         untouched = {k: before.get(k) == after.get(k) for k in ("content", "modified", "revisions", "comments")}
         passed = all(v["result"] == "yes" for v in verdicts.values())
-        return {"verdict": "pass" if passed else "mismatch", "kept": verdicts, "originalUntouched": untouched}
+        found = {"verdict": "pass" if passed else "mismatch", "kept": verdicts, "originalUntouched": untouched}
+        if not passed:
+            found["diagnosis"] = diagnose(source_doc, target)
+        return found

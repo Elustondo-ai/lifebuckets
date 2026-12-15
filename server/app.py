@@ -518,6 +518,7 @@ def add_account_routes(app, verifier, membership, limiter, accept_password, cred
             return reply(op, 403, {"error": "Sign in with your Google account to use LifeBuckets.", "code": "email_unverified"})
         if not limiter.allow(claims["uid"]):
             return reply(op, 429, {"error": "Too many requests. Wait a minute and try again.", "code": "rate_limited"})
+        await sweep_states_quietly(membership, claims["uid"])
         body = None
         if required is not None:
             raw = bytearray()
@@ -579,6 +580,15 @@ def add_account_routes(app, verifier, membership, limiter, accept_password, cred
         return await call(request, "close.confirm", work, {"challenge", "text"})
 
 
+async def sweep_states_quietly(membership, uid):
+    """A member's expired consent states go at their next account or Drive request (05's page 43). A store error
+    only defers that to the request after; it never refuses this one."""
+    try:
+        await membership.sweep_states(uid)
+    except Exception:
+        pass
+
+
 async def _clear_firestore(docs):
     """Empties the emulator's membership collections between test runs. Only the simulated, local app calls it."""
     def work():
@@ -621,6 +631,7 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
             return reply(op, 403, {"error": "Sign in with your Google account to use LifeBuckets.", "code": "email_unverified"})
         if not limiter.allow(claims["uid"]):
             return reply(op, 429, {"error": "Too many requests. Wait a minute and try again.", "code": "rate_limited"})
+        await sweep_states_quietly(membership, claims["uid"])
         body = None
         if required is not None:
             raw = bytearray()
@@ -948,10 +959,13 @@ def configured_app():
     verifier = FirebaseVerifier(project)
     # SPRINT-013 phase 1's experiment endpoint (server/proof.py): only with LIFEBUCKETS_PROOF=on, which it refuses
     # anywhere but lifebuckets-dev and local runs, so a production start with the flag fails instead of serving it.
-    from server.proof import add_proof_routes, proof_component, proof_enabled
-    simulated_google = None if production else gwi.google
-    proof = proof_component(os.environ, docs, project, simulated_google=simulated_google,
-                            subject=getattr(verifier, "google_subject", None)) if proof_enabled(os.environ) else None
+    # Without the flag the module isn't even imported, so its Drive client, which can create, never runs (05's page 41).
+    proof = simulated_google = None
+    if os.environ.get("LIFEBUCKETS_PROOF", "").strip() == "on":
+        from server.proof import add_proof_routes, proof_component
+        simulated_google = None if production else gwi.google
+        proof = proof_component(os.environ, docs, project, simulated_google=simulated_google,
+                                recorded=getattr(verifier, "google_subject", None))
     app = create_app(verifier, provider, allowed_owner=owner if production else None,
                      tracker=tracker, accept_password=not production, membership=membership,
                      credentials=gwi.credentials if gwi is not None else None, setup=setup)

@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- |
 | `proofStatus` | `GET /api/proof/status`, parsed safely: grants, root name, item and named-item names, steps, evidence, peaks. |
 | `proofStart(deps, second?)` | `POST /api/proof/start`, `{}` or `{second: true}`; answers the consent URL, which must start `https://` or `/`. |
-| `runBody`, `proofRun` | `POST /api/proof/run {step, input, switches}`. Only the step's fields are sent: bind the link, withhold and a whole scan limit above 0; name the link and name; aside `aside` as true or false; C6 the target and `cutAfterCreate`. Empty fields are left out. The answer splits into `verdict`, `rows` and the other fields as `extra`. |
+| `runBody`, `proofRun` | `POST /api/proof/run {step, input, switches}`. Only the step's fields are sent: bind the link, withhold and a whole scan limit above 0; name the link and name; aside `aside` as true or false; C6 the target and `cutAfterCreate`; C4b and C4c `mismatch`, only when ticked. Empty fields are left out. The answer splits into `verdict`, `rows` and the other fields as `extra`. |
 | `proofDisconnect(deps, grant?)` | `POST /api/proof/disconnect`, `{}` or `{grant: 2}`. |
 | `ProofError` | `kind` is unavailable, not_allowed, sign_in, offline (no answer, or one without a code) or refused, with `code` and `status`. |
 | `takeOutcome`, `outcomeText` | Reads `?proof=` once and removes it, keeping other parameters; words the eight outcomes, and an unknown one plainly. |
