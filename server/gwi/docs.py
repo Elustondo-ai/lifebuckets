@@ -30,20 +30,22 @@ class GoogleDocsApi:
 class MemberDocs:
     def __init__(self, api, drive):
         self.api, self.drive = api, drive
+        self._identities: dict = {}   # doc ID -> the identity its last routed call used, for the audit
 
     async def _token(self, op, doc_id):
-        token, meta = await self.drive.check(op, doc_id, allow_tracker=False)
+        token, meta, identity = await self.drive.check_as(op, doc_id, allow_tracker=False)
         if meta.get("mimeType") != DOC_MIME:
             await self.drive._refuse(op, doc_id)
+        self._identities[doc_id] = identity
         return token
 
     async def read(self, doc_id):
         text = await self.api.text(await self._token("docs.read", doc_id), doc_id)
-        await self.drive.audit.record(self.drive.p.reg_id, "docs.read", doc_id, "ok")
+        await self.drive.audit.record(self.drive.p.reg_id, "docs.read", doc_id, "ok", identity=self._identities.get(doc_id))
         return text
 
     async def append(self, doc_id, text):
         if not isinstance(text, str) or not 0 < len(text) <= 1000:
             raise ValueError("Append between 1 and 1000 characters")
         await self.api.append(await self._token("docs.append", doc_id), doc_id, text)
-        await self.drive.audit.record(self.drive.p.reg_id, "docs.append", doc_id, "ok")
+        await self.drive.audit.record(self.drive.p.reg_id, "docs.append", doc_id, "ok", identity=self._identities.get(doc_id))

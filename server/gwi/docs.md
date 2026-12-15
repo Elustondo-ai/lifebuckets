@@ -5,6 +5,6 @@
 | Name | Responsibility |
 | --- | --- |
 | `GoogleDocsApi(http)` | `text(doc)`: the body's text runs joined; `append(doc, text)`: one `insertText` at the end of the body |
-| `MemberDocs(api, drive)` | `read(doc_id)` and `append(doc_id, text)`, each after the Drive adapter's check, which must find a Doc inside the root (the recorded tracker doesn't count); appended text is 1 to 1,000 characters; each call is recorded in the audit |
+| `MemberDocs(api, drive)` | `read(doc_id)` and `append(doc_id, text)`, each after the Drive adapter's check, which must find a Doc inside the root (the recorded tracker doesn't count); appended text is 1 to 1,000 characters; each call runs as the identity the Drive adapter's routing gives (the integration account for a Doc LifeBuckets didn't make, in SPRINT-013's flow) and is recorded in the audit with it |
 
 Tests: [test_gwi_docs.md](../tests/test_gwi_docs.md).

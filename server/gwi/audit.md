@@ -10,8 +10,9 @@
 | `outcome` | `ok`, or the refusal's code |
 | `flagged` | True for `outside_root` and `operation_not_allowed` |
 | `at` | The server's time |
+| `identity` | `member` or `account`: whose token made the call (SPRINT-013's routing, S013-AC05); absent on a refusal made before any call |
 
-- Records go to the links database's `audit` collection through `docs.add`, and each call also writes the log line `gwi kind=… outcome=…`, with `flagged` when it applies. Neither carries a name, value, text, email or token.
+- Records go to the links database's `audit` collection through `docs.add`, and each call also writes the log line `gwi kind=… outcome=…`, with `identity=…` and `flagged` when they apply. Neither carries a name, value, text, email or token.
 - A store failure never blocks the call; the log line says `audit_unavailable`.
 - `for_member(reg_id)` lists a member's records, for Close account to delete with the membership (05's page 25).
 

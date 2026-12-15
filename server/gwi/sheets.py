@@ -62,20 +62,20 @@ class MemberSheets:
     def __init__(self, api, drive):
         self.api, self.drive = api, drive
         self.inflight: dict = {}   # the tracker's lock reads this; member calls end before answering
-        self._checked: set = set()
+        self._checked: dict = {}   # sheet ID -> the identity its routing gave, once its boundary check passed
 
     async def _token(self, op, sheet_id):
         if sheet_id in self._checked:
             await self.drive.gate(op, sheet_id)
-            return await self.drive.token()
-        token, meta = await self.drive.check(op, sheet_id)
+            return await self.drive.token_for(self._checked[sheet_id])
+        token, meta, identity = await self.drive.check_as(op, sheet_id)
         if meta.get("mimeType") != SHEET_MIME:
             await self.drive._refuse(op, sheet_id)
-        self._checked.add(sheet_id)
+        self._checked[sheet_id] = identity
         return token
 
     async def _done(self, op, sheet_id):
-        await self.drive.audit.record(self.drive.p.reg_id, op, sheet_id, "ok")
+        await self.drive.audit.record(self.drive.p.reg_id, op, sheet_id, "ok", identity=self._checked.get(sheet_id))
 
     async def tab_titles(self, sheet_id):
         return [tab["title"] for tab in await self.sheet_grid(sheet_id)]

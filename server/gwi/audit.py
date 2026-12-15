@@ -19,10 +19,12 @@ class AuditManager:
     def __init__(self, docs, clock=time.time):
         self.docs, self.clock = docs, clock
 
-    async def record(self, reg_id, kind, file_id, outcome):
-        LOG.info("gwi kind=%s outcome=%s%s", kind, outcome, " flagged" if outcome in FLAGGED else "")
+    async def record(self, reg_id, kind, file_id, outcome, identity=None):
+        """`identity` is "member" or "account" (SPRINT-013's routing, S013-AC05), when a Google call was made."""
+        LOG.info("gwi kind=%s outcome=%s%s%s", kind, outcome, f" identity={identity}" if identity else "",
+                 " flagged" if outcome in FLAGGED else "")
         entry = {"regId": reg_id, "kind": kind, "fileId": file_id, "outcome": outcome, "at": self.clock(),
-                 "flagged": outcome in FLAGGED}
+                 "flagged": outcome in FLAGGED, **({"identity": identity} if identity else {})}
         try:
             await self.docs.add(AUDIT, entry)
         except Exception:

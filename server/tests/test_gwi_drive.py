@@ -132,3 +132,88 @@ async def test_another_accounts_files_are_never_reached(world):
     await refused(world.member.get(theirs))
     with pytest.raises(GwiError):
         await world.browser().folders("u2", "reg-2")
+
+
+# ---- SPRINT-013's routing (05's page 41; S013-AC05): two identities, the walk as the account ------------------------
+
+class Recorded:
+    """The simulated Google API, recording which token each call carried."""
+    def __init__(self, inner):
+        self.inner, self.calls = inner, []
+
+    def __getattr__(self, name):
+        method = getattr(self.inner, name)
+
+        async def call(token, *args, **kwargs):
+            self.calls.append((name, token))
+            return await method(token, *args, **kwargs)
+        return call
+
+
+ACCOUNT_TOKEN = "sim-account-token"
+
+
+@pytest.fixture
+async def routed(world):
+    from server.gwi.docs import MemberDocs
+    from server.gwi.sheets import MemberSheets
+    world.google.access_tokens[ACCOUNT_TOKEN] = {"email": EMAIL, "scopes": {"https://www.googleapis.com/auth/drive"}}
+    world.api = Recorded(world.google)
+
+    async def account():
+        return ACCOUNT_TOKEN
+    principal = Principal("u1", "reg-1", root_id=world.root, history_id=world.history)
+    world.routed = MemberDrive(world.api, world.credentials, world.audit, principal, account=account)
+    world.routed_sheets, world.routed_docs = MemberSheets(world.api, world.routed), MemberDocs(world.api, world.routed)
+    world.member_token = await world.credentials.access_token("u1")
+    return world
+
+
+def tokens(world, *names):
+    return {token for name, token in world.api.calls if not names or name in names}
+
+
+async def test_walks_metadata_and_listing_run_as_the_account(routed):
+    await routed.routed.get(routed.doc)
+    await routed.routed.children(routed.root)
+    await routed.routed.find(name="Plan")
+    assert tokens(routed) == {ACCOUNT_TOKEN}
+
+
+@pytest.mark.parametrize("mime", [FOLDER_MIME, SHEET_MIME, "application/vnd.google-apps.document"])
+async def test_creates_and_copies_use_only_the_members_grant_folders_included(routed, mime):
+    made = await routed.routed.create("New", mime, routed.root, {})
+    assert tokens(routed, "create") == {routed.member_token}
+    copied = await routed.routed.copy(routed.sheet, "Copy", routed.root, {})
+    assert tokens(routed, "copy") == {routed.member_token}
+    assert ACCOUNT_TOKEN not in tokens(routed, "create", "copy")   # the account's client makes nothing
+    assert tokens(routed, "get") == {ACCOUNT_TOKEN}   # every boundary walk before the grant acts is the account's
+    assert made["id"] and copied["id"]
+
+
+async def test_the_tracker_lifebuckets_made_uses_the_grant_and_other_sheets_the_account(routed):
+    tracker = await routed.routed.create("LifeBuckets tracker", SHEET_MIME, routed.root, {})
+    routed.api.calls.clear()
+    await routed.routed_sheets.read_ranges(tracker["id"], ["Sheet1!A1:B2"])
+    assert tokens(routed, "read_ranges") == {routed.member_token}
+    await routed.routed_sheets.read_ranges(routed.sheet, ["Data!A1:B2"])   # a Sheet the member made, not LifeBuckets
+    assert ACCOUNT_TOKEN in tokens(routed, "read_ranges")
+    await routed.routed_sheets.write_range(routed.sheet, "Data!A2:B2", [["x", "y"]])
+    writes = [token for name, token in routed.api.calls if name == "write_range"]
+    assert writes == [ACCOUNT_TOKEN]   # an existing file in the root is changed as the account
+
+
+async def test_an_existing_doc_is_read_and_appended_as_the_account(routed):
+    assert await routed.routed_docs.read(routed.doc) == "Read before bed."
+    await routed.routed_docs.append(routed.doc, "One more line.")
+    assert tokens(routed, "text", "append") == {ACCOUNT_TOKEN}
+
+
+async def test_each_audit_record_names_the_identity_and_the_legacy_flow_is_all_member(routed):
+    await routed.routed.get(routed.doc)
+    await routed.routed.create("Made", SHEET_MIME, routed.root, {})
+    entries = sorted((e["kind"], e.get("identity")) for e in routed.docs.data["audit"].values() if e["outcome"] == "ok")
+    assert ("drive.get", "account") in entries and ("drive.create", "member") in entries
+    routed.docs.data["audit"].clear()
+    await routed.member.get(routed.doc)   # SPRINT-012's flow: no account, the member's grant
+    assert [e.get("identity") for e in routed.docs.data["audit"].values()] == ["member"]

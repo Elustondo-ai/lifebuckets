@@ -15,3 +15,8 @@
 | No root | With no root yet, every file is outside | S012-AC08 |
 | Folder browser | My Drive folders by name only; a shared-drive folder or a Doc can't be browsed | S012-AC03 |
 | Another account | Its files are never reached, and an account with no grant can't browse | S012-AC01 |
+| Walk as the account | With an account, `get`, `children` and `find` run only with the account's token | S013-AC05; 05's page 41 |
+| No account create | `create` (folder, Sheet, Doc) and `copy` carry only the member's token; every boundary walk before them is the account's | S013-AC05; 05's page 41; 07's page 54 |
+| Tracker on the grant | A tracker LifeBuckets made is read on the member's grant; a Sheet the member made is read and written as the account | S013-AC05 |
+| Existing Doc | Read and appended as the account | S013-AC05 |
+| Audit identity | Each ok record names `account` or `member`; SPRINT-012's flow records `member` | S013-AC05 |

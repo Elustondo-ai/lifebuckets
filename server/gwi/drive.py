@@ -5,6 +5,13 @@ inside cached, failing closed on any error. The tracker recorded for a D3 member
 its ID. A shortcut is followed only when both it and its target are inside. Create and copy need a destination inside.
 Only the closed list of operations runs; anything else answers operation_not_allowed, and there is no code path for
 deletion, trash, permissions, ownership, revisions or a Drive-wide search: every listing names a parent folder.
+
+SPRINT-013 (05's page 41, the routing table; S013-AC05): given the integration account's token source, every boundary
+walk, read of metadata and listing runs as the account, which reaches what the member shared. Creates and copies always
+run on the member's own drive.file grant, so the member owns what LifeBuckets makes and the account owns nothing. The
+tracker LifeBuckets made, and any file it made (tagged with the member's regId), is read and written on the member's
+grant; every other existing file in the root is read and changed as the account. Each audit record names the identity.
+Without an account, SPRINT-012's flow uses the member's grant for everything.
 """
 import hashlib
 import json
@@ -17,6 +24,8 @@ OPERATIONS = frozenset({
     "drive.get", "drive.list", "drive.browse", "drive.create", "drive.copy", "drive.properties",
     "sheets.read", "sheets.write", "sheets.metadata", "docs.read", "docs.append",
 })
+MEMBER_OPERATIONS = frozenset({"drive.create", "drive.copy"})   # always the member's grant: the account makes nothing
+ACCOUNT_OPERATIONS = frozenset({"drive.get", "drive.list"})       # discovery and metadata: always the account
 MAX_DEPTH = 20
 FILE_FIELDS = "id,name,mimeType,parents,driveId,trashed,appProperties,shortcutDetails(targetId,targetMimeType)"
 APP_TAG = "lifebuckets"   # appProperties key on every file LifeBuckets makes, holding the regId
@@ -94,13 +103,33 @@ class MemberDrive:
     """Drive for one member, bound to their principal. Every method gates its operation, checks the boundary, then
     calls Google with the member's own access token, and records the call in the audit."""
 
-    def __init__(self, api, credentials, audit, principal: Principal):
+    def __init__(self, api, credentials, audit, principal: Principal, account=None):
         self.api, self.credentials, self.audit, self.p = api, credentials, audit, principal
+        self.account = account   # async () -> the integration account's token (SPRINT-013), or None (SPRINT-012)
         if principal.root_id:
             principal.inside.add(principal.root_id)
 
     async def token(self):
+        """The member's own grant."""
         return await self.credentials.access_token(self.p.uid)
+
+    async def token_for(self, identity):
+        return await self.account() if identity == "account" else await self.token()
+
+    def _walker(self):
+        return "account" if self.account is not None else "member"
+
+    def _made_by_lifebuckets(self, meta):
+        return isinstance(meta, dict) and (meta.get("id") in (self.p.tracker_id, self.p.history_id) or
+                                           (meta.get("appProperties") or {}).get(APP_TAG) == self.p.reg_id)
+
+    def route(self, op, meta):
+        """The identity page 41's table gives `op` on the file `meta` describes."""
+        if self.account is None or op in MEMBER_OPERATIONS:
+            return "member"
+        if op in ACCOUNT_OPERATIONS:
+            return "account"
+        return "member" if self._made_by_lifebuckets(meta) else "account"
 
     async def gate(self, op, file_id=None):
         if op not in OPERATIONS:
@@ -139,11 +168,25 @@ class MemberDrive:
         return False
 
     async def check(self, op, file_id, allow_tracker=True):
-        """The file's metadata when it is inside the root, or the recorded tracker; else outside_root."""
+        """The file's metadata when it is inside the root, or the recorded tracker; else outside_root. Returns the
+        token of the identity the routing gives `op` on that file."""
+        token, meta, _ = await self.check_as(op, file_id, allow_tracker)
+        return token, meta
+
+    async def check_as(self, op, file_id, allow_tracker=True):
+        """`check`, with the identity: the walk runs as the walker (the account, when there is one), then the token is
+        the routed identity's."""
+        token, meta = await self._checked(op, file_id, allow_tracker)
+        identity = self.route(op, meta)
+        if identity != self._walker():
+            token = await self.token_for(identity)
+        return token, meta, identity
+
+    async def _checked(self, op, file_id, allow_tracker):
         await self.gate(op, file_id)
         if not isinstance(file_id, str) or not file_id:
             await self._refuse(op, file_id)
-        token = await self.token()
+        token = await self.token_for(self._walker())
         if allow_tracker and self.p.tracker_id and file_id == self.p.tracker_id:
             meta = await self._meta(token, file_id)
             if meta is None or meta.get("trashed"):
@@ -164,18 +207,18 @@ class MemberDrive:
         return token, meta
 
     async def get(self, file_id):
-        token, meta = await self.check("drive.get", file_id)
-        await self.audit.record(self.p.reg_id, "drive.get", file_id, "ok")
+        _, meta, identity = await self.check_as("drive.get", file_id)
+        await self.audit.record(self.p.reg_id, "drive.get", file_id, "ok", identity=identity)
         return meta
 
     async def children(self, parent_id, mime=None, name=None, prop=None):
-        token, meta = await self.check("drive.list", parent_id, allow_tracker=False)
+        token, meta, identity = await self.check_as("drive.list", parent_id, allow_tracker=False)
         if meta.get("mimeType") != FOLDER_MIME:
             await self._refuse("drive.list", parent_id)
         found = await self.api.list(token, parent_id, mime=mime, name=name, prop=prop)
         if meta["id"] in self.p.inside:
             self.p.inside.update(f["id"] for f in found if f.get("mimeType") == FOLDER_MIME and not f.get("driveId"))
-        await self.audit.record(self.p.reg_id, "drive.list", parent_id, "ok")
+        await self.audit.record(self.p.reg_id, "drive.list", parent_id, "ok", identity=identity)
         return [f for f in found if not f.get("driveId") and not f.get("trashed")]
 
     async def find(self, name=None, mime=None, max_depth=8, limit=500):
@@ -197,32 +240,32 @@ class MemberDrive:
         return found
 
     async def create(self, name, mime, parent_id, props, media=None, media_mime=None):
-        token, parent = await self.check("drive.create", parent_id, allow_tracker=False)
+        token, parent, identity = await self.check_as("drive.create", parent_id, allow_tracker=False)
         if parent.get("mimeType") != FOLDER_MIME:
             await self._refuse("drive.create", parent_id)
         extra = {"media": media, "media_mime": media_mime} if media is not None else {}
         made = await self.api.create(token, name, mime, parent_id, {APP_TAG: self.p.reg_id, **props}, **extra)
         if mime == FOLDER_MIME:
             self.p.inside.add(made["id"])
-        await self.audit.record(self.p.reg_id, "drive.create", made.get("id"), "ok")
+        await self.audit.record(self.p.reg_id, "drive.create", made.get("id"), "ok", identity=identity)
         return made
 
     async def copy(self, file_id, name, parent_id, props):
-        token, _ = await self.check("drive.copy", file_id)
+        token, _, identity = await self.check_as("drive.copy", file_id)
         _, parent = await self.check("drive.copy", parent_id, allow_tracker=False)
         if parent.get("mimeType") != FOLDER_MIME:
             await self._refuse("drive.copy", parent_id)
         made = await self.api.copy(token, file_id, name, parent_id, {APP_TAG: self.p.reg_id, **props})
-        await self.audit.record(self.p.reg_id, "drive.copy", made.get("id"), "ok")
+        await self.audit.record(self.p.reg_id, "drive.copy", made.get("id"), "ok", identity=identity)
         return made
 
     async def set_properties(self, file_id, props, name=None):
         """LifeBuckets' own appProperties, and a new name only for a file it made (a copy marked "(not verified)")."""
-        token, meta = await self.check("drive.properties", file_id)
+        token, meta, identity = await self.check_as("drive.properties", file_id)
         if name is not None and (meta.get("appProperties") or {}).get(APP_TAG) != self.p.reg_id:
             await self.gate("drive.rename")
         updated = await self.api.update(token, file_id, name=name, props=props)
-        await self.audit.record(self.p.reg_id, "drive.properties", file_id, "ok")
+        await self.audit.record(self.p.reg_id, "drive.properties", file_id, "ok", identity=identity)
         return updated
 
     async def perform(self, op, file_id=None):
