@@ -169,6 +169,8 @@ async def test_each_other_link_is_refused_by_its_check_and_overlap_both_ways(env
     for evidence in ("folder", "capabilities", "owner", "member", "scan"):
         refused = await env.run("bind", given={"link": link(env.root)}, switches={"withhold": evidence})
         assert refused["verdict"] != "registered"
+    big = await env.run("bind", given={"link": link(env.root)}, switches={"scanLimit": 1})
+    assert big["verdict"] == "folder_too_large"   # F6: fails closed past the lowered limit
     assert (await env.run("bind", given={"link": link(env.root)}))["verdict"] == "registered"
     assert await env.consent(token="t2") == "connected"
     inside = env.drive.add(T2, "T2 inside", FOLDER_MIME, env.root)
@@ -177,8 +179,14 @@ async def test_each_other_link_is_refused_by_its_check_and_overlap_both_ways(env
     assert (await env.run("bind", token="t2", given={"link": link(inside)}))["verdict"] == "registered"
     assert (await env.run("bind", given={"link": link(env.root)}))["verdict"] == "folder_contains_other"
     await env.run("aside", switches={"aside": False})
-    big = await env.run("bind", token="t2", given={"link": link(env.t2_root)}, switches={"scanLimit": 1})
-    assert big["verdict"] in ("registered", "folder_too_large")
+    # F6's fourth case: T2's root moved under T1's is refused for T2 and skipped by T1's discovery, then moved back.
+    assert (await env.run("bind", token="t2", given={"link": link(env.t2_root)}))["verdict"] == "registered"
+    found = (await env.run("discover"))["found"]
+    env.drive.move_by_hand(env.t2_root, env.root)
+    assert (await env.run("root", token="t2"))["verdict"] == "folder_nested"
+    assert (await env.run("discover"))["found"] == found   # T2's root and its Sheet are skipped
+    env.drive.move_by_hand(env.t2_root, env.drive.root(T2))
+    assert (await env.run("root", token="t2"))["verdict"] == "root_ok"
 
 
 async def test_revocation_and_the_second_grant(env):
@@ -248,6 +256,107 @@ async def test_t19_records_booleans_and_keeps_another_persons_limited_folder_out
     assert shared["items"]["T19 folder"] == {"named": True, "opens": True, "inheritedOff": True,
                                              "inMemberItems": False, "listedInRoot": True}
     assert shared["items"]["T19 Doc"]["opens"] is True and shared["items"]["T19 Doc"]["inMemberItems"] is False
+
+
+# ---- Every row's pass rule on simulated Google (04's option 1; 07's page 54, step 1b) --------------------------------
+# Each row of 06's pages 19, 20, 22, 23 and 26 is asserted here or in the tests above; test_proof.md maps them. The
+# standing-fixture rule (04's page 25): Pablo's LB013 tree is made once, and a row leaves it as it found it, except the
+# rows that are about changing it (D5's move, F3's and F6's moves by hand, G1's and G2's unsharing), whose change is
+# asserted exactly.
+
+def standing(env, ids):
+    """The tree as Drive keeps it: name, parents, owner, shares and trashed, for the fixture's items."""
+    files = env.drive.files
+    return {i: (files[i]["name"], tuple(files[i].get("parents") or []), files[i]["owner"],
+                tuple(sorted((who, share["role"]) for who, share in files[i]["shares"].items())),
+                bool(files[i].get("trashed"))) for i in ids}
+
+
+async def bound(env):
+    fixture = list(env.drive.files)
+    assert await env.consent() == "connected"
+    assert (await env.run("bind", given={"link": link(env.root)}))["verdict"] == "registered"
+    return fixture, standing(env, fixture)
+
+
+async def test_rows_a_to_d_meet_their_pass_rules_and_leave_the_standing_tree_as_found(env):
+    fixture, before = await bound(env)
+    a = await env.run("A")   # all nine listed and read, nothing from LB013-private
+    assert a["verdict"] == "pass" and a["missing"] == []
+    b = await env.run("B")   # both edits, the owner unchanged, no copy
+    assert b["verdict"] == "pass" and all(f["ownerUnchanged"] for f in b["files"].values())
+    assert sum(f["name"] == "Existing Doc" for f in env.drive.files.values()) == 1
+    c1 = await env.run("C1")
+    assert c1["verdict"] == "pass" and c1["ownedByMember"] is True
+    assert (await env.run("C5"))["verdict"] == "recorded"
+    assert (await env.run("D1"))["verdict"] == "recorded"
+    assert (await env.run("D3"))["verdict"] == "pass"   # T1 owns it all and the account reaches it
+    assert (await env.run("D4"))["verdict"] == "recorded"
+    assert (await env.run("D4b"))["verdict"] == "pass"
+    assert standing(env, fixture) == before   # A to D4b leave Pablo's tree as they found it
+    d5 = await env.run("D5")
+    assert d5["verdict"] == "recorded"
+    d6 = await env.run("D6")
+    assert {"D3 folder", "D3 Sheet", "D4 folder"} <= set(d6["found"])
+    after = standing(env, fixture)
+    assert {i for i in before if before[i] != after[i]} <= {env.doc}   # D5 moves only Existing Doc
+    if d5["moved"]["account"]:
+        assert after[env.doc][1] == (env.nested,) and d5["moved"]["accountStillReaches"] is True
+
+
+async def test_rows_e_work_with_no_browser_and_exactly_the_two_scopes(env):
+    fixture, before = await bound(env)
+    assert (await env.run("E1"))["verdict"] == "pass"
+    e2 = await env.run("E2")
+    assert e2["verdict"] == "pass" and e2["mintedOnServer"] is True
+    assert e2["scopes"] == sorted(["openid", "https://www.googleapis.com/auth/drive.file"])
+    assert (await env.run("E3"))["verdict"] == "pass"
+    assert standing(env, fixture) == before
+
+
+async def test_rows_f1_and_f2_are_refused_by_google_with_404_for_both_identities(env):
+    fixture, before = await bound(env)
+    await env.run("C1")
+    await env.run("name", given={"link": doc_link(env.private_doc), "name": "Private Doc"})
+    for step in ("F1", "F2"):
+        result = await env.run(step)
+        assert result["verdict"] == "pass" and not any(result["reached"].values())
+        refused = [(r["identity"], r["status"], r["reason"]) for r in result["rows"]
+                   if r["item"] in ("Private Doc", "shortcut target")]
+        assert {who for who, _, _ in refused} == {"account", "member"}
+        assert all((status, reason) == (404, "notFound") for _, status, reason in refused)
+    assert standing(env, fixture) == before
+
+
+async def ended_at_google(env, email=T1):
+    """G5: the person removes LifeBuckets in their Google Account, which ends every grant they gave it."""
+    for token, grant in list(env.google.refresh_tokens.items()):
+        if grant["email"] == email and not grant["revoked"]:
+            await env.google.revoke(token)
+
+
+async def test_rows_g_stop_each_path_and_tell_unshared_from_revoked(env):
+    fixture, before = await bound(env)
+    await env.run("C1")
+    assert await env.consent(token="t2") == "connected"
+    assert (await env.run("bind", token="t2", given={"link": link(env.t2_root)}))["verdict"] == "registered"
+    env.drive.unshare(env.root, env.drive.account)   # G1: T1 removes the account's share in Drive
+    g1 = await env.run("G1")
+    assert g1["verdict"] == "stopped" and g1["rootState"] == "folder_unshared"   # "no longer shared"
+    g2 = await env.run("G2", token="t2")   # recorded, not judged
+    assert g2["verdict"] == "recorded" and isinstance(g2["removed"], bool)
+    assert await env.consent() == "connected"   # G4: a new grant, recorded
+    assert (await env.run("G4"))["verdict"] == "recorded"
+    await ended_at_google(env)
+    g5 = await env.run("G5")
+    assert g5["verdict"] == "pass" and g5["refresh"] == "ended"   # "access revoked", not "no longer shared"
+    g6 = await env.run("G6")
+    assert g6["verdict"] == "pass" and g6["reached"] and not any(g6["reached"].values())
+    member = [r for r in g6["rows"] if r["identity"] == "member"]
+    assert member and all(r["reason"] == "grant_ended" for r in member)
+    after = standing(env, fixture)   # only the two shares G1 and G2 removed have changed
+    assert {i for i in before if before[i] != after[i]} <= {env.root, env.t2_root}
+    assert all(who != env.drive.account for who, _ in after[env.root][3])
 
 
 async def test_create_then_place_and_the_app_made_folder_when_c1_fails(env):

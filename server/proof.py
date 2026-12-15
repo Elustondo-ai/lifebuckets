@@ -218,6 +218,22 @@ class RestIdentity:
 
 # ---- rows and log lines -------------------------------------------------------------------------------------------
 
+class GrantBound:
+    """A simulated member identity that, like `RestIdentity`, first takes a token from the stored grant, so a local run
+    refuses the member once the grant has ended (G3, G5, G6), as Google does (page 54, step 1b)."""
+
+    def __init__(self, identity, token):
+        self.identity, self.token = identity, token
+
+    def __getattr__(self, name):
+        method = getattr(self.identity, name)
+
+        async def call(*args, **kwargs):
+            await self.token()
+            return await method(*args, **kwargs)
+        return call
+
+
 class Recorder:
     """The rows of one run, each also one log line. `history` is shared across runs, for the peak calls a minute
     per identity (06's F7, 11's Sheets quota finding)."""
@@ -337,11 +353,11 @@ class Proof:
 
     def _member(self, uid, email, store=None):
         store = store or self.credentials
-        if self.simulated is not None:
-            return self.simulated.identity(email)
 
         async def token():
             return await store.access_token(uid)
+        if self.simulated is not None:   # a local run needs the stored grant too, as the deployed run does (step 1b)
+            return GrantBound(self.simulated.identity(email), token)
         return RestIdentity(self.rest, token)
 
     # the items map, on the server only
