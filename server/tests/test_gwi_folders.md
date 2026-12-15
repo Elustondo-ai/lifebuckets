@@ -15,3 +15,7 @@
 | Later operations | Discovery skips outside items; the tenant map refuses before any call; a shortcut's outside target is refused | S013-AC30 |
 | Moved out, moved under | A file moved out is refused; a root moved under another member's root is refused and skipped | S013-AC30 |
 | Unshared | An unshared root answers `folder_unshared` | S013-AC31 |
+| T19, another person's limited folder | A limited-access folder T2 makes in T1's root, and its Doc, stay out of the tenant map with no direct share and with one, and the tenant map refuses the Doc | 05's pages 44 and 45; 06's page 29 |
+| T19, the member's own | The member's own limited-access folder stays in the map | 05's page 44 |
+| T19, no owner | A limited-access folder without one readable owner is skipped | 05's page 44 |
+| Walk fields | The walk asks for `inheritedPermissionsDisabled` and `owners(permissionId)`, never `lastModifyingUser`, `sharingUser`, an email or a display name | 05's page 44 |

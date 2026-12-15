@@ -9,7 +9,9 @@ drive.file grant), never by email; and no other member has registered it, a fold
 
 After binding, `RootGuard` checks every operation again: the member's root must not sit under another member's root,
 a file's parent chain must reach the root without crossing another member's root, and an ID the member's discovery
-never found is refused before any Google call (the tenant map). Discovery skips another member's root inside this one.
+never found is refused before any Google call (the tenant map). Discovery skips another member's root inside this one,
+and (T19, 05's pages 44 and 45) any folder with limited access (`inheritedPermissionsDisabled`) that the member doesn't
+own, each with what is under it.
 
 The clients passed in are bound to one identity each and offer `get(file_id, fields, item=None)`,
 `children(parent_id, folders_only=False, item=None)` and `about(item=None)`; they raise `GoogleError` on a refusal.
@@ -91,6 +93,12 @@ class Registry:
     async def release(self, uid):
         for key, _ in await self.docs.where(self.collection, "uid", uid):
             await self.docs.delete(self.collection, key)
+
+
+def _owner(meta):
+    """The single owner's permission ID, or None when it isn't exactly one readable owner (a skip then fails closed)."""
+    owners = [o.get("permissionId") for o in (meta or {}).get("owners") or [] if isinstance(o, dict)]
+    return owners[0] if len(owners) == 1 and isinstance(owners[0], str) and owners[0] else None
 
 
 async def _get(client, file_id, fields, item):
@@ -259,9 +267,11 @@ class RootGuard:
         return False
 
     async def discover(self, uid, root_id, account, limit=SCAN_LIMIT):
-        """Every item below the root, walked by parent as the account, skipping another member's root and what is
-        under it. Returns `{id: {name, mimeType, parent}}`: the member's tenant map."""
+        """Every item below the root, walked by parent as the account, skipping another member's root and, with what
+        is under each, a limited-access folder the member doesn't own (T19). The member is the root's owner, which
+        the bind's check verified. Returns `{id: {name, mimeType, parent}}`: the member's tenant map."""
         others = {key for key, value in (await self.registry.active()).items() if value["uid"] != uid}
+        member = _owner(await account.get(root_id, "owners(permissionId)", item="discover root"))
         found, queue, seen = {}, [root_id], 0
         while queue and seen < limit:
             parent = queue.pop(0)
@@ -269,6 +279,9 @@ class RootGuard:
             for child in await account.children(parent, item="discover"):
                 if child.get("id") in others or child.get("driveId") or child.get("trashed"):
                     continue
+                if child.get("mimeType") == FOLDER_MIME and child.get("inheritedPermissionsDisabled") is True and \
+                        (member is None or _owner(child) != member):
+                    continue   # T19: another person's limited-access folder, and everything in it, stays out
                 found[child["id"]] = {"name": child.get("name") or "", "mimeType": child.get("mimeType"),
                                       "parent": parent, "shortcut": (child.get("shortcutDetails") or {}).get("targetId")}
                 if child.get("mimeType") == FOLDER_MIME:

@@ -172,3 +172,54 @@ async def test_an_unshared_root_answers_folder_unshared(world):
     with pytest.raises(GwiError) as refused:
         await world.guard.root("u1", world.account)
     assert refused.value.code == "folder_unshared"
+
+
+# ---- T19 (05's pages 44 and 45; 06's page 29): a limited-access folder another person makes in the member's root ------
+
+@pytest.mark.parametrize("shared", [False, True])
+async def test_another_persons_limited_access_folder_and_its_subtree_stay_out_of_the_tenant_map(world, shared):
+    await world.checks.bind("u1", "reg-1", link(world.root), world.account, world.t1)
+    folder = world.drive.add(T2, "T19 folder", FOLDER_MIME, world.root, inheritedPermissionsDisabled=True)
+    doc = world.drive.add(T2, "T19 Doc", DOC_MIME, folder)
+    if shared:   # case b: shared directly with the account, so the account opens both, yet neither is the member's
+        world.drive.share(folder, world.drive.account)
+        assert (await world.account.get(folder))["inheritedPermissionsDisabled"] is True
+        assert (await world.account.get(doc))["id"] == doc
+    known = await world.guard.discover("u1", world.root, world.account)   # case a: no error either
+    assert folder not in known and doc not in known
+    assert {"Existing Doc", "Nested", "Deep Sheet"} <= {v["name"] for v in known.values()}
+    with pytest.raises(GwiError) as refused:
+        await world.guard.inside("u1", world.root, doc, world.account, known)
+    assert refused.value.code == "outside_root"
+
+
+async def test_the_members_own_limited_access_folder_stays_in_the_tenant_map(world):
+    await world.checks.bind("u1", "reg-1", link(world.root), world.account, world.t1)
+    folder = world.drive.add(T1, "Own limited", FOLDER_MIME, world.root, inheritedPermissionsDisabled=True)
+    world.drive.share(folder, world.drive.account)
+    doc = world.drive.add(T1, "Own limited Doc", DOC_MIME, folder)
+    known = await world.guard.discover("u1", world.root, world.account)
+    assert folder in known and doc in known
+
+
+async def test_a_limited_access_folder_with_no_readable_owner_is_skipped(world, monkeypatch):
+    await world.checks.bind("u1", "reg-1", link(world.root), world.account, world.t1)
+    folder = world.drive.add(T1, "Unclear", FOLDER_MIME, world.root, inheritedPermissionsDisabled=True)
+    world.drive.share(folder, world.drive.account)
+    real = world.drive._view
+
+    def no_owner(who, meta):
+        found = real(who, meta)
+        if meta["id"] == folder:
+            found["owners"] = []
+        return found
+    monkeypatch.setattr(world.drive, "_view", no_owner)
+    assert folder not in await world.guard.discover("u1", world.root, world.account)   # fails closed
+
+
+def test_the_walk_asks_for_inherited_access_and_never_for_names_of_people():
+    from server.proof import GoogleRest
+    fields = GoogleRest.FIELDS
+    assert "inheritedPermissionsDisabled" in fields and "owners(permissionId)" in fields
+    for named in ("lastModifyingUser", "sharingUser", "emailAddress", "displayName", "permissions(id,role,type,"):
+        assert named not in fields

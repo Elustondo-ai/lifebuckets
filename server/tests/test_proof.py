@@ -226,6 +226,30 @@ async def test_the_g_steps_after_a_revoke_record_the_member_as_not_reached(env, 
     assert g3["createdAfterRevoke"] is False and g3["createdAfterRevokeReason"] == "grant_ended"
 
 
+async def test_t19_records_booleans_and_keeps_another_persons_limited_folder_out_of_the_members_items(env):
+    # 06's page 29, Parts C and D; 05's pages 44 and 45.
+    assert await env.consent() == "connected"
+    await env.run("bind", given={"link": link(env.root)})
+    assert (await env.run("T19"))["items"] == {"T19 folder": {"named": False}, "T19 Doc": {"named": False}}
+    folder = env.drive.add(T2, "T19 folder", FOLDER_MIME, env.root, inheritedPermissionsDisabled=True)
+    doc = env.drive.add(T2, "T19 Doc", DOC_MIME, folder)
+    await env.run("name", given={"link": link(folder), "name": "T19 folder"})
+    await env.run("name", given={"link": doc_link(doc), "name": "T19 Doc"})
+    await env.run("discover")
+    limited = await env.run("T19")   # Part C: limited access, no direct share
+    assert limited["verdict"] == "pass" and limited["listingRead"] is True
+    assert limited["items"]["T19 folder"] == {"named": True, "opens": False, "inheritedOff": None,
+                                              "inMemberItems": False, "listedInRoot": False}
+    assert limited["items"]["T19 Doc"] == {"named": True, "opens": False, "inheritedOff": None, "inMemberItems": False}
+    env.drive.share(folder, env.drive.account)   # Part D: T2 shares it with the account directly
+    await env.run("discover")
+    shared = await env.run("T19")
+    assert shared["verdict"] == "pass"
+    assert shared["items"]["T19 folder"] == {"named": True, "opens": True, "inheritedOff": True,
+                                             "inMemberItems": False, "listedInRoot": True}
+    assert shared["items"]["T19 Doc"]["opens"] is True and shared["items"]["T19 Doc"]["inMemberItems"] is False
+
+
 async def test_create_then_place_and_the_app_made_folder_when_c1_fails(env):
     env.drive.drive_file_parents = "app"
     assert await env.consent() == "connected"

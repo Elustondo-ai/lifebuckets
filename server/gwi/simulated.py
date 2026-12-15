@@ -587,6 +587,8 @@ class SimulatedProofDrive:
                 share = node["shares"].get(self.account)
                 if share:
                     return share["role"]
+                if node.get("inheritedPermissionsDisabled"):
+                    return None   # limited access: only a direct share on this folder reaches it and what is under it
             return None
         if meta.get("app") == who:
             return "owner" if meta["owner"] == who else "writer"
@@ -614,6 +616,8 @@ class SimulatedProofDrive:
             found["shortcutDetails"] = dict(meta["shortcutDetails"])
         if meta.get("driveId"):
             found["driveId"] = meta["driveId"]
+        if meta["mimeType"] == FOLDER_MIME:
+            found["inheritedPermissionsDisabled"] = bool(meta.get("inheritedPermissionsDisabled"))
         return found
 
     # ---- calls ------------------------------------------------------------------------------------------------------

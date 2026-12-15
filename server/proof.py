@@ -52,7 +52,7 @@ def short_hash(value):
 class GoogleRest:
     """The calls the experiments make, with a token from one identity. Built on the integration component's
     HttpClient, which keeps only the status and reason of a failure."""
-    FIELDS = ("id,name,mimeType,trashed,driveId,parents,ownedByMe,isAppAuthorized,owners(permissionId),"
+    FIELDS = ("id,name,mimeType,trashed,driveId,parents,ownedByMe,isAppAuthorized,owners(permissionId),inheritedPermissionsDisabled,"
               "capabilities(" + ",".join(CAP_FIELDS) + "),shortcutDetails(targetId),permissions(id,role,type)")
 
     def __init__(self, http):
@@ -305,6 +305,7 @@ STEPS = {
     "C3-list": "List the app folder", "C3-create": "Create in dragged folders", "name": "Name an outside item by its link",
     "C4b": "Copy the adopted tracker tab by tab", "C4c": "Copy it through xlsx (only if C4b fails)",
     "C4d": "Rebuild it (only if both fail)",
+    "T19": "Limited-access folder: listed, opened, inherited access, in my items",
 }
 
 
@@ -806,6 +807,29 @@ class Proof:
                 if file_id:
                     reached[f"{who}:{name}"] = isinstance(await self._reach(ctx[who].get(file_id, item=name)), dict)
         return {"verdict": "pass" if not any(reached.values()) else "fail", "reached": reached}
+
+    # T19 (06's page 29; 05's pages 44 and 45): a limited-access folder another person makes in the member's root
+
+    async def _step_T19(self, ctx):
+        """Booleans only, for the items named "T19 folder" and "T19 Doc": whether the account's listing of the root
+        shows the folder, whether the account opens each, whether its inherited access reads off (None if unreadable),
+        and whether it is in the member's discovered items. Pass: neither is in the member's items."""
+        listed = await self._reach(ctx["account"].children(await self._root(ctx), item="T19 listing"))
+        listed_ids = {c.get("id") for c in listed} if isinstance(listed, list) else None
+        known, items = ctx["items"].get("known") or {}, {}
+        for name in ("T19 folder", "T19 Doc"):
+            file_id = self._id(ctx["items"], name)
+            if not file_id:
+                items[name] = {"named": False}
+                continue
+            meta = await self._reach(ctx["account"].get(file_id, "id,inheritedPermissionsDisabled", item=name))
+            off = meta.get("inheritedPermissionsDisabled") if isinstance(meta, dict) else None
+            items[name] = {"named": True, "opens": isinstance(meta, dict),
+                           "inheritedOff": off if isinstance(off, bool) else None, "inMemberItems": file_id in known}
+            if name == "T19 folder":
+                items[name]["listedInRoot"] = None if listed_ids is None else file_id in listed_ids
+        found = any(entry.get("inMemberItems") for entry in items.values())
+        return {"verdict": "fail" if found else "pass", "items": items, "listingRead": listed_ids is not None}
 
     # C4: the adopted tracker's copy (05's page 49; 06's page 26). The proof never switches a member's tracker.
 
