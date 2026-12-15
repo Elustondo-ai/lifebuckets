@@ -17,9 +17,14 @@
 | No single claim | A missing, empty or malformed claim answers `account_mismatch` before any state is written | 05's page 43 |
 | Subject | The grant is stored only when the ID token's `sub` equals the start's claim, in `proof_credentials`, and `observe` gets booleans | S013-AC26, AC29 |
 | Recorded subject | A missing or different recorded subject is reported (`None`, `False`) and never decides | 05's page 43 |
-| Another account | Another subject answers `account_mismatch`, revokes its grant and stores nothing | S013-AC29; finding 8 |
-| Full drive | An answer still holding full drive is revoked and refused | S013-AC07 |
-| No drive.file | `scope_missing`, revoked | S013-AC26; finding 8 |
+| Another account | Another subject answers `account_mismatch`, stores nothing and revokes nothing | S013-AC29; 05's page 43 (reverses finding 8 for a mismatch) |
+| Account first | An answer from another account that also holds full drive answers `account_mismatch`, not `scope_refused` | 05's page 43 |
+| Full drive | An answer still holding full drive answers `scope_refused`, stores nothing and is not revoked | S013-AC07; page 48 |
+| No drive.file | `scope_missing`, decided from the scopes Google returned; nothing stored or revoked | S013-AC26; 05's page 43 |
+| Always consent | By subject, the start asks `prompt=consent` with `access_type=offline` even with a stored grant | finding 9; 05's page 43 |
+| Replace | A new refresh token replaces the stored one, and neither is revoked | 05's page 43 |
+| No refresh token | `consent_needed`; nothing stored or revoked, and a stored grant stays as it was | finding 9; 05's page 43 |
+| Revoke rule | A drive.file grant LifeBuckets won't keep (a store failure, `not_invited`) is revoked only when the member holds no stored grant; `allow` gets no email | 05's page 43 |
 | Own grant | A refusal for the member's own account never revokes the grant already stored | finding 8 |
 | One state | A new start replaces the member's earlier state and no one else's | 05's page 43 |
 | Sweep | The member's expired states of both formats go; others wait for their own next request | 05's page 43 |

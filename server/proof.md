@@ -16,8 +16,8 @@ flowchart LR
 | Route | Contract |
 | --- | --- |
 | `GET /api/proof/status` | Consent state, the root's name, item names, the steps, and the account's peak calls a minute (06's F7). |
-| `POST /api/proof/start` | The consent URL: `openid` and `drive.file`, no email, no `include_granted_scopes`. `{second: true}` stores a second grant for G. |
-| `POST /api/proof/callback` | From the static page, with the state only. Answers `{outcome}`: `connected`, `denied`, `account_mismatch`, `scope_refused`, `scope_missing`, `state_invalid`, `consent_needed` or `google_unavailable`. |
+| `POST /api/proof/start` | The consent URL: `openid` and `drive.file`, no email, no `include_granted_scopes`, and always `prompt=consent` (05's page 43, finding 9). `{second: true}` stores a second grant for G. |
+| `POST /api/proof/callback` | From the static page, with the state only. Answers `{outcome}`: `connected`, `denied`, `account_mismatch`, `scope_refused`, `scope_missing`, `state_invalid`, `consent_needed` or `google_unavailable`. Only a drive.file grant of the member's own account that isn't kept while none is stored is revoked ([oauth.md](gwi/oauth.md)); a mismatch never is. |
 | `POST /api/proof/run` | One step: `bind`, `aside`, `root`, `discover`, `name`, A, B, C1, C5, D1, D3 to D6, E1 to E3, F1 to F3, F5, G1 to G6, page 22's C6, C3, C3-list and C3-create, and C4b, C4c and C4d (not built unless both others fail). Switches: `withhold`, `scanLimit`, `aside`, `cutAfterCreate`, `mismatch` (C4). Answers the verdict, the step's facts and the rows. |
 | `POST /api/proof/disconnect` | Revokes and forgets the first grant, or the second with `{grant: 2}`. |
 

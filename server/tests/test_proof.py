@@ -198,13 +198,17 @@ async def test_revocation_and_the_second_grant(env):
     assert status["consented"] and status["second"]
     g3 = await env.run("G3")
     assert g3["verdict"] == "pass" and g3["firstRefresh"] != "ok" and g3["secondRefresh"] is not None
+    status = (await env.call("GET", "/api/proof/status"))[1]   # finding 9: an ended grant is no longer reported
+    assert not status["consented"] and status["second"] == (g3["secondRefresh"] == "ok")
+    start = (await env.call("POST", "/api/proof/start", {}))[1]
+    assert "prompt=consent" in start["url"]   # so Google returns a refresh token again
     env.drive.unshare(env.root, env.drive.account)
     g1 = await env.run("G1")
     assert g1["verdict"] == "stopped" and g1["rootState"] == "folder_unshared"
     after = await env.run("G3")   # 06's day 2: G3 after G1 keeps its result although the root now refuses
     assert after["firstRefresh"] != "ok" and after["createdAfterRevoke"] is False
     assert after["createdAfterRevokeReason"] == "folder_unshared"
-    assert (await env.call("POST", "/api/proof/disconnect", {"grant": 2}))[1]["revoked"] in ("revoked", "already")
+    assert (await env.call("POST", "/api/proof/disconnect", {"grant": 2}))[1]["revoked"] in ("revoked", "already", "none")
 
 
 class Ended:
@@ -388,7 +392,7 @@ async def test_no_consent_url_ever_asks_include_granted_scopes(env):
         assert "include_granted_scopes" not in url
     assert await env.consent() == "connected"
     url = (await env.call("POST", "/api/proof/start", {}))[1]["url"]
-    assert "include_granted_scopes" not in url and "prompt=consent" not in url
+    assert "include_granted_scopes" not in url and "prompt=consent" in url   # always asked (05's page 43, finding 9)
 
 
 async def test_a_local_run_can_build_the_test_folders_for_an_account(env):

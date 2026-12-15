@@ -7,6 +7,7 @@
 | Binding | The ciphertext decrypts only with this project, uid and kind; a record copied to another uid fails | S012-AC03 |
 | Cache | Two calls make one refresh; an hour later a new token | 05's page 24 |
 | Grant ended | No record answers `grant_ended`; Google's `invalid_grant` answers it with reason `ended` | S012-AC03 |
+| Ended grant deleted | Google's `invalid_grant` also deletes the record, so the next Connect asks for consent; a 401, `invalid_client` or `unauthorized_client` keeps it; a grant a Connect saved in the meantime is kept | 06's finding 9; 05's page 43, Ending |
 | Scope | A grant without drive is not used for Drive | S012-AC03 |
 | Revoke | Revoked at Google, then `already`; after `forget` the record is gone and revoke answers `none` | S012-AC13, AC19 |
 | Refused revoke | `revoke_failed`, with the record and the grant unchanged | S012-AC13, AC19 |

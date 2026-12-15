@@ -1,4 +1,5 @@
 """The OAuth manager against the simulated Google: the web-server code flow, its state, and what it stores."""
+import copy
 import logging
 from urllib.parse import parse_qs, urlparse
 
@@ -198,34 +199,105 @@ async def test_the_recorded_subject_only_reports_and_never_decides(world, record
     assert seen[0][2] == {"claimSub": True, "claimRecorded": expected}
 
 
-async def test_another_google_account_gets_account_mismatch_its_grant_is_revoked_and_nothing_is_stored(world):
+async def test_another_google_account_gets_account_mismatch_and_nothing_is_stored_or_revoked(world):
+    # 05's page 43: that account may be another member's, and a revoke would end its whole grant (G3); this reverses
+    # 06's finding 8 for a mismatch only.
     from server.gwi import PROOF_SCOPES
     seen = []
     manager = proof_manager(world, recorded={"u1": subject()}, seen=seen)
     with pytest.raises(GwiError) as refused:
         await manager.callback(world.google.issue_code("t2@example.test", PROOF_SCOPES), await proof_start(manager))
-    assert refused.value.code == "account_mismatch"
-    assert revoked(world) == [True]   # 06's page 24, finding 8: a refused callback leaves no grant at Google
+    assert refused.value.code == "account_mismatch" and revoked(world) == [False]
     assert "proof_credentials" not in world.docs.data
     assert seen == [("u1", "proof", {"claimSub": False, "claimRecorded": True})]
 
 
-async def test_an_answer_that_still_holds_full_drive_is_revoked_and_refused(world):
+async def test_the_account_is_checked_before_the_scopes(world):
     from server.gwi import DRIVE_FILE_SCOPE
     manager = proof_manager(world)
+    code = world.google.issue_code("t2@example.test", ("openid", DRIVE_FILE_SCOPE, DRIVE_SCOPE))
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(code, await proof_start(manager))
+    assert refused.value.code == "account_mismatch" and revoked(world) == [False]
+
+
+async def test_an_answer_that_still_holds_full_drive_is_refused_and_not_revoked(world):
+    from server.gwi import DRIVE_FILE_SCOPE
+    manager = proof_manager(world)   # page 48: the member confirms before anything is revoked
     code = world.google.issue_code(EMAIL, ("openid", DRIVE_FILE_SCOPE, DRIVE_SCOPE))
     with pytest.raises(GwiError) as refused:
         await manager.callback(code, await proof_start(manager))
-    assert refused.value.code == "scope_refused"
-    assert revoked(world) == [True]
+    assert refused.value.code == "scope_refused" and revoked(world) == [False]
     assert "proof_credentials" not in world.docs.data
 
 
-async def test_an_answer_without_drive_file_is_scope_missing_and_revoked(world):
-    manager = proof_manager(world)
+async def test_an_answer_without_drive_file_is_scope_missing_and_not_revoked(world):
+    manager = proof_manager(world)   # decided from the scopes Google returned; it holds sign-in scopes only
     with pytest.raises(GwiError) as refused:
         await manager.callback(world.google.issue_code(EMAIL, ("openid",)), await proof_start(manager, scopes=("openid",)))
-    assert refused.value.code == "scope_missing" and revoked(world) == [True]
+    assert refused.value.code == "scope_missing" and revoked(world) == [False]
+    assert "proof_credentials" not in world.docs.data
+
+
+async def test_the_constrained_start_always_asks_consent_even_with_a_stored_grant(world):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)   # finding 9: a stored record can be dead at Google
+    await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    params = query(await manager.start("u1", "reg-u1", None, scopes=PROOF_SCOPES, purpose="proof", google=subject()))
+    assert params["prompt"] == "consent" and params["access_type"] == "offline"
+
+
+async def test_a_new_refresh_token_replaces_the_stored_one_and_the_old_is_never_revoked(world):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)
+    await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    first = world.docs.data["proof_credentials"][record_id("u1", "google-proof")]["ciphertext"]
+    await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    assert world.docs.data["proof_credentials"][record_id("u1", "google-proof")]["ciphertext"] != first
+    assert revoked(world) == [False, False]
+    assert await world.proof_credentials.access_token("u1")
+
+
+@pytest.mark.parametrize("stored", [False, True])
+async def test_an_answer_without_a_refresh_token_stores_and_revokes_nothing(world, stored):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)
+    if stored:
+        await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    before = copy.deepcopy(world.docs.data.get("proof_credentials"))
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES, refresh=False), await proof_start(manager))
+    assert refused.value.code == "consent_needed" and not any(revoked(world))
+    assert world.docs.data.get("proof_credentials") == before   # a stored grant stays as it was
+
+
+@pytest.mark.parametrize("stored", [False, True])
+async def test_a_drive_file_grant_lifebuckets_wont_keep_is_revoked_only_when_none_is_stored(world, stored, monkeypatch):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)
+    if stored:
+        await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+
+    async def store_down(*args):
+        raise RuntimeError("store_unavailable")
+    monkeypatch.setattr(world.proof_credentials, "save", store_down)
+    with pytest.raises(RuntimeError):
+        await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), await proof_start(manager))
+    assert revoked(world) == ([False, False] if stored else [True])   # a revoke would end the stored grant too
+
+
+async def test_a_refused_invitation_revokes_a_drive_file_grant_when_none_is_stored(world):
+    from server.gwi import PROOF_SCOPES
+    manager = proof_manager(world)
+
+    async def nobody(email):
+        assert email is None   # by subject, no email is ever asked about
+        return False
+    state = await proof_start(manager)
+    with pytest.raises(GwiError) as refused:
+        await manager.callback(world.google.issue_code(EMAIL, PROOF_SCOPES), state, allow=nobody)
+    assert refused.value.code == "not_invited" and revoked(world) == [True]
+    assert "proof_credentials" not in world.docs.data
 
 
 async def test_a_refusal_never_revokes_the_members_own_stored_grant(world):

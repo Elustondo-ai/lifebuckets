@@ -58,6 +58,37 @@ async def test_no_grant_or_an_ended_grant_answers_grant_ended(world):
     assert (ended.value.code, ended.value.reason) == ("grant_ended", "ended")
 
 
+async def test_invalid_grant_deletes_the_record_so_the_next_connect_asks_consent(world):
+    # 06's finding 9; 05's page 43, Ending: a dead token is never kept or reported as a grant.
+    world.google.fail.add("invalid_grant")
+    world.credentials.forget_cached("u1")
+    with pytest.raises(GwiError):
+        await world.credentials.access_token("u1")
+    assert record_id("u1") not in world.docs.data[CREDENTIALS] and not await world.credentials.has("u1")
+
+
+@pytest.mark.parametrize("status,reason", [(401, None), (401, "invalid_client"), (400, "unauthorized_client")])
+async def test_a_client_side_refusal_keeps_the_record(world, monkeypatch, status, reason):
+    async def refused(token):   # ours, not the member's grant: the record stays
+        raise GoogleError(status, reason)
+    monkeypatch.setattr(world.credentials.tokens, "refresh", refused)
+    world.credentials.forget_cached("u1")
+    with pytest.raises(GwiError) as ended:
+        await world.credentials.access_token("u1")
+    assert ended.value.code == "grant_ended" and record_id("u1") in world.docs.data[CREDENTIALS]
+
+
+async def test_a_grant_saved_while_the_old_one_ended_is_kept(world, monkeypatch):
+    async def ended_after_a_reconnect(token):   # a Connect saves a new grant while Google answers for the old one
+        await world.credentials.save("u1", "reg-1", "sim-refresh-new", {"openid", "https://www.googleapis.com/auth/drive"})
+        raise GoogleError(400, "invalid_grant")
+    monkeypatch.setattr(world.credentials.tokens, "refresh", ended_after_a_reconnect)
+    world.credentials.forget_cached("u1")
+    with pytest.raises(GwiError):
+        await world.credentials.access_token("u1")
+    assert record_id("u1") in world.docs.data[CREDENTIALS]
+
+
 async def test_a_token_without_drive_is_not_used_for_drive(world):
     await world.credentials.update_scopes("u1", {"openid", "email"})
     with pytest.raises(GwiError) as refused:

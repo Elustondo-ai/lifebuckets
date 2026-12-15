@@ -14,10 +14,19 @@ is exactly one, and the state keeps it. The callback's ID token (signature, `aud
 verifier) must carry that `sub`. While the claim is unverified on dev, the subject Firebase records (`recorded`) is
 looked up only to report, as booleans, whether the two agree; it never decides.
 
-Every refusal after the exchange revokes the grant Google just made, unless the consenting account is the member's own
-and a grant of theirs is already stored, which the revoke would end too. A state holds a Google subject (or, in the
-SPRINT-012 format, an email), so it is deleted when taken, when the member starts again (at most one per member), at the
-member's next request once expired (`sweep_states`), and at Close account.
+By subject (05's page 43, after 06's findings 8 and 9 and G3's evidence that one revoke ends every grant the account
+holds for the project): the start, which runs only when the member taps Connect, always asks `prompt=consent` with
+`access_type=offline`, so Google returns a refresh token that replaces the stored one; the old one is never revoked, since
+that would end the new one. An answer without one stores and revokes nothing and answers consent_needed, keeping the
+stored record. The callback checks the account before the scopes. It revokes a refused grant only when its `sub`
+matched, it holds drive.file that LifeBuckets won't keep, and the member holds no stored grant: never on
+account_mismatch (that account may be another member's; its tokens are dropped unstored and unlogged), scope_missing,
+scope_refused (page 48's confirm-first rule) or consent_needed.
+
+SPRINT-012's legacy Connect keeps its start and its refusals: every refusal after the exchange revokes the grant Google
+just made, unless the consenting account is the member's own and a grant of theirs is already stored. A state holds a
+Google subject (or, in the SPRINT-012 format, an email), so it is deleted when taken, when the member starts again (at
+most one per member), at the member's next request once expired (`sweep_states`), and at Close account.
 """
 import hashlib
 import secrets
@@ -80,7 +89,7 @@ class OAuthManager:
             params["include_granted_scopes"] = "true"
         if email:
             params["login_hint"] = email
-        if not await self.credentials.has(uid):
+        if self.by_subject or not await self.credentials.has(uid):   # by subject: always, so a token comes back
             params["prompt"] = "consent"
         return f"{self.authorize_url}?{urlencode(params)}"
 
@@ -108,6 +117,8 @@ class OAuthManager:
         if not isinstance(code, str) or not 1 <= len(code) <= 2048:
             raise GwiError("state_invalid")
         answer = await self.tokens.exchange(code, self.redirect_uri)
+        if self.by_subject:
+            return await self._by_subject(record, answer, allow)
         own_grant = False   # true once the account is the member's and a grant of theirs is stored
         try:
             granted = set((answer.get("scope") or "").split())
@@ -131,6 +142,30 @@ class OAuthManager:
         except Exception:
             if not own_grant:
                 await self._revoke_answer(answer)   # a refused grant never stays at Google (06's page 24, finding 8)
+            raise
+        return record
+
+    async def _by_subject(self, record, answer, allow):
+        """The constrained callback (05's page 43): the account first, then the scopes; a revoke only for a drive.file
+        grant of the member's own account that LifeBuckets won't keep while none of theirs is stored."""
+        claims = await self.tokens.verify_id_token(answer.get("id_token") or "")
+        await self._same_account(record, claims)   # account_mismatch: nothing stored, revoked or logged
+        granted = set((answer.get("scope") or "").split())
+        if granted & self.refused_scopes:
+            raise GwiError("scope_refused")   # never revoked: page 48 asks the member first
+        if self.required_scope not in granted:
+            raise GwiError("scope_missing")   # sign-in scopes only: nothing to revoke
+        refresh = answer.get("refresh_token")
+        if not refresh:
+            raise GwiError("consent_needed")   # stores and revokes nothing; a stored grant stays
+        stored = await self.credentials.has(record["uid"])
+        try:
+            if allow is not None and not await allow(None):
+                raise GwiError("not_invited")
+            await self.credentials.save(record["uid"], record["regId"], refresh, granted)   # replaces, never revokes
+        except Exception:
+            if not stored:
+                await self._revoke_answer(answer)
             raise
         return record
 

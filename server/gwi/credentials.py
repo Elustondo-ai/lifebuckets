@@ -135,6 +135,8 @@ class CredentialManager:
         except GoogleError as error:
             if error.reason in ("invalid_grant", "unauthorized_client") or error.status in (400, 401):
                 self._cache.pop(uid, None)
+                if error.reason == "invalid_grant":   # Google ended this grant: a dead token is never kept (page 43)
+                    await self._drop(uid, record)
                 raise GwiError("grant_ended", "ended") from None
             raise
         granted = frozenset((answer.get("scope") or " ".join(record["scopes"])).split())
@@ -142,6 +144,20 @@ class CredentialManager:
         self.evidence[uid] = {"minted": True, "previousExpired": had_expired, "scopes": sorted(granted),
                               "mintedAt": self.clock()}
         return answer["access_token"]
+
+    async def _drop(self, uid, record):
+        """Deletes the record Google called invalid_grant, in a transaction and only if it is still that record, so a
+        grant saved by a Connect in the meantime stays. Its absence makes the next Connect ask for consent (finding 9)."""
+        key = self._id(uid)
+
+        def work(tx):
+            now = tx.get(self.collection, key)
+            if now is not None and now.get("ciphertext") == record.get("ciphertext"):
+                tx.delete(self.collection, key)
+        try:
+            await self.docs.transact(work)
+        except Exception:
+            pass   # the store is down: the member still gets grant_ended, and the next refresh tries the delete again
 
     async def revoke(self, uid):
         """Revokes the grant at Google, which ends every scope it holds. No record counts as revoked, and so does a

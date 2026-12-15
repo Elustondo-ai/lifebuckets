@@ -11,6 +11,7 @@
 | D4b finding | A Sheet the account manages to make is recorded as a finding and kept, never trashed by the step | 06's D4b; 00, 15 Dec |
 | F4 and F6 | Each other link refused by its check; each withheld piece refuses; the lowered scan limit answers `folder_too_large`; overlap both ways; T2's root moved under T1's is `folder_nested` for T2 and skipped by T1's discovery, then moved back | S013-AC29, AC30 |
 | G | A second grant kept apart; revoking the first stops its refreshes; unsharing stops the account; G3 run after G1 keeps its result although the root now refuses, with `folder_unshared` as its reason | S013-AC31; 06's day 2 |
+| Always consent | The proof's start asks `prompt=consent` even after a grant is stored, and never `include_granted_scopes`; after G3 the ended first grant is no longer reported, and the next start asks consent | finding 9; 05's page 43 |
 | T19 | Unnamed items report `named: false`; with no direct share neither item opens or is listed; shared with the account, both open and the folder reads inherited access off; in both cases neither is in T1's items, so the step passes | 06's page 29; 05's pages 44 and 45 |
 | G after a revoke | With the member's grant ended, G6 and G4 keep their maps with every member entry false, each member call is a row with reason `grant_ended`, and G3 gives `grant_ended` as the reason it created nothing | 06's page 27, day 2 |
 | C6 and C3 | With C1 failing, a cut run resumes and places; the app-made folder and its files | S013-AC28 |

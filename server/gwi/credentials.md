@@ -10,7 +10,7 @@
 | `CredentialManager(docs, cipher, tokens, project, clock)` | `save`, `update_scopes`, `has`, `scopes`, `access_token(uid, scope)`, `revoke`, `forget`, `forget_cached` | `docs`, `cipher`, `tokens` |
 
 - **The record** is `credentials/{record_id}` with the uid, regId, kind `google`, the ciphertext, the granted scopes and when it was saved.
-- **Access tokens** are kept in memory per uid until 60 seconds before they expire. No record, or a token without the scope asked for, answers `grant_ended`. Google's `invalid_grant` answers `grant_ended` with reason `ended`. A KMS failure is raised as itself, never mistaken for an ended grant.
+- **Access tokens** are kept in memory per uid until 60 seconds before they expire. No record, or a token without the scope asked for, answers `grant_ended`. Google's `invalid_grant` answers `grant_ended` with reason `ended` and deletes the record, in a transaction and only if it is still the record refreshed, so a dead token is never kept and the next Connect asks for consent (06's finding 9; 05's page 43, Ending). A 401, `invalid_client` or `unauthorized_client` also answers `grant_ended` but keeps the record, since those are the client's, not the member's. A KMS failure is raised as itself, never mistaken for an ended grant.
 - **Revoke** ends every scope the grant holds. No record answers `none`, a token Google already calls invalid `already`, and any other refusal `revoke_failed`, changing nothing. Revoke never deletes the record: Close account deletes it in its own transaction after the revoke, and Disconnect calls `forget` (05's page 25).
 - Nothing logs, returns or stores a refresh token in plaintext.
 
