@@ -551,3 +551,59 @@ def test_backend_sets_the_proof_settings_on_dev_only(monkeypatch):
     with pytest.raises(RuntimeError, match='only on dev'):
         deployment.proof_settings({'proof': proof})
     assert deployment.proof_settings({}) == ({}, [])
+
+
+# ---- SPRINT-013's constrained flow (05's pages 41 and 43; 08's T2): settings and the component they build ------------
+
+CONSTRAINED = {'LIFEBUCKETS_OAUTH_CLIENT_ID': '123-abc.apps.googleusercontent.com',
+               'LIFEBUCKETS_OAUTH_CLIENT_SECRET': 'not-a-real-secret',
+               'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-dev.web.app/drive-callback.html',
+               'LIFEBUCKETS_KMS_KEY': 'projects/p/locations/l/keyRings/r/cryptoKeys/k',
+               'LIFEBUCKETS_DRIVE_FLOW': 'constrained',
+               'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'lifebuckets-drive@lifebuckets-dev.iam.gserviceaccount.com'}
+
+
+def test_the_constrained_flow_builds_a_drive_file_grant_by_subject_and_the_integration_account():
+    from server.app import google_component
+    from server.gwi import DRIVE_FILE_SCOPE, DRIVE_SCOPE
+    from server.gwi.simulated import MemoryDocs
+    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', CONSTRAINED)
+    assert gwi.flow == 'constrained' and callable(gwi.account)
+    assert gwi.oauth.by_subject is True and gwi.oauth.include_granted_scopes is False
+    assert gwi.oauth.required_scope == DRIVE_FILE_SCOPE and gwi.oauth.refused_scopes == {DRIVE_SCOPE}
+    assert gwi.credentials.default_scope == DRIVE_FILE_SCOPE
+
+
+def test_the_legacy_flow_is_unchanged_and_has_no_account():
+    from server.app import google_component
+    from server.gwi import DRIVE_SCOPE
+    from server.gwi.simulated import MemoryDocs
+    legacy = {**{k: v for k, v in CONSTRAINED.items() if k not in ('LIFEBUCKETS_DRIVE_FLOW', 'LIFEBUCKETS_INTEGRATION_ACCOUNT')},
+              'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-dev.web.app/api/drive/callback'}
+    gwi = google_component(MemoryDocs(), 'lifebuckets-dev', legacy)
+    assert gwi.flow == 'legacy' and gwi.account is None and gwi.oauth.by_subject is False
+    assert gwi.credentials.default_scope == DRIVE_SCOPE
+
+
+@pytest.mark.parametrize('change,message', [
+    ({'LIFEBUCKETS_DRIVE_FLOW': 'full'}, 'constrained or unset'),
+    ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': ''}, 'needs LIFEBUCKETS_INTEGRATION_ACCOUNT'),
+    ({'LIFEBUCKETS_INTEGRATION_ACCOUNT': 'someone@example.test'}, "integration account's full address"),
+    ({'LIFEBUCKETS_OAUTH_REDIRECT_URI': 'https://lifebuckets-dev.web.app/api/drive/callback'}, 'drive-callback.html'),
+])
+def test_the_constrained_flow_refuses_an_incomplete_or_wrong_setting(change, message):
+    from server.app import google_component
+    from server.gwi.simulated import MemoryDocs
+    with pytest.raises(ValueError, match=message):
+        google_component(MemoryDocs(), 'lifebuckets-dev', {**CONSTRAINED, **change})
+
+
+def test_the_routed_drive_and_sheets_get_the_account_only_in_the_constrained_flow():
+    from types import SimpleNamespace
+    from server.drive_setup import DriveSetup
+    async def account():
+        return 'token'
+    for given, expected in ((account, account), (None, None)):
+        setup = DriveSetup.__new__(DriveSetup)
+        setup.gwi = SimpleNamespace(drive_api=None, credentials=None, audit=None, account=given)
+        assert setup.drive(setup.principal({'uid': 'u1', 'regId': 'r1'})).account is expected

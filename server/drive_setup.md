@@ -31,3 +31,5 @@ flowchart LR
 - **Disconnect** revokes the grant, which ends every scope, forgets the token, and keeps the membership and every ID with `disconnected: true`. No Drive file, folder or permission changes; a refused revoke answers `revoke_failed` and changes nothing.
 
 Routes are in [app.md](app.md). Tests: [test_drive_setup.md](tests/test_drive_setup.md).
+
+**SPRINT-013's routing.** `drive(principal)` passes the component's `account`, the integration account's token source, to [MemberDrive](gwi/drive.md) when the constrained flow is set, so walks and existing files go through the account and creates through the member's grant (05's page 41). In SPRINT-012's flow `account` is None.

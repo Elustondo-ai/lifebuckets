@@ -1027,7 +1027,7 @@ class Tracker:
         principal = Principal(uid, member["regId"], root_id=member.get("rootId"), history_id=member.get("historyId"),
                               tracker_id=member["trackerId"] if member.get("trackerOutside") else None)
         sheets = MemberSheets(self.gwi.sheets_api, MemberDrive(self.gwi.drive_api, self.gwi.credentials, self.gwi.audit,
-                                                               principal))
+                                                               principal, account=getattr(self.gwi, "account", None)))
         _GOOGLE.set(sheets)
         await self._check_schema(member["trackerId"], sheets)
         return member["trackerId"]

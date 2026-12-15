@@ -56,3 +56,5 @@ await tracker.changes("fresh", "fresh@example.test", [
 ```
 
 Tests: [test_tracker.md](tests/test_tracker.md). Only the hosted check can show that the runtime identity gets both scopes (05's condition 1), that a close lands as one edit (06's checks), and that Google accepts the `LifeBuckets!A1:D1012` read on a tab of fewer than 1,012 rows or 4 columns; the simulation cannot.
+
+**SPRINT-013's routing.** A linked member's `MemberDrive` gets the component's `account` in the constrained flow, so the tracker LifeBuckets made is read and written on the member's grant and an adopted one, until its migration, as the integration account (05's page 41).

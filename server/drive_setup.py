@@ -215,7 +215,8 @@ class DriveSetup:
                          history_id=member.get("historyId"))
 
     def drive(self, principal):
-        return MemberDrive(self.gwi.drive_api, self.gwi.credentials, self.gwi.audit, principal)
+        return MemberDrive(self.gwi.drive_api, self.gwi.credentials, self.gwi.audit, principal,
+                           account=getattr(self.gwi, "account", None))   # SPRINT-013's routing, when constrained
 
     def sheets(self, drive):
         return MemberSheets(self.gwi.sheets_api, drive)

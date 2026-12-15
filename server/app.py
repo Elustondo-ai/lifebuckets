@@ -979,6 +979,9 @@ def configured_app():
 # to start, since that is a misconfiguration.
 DRIVE_SETTINGS = ("LIFEBUCKETS_OAUTH_CLIENT_ID", "LIFEBUCKETS_OAUTH_CLIENT_SECRET", "LIFEBUCKETS_OAUTH_REDIRECT_URI",
                   "LIFEBUCKETS_KMS_KEY")
+FLOW_SETTING = "LIFEBUCKETS_DRIVE_FLOW"   # "constrained" (SPRINT-013), else SPRINT-012's legacy Connect
+INTEGRATION_SETTING = "LIFEBUCKETS_INTEGRATION_ACCOUNT"
+STATIC_CALLBACK = "/drive-callback.html"   # ADR-15: Google returns to a static page, which POSTs the code
 
 
 def google_component(docs, project, environ=None):
@@ -989,9 +992,16 @@ def google_component(docs, project, environ=None):
         return None
     if not all(values.values()):
         raise ValueError("Connect Google Drive needs all of " + ", ".join(DRIVE_SETTINGS))
+    flow = environ.get(FLOW_SETTING, "").strip() or "legacy"
+    if flow not in ("legacy", "constrained"):
+        raise ValueError(f"{FLOW_SETTING} must be constrained or unset")
+    ending = STATIC_CALLBACK if flow == "constrained" else "/api/drive/callback"
     if not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].startswith("https://") or \
-            not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].endswith("/api/drive/callback"):
-        raise ValueError("The OAuth redirect must be https://<hosting>/api/drive/callback")
+            not values["LIFEBUCKETS_OAUTH_REDIRECT_URI"].endswith(ending):
+        raise ValueError(f"The OAuth redirect must be https://<hosting>{ending}")
+    address = environ.get(INTEGRATION_SETTING, "").strip()
+    if flow == "constrained" and not address:
+        raise ValueError(f"The constrained flow needs {INTEGRATION_SETTING}")
     from types import SimpleNamespace
     from server.gwi import HttpClient
     from server.gwi.audit import AuditManager
@@ -1002,11 +1012,24 @@ def google_component(docs, project, environ=None):
     from server.gwi.sheets import GoogleSheetsApi
     http = HttpClient()
     tokens = GoogleTokens(http, values["LIFEBUCKETS_OAUTH_CLIENT_ID"], values["LIFEBUCKETS_OAUTH_CLIENT_SECRET"])
-    credentials = CredentialManager(docs, KmsCipher(http, values["LIFEBUCKETS_KMS_KEY"]), tokens, project)
-    oauth = OAuthManager(docs, tokens, credentials, values["LIFEBUCKETS_OAUTH_CLIENT_ID"],
-                         values["LIFEBUCKETS_OAUTH_REDIRECT_URI"])
+    cipher = KmsCipher(http, values["LIFEBUCKETS_KMS_KEY"])
+    account = None
+    if flow == "constrained":
+        # SPRINT-013 (05's pages 41 and 43; S013-AC05, AC07): drive.file only, by Google subject, no merged grants, any
+        # broader answer refused; the integration account reaches what members share, through IAM, with no key.
+        from server.gwi import DRIVE_FILE_SCOPE, DRIVE_SCOPE
+        from server.gwi.integration import IntegrationAccount
+        credentials = CredentialManager(docs, cipher, tokens, project, default_scope=DRIVE_FILE_SCOPE)
+        oauth = OAuthManager(docs, tokens, credentials, values["LIFEBUCKETS_OAUTH_CLIENT_ID"],
+                             values["LIFEBUCKETS_OAUTH_REDIRECT_URI"], required_scope=DRIVE_FILE_SCOPE,
+                             refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False, by_subject=True)
+        account = IntegrationAccount(http, address).access_token
+    else:
+        credentials = CredentialManager(docs, cipher, tokens, project)
+        oauth = OAuthManager(docs, tokens, credentials, values["LIFEBUCKETS_OAUTH_CLIENT_ID"],
+                             values["LIFEBUCKETS_OAUTH_REDIRECT_URI"])
     return SimpleNamespace(credentials=credentials, oauth=oauth, audit=AuditManager(docs), drive_api=GoogleDriveApi(http),
-                           sheets_api=GoogleSheetsApi(http), docs_api=GoogleDocsApi(http))
+                           sheets_api=GoogleSheetsApi(http), docs_api=GoogleDocsApi(http), flow=flow, account=account)
 
 
 app = configured_app()
