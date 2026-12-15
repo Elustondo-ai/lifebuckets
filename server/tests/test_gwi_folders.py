@@ -223,3 +223,63 @@ def test_the_walk_asks_for_inherited_access_and_never_for_names_of_people():
     assert "inheritedPermissionsDisabled" in fields and "owners(permissionId)" in fields
     for named in ("lastModifyingUser", "sharingUser", "emailAddress", "displayName", "permissions(id,role,type,"):
         assert named not in fields
+
+
+# ---- After folder_unshared, a re-share reruns the five checks before access resumes (05's page 43; 07's page 54) ----
+
+async def unshared_then(world, role="writer"):
+    await world.checks.bind("u1", "reg-1", link(world.root), world.account, world.t1)
+    world.drive.unshare(world.root, world.drive.account)
+    with pytest.raises(GwiError) as refused:
+        await world.guard.root("u1", world.account)
+    assert refused.value.code == "folder_unshared"
+    assert (await world.registry.record(world.root))["unshared"] is True
+    world.drive.share(world.root, world.drive.account, role)
+
+
+async def test_a_reshare_passes_the_five_checks_again_and_access_resumes(world):
+    await unshared_then(world)
+    assert await world.guard.root("u1", world.account) == world.root
+    assert (await world.registry.record(world.root))["unshared"] is False
+    calls = [c["item"] for c in world.drive.calls]
+    assert "root recheck" in calls and "scan" in calls   # the folder, owner, capabilities and the overlap scan again
+
+
+async def test_a_reshare_as_viewer_stays_closed_until_editor(world):
+    await unshared_then(world, role="reader")
+    with pytest.raises(GwiError) as refused:
+        await world.guard.root("u1", world.account)
+    assert refused.value.code == "folder_not_editable"
+    assert (await world.registry.record(world.root))["unshared"] is True
+    world.drive.share(world.root, world.drive.account, "writer")
+    assert await world.guard.root("u1", world.account) == world.root
+
+
+async def test_a_reshare_by_another_owner_or_without_a_recorded_owner_is_refused(world):
+    await unshared_then(world)
+    world.drive.files[world.root]["owner"] = T2   # the folder changed hands while unshared
+    with pytest.raises(GwiError) as refused:
+        await world.guard.root("u1", world.account)
+    assert refused.value.code == "folder_not_owned"
+    world.drive.files[world.root]["owner"] = T1
+    record = await world.registry.record(world.root)
+    await world.docs.put("proof_roots", world.root, {k: v for k, v in record.items() if k != "owner"})   # bound earlier
+    with pytest.raises(GwiError) as unverified:
+        await world.guard.root("u1", world.account)
+    assert unverified.value.code == "owner_unverified"   # a new bind records the owner
+
+
+async def test_a_reshared_root_now_containing_another_members_root_is_refused(world):
+    await world.checks.bind("u2", "reg-2", link(world.t2_root), world.account, world.t2)
+    await unshared_then(world)
+    world.drive.move_by_hand(world.t2_root, world.nested)
+    with pytest.raises(GwiError) as refused:
+        await world.guard.root("u1", world.account)
+    assert refused.value.code == "folder_contains_other"
+
+
+async def test_the_registry_keeps_a_hash_of_the_owner_never_the_id(world):
+    await world.checks.bind("u1", "reg-1", link(world.root), world.account, world.t1)
+    record = await world.registry.record(world.root)
+    person = world.drive.person(T1)
+    assert record["owner"] and person not in str(record)

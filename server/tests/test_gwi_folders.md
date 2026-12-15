@@ -19,3 +19,8 @@
 | T19, the member's own | The member's own limited-access folder stays in the map | 05's page 44 |
 | T19, no owner | A limited-access folder without one readable owner is skipped | 05's page 44 |
 | Walk fields | The walk asks for `inheritedPermissionsDisabled` and `owners(permissionId)`, never `lastModifyingUser`, `sharingUser`, an email or a display name | 05's page 44 |
+| Re-share | After `folder_unshared` the root is marked; a re-share passes the five checks again, with the overlap scan, and access resumes | 05's page 43; 07's page 54 |
+| Re-share as viewer | Stays `folder_not_editable` and marked until shared as Editor | 05's page 43 |
+| Re-share, other owner | Another owner is `folder_not_owned`; a registration with no recorded owner is `owner_unverified` | 05's page 43 |
+| Re-share containing another root | `folder_contains_other` | 05's page 43 |
+| Owner hash | The registry keeps a hash of the owner's permission ID, never the ID | 05's page 46 |

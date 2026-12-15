@@ -69,9 +69,10 @@ class Registry:
         found = [key for key, value in await self.docs.where(self.collection, "uid", uid) if not value.get("aside")]
         return found[0] if len(found) == 1 else None
 
-    async def claim(self, uid, reg_id, folder_id, name_hash):
+    async def claim(self, uid, reg_id, folder_id, name_hash, owner_hash=None):
         """Registers `folder_id` for `uid` in one transaction, replacing the member's earlier root; another member's
-        active root answers folder_claimed and nothing changes."""
+        active root answers folder_claimed and nothing changes. `owner_hash` (a hash of the owner's permission ID, never
+        the ID) lets a re-share be checked against the same owner (05's page 43)."""
         mine = [key for key, _ in await self.docs.where(self.collection, "uid", uid)]
 
         def work(tx):
@@ -81,10 +82,20 @@ class Registry:
             for key in mine:
                 if key != folder_id:
                     tx.delete(self.collection, key)
-            tx.put(self.collection, folder_id, {"uid": uid, "regId": reg_id, "name": name_hash, "aside": False})
+            tx.put(self.collection, folder_id, {"uid": uid, "regId": reg_id, "name": name_hash, "aside": False,
+                                                **({"owner": owner_hash} if owner_hash else {})})
             return True
         if not await self.docs.transact(work):
             raise GwiError("folder_claimed")
+
+    async def record(self, folder_id):
+        return await self.docs.get(self.collection, folder_id)
+
+    async def mark_unshared(self, folder_id, unshared):
+        """Marks the root as found unshared (or clears the mark once a re-share passed the five checks again)."""
+        record = await self.docs.get(self.collection, folder_id)
+        if record is not None and bool(record.get("unshared")) != bool(unshared):
+            await self.docs.put(self.collection, folder_id, {**record, "unshared": bool(unshared)})
 
     async def set_aside(self, uid, aside):
         for key, value in await self.docs.where(self.collection, "uid", uid):
@@ -93,6 +104,11 @@ class Registry:
     async def release(self, uid):
         for key, _ in await self.docs.where(self.collection, "uid", uid):
             await self.docs.delete(self.collection, key)
+
+
+def owner_hash(permission_id):
+    """What the registry keeps of the owner: a hash of the permission ID, enough to see the same owner again."""
+    return hashlib.sha256(f"owner|{permission_id}".encode()).hexdigest()[:32]
 
 
 def _owner(meta):
@@ -175,7 +191,8 @@ class FolderChecks:
         checks["owner"] = "yes"
         await self._unclaimed(uid, folder_id, meta, account, withhold, scan_limit or self.scan_limit, refuse)
         checks["unclaimed"] = "yes"
-        await self.registry.claim(uid, reg_id, folder_id, hashlib.sha256((meta.get("name") or "").encode()).hexdigest())
+        await self.registry.claim(uid, reg_id, folder_id, hashlib.sha256((meta.get("name") or "").encode()).hexdigest(),
+                                  owner_hash(owner_ids[0]))
         return {"name": meta.get("name") or "", "checks": checks}
 
     async def _unclaimed(self, uid, folder_id, meta, account, withhold, limit, refuse):
@@ -219,7 +236,9 @@ class RootGuard:
         self.registry = registry
 
     async def root(self, uid, account):
-        """The member's root, checked again: still reachable, and not under another member's root."""
+        """The member's root, checked again: still reachable, and not under another member's root. A root found
+        unshared is marked; once the member shares it again, the five checks run again as the account before access
+        resumes (05's page 43), and the mark clears only when they all pass."""
         root_id = await self.registry.root_of(uid)
         if root_id is None:
             raise GwiError("not_registered")
@@ -228,11 +247,38 @@ class RootGuard:
         except GoogleError:
             raise GwiError("google_unavailable") from None
         if meta is None or meta.get("trashed"):
+            await self.registry.mark_unshared(root_id, True)
             raise GwiError("folder_unshared")
         others = {key for key, value in (await self.registry.active()).items() if value["uid"] != uid}
         if others & set(await ancestors(account, meta)):
             raise GwiError("folder_nested")
+        record = await self.registry.record(root_id) or {}
+        if record.get("unshared"):
+            await self._recheck(uid, root_id, record, account)
+            await self.registry.mark_unshared(root_id, False)
         return root_id
+
+    async def _recheck(self, uid, root_id, record, account):
+        """The five checks again, as the account, after a re-share: a folder, reachable and not in the trash or a
+        shared drive; editable; the same single owner (by the registry's hash); not claimed, nested or containing
+        another member's root. A failure answers that check's code and access stays closed."""
+        def refuse(code, name):
+            raise GwiError(code)
+        try:
+            meta = await _get(account, root_id, FOLDER_FIELDS, "root recheck")
+        except GoogleError:
+            raise GwiError("google_unavailable") from None
+        if meta is None:
+            refuse("folder_unshared", "reachable")
+        if meta.get("mimeType") != FOLDER_MIME or meta.get("trashed") or meta.get("driveId"):
+            refuse("not_a_folder", "folder")
+        caps = meta.get("capabilities") or {}
+        if caps.get("canEdit") is not True or caps.get("canAddChildren") is not True:
+            refuse("folder_not_editable", "editable")
+        owner = _owner(meta)
+        if owner is None or not record.get("owner") or owner_hash(owner) != record["owner"]:
+            refuse("owner_unverified" if owner is None or not record.get("owner") else "folder_not_owned", "owner")
+        await FolderChecks(self.registry)._unclaimed(uid, root_id, meta, account, None, SCAN_LIMIT, refuse)
 
     async def inside(self, uid, root_id, file_id, account, known, item="file"):
         """The file's metadata when it is in the tenant map and its chain reaches the root without crossing another
