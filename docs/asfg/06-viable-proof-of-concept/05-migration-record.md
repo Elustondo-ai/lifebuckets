@@ -1,6 +1,6 @@
 # Where this material came from
 
-On 30 November 2026, Pablo asked each ASFG specialist to bring the worthwhile documents from the old `docs/` folders into `docs/asfg/`. He plans to delete the old folders afterwards. LifeBuckets' only real proof of concept is the Sprint 004 ChatKit proof, whose records sit in the old Planning and Engineering folders, not in the old POC folder.
+On 30 November 2026, Pablo asked each ASFG specialist to bring the worthwhile documents from the old `docs/` folders into `docs/asfg/`. Pablo plans to delete the old folders afterwards. LifeBuckets' only real proof of concept is the Sprint 004 ChatKit proof, whose records sit in the old Planning and Engineering folders, not in the old POC folder.
 Old sources are cited by path under `docs/` at commit `5737a9b`, which is on `main` ([browse that tree](https://github.com/Elustondo-ai/lifebuckets/tree/5737a9b/docs)). Nothing was copied word for word, and no old file was changed, moved or deleted.
 
 ```mermaid

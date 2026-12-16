@@ -27,7 +27,7 @@ flowchart LR
 | Operation | Identity | Notes |
 | --- | --- | --- |
 | Read a folder's owner, capabilities and sharing, for binding | Service account | Page 42's owner check |
-| List and discover descendants of the root | Service account | By parent only; inherited sharing (A) |
+| List and discover descendants of the root | Service account | By parent only; inherited sharing (A). Whoever owns an item, except another member's registered root or a limited folder the member doesn't own (page 44) |
 | Read and write the tracker LifeBuckets created, including its schema check | User OAuth | The member's own file, under the member's own `drive.file` grant. The integration account writes it only once, when an adopted tracker's tabs are copied in before the switch ([page 49](49-sprint-013-adopted-tracker-migration.md)). As a benefit, Sheets counts each member separately (11's page 28). Setup's header read of a found Sheet uses the account |
 | Read other existing Docs and Sheets | Service account | Files the user or another app made, including an adopted tracker inside the folder before its migration (A) |
 | Update another existing Sheet; append to a Doc | Service account | The account keeps its full capability to read and modify authorized documents in the root, as Pablo requires; only the tracker LifeBuckets made uses the member's grant. The user stays the owner (B) |
@@ -37,6 +37,8 @@ flowchart LR
 | Move a file | None by default | Consequential; only if D shows a safe move inside the root, and with explicit authorization |
 | Delete, trash, change sharing or ownership | None | Page 30's closed list stays |
 | Revoke at Disconnect or Close account | User OAuth (revoke endpoint) | The service account's share: page 43 |
+
+**The integration account never creates or copies a Drive item.** Google allows it: in 06's D4 the account created a folder in T1's root and owns it, although Google's docs say service accounts own no files. An item the account owns inside a member's tree keeps its access after the member unshares the root, because the account owns it rather than being a sharee, and so does everything later placed inside it (T18). So its client has no `files.create` or `files.copy` path, a code test proves that, and its one copy is `copyTo` into a member-owned tracker (page 49), which creates no Drive item.
 
 **Order within one request:** the boundary walk runs first, as the integration account, and only a file that passes reaches the member's grant. So a revoked grant stops the tracker at once with `grant_ended`, while a removed share shows as `folder_unshared` at the next walk (09's note).
 
@@ -60,3 +62,4 @@ The tracker is the member's own file, under their own grant. Google's Sheets lim
 
 - **Two clients, one router.** `credentials` keeps the user's refresh token. A new service-account client gets short-lived tokens through the IAM Credentials API, using the runtime identity's Token Creator role, and stores none. Ancestry, shortcut and owner checks use the service account; the user client acts only on files that pass them.
 - **Docs read and append** run as the service account for files LifeBuckets did not create. **The assistant** still holds no credentials and reads only (pages 23 and 29).
+- **Production refuses the constrained flow until Pablo's release** (15 December, asked by 09). His sprint rule is no production changes, so two checks are needed. The server refuses to start on lifebuckets-bd43d with `LIFEBUCKETS_DRIVE_FLOW=constrained`, as it does for the proof flag, so the previous revision keeps serving. The release script also refuses to set the flow for production. The integration account must also belong to the runtime's own project (ADR-11). Only a reviewed code change lifts the check, made at Pablo's release, and both checks read the same list of released projects. A setting can't lift it, because whoever sets the flow could set that too. 11's [page 34](../11-operational-reality-devops-and-user-acceptance/34-sprint-013-production-release-preconditions.md) names the change and what it needs first, with google-verification's items. SPRINT-012's legacy Connect stays as it is.

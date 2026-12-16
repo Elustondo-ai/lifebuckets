@@ -6,7 +6,7 @@ Plan only: nothing here runs before the sprint is approved and Pablo says yes to
 
 | Item | What | Who |
 | --- | --- | --- |
-| T1 and T2 | T1 is Pablo's 4 December test account, owner of the main folders, already on dev's allowlist. T2 is a new consumer account used nowhere else, the other tenant; it needs one allowlist entry | Pablo; the entry needs his yes |
+| T1 and T2 | T1 is Pablo's 4 December test account, owner of the main folders, already on dev's allowlist. T2 is a new consumer account used nowhere else, the other tenant; it needs one allowlist entry | Pablo, who also approves the entry |
 | SA | `lifebuckets-drive`: no keys and no project role, and only dev's runtime identity may get its tokens | Created by 00, with Pablo's approval |
 | OAuth client | "LifeBuckets hybrid proof": a web client whose only redirect is the static page `/proof-callback.html` on the dev site, agreed with 09. That page posts the code to `/api/proof/callback`, so no code reaches the request log, which tests 05's ADR-15 too. The client has no JavaScript origin. It asks only `openid` and `drive.file`. Its secret, named by 11, is in Secret Manager, readable only by the runtime identity, never shown or logged | Pablo creates it; 11 guides |
 | Audit logs | Data Access audit logs for the IAM credentials API, off by default, turned on before the session for F7 | 11, with Pablo's yes |
@@ -29,8 +29,8 @@ flowchart LR
     end
     subgraph t2["T2's My Drive"]
         direction TB
-        r2["LB013-T2-root<br/>SA: Editor"] --> t2s["T2 Sheet"]
-        s2["Shared to T1*<br/>T1, SA: Editor"]
+        r2["LB013-T2-root<br/>SA: Editor"] --> t2s["New Sheet"]
+        s2["Shared to t1*<br/>T1, SA: Editor"]
     end
     classDef shared fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
     classDef closed fill:#fee2e2,stroke:#b91c1c,color:#1f2937
@@ -39,7 +39,8 @@ flowchart LR
 ```
 
 *Figure: The test data. Blue roots are shared with the SA as Editor, and red is never shared. General access stays Restricted everywhere. Items marked * are 06's additions to 11's list.*
-- "Adopted tracker" is made by hand as page 26 says. Shortcut out points to Private Doc. "Moved Doc" is a file T1's token creates in C, which F moves by hand into LB013-private.
+- **As made by Pablo on 15 December (S7):** the names match the proof code. LB013-root was shared with the SA before anything was in it, so page 25 re-shares it at the start, to test files that existed before a share. Shortcut out was added without updating Private Doc's access. "Adopted tracker" has 8 of page 26's 10 features.
+- Shortcut out points to Private Doc. "Moved Doc" is a file T1's token creates in C, which F moves by hand into LB013-private.
 - For F6, T1 makes T2 an Editor of LB013-root, and T2 creates "T2 inside" there.
 - "To drag", "LB013-app-root" and "Made sub" are used only by page 22's C3. Drag folder holds Drag sub, with Drag file inside it.
 

@@ -1,6 +1,6 @@
 # SPRINT-012 Drive proof: accounts, Google setup and evidence
 
-This page lists what [page 13's proof](13-sprint-012-drive-proof-plan.md) needs. Everything goes in the dev project, whose ID and number are in the dev target of `scripts/chatkit/deploy.py` (*code shows*). The Picker's app ID is that project number, and `drive.file` grants belong to that app (*inferred*). Pablo approved this setup on 11 December 2026, as 00 relays. The look-only result and his steps are on [page 15](15-sprint-012-drive-proof-steps.md), and each change is still shown to him before it happens.
+This page lists what [page 13's proof](13-sprint-012-drive-proof-plan.md) needs. Everything goes in the dev project, whose ID and number are in the dev target of `scripts/chatkit/deploy.py` (*code shows*). The Picker's app ID is that project number, and `drive.file` grants belong to that app (*inferred*). Pablo approved this setup on 11 December 2026, as 00 relays. The look-only result and Pablo's steps are on [page 15](15-sprint-012-drive-proof-steps.md), and each change is still shown to Pablo before it happens.
 
 ```mermaid
 flowchart TB
@@ -27,10 +27,10 @@ flowchart TB
 
 | Account | Role | Holds |
 | --- | --- | --- |
-| A | The user | Pablo's main account, as he chose on 11 December, so it holds his real data. `drive.file` still limits the app to the items it creates or he picks. In its My Drive: an empty folder "LifeBuckets proof", and a "Proof tracker" outside it |
+| A | The user | Pablo's main account, as Pablo chose on 11 December, so it holds Pablo's real data. `drive.file` still limits the app to the items it creates or Pablo picks. In its My Drive: an empty folder "LifeBuckets proof", and a "Proof tracker" outside it |
 | B | The second identity | Pablo's test account from 4 December, new and empty; it is shared one blank sheet from A |
 
-Pablo creates both accounts; agents never create accounts or enter credentials. The proof tracker has the real structure: Daily, LifeBuckets and History tabs, conditional colors, and a few formulas, including one across tabs and one volatile `TODAY()`. Its values are dummy ones. Pablo chose to build it from his own tracker with the values replaced, so its layout and formulas are real. On 11 December the method changed from a copy edited by hand to a script that sanitizes an `.xlsx` download; page 15 gives the steps that keep his data out.
+Pablo creates both accounts; agents never create accounts or enter credentials. The proof tracker has the real structure: Daily, LifeBuckets and History tabs, conditional colors, and a few formulas, including one across tabs and one volatile `TODAY()`. Its values are dummy ones. Pablo chose to build it from Pablo's own tracker with the values replaced, so its layout and formulas are real. On 11 December the method changed from a copy edited by hand to a script that sanitizes an `.xlsx` download; page 15 gives the steps that keep Pablo's data out.
 
 ## Google setup in the dev project
 
@@ -47,10 +47,10 @@ A local page in the same project stands in for the dev website, which would need
 
 ## Who does what, and the evidence
 
-- **Pablo:** approves the accounts and G1 to G4, makes them, creates the proof data, and runs the session in his own browser, signing in as A and then B.
+- **Pablo:** approves the accounts and G1 to G4, makes them, creates the proof data, and runs the session in Pablo's own browser, signing in as A and then B.
 - **ASFG-06:** once Pablo approves, writes the page: static HTML and JavaScript of about 200 lines, in a new folder outside the repository, served by `python3 -m http.server 8765`. It never sees a credential, then reads the results and writes the result page.
 - **11:** may make the G0 look and records the setup; 00 relays every approval.
 
 The result page records the date, the page's SHA-256, the browser, the operating system and the account types, with no addresses. For each of P0 to P6 it gives the verdict and the observed fields: HTTP status, `ownedByMe`, MIME type, tab and formula counts, and differences by cell reference. It holds no file ID, email, token or tracker value. Pablo's screenshots, with emails hidden, show the consent, the folder picker, the new items in Drive, the copy's tabs and B's refusal.
-Afterwards both grants are revoked and Pablo may delete the proof folder. He decides whether to keep the G2 client, the G4 key, and A and B for SPRINT-012's dev work and walkthrough.
+Afterwards both grants are revoked and Pablo may delete the proof folder. Pablo decides whether to keep the G2 client, the G4 key, and A and B for SPRINT-012's dev work and walkthrough.
 Handoffs: **05**, the token design; **11**, consent and clients on dev and production; **02**, P6's answer. The consent screen shared with Team 002 stays a noted risk.

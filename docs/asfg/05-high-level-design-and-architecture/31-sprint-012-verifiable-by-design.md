@@ -27,7 +27,7 @@ Page 30 holds the controls: the root boundary, the closed operation list, KMS-en
 | --- | --- | --- |
 | Firestore: membership, link | IDs, state, dates, the local counts | Until Close account |
 | Firestore: grant | Refresh token as KMS ciphertext, and scopes | Until Disconnect or Close account, after revoke |
-| Firestore: callback state, challenge | Hashes and expiry times | Valid 10 and 5 minutes, enforced in code; deleted when used, or at Close account |
+| Firestore: callback state, challenge | Hashes and expiry times; from SPRINT-013, the state also holds the member's Google subject ID (page 43) | Valid 10 and 5 minutes, enforced in code; deleted when used, replaced or expired, or at Close account |
 | Firestore: close records, audit | Copy IDs, fingerprints; call kind, file ID and outcome, no content | Until Close account deletes them. 05 proposed TTLs of 30 and 90 days; Pablo **declined** on 12 December ("No, keep until closed") |
 | Firestore: allowlist | An email per invited account | Until 11 removes it |
 | Firestore: former-link marker | A date only, for a linked user not migrated | Until they register |
@@ -35,7 +35,7 @@ Page 30 holds the controls: the root boundary, the closed operation list, KMS-en
 | The browser | Local store, saved copy and queue | Until the user clears it; a local-only member's copy goes at Close account |
 | The member's Drive | Tracker and copies, the member's own | Never deleted by LifeBuckets |
 
-**Close account is the deletion mechanism.** After revoking, one transaction deletes the membership, link, grant, close records and challenges. 05 adds the member's audit records to that transaction. No separate deletion request is needed for a member who can sign in. *SPRINT-012 builds this in R4.*
+**Close account is the deletion mechanism.** After revoking, one transaction deletes the membership, link, grant, close records, challenges and any pending callback state. 05 adds the member's audit records to that transaction. No separate deletion request is needed for a member who can sign in. *SPRINT-012 builds this in R4.*
 
 ## 5. Content sent to OpenAI
 

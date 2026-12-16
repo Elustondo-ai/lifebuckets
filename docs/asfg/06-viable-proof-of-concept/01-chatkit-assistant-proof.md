@@ -1,7 +1,7 @@
 # The ChatKit Assistant proof
 
 In September 2026, Sprint 004 tested whether LifeBuckets could add a chat page backed by GPT without changing how the application is built or hosted. Until then LifeBuckets was a static React app on Firebase Hosting, with no server code of its own and no AI features.
-The person this was for is Pablo, the owner and only user. He wanted to open an Assistant page, ask GPT to say hello and send a follow-up, while the life map kept working as before.
+The person this was for is Pablo, the owner and only user. Pablo wanted to open an Assistant page, ask GPT to say hello and send a follow-up, while the life map kept working as before.
 
 ![Phone screenshot of the Assistant page. The LifeBuckets header and a Life map back link sit above an Assistant title with a New chat button. GPT's two-sentence answer about San Martín fills the middle, with the composer and a note that chats are temporary at the bottom.](../../09-engineering/sprint-004/assistant-live-phone.png)
 

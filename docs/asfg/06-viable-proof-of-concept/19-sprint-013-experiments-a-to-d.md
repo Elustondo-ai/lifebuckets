@@ -47,7 +47,7 @@ flowchart TB
   - C5, for 09's risk 3: T1's token sets an `appProperties` key on a C1 file, and the SA reads it and queries for it. The SA sets one on another C1 file, and T1's token reads and queries it. If either side can't see the other's key, the same runs with public `properties`.
 - **Evidence:** for each attempt, the status and error reason; `isAppAuthorized` and `canAddChildren` on LB013-root, as T1's token sees it; `ownedByMe` on each new file; the SA's list and edit statuses; what each side's reads and queries return; the screenshots.
 - **Pass:** C1 creates both files, with `ownedByMe` true, and the SA then finds and edits them. C4's comparison has its own pass rule (page 26), and C5 is recorded.
-- **Failure means:** if C1 fails, `drive.file` can't create in a folder registered by URL, so Pablo's four steps can't work as decided. Page 22's follow-up steps then run, and the evidence goes back to him. C4 picks and validates Q9's copy method (page 26). If `appProperties` don't cross identities, 09's lookups move to `properties` or to Firestore IDs, which 09 already recommends.
+- **Failure means:** if C1 fails, `drive.file` can't create in a folder registered by URL, so Pablo's four steps can't work as decided. Page 22's follow-up steps then run, and the evidence goes back to Pablo. C4 picks and validates Q9's copy method (page 26). If `appProperties` don't cross identities, 09's lookups move to `properties` or to Firestore IDs, which 09 already recommends.
 
 ## D. Nested folders (unknown, except D4)
 - **Setup:** C's grants, with nothing picked. T1 made Nested and Deep.

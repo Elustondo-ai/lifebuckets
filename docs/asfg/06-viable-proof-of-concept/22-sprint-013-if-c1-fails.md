@@ -1,6 +1,6 @@
 # SPRINT-013 hybrid access proof: follow-up steps if C1 fails
 
-These steps run only if C1 on [page 19](19-sprint-013-experiments-a-to-d.md) fails, that is, if `drive.file` can't create in the folder registered by its pasted URL. They gather the evidence for the options Pablo then chooses from on [page 21](21-sprint-013-proof-gate-and-options.md); none of them is his baseline. They run in this order: C6, then C3. Pablo ruled out the Google Picker and any Google token in the browser (07's page 46), so there is no Picker step. 05 agreed the expected behaviour (page 40). Names and evidence rules are on [page 18](18-sprint-013-hybrid-proof-setup.md).
+These steps run only if C1 on [page 19](19-sprint-013-experiments-a-to-d.md) fails, that is, if `drive.file` can't create in the folder registered by its pasted URL. They gather the evidence for the options Pablo then chooses from on [page 21](21-sprint-013-proof-gate-and-options.md); none of them is the baseline Pablo set. They run in this order: C6, then C3. Pablo ruled out the Google Picker and any Google token in the browser (07's page 46), so there is no Picker step. 05 agreed the expected behaviour (page 40). Names and evidence rules are on [page 18](18-sprint-013-hybrid-proof-setup.md).
 
 ```mermaid
 flowchart TB
@@ -41,7 +41,7 @@ flowchart TB
   - T1's token creates "LB013-app-root" in My Drive and adds the SA as Editor (`permissions.create`); if that is refused, T1 shares it by hand. The token then creates a Doc and a Sheet inside it.
   - **A for this option:** T1 drags the "To drag" items in and makes "Made sub" there in Drive. The SA then lists the whole tree, Drag file included.
   - **D for this option:** the token tries to create in Drag folder and in Made sub. It also makes its own subfolder, with a Sheet inside.
-  - **F for this option:** T1 tries to drag in "Shared to T1", which T2 owns, and T2 submits LB013-app-root.
+  - **F for this option:** T1 tries to drag in "Shared to t1", which T2 owns, and T2 submits LB013-app-root.
 - **Evidence:** the statuses, the owner of every item, everything the SA lists, and whether `permissions.create` works under `drive.file`.
-- **Pass:** the token creates the folder, its files and its own subfolder, all owned by T1. The SA sees every dragged item, including Drag file. T2's submission is refused. The creates in Drag folder and Made sub are recorded, and they are expected to fail (*inferred*). For "Shared to T1", Drive's answer, what the SA then sees and the check's verdict are recorded, and 05 sets the rule for items T1 doesn't own.
+- **Pass:** the token creates the folder, its files and its own subfolder, all owned by T1. The SA sees every dragged item, including Drag file. T2's submission is refused. The creates in Drag folder and Made sub are recorded, and they are expected to fail (*inferred*). For "Shared to t1", Drive's answer, what the SA then sees and the check's verdict are recorded, and 05 sets the rule for items T1 doesn't own.
 - **Failure means:** if the token can't create the folder, this option is out. If only the share fails, step 2 stays a manual share.

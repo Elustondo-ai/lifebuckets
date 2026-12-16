@@ -28,7 +28,7 @@ sequenceDiagram
 - **Code:** one Python script of about 160 lines using only the standard library, with its page built in (about 50 more), in `/Users/pabloelustondo/lifebuckets-drive-spike-006/`, outside the repository. It is deleted once the result is recorded. No package is installed, and no repository file changes except pages in this folder.
 - **Google:** only the items on [page 09](09-sprint-006-spike-setup.md), and only the calls in the figure. There is no write, download or export, and `files.get` asks only for `id,name,mimeType,modifiedTime`.
 - **Drive data:** a test folder holding two dummy files and one subfolder, in a Google account Pablo chooses. Nothing else is opened.
-- **Secrets:** the client secret reaches the script only through an environment variable that Pablo sets in his own terminal. Tokens stay in the script's memory. The script prints each call's purpose and HTTP status, the granted scope and whether the two tokens differ, but never a token or the secret.
+- **Secrets:** the client secret reaches the script only through an environment variable that Pablo sets in Pablo's own terminal. Tokens stay in the script's memory. The script prints each call's purpose and HTTP status, the granted scope and whether the two tokens differ, but never a token or the secret.
 
 ## Thresholds
 

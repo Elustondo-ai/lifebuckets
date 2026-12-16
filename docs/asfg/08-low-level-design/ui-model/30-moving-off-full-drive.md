@@ -39,7 +39,7 @@ stateDiagram-v2
 | `paused` | After Not now, the band offers Continue on every screen; nothing else changes |
 | `revoking` | The queue is sent. Then `POST /api/drive/disconnect` revokes the old grant and deletes its record, keeping the membership and the folder, tracker and History IDs. The step list reads "Old full-Drive access removed ✓". A refusal, 502 `revoke_failed`, returns to `less` with GUI 36's "nothing changed" |
 | `share`, `link` | Step 2 for the recorded folder. Step 3 names that folder, with no paste, and runs [page 27](27-checking-the-folder.md)'s checks on its recorded ID, so it can only be the same folder |
-| `allow` | Step 4, with no earlier scope folded in. A grant holding full Drive is neither stored nor used (`scope_too_broad`, 11's M1). The page returns to `revoking`, which runs only after the member confirms (05's page 48) |
+| `allow` | Step 4, with no earlier scope folded in. A grant holding full Drive is neither stored nor used (`scope_refused`, 11's M1). The page returns to `revoking`, which runs only after the member confirms (05's page 48) |
 | `finishing` | `owner-check` and `binding`. Then the recorded tracker and History are found by ID inside the folder, through the share. Nothing is made, copied or moved (US18). If experiment C4 shows `drive.file` can't reach this tracker, page 33's offer follows |
 
 ## Recovery

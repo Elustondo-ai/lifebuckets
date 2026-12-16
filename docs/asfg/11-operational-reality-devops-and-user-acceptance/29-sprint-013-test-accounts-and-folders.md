@@ -42,7 +42,7 @@ Pablo's main account and the family testers' accounts are **not** used: they are
 | T1 | `Moved Doc`: **created by T1's token in C** (not by hand), then moved from the root to `LB013-private` during F, so the `drive.file` path still reaches it | n/a | C, F: files moved out |
 | T1 | `LB013-viewer` with one file (*) | Shared with the SA as **Viewer** | F4: fails the effective-editing check |
 | T2 | `LB013-T2-root` with one Sheet | Shared with the SA as Editor | F: T2 submits T1's root and T1 submits T2's; both refused. G2: can the SA delete its own share (Q8) |
-| T2 | `Shared to T1` (*) | Shared with T1 and the SA as Editor; owned by T2 | F4: fails the owner check when T1 submits it |
+| T2 | `Shared to t1` (*) | Shared with T1 and the SA as Editor; owned by T2 | F4: fails the owner check when T1 submits it |
 | T1 → T2 | During F, T1 also shares `LB013-root` with T2 as Editor, and T2 creates `T2 inside` in it | T2's submission of `T2 inside`; then T1 re-submits `LB013-root` while `T2 inside` is T2's registered root | F6: both refused, `folder_nested` for the first and `folder_contains_other` for the second |
 | T1 | A `To drag` set outside every shared folder: `Drag Doc`, `Drag Sheet`, and `Drag folder/Drag sub/Drag file` | Not shared. Only if C1 fails: T1 drags them into `LB013-app-root` (created by T1's token) and makes `Made sub` there in Drive | C3 (06 page 22) |
 

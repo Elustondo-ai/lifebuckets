@@ -22,7 +22,7 @@ sequenceDiagram
 ## E. Offline operation (confirms)
 - **Setup:** C's refresh token sits in the proof collection. At least an hour after consent, Pablo signs out of Google and opens a fresh session on the proof screen, so the browser holds no Google token.
 - **Steps:** E1: the SA lists LB013-root and writes a cell in Existing Sheet. E2: the endpoint trades the stored refresh token for a new access token, since the first one has expired. E3: with it, it creates a Sheet in the root that passed C.
-- **Evidence:** the statuses and times; that the access token used was minted on the server from the stored grant after the earlier one expired; the scopes Google returned with it (never the token itself); and Pablo's word that he was signed out of Google.
+- **Evidence:** the statuses and times; that the access token used was minted on the server from the stored grant after the earlier one expired; the scopes Google returned with it (never the token itself); and Pablo's word that T1 was signed out of Google.
 - **Pass:** E1 to E3 succeed with no browser, and the returned scopes are exactly the two asked, `openid` and `drive.file`.
 - **Failure means:** if E1 to E3 fail, that contradicts Google's pages and SPRINT-012's live flow, so the run stops.
 
@@ -32,11 +32,11 @@ sequenceDiagram
   - F1: the SA and T1's token each ask for Private Doc by its ID. Like F2 and F3, this is a probe the assignment's experiment F asks for: it is expected to be refused, and no content is read.
   - F2: the SA reads Shortcut out's target ID and asks for the target.
   - F3: T1 moves Moved Doc into LB013-private. The SA asks for it every 30 seconds until refused. T1's token isn't used on it: under Pablo's Q9b nothing outside the folder is read, and F5 shows the check refuses it before any call.
-  - F4, Pablo's five binding checks, on pasted URLs (05 pages 42 and 43). T1 submits LB013-root, which must pass, and then LB013-private, Existing Doc's URL, LB013-viewer, "Shared to T1" and LB013-T2-root. T2 then submits LB013-root, which is already registered.
+  - F4, Pablo's five binding checks, on pasted URLs (05 pages 42 and 43). T1 submits LB013-root, which must pass, and then LB013-private, Existing Doc's URL, LB013-viewer, "Shared to t1" and LB013-T2-root. T2 then submits LB013-root, which is already registered.
     - The owner check compares Drive permission IDs only: the owner's, read by the SA, against T1's own from `about.get` on T1's token, which also shows whether `about.get` accepts `drive.file`. No email is compared or used in any identity decision; whether the SA can see it is only observed. No email scope is asked.
     - The account check: the callback validates the ID token's `aud`, `iss` and `exp`. Its `sub` must equal the Google subject in `providerData` for T1's Firebase user, read through the Admin SDK. First the positive case shows both clients give the same `sub` (Google doesn't promise it); then consenting as T2 must get `account_mismatch`. A Firebase UID is never compared with a Google identifier.
     - The endpoint withholds one piece of evidence at a time, and each must fail closed.
-  - F5: the check, acting for T1's tenant, gets five requests: Private Doc's ID, a create in LB013-private, Shortcut out, Moved Doc, and T2 Sheet, which the SA can reach.
+  - F5: the check, acting for T1's tenant, gets five requests: Private Doc's ID, a create in LB013-private, Shortcut out, Moved Doc, and T2's New Sheet, which the SA can reach.
   - F6, overlap in both directions (Pablo's requirements 2 and 4; 05's threat T15):
     - T2 submits "T2 inside", inside T1's root: 409 `folder_nested`.
     - With T1's registration set aside, T2 registers "T2 inside", and T1 submits LB013-root again: 409 `folder_contains_other`, found by scanning LB013-root's subfolders by parent. T1's registration is then restored.

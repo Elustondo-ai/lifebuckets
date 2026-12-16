@@ -16,7 +16,7 @@ flowchart LR
     poc -->|"no"| back["Back to Pablo at the gate:<br/>C6 (Q12) or an app-made folder"]
 ```
 
-*Figure: The binding Pablo chose on 13 December. All five checks run on the backend. Since his start decision of the same day, no Picker and no browser token are allowed at all.*
+*Figure: The binding Pablo chose on 13 December. All five checks run on the backend. Since Pablo's start decision of the same day, no Picker and no browser token are allowed at all.*
 
 ## Decisions
 
@@ -33,6 +33,10 @@ flowchart LR
 | 13 Dec | The sprint objective, as 07 composed it from Pablo's words ([page 51](51-sprint-013-start-definition.md)) | "Approve" |
 | 13 Dec | Q9, a tracker LifeBuckets didn't create, after SPRINT-013 started | "I approve Option A, with the following qualifications: Copying an existing tracker is a one-time migration operation, not normal registration behavior. Preserve the original tracker untouched. Preserve relevant data, formulas, formatting, history and spreadsheet functionality during migration. Validate the resulting tracker. The newly created tracker becomes the authoritative operational tracker for LifeBuckets after successful migration. Reconnecting an existing user must reuse the registered tracker rather than create duplicates. New users without an existing tracker receive the generic starter tracker. If an existing tracker is already compatible and authorized through the user's narrow OAuth permission, reuse it where possible. Please also document the exact Google spreadsheet limitation that motivates this architectural decision. The decision to use the user's OAuth identity for tracker operations must not remove the service account's general capability to read and modify authorized documents within the shared LifeBuckets folder. We need that capability for future transparent personal context management and other user-owned artifacts. Update AC04 accordingly and continue." |
 | 13 Dec | Q9b, reading a tracker outside the folder | "I'll move it first. Do not introduce an exception for reading existing files outside the registered LifeBuckets folder. If a user wants to migrate an existing tracker, instruct them to move or copy it into their shared LifeBuckets folder first. Once it is inside the authorized folder, LifeBuckets can discover it and perform the agreed one-time migration. Keep the security model simple, consistent and independently verifiable." So nothing is read outside the registered root, the D3 tracker included, and there is no exception to end. |
+| 15 Dec | The production custom domain, outside SPRINT-013 (dev stays on lifebuckets-dev.web.app). 00 recommended lifebuckets.ca over a subdomain of Pablo's other domain, because Google's authorized domains are whole registrable domains and a matching domain reads better on the consent screen. Decision: **lifebuckets.ca** | "well I guess you suggested lifebuckets.ca" |
+| 15 Dec | The nine phase 2 gate decisions on [page 53](53-sprint-013-phase-2-gate-verdict.md) (`7cc1f9963126`), each with 07's recommended option: go, row 13 into the build, four deviations, C4b with T19, clean-up timing, AC30's F3 clause, Q16, Q17 and the `:2` secret | "Accept all nine" |
+| 15 Dec | Automating the regression sessions; 00 asked 04 for options ([04 page 25](../04-benchmarks-and-eval-strategy/25-sprint-013-regression-automation-options.md)). 00 approved option 1, now step 1b on [page 54](54-sprint-013-build-plan-phases-3-and-4.md); option 2a is with Pablo | "we needd to autiomate my regrezion testing !" |
+| 15 Dec | 00's line "One limit stays: agents can't sign in to Google as you, and Google blocks automated sign-ins anyway." Not yet consent for a runner acting in sessions Pablo signed in: that comes as its own question when 05 designs it (Q19) | "that ius fine... I can login ad do strategic" |
 
 ## Questions for the analysis, 13 December
 

@@ -19,12 +19,12 @@ flowchart LR
 
 ## The boundary, enforced in code
 
-- **Ancestry.** A file is inside when its parent chain reaches the member's root. The walk goes up to 20 levels, caches folders already known to be inside, and fails closed on any error. The tracker recorded for D3 is the one file allowed outside, by ID.
+- **Ancestry.** A file is inside when its parent chain reaches the member's root. The walk goes up to 20 levels, caches folders already known to be inside, and fails closed on any error. The tracker recorded for D3 is the one file allowed outside, by ID; SPRINT-013 removes that exception (Pablo's Q9b, page 41).
 - **Shortcuts.** A shortcut is followed only if both the shortcut and its target are inside the root.
 - **Destinations.** Create, copy and move all need a destination folder inside the root. Nothing is ever moved out.
 - **Permitted operations, a closed list:**
   - read metadata, list children by parent, and read content;
-  - create a file or folder;
+  - create a file or folder (from SPRINT-013, only under the member's own grant; page 41);
   - copy into History;
   - write Sheets values and tabs under the tracker rules;
   - read a Doc and append text to it;

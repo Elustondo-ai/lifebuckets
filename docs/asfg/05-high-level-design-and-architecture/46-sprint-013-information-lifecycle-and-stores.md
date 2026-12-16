@@ -34,7 +34,7 @@ flowchart LR
 | Day copies, snapshots, future reports and context documents | Drive | User-owned and readable (ADR-16) |
 | Membership, regId, folder binding (with the owner's permission ID), allowlist | Firestore | Application identity and security state; the permission ID goes at Close account |
 | Refresh tokens | Firestore, KMS-encrypted | Never in Drive or any user-readable document (§14) |
-| Close records, audit records, callback state, challenges | Firestore | Operational; deleted at Close account (page 31) |
+| Close records, audit records, callback state (with the Google subject ID, up to 10 minutes), challenges | Firestore | Operational; deleted at Close account (page 31) |
 | Local-mode tracker and snapshots | The browser | Until Connect; D4 keeps them in the browser after that too |
 | Assistant threads | Server memory, 30 minutes | Today's ChatKit store; no durable AI memory exists |
 

@@ -17,10 +17,10 @@ A working app on lifebuckets-dev with the complete new registration. You choose 
 
 ## Your manual steps before the start ([11 page 32](../11-operational-reality-devops-and-user-acceptance/32-sprint-013-manual-setup-before-start.md), exact values there)
 
-- **S2:** create the OAuth client "LifeBuckets hybrid proof" (Web application, no JavaScript origin, redirect `https://lifebuckets-dev.web.app/proof-callback.html`), and paste its secret into `lifebuckets-hybrid-proof-client-secret`.
-- **S4:** rotate the dev client's secret, which appeared in a screenshot. **S5:** disable the old proof client's exposed secret.
-- **S6:** create the throwaway test account T2. **S7:** make the test folders and files in T1 and T2, shared exactly as listed.
-- **S3**, adding the static callback page to "LifeBuckets dev server", can wait until phase 6. S1 and S8 are done, and 11 does S9 with your yes.
+- **Done 14 December:** S2 (the "LifeBuckets hybrid proof" client), S5 (the old proof client deleted) and S6 (T2 and its allowlist entry, flow `four_steps`). S4 is done on secret `:3`, but a real Drive connect on `:3` is still unverified; after it works, delete the exposed `:2` secret.
+- **Done 15 December:** S7, the test folders and files ([06 page 18](../06-viable-proof-of-concept/18-sprint-013-hybrid-proof-setup.md) lists the differences), and S10, the proof settings, applied by 00 with your yes: revision `00015-cls`, proof on for T1 and T2, production unchanged.
+- **Phase 1 session:** day 1 ran on 15 December; day 2 follows [06 page 28](../06-viable-proof-of-concept/28-sprint-013-phase-1-day-2-run-list.md), then your go or no-go. Once a real Drive connect works on `:3`, delete the exposed `:2` secret.
+- **S3**, adding the static callback page to "LifeBuckets dev server", can wait until phase 6. S1, S8 and S9 are done.
 
 ## The seven phases, owners and size
 
@@ -41,10 +41,13 @@ The four-step baseline, the binding by owner check (Q2), the dedicated account (
 
 ## Still to ask you, one at a time, during the sprint (none blocks the start)
 
+- **The phase 2 gate: decided 15 December.** You accepted all nine on [page 53](53-sprint-013-phase-2-gate-verdict.md), including Q16 (done) and Q17 (at the clean-up), so the build has started.
 - **Q15**, before T6: the new tracker keeps an extra tab, "About this migration", because nothing may be deleted. Keep it (Rec.), or rebuild the first tab instead.
 - **Q13 and Q14**, before T8: may a failing folder be swapped during the move (Rec. yes); and a rollback runs in local mode only (Rec.).
+- **Q19, now:** automating your regression sessions beyond option 1: the server job (2a) and the runner in the T1 and T2 Chrome profiles you sign in to (2b), as the next sprint's first item (Rec.).
 - **Q10:** warn or block a folder anyone with the link can open.
 - **F2:** an "Account" row in the menu.
 - **Q8**, after experiment G: who removes the share at Disconnect.
 - **Q7:** your philosophy line on purpose page 01.
+- **Q18**, before phase 6's copy: the assistant reads files others put in your folder, disclosed on the Connect screen and in the privacy policy (Rec.), or skips them by owner.
 - **Q5** (F5) is settled by ADR-15 plus 11's exclusion. **Q6** is each revoke's yes, in phase 6. **Q11** is S4, S5 and the S13 cleanup.

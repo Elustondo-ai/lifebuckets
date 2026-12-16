@@ -40,8 +40,9 @@ flowchart LR
 | 403 `not_folder_owner` | Check 4, at step 3 or at `owner-check` | 27 |
 | 409 `folder_in_use`, `folder_nested`, `folder_contains_other`, `folder_too_large` | Check 5, or a folder another member claimed | 27 |
 | 502 `drive_unavailable` | Google didn't answer a check | 27 |
-| `file_permission_missing` | Consent cancelled or denied, or the permission unticked | 26 |
-| `scope_too_broad` | Google returned a grant holding broader Drive access; nothing is stored or used (S013-AC07). It arises only from an old full-Drive grant, so the page returns to the move's `revoking` | 26, 30 |
+| `denied` | Consent cancelled or denied | 26 |
+| `scope_missing` | The Google Drive box left unticked on Google's screen; GUI 35 says which box to tick (06's finding 12) | 26 |
+| `scope_refused` | Google returned a grant holding broader Drive access; nothing is stored or used (S013-AC07). It arises only from an old full-Drive grant, so the page returns to the move's `revoking` | 26, 30 |
 | 409 `folder_needed` | As on page 22; also consent started with no live check record or binding | 26 |
 | 409 `folder_unshared` | Our account can't reach the folder, or has lost Editor | 28 |
 | 403 `grant_ended`, `reason` `ended`, `disconnected` or `move_needed` | Each refuses every tracker route and every create, since the member's grant reads and writes the tracker (05's page 41) | 28, 29, 30 |

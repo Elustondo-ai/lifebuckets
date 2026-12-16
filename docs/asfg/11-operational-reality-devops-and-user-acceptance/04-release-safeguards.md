@@ -36,6 +36,10 @@ flowchart LR
 - Hosting in Montréal does not mean OpenAI keeps data in Canada. Conversation text, and audio when dictating, goes to OpenAI.
 - Any restart, rollout or scale-to-zero erases open chats.
 
+## Before the SPRINT-013 four-step flow reaches production
+
+The full list is on [page 34](34-sprint-013-production-release-preconditions.md): the two locks on `LIFEBUCKETS_DRIVE_FLOW` and the lift commit, the `lifebuckets.ca` domain, the consent screen and brand, production project setup, and the code and evidence. Production's runtime gets no Firebase Auth role (05 page 43). The production build leaves out the proof page (09).
+
 ## Check after publishing
 
 Check HTTPS loading, sign-in, the owner's rows and open day, local color saving and offline reopening. For the Assistant, also check a greeting and follow-up, the return to the map, and that local edits survive, on desktop and phone. Record local tests and live observations separately ([live checks](06-acceptance-evidence.md)).

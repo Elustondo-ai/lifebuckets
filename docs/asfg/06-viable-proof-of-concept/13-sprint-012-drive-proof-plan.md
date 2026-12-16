@@ -41,7 +41,7 @@ The page uses Google's browser token flow, so it needs no server and no client s
 ## Stop at once if
 
 - The consent asks for more than `drive.file`, or a token or file content appears in the console, the address bar or a log.
-- A call would write anywhere other than the picked folder, or would open anything in A's Drive beyond that folder, the items the page creates and the tracker picked for P4. It must not touch his dev tracker or production either. Since 11 December, A is Pablo's own account.
+- A call would write anywhere other than the picked folder, or would open anything in A's Drive beyond that folder, the items the page creates and the tracker picked for P4. It must not touch Pablo's dev tracker or production either. Since 11 December, A is Pablo's own account.
 - A step needs a change Pablo did not approve, or two hours pass. The run is then recorded as inconclusive.
 
-Every session ends by revoking both grants and closing the page. Proposed by ASFG-06; no person has reviewed it. Pablo approved the setup on 11 December 2026, as 00 relays. On 12 December he stopped the proof after P0 to P2 passed, and the rest of it was not run; see [page 15](15-sprint-012-drive-proof-steps.md) and [page 16](16-sprint-012-drive-proof-docs-research.md).
+Every session ends by revoking both grants and closing the page. Proposed by ASFG-06; no person has reviewed it. Pablo approved the setup on 11 December 2026, as 00 relays. On 12 December Pablo stopped the proof after P0 to P2 passed, and the rest of it was not run; see [page 15](15-sprint-012-drive-proof-steps.md) and [page 16](16-sprint-012-drive-proof-docs-research.md).

@@ -1,7 +1,7 @@
 # Daily cycle: does the one-request Close day need a proof of concept?
 
 Pablo replaced the dated backup tab with one **History** tab. In 05's [page 20](../05-high-level-design-and-architecture/20-daily-cycle-close-backup-and-check-in.md) and 04's AC17 on [page 16](../04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md), Close day is a single `spreadsheets.batchUpdate`. History has 18 columns: Day, Closed at, Daily's 13 columns, Energy, Moods and Note. Each close appends one row per Daily item and one check-in row, blanks the Day cells and ends the day.
-On the first close, the request creates History. If a History tab exists with no data rows, it rewrites row 1 instead, widening the grid if needed. Pablo chose to adopt his existing 15-column History tab and fix it that way (00 relays). Data under a different header answers 422 `history_layout`, and a red or yellow Day cell answers 409 `still_open`.
+On the first close, the request creates History. If a History tab exists with no data rows, it rewrites row 1 instead, widening the grid if needed. Pablo chose to adopt the existing 15-column History tab and fix it that way (00 relays). Data under a different header answers 422 `history_layout`, and a red or yellow Day cell answers 409 `still_open`.
 This page records ASFG-06's decision of 8 December 2026 (9 December UTC), updated the same day. Pages read, uncommitted: 05's page 20 (`900fd0fc44fb`) and 04's page 16 (`c701b4a6ec26`). Nothing was run.
 
 ## Decision: no separate proof of concept

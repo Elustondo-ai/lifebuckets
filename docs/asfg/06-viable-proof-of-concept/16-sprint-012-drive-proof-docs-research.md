@@ -1,6 +1,6 @@
 # SPRINT-012 Drive proof: what Google's documentation settles
 
-On 11 December 2026 Pablo asked, through 00, to answer the proof's open checks from Google's documentation instead of by trial and error. So far he has run P0 to P2 as account A on [page 13's](13-sprint-012-drive-proof-plan.md) proof page. P2 ran twice, so the folder holds two proof Sheets and two History folders, all owned by A. The run stopped before P3, and nothing has been recorded as a result.
+On 11 December 2026 Pablo asked, through 00, to answer the proof's open checks from Google's documentation instead of by trial and error. So far Pablo has run P0 to P2 as account A on [page 13's](13-sprint-012-drive-proof-plan.md) proof page. P2 ran twice, so the folder holds two proof Sheets and two History folders, all owned by A. The run stopped before P3, and nothing has been recorded as a result.
 ASFG-06 read Google's pages on 11 December and ran nothing against Google. Answers are paraphrased with their sources, and one short quote is kept.
 
 ```mermaid

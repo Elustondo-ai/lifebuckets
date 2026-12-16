@@ -50,7 +50,8 @@ The heading is "4. Allow file creation". Our explanation, in our own words: "Nex
 | Approval outcome, kept from page 28 | Exact text | Buttons |
 | --- | --- | --- |
 | The pop-up was blocked | Your browser blocked Google's window. Allow pop-ups for LifeBuckets, then try again. | **Allow file creation** |
-| Cancelled, denied, or the permission unticked | File creation isn't allowed yet, and nothing changed. If you stop here, you can start again later; nothing is kept for long. | **Allow file creation** · Not now. The folder's provisional claim lapses after 15 minutes (05). The server reads the scopes Google granted (US10); for 05: `file_permission_missing` |
+| Cancelled or denied, `denied` | File creation isn't allowed yet, and nothing changed. If you stop here, you can start again later; nothing is kept for long. | **Allow file creation** · Not now. The folder's provisional claim lapses after 15 minutes (05) |
+| The Google Drive box left unticked, `scope_missing` | File creation isn't allowed yet: the Google Drive box on Google's screen was left unticked. Tap Allow file creation, and this time tick the Google Drive box. Nothing changed. | **Allow file creation** · Not now. The server reads the scopes Google granted and stores nothing (US10). Twice after a revoke, the box was left unticked (06's [page 27](../../06-viable-proof-of-concept/27-sprint-013-phase-1-results-d-to-g.md), finding 12). The box is named in our words, never Google's |
 | Another Google account, `account_mismatch` | You allowed file creation as a different Google account. LifeBuckets is signed in as {account}; allow it again with that account. | **Try again** · Not now |
 
 ## The finish
