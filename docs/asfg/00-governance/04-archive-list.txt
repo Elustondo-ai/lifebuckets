@@ -1,0 +1,537 @@
+Archive list, 16 December 2026, at commit e2efec5. Explained in 04-lean-documentation.md. One path per line.
+
+## MOVE NOW: nothing to copy out first (351 pages, 181,301 words)
+docs/01-context-and-domain-analysis/README.md
+docs/01-context-and-domain-analysis/context.md
+docs/02-intent/README.md
+docs/02-intent/intent.md
+docs/03-system-model-and-use-cases/README.md
+docs/04-benchmarks-test-strategy-and-success-criteria/README.md
+docs/04-benchmarks-test-strategy-and-success-criteria/test-strategy.md
+docs/04-benchmarks-test-strategy-and-success-criteria/use-cases/README.md
+docs/05-high-level-architecture/README.md
+docs/05-high-level-architecture/agent-communication.md
+docs/05-high-level-architecture/architecture.md
+docs/05-high-level-architecture/cloud-run-scaling.md
+docs/05-high-level-architecture/components/README.md
+docs/05-high-level-architecture/components/responsibility-cards/README.md
+docs/05-high-level-architecture/data-model.md
+docs/05-high-level-architecture/long-term-architecture.md
+docs/05-high-level-architecture/mockups/README.md
+docs/05-high-level-architecture/mockups/assistant-chatkit.md
+docs/05-high-level-architecture/mockups/assistant-dictation.md
+docs/05-high-level-architecture/mockups/category-status-matrix.md
+docs/05-high-level-architecture/reference/README.md
+docs/05-high-level-architecture/uml/README.md
+docs/06-proof-of-concept/README.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/01-sprint-plan.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/02-scope-decisions.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/03-acceptance.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/04-components-and-contracts.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/05-sprint-plan-tasks.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/06-foundation-tasks.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/07-integration-tasks.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/08-verification-tasks.md
+docs/07-planning/sprints/sprint-001-read-only-life-map/09-deployment-scope-proposal.md
+docs/07-planning/sprints/sprint-002-local-color-editing/01-sprint-plan.md
+docs/07-planning/sprints/sprint-002-local-color-editing/02-components-and-contracts.md
+docs/07-planning/sprints/sprint-002-local-color-editing/03-sprint-plan-tasks.md
+docs/07-planning/sprints/sprint-002-local-color-editing/04-production-deployment-tasks.md
+docs/07-planning/sprints/sprint-003-category-status-matrix/01-sprint-plan.md
+docs/07-planning/sprints/sprint-003-category-status-matrix/02-components-and-contract.md
+docs/07-planning/sprints/sprint-003-category-status-matrix/03-sprint-plan-tasks.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/01-sprint-plan.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/02-integration-design.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/03-readiness-decisions.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/04-sprint-plan-tasks.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/05-hosted-deployment-plan.md
+docs/07-planning/sprints/sprint-004-chatkit-poc/06-hosted-deployment-tasks.md
+docs/07-planning/sprints/sprint-005-assistant-dictation/01-sprint-plan.md
+docs/07-planning/sprints/sprint-005-assistant-dictation/02-sprint-plan-tasks.md
+docs/08-low-level-design/README.md
+docs/08-low-level-design/acceptance/README.md
+docs/08-low-level-design/requirements.md
+docs/09-build-and-test/README.md
+docs/09-build-and-test/production-config-progress.md
+docs/09-build-and-test/sprint-002-report.md
+docs/09-build-and-test/sprint-003-validation.md
+docs/09-engineering/README.md
+docs/09-engineering/sprint-004/README.md
+docs/09-engineering/sprint-004/hosted-runbook.md
+docs/09-engineering/sprint-004/hosted-validation.md
+docs/09-engineering/sprint-004/validation.md
+docs/09-engineering/sprint-005/validation.md
+docs/10-qa-review/README.md
+docs/10-qa-review/sprint-001-review-handoff.md
+docs/10-qa-review/sprint-003-release.md
+docs/10-qa-review/sprint-004-review.md
+docs/11-operational-reality/README.md
+docs/11-operational-reality/deployment-preflight-2026-09-11.md
+docs/11-operational-reality/production-deployment-2026-09-11.md
+docs/11-operational-reality/production-deployment-2026-09-12.md
+docs/11-operational-reality/production-environment.md
+docs/11-operational-reality/sprint-004-hosted-deployment.md
+docs/11-operational-reality/sprint-005-hosted-deployment.md
+docs/12-observability-insights/README.md
+docs/asfg/01-context-and-domain-analysis/09-documents-versus-code.md
+docs/asfg/01-context-and-domain-analysis/10-repository-drift.md
+docs/asfg/01-context-and-domain-analysis/11-sources-and-provenance.md
+docs/asfg/01-context-and-domain-analysis/15-project-history.md
+docs/asfg/01-context-and-domain-analysis/16-life-map-design-origins.md
+docs/asfg/01-context-and-domain-analysis/17-assistant-mockups.md
+docs/asfg/01-context-and-domain-analysis/18-evidence-sprints-001-002.md
+docs/asfg/01-context-and-domain-analysis/19-evidence-sprints-003-004.md
+docs/asfg/01-context-and-domain-analysis/20-sprint-details-kept.md
+docs/asfg/01-context-and-domain-analysis/21-sdlc2-working-method.md
+docs/asfg/01-context-and-domain-analysis/22-release-identifiers.md
+docs/asfg/01-context-and-domain-analysis/23-disposition-summary.md
+docs/asfg/01-context-and-domain-analysis/24-disposition-index-reference-and-early-stages.md
+docs/asfg/01-context-and-domain-analysis/25-disposition-architecture-and-design.md
+docs/asfg/01-context-and-domain-analysis/26-disposition-planning.md
+docs/asfg/01-context-and-domain-analysis/27-disposition-build-and-test.md
+docs/asfg/01-context-and-domain-analysis/28-disposition-engineering-review-operations.md
+docs/asfg/01-context-and-domain-analysis/reports/project-status-2026-12-02/presentation/01-intended-no-approved-context-baseline/speaker-notes.md
+docs/asfg/01-context-and-domain-analysis/reports/project-status-2026-12-02/presentation/02-actual-context-predates-sprint-006/speaker-notes.md
+docs/asfg/01-context-and-domain-analysis/reports/project-status-2026-12-02/presentation/03-planned-no-context-work-selected/speaker-notes.md
+docs/asfg/01-context-and-domain-analysis/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/02-purpose/04-old-intent-versus-code.md
+docs/asfg/02-purpose/05-migration-sources-and-handoffs.md
+docs/asfg/02-purpose/06-sprint-006-alignment-review.md
+docs/asfg/02-purpose/07-sprint-006-rescope.md
+docs/asfg/02-purpose/08-daily-cycle-align-first-pass.md
+docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/01-intended-purpose-draft/speaker-notes.md
+docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/02-actual-evidence/speaker-notes.md
+docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/03-planned-next/speaker-notes.md
+docs/asfg/02-purpose/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/03-system-model-and-use-cases/10-documents-versus-code.md
+docs/asfg/03-system-model-and-use-cases/11-migration-record.md
+docs/asfg/03-system-model-and-use-cases/12-open-questions-and-handoffs.md
+docs/asfg/03-system-model-and-use-cases/13-sprint-006-alignment-review.md
+docs/asfg/03-system-model-and-use-cases/14-scenario-connect-google-drive.md
+docs/asfg/03-system-model-and-use-cases/15-scenario-disconnect-or-revoke-drive.md
+docs/asfg/03-system-model-and-use-cases/17-daily-cycle-alignment-review.md
+docs/asfg/03-system-model-and-use-cases/21-scenario-walkthrough-one-identity.md
+docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/01-intended-uc-11-tracker-life-map/speaker-notes.md
+docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/02-actual-five-scenarios-seen-hosted/speaker-notes.md
+docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/03-planned-screen-fix-release-and-walk-through/speaker-notes.md
+docs/asfg/03-system-model-and-use-cases/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/04-benchmarks-and-eval-strategy/08-migration-record.md
+docs/asfg/04-benchmarks-and-eval-strategy/09-handoffs-and-open-questions.md
+docs/asfg/04-benchmarks-and-eval-strategy/10-sprint-006-alignment-review.md
+docs/asfg/04-benchmarks-and-eval-strategy/12-sprint-006-evidence-methods.md
+docs/asfg/04-benchmarks-and-eval-strategy/15-daily-cycle-align-first-pass.md
+docs/asfg/04-benchmarks-and-eval-strategy/reports/project-status-2026-12-02/presentation/01-intended-sprint-006-criteria/speaker-notes.md
+docs/asfg/04-benchmarks-and-eval-strategy/reports/project-status-2026-12-02/presentation/02-actual-criteria-results/speaker-notes.md
+docs/asfg/04-benchmarks-and-eval-strategy/reports/project-status-2026-12-02/presentation/03-planned-release-and-checks/speaker-notes.md
+docs/asfg/04-benchmarks-and-eval-strategy/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/05-high-level-design-and-architecture/06-proposed-evolution.md
+docs/asfg/05-high-level-design-and-architecture/07-agent-collaboration-principles.md
+docs/asfg/05-high-level-design-and-architecture/09-migration-record.md
+docs/asfg/05-high-level-design-and-architecture/10-sprint-006-alignment-review.md
+docs/asfg/05-high-level-design-and-architecture/11-sprint-006-drive-design.md
+docs/asfg/05-high-level-design-and-architecture/12-sprint-006-oauth-and-revocation.md
+docs/asfg/05-high-level-design-and-architecture/13-sprint-006-commitments-traced.md
+docs/asfg/05-high-level-design-and-architecture/14-sprint-006-smaller-scope.md
+docs/asfg/05-high-level-design-and-architecture/15-sprint-006-correction-round.md
+docs/asfg/05-high-level-design-and-architecture/16-sprint-006-sign-in-token-option.md
+docs/asfg/05-high-level-design-and-architecture/17-sprint-006-tracker-sheet-design.md
+docs/asfg/05-high-level-design-and-architecture/18-daily-cycle-alignment-review.md
+docs/asfg/05-high-level-design-and-architecture/19-daily-cycle-alignment-coverage.md
+docs/asfg/05-high-level-design-and-architecture/28-sprint-012-token-models-compared.md
+docs/asfg/05-high-level-design-and-architecture/35-sprint-012-security-and-casa.md
+docs/asfg/05-high-level-design-and-architecture/37-sprint-012-rejection-risks-and-decisions.md
+docs/asfg/05-high-level-design-and-architecture/38-sprint-012-decisions-reviewed-for-verification.md
+docs/asfg/05-high-level-design-and-architecture/decisions/Assistant chat server runtime/01-options.md
+docs/asfg/05-high-level-design-and-architecture/decisions/Assistant chat server runtime/README.md
+docs/asfg/05-high-level-design-and-architecture/decisions/Messaging between future agents/01-comparison.md
+docs/asfg/05-high-level-design-and-architecture/decisions/Messaging between future agents/README.md
+docs/asfg/05-high-level-design-and-architecture/reports/project-status-2026-12-02/presentation/01-intended-tracker-design/speaker-notes.md
+docs/asfg/05-high-level-design-and-architecture/reports/project-status-2026-12-02/presentation/02-actual-release-1-evidence/speaker-notes.md
+docs/asfg/05-high-level-design-and-architecture/reports/project-status-2026-12-02/presentation/03-planned-two-account-check/speaker-notes.md
+docs/asfg/05-high-level-design-and-architecture/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/05-high-level-design-and-architecture/reports/project-status-2026-12-02/run-receipt.md
+docs/asfg/06-viable-proof-of-concept/05-migration-record.md
+docs/asfg/06-viable-proof-of-concept/06-handoffs.md
+docs/asfg/06-viable-proof-of-concept/07-sprint-006-poc-decision.md
+docs/asfg/06-viable-proof-of-concept/08-sprint-006-spike-plan.md
+docs/asfg/06-viable-proof-of-concept/09-sprint-006-spike-setup.md
+docs/asfg/06-viable-proof-of-concept/10-sprint-006-spike-run-guide.md
+docs/asfg/06-viable-proof-of-concept/11-sprint-006-rescope-proof.md
+docs/asfg/06-viable-proof-of-concept/12-daily-cycle-close-poc-decision.md
+docs/asfg/06-viable-proof-of-concept/13-sprint-012-drive-proof-plan.md
+docs/asfg/06-viable-proof-of-concept/14-sprint-012-drive-proof-setup.md
+docs/asfg/06-viable-proof-of-concept/15-sprint-012-drive-proof-steps.md
+docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/01-intended-proof-baseline/speaker-notes.md
+docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/02-actual-release-1-evidence/speaker-notes.md
+docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/03-planned-second-account-check/speaker-notes.md
+docs/asfg/06-viable-proof-of-concept/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/07-planning/01-sprint-history.md
+docs/asfg/07-planning/02-delivery-gaps.md
+docs/asfg/07-planning/02.1-review-sprint-006-retrospective.md
+docs/asfg/07-planning/02.2-review-stage-11-operations-guides.md
+docs/asfg/07-planning/02.3-review-asfg-three-changes.md
+docs/asfg/07-planning/06-migration-record.md
+docs/asfg/07-planning/07-handoffs-and-questions.md
+docs/asfg/07-planning/08-sprint-006-proposal.md
+docs/asfg/07-planning/09-sprint-006-scope.md
+docs/asfg/07-planning/11-sprint-006-blockers.md
+docs/asfg/07-planning/12-sprint-006-alignment.md
+docs/asfg/07-planning/13-sprint-006-alignment-brief.md
+docs/asfg/07-planning/14-sprint-006-alignment-questions.md
+docs/asfg/07-planning/15-sprint-006-plan.md
+docs/asfg/07-planning/16-sprint-006-work-breakdown.md
+docs/asfg/07-planning/17-sprint-006-sequence-and-gates.md
+docs/asfg/07-planning/18-sprint-006-alignment-report.md
+docs/asfg/07-planning/19-sprint-006-alignment-sources-and-reviews.md
+docs/asfg/07-planning/20-sprint-006-alignment-coverage.md
+docs/asfg/07-planning/21-sprint-006-alignment-conflicts.md
+docs/asfg/07-planning/22-sprint-006-tasks.md
+docs/asfg/07-planning/24-daily-cycle-sprint-proposal.md
+docs/asfg/07-planning/25-daily-cycle-sprint-criteria.md
+docs/asfg/07-planning/26-daily-cycle-sprint-open-items.md
+docs/asfg/07-planning/27-daily-cycle-align-brief.md
+docs/asfg/07-planning/28-daily-cycle-align-direction-and-questions.md
+docs/asfg/07-planning/29-daily-cycle-align-sources-08.md
+docs/asfg/07-planning/30-daily-cycle-align-sources-other.md
+docs/asfg/07-planning/31-daily-cycle-align-report.md
+docs/asfg/07-planning/32-daily-cycle-align-coverage-02-05.md
+docs/asfg/07-planning/33-daily-cycle-align-coverage-06-08.md
+docs/asfg/07-planning/34-daily-cycle-align-sources-and-direction.md
+docs/asfg/07-planning/35-daily-cycle-plan.md
+docs/asfg/07-planning/37-v2.1-plan-release-and-checks.md
+docs/asfg/07-planning/38-v2.1-scope-paths.md
+docs/asfg/07-planning/43-sprint-012-start-definition.md
+docs/asfg/07-planning/47-sprint-registry-rows-proposal.md
+docs/asfg/07-planning/reports/project-status-2026-12-02/presentation/01-intended-approved-sprint-006/speaker-notes.md
+docs/asfg/07-planning/reports/project-status-2026-12-02/presentation/02-actual-release-1-works/speaker-notes.md
+docs/asfg/07-planning/reports/project-status-2026-12-02/presentation/03-planned-finish-sprint-006/speaker-notes.md
+docs/asfg/07-planning/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/07-planning/sprint-006-review-report.md
+docs/asfg/08-low-level-design/01-requirements.md
+docs/asfg/08-low-level-design/02-screen-and-rows.md
+docs/asfg/08-low-level-design/03-acceptance-scenarios.md
+docs/asfg/08-low-level-design/04-taxonomy.md
+docs/asfg/08-low-level-design/05-data-contract.md
+docs/asfg/08-low-level-design/06-view-and-session-states.md
+docs/asfg/08-low-level-design/07-local-color-editing.md
+docs/asfg/08-low-level-design/09-assistant-errors-and-configuration.md
+docs/asfg/08-low-level-design/10-migration-record.md
+docs/asfg/08-low-level-design/11-sprint-006-drive-specs.md
+docs/asfg/08-low-level-design/12-drive-endpoint-rules.md
+docs/asfg/08-low-level-design/13-drive-endpoints-connect.md
+docs/asfg/08-low-level-design/14-drive-endpoints-files.md
+docs/asfg/08-low-level-design/15-drive-connect-and-picker-flow.md
+docs/asfg/08-low-level-design/16-drive-grant-states-and-storage.md
+docs/asfg/08-low-level-design/17-drive-simulated-google-and-settings.md
+docs/asfg/08-low-level-design/18-drive-page-states.md
+docs/asfg/08-low-level-design/19-sprint-006-taxonomy-and-release.md
+docs/asfg/08-low-level-design/20-sprint-006-scenarios-ac01-ac06.md
+docs/asfg/08-low-level-design/21-sprint-006-scenarios-ac07-ac13.md
+docs/asfg/08-low-level-design/22-sprint-006-tasks.md
+docs/asfg/08-low-level-design/28-daily-cycle-storyboard.md
+docs/asfg/08-low-level-design/29-daily-cycle-phases-and-rules.md
+docs/asfg/08-low-level-design/30-daily-cycle-task-table.md
+docs/asfg/08-low-level-design/31-daily-cycle-spec-review.md
+docs/asfg/08-low-level-design/33-v2.1-task-table.md
+docs/asfg/08-low-level-design/34-sprint-012-task-table.md
+docs/asfg/08-low-level-design/acceptance/business-day.md
+docs/asfg/08-low-level-design/acceptance/offline-restart.md
+docs/asfg/08-low-level-design/acceptance/pending-and-ownership.md
+docs/asfg/08-low-level-design/acceptance/screen-layout.md
+docs/asfg/08-low-level-design/acceptance/screen-signals.md
+docs/asfg/08-low-level-design/gui-specs/images/README.md
+docs/asfg/08-low-level-design/gui-specs/v2/01-storyboard.md
+docs/asfg/08-low-level-design/gui-specs/v2/02-morning.md
+docs/asfg/08-low-level-design/gui-specs/v2/03-planning.md
+docs/asfg/08-low-level-design/gui-specs/v2/04-workspaces.md
+docs/asfg/08-low-level-design/gui-specs/v2/05-do-close-shared.md
+docs/asfg/08-low-level-design/gui-specs/v2/07-definitions.md
+docs/asfg/08-low-level-design/gui-specs/v2/08-navigation.md
+docs/asfg/08-low-level-design/gui-specs/v2/09-journeys.md
+docs/asfg/08-low-level-design/gui-specs/v2/10-change-summary.md
+docs/asfg/08-low-level-design/gui-specs/v2/README.md
+docs/asfg/08-low-level-design/gui-specs/v2/images/README.md
+docs/asfg/08-low-level-design/gui-specs/v2/review-deck.md
+docs/asfg/08-low-level-design/images/sprint-006-mockups/README.md
+docs/asfg/08-low-level-design/methodology-drafts/01-gui-sub-specialists.md
+docs/asfg/08-low-level-design/methodology-drafts/02-ui-model-sub-specialist.md
+docs/asfg/08-low-level-design/methodology-drafts/03-gui-specs-sub-specialist.md
+docs/asfg/08-low-level-design/methodology-drafts/README.md
+docs/asfg/08-low-level-design/presentation/outline.md
+docs/asfg/08-low-level-design/reports/pre-code-review-daily-cycle/outline.md
+docs/asfg/08-low-level-design/reports/project-status-2026-12-02/presentation/01-intended-design-baseline/speaker-notes.md
+docs/asfg/08-low-level-design/reports/project-status-2026-12-02/presentation/02-actual-design-evidence/speaker-notes.md
+docs/asfg/08-low-level-design/reports/project-status-2026-12-02/presentation/03-planned-next-steps/speaker-notes.md
+docs/asfg/08-low-level-design/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/08-low-level-design/ui-model/12-v2.1-color-meanings-check.md
+docs/asfg/09-build-and-test-cycle/04-test-history.md
+docs/asfg/09-build-and-test-cycle/05-sprint-001-read-only-map.md
+docs/asfg/09-build-and-test-cycle/06-sprint-002-local-color-editing.md
+docs/asfg/09-build-and-test-cycle/08-sprint-003-category-matrix.md
+docs/asfg/09-build-and-test-cycle/09-sprint-004-assistant-local.md
+docs/asfg/09-build-and-test-cycle/10-sprint-004-hosted-candidate.md
+docs/asfg/09-build-and-test-cycle/11-sprint-005-dictation.md
+docs/asfg/09-build-and-test-cycle/12-migration-record.md
+docs/asfg/09-build-and-test-cycle/13-before-the-old-folders-go.md
+docs/asfg/09-build-and-test-cycle/14-old-folder-inventory.md
+docs/asfg/09-build-and-test-cycle/15-follow-up-taxonomy-path.md
+docs/asfg/09-build-and-test-cycle/evidence/sprint-010/README.md
+docs/asfg/09-build-and-test-cycle/evidence/sprint-010/r1-fixes-run.md
+docs/asfg/09-build-and-test-cycle/evidence/sprint-010/t5-t6-server-run.md
+docs/asfg/09-build-and-test-cycle/evidence/sprint-010/t5-t9-final-run.md
+docs/asfg/09-build-and-test-cycle/gui-react/README.md
+docs/asfg/09-build-and-test-cycle/gui-react/v2-review-screens.md
+docs/asfg/09-build-and-test-cycle/gui-react/v2-review.md
+docs/asfg/09-build-and-test-cycle/reports/project-status-2026-12-02/presentation/01-intended-what-09-builds-to/speaker-notes.md
+docs/asfg/09-build-and-test-cycle/reports/project-status-2026-12-02/presentation/02-actual-what-the-suites-show/speaker-notes.md
+docs/asfg/09-build-and-test-cycle/reports/project-status-2026-12-02/presentation/03-planned-what-comes-next/speaker-notes.md
+docs/asfg/09-build-and-test-cycle/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/10-document-review-and-release/03-sprint-001-review-handoff.md
+docs/asfg/10-document-review-and-release/04-sprint-003-release-record.md
+docs/asfg/10-document-review-and-release/05-sprint-004-review-record.md
+docs/asfg/10-document-review-and-release/06-review-and-disposition-records.md
+docs/asfg/10-document-review-and-release/07-migration-notes.md
+docs/asfg/10-document-review-and-release/09-sources.md
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/README.md
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/README.md
+docs/asfg/10-document-review-and-release/reports/project-status-2026-12-02/presentation/01-intended-release-bar/speaker-notes.md
+docs/asfg/10-document-review-and-release/reports/project-status-2026-12-02/presentation/02-actual-reviews-and-release/speaker-notes.md
+docs/asfg/10-document-review-and-release/reports/project-status-2026-12-02/presentation/03-planned-release-checks-merge/speaker-notes.md
+docs/asfg/10-document-review-and-release/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/06-acceptance-evidence.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/08-migration-record.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/10-sprint-006-deployment-checklist.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/11-sprint-006-google-production-setup.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/12-sprint-006-release-steps.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/13-sprint-006-hosted-check-record.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/14-sprint-006-rollback-and-cleanup.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/15-sprint-006-approvals-and-read-only-look.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/17-sprint-006-screen-fix-release.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/18-push-to-deploy.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/01-before-you-start.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/02-backend-trigger.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/03-keyless-sign-in.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/04-github-environment-and-workflow.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/05-trial-push-and-checks.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/06-production-deferred.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/23-sprint-012-oauth-consent-and-client.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/24-sprint-012-test-accounts-and-first-close.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/25-sprint-010-dev-use-record.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/27-sprint-012-dev-setup-commands.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/methodology-drafts/01-cloud-environments.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/methodology-drafts/02-push-to-deploy.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/methodology-drafts/03-browser-acceptance-testing.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/methodology-drafts/README.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/reports/project-status-2026-12-02/presentation/01-intended-release-target/speaker-notes.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/reports/project-status-2026-12-02/presentation/02-actual-release-1-live/speaker-notes.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/reports/project-status-2026-12-02/presentation/03-planned-screen-fix-release/speaker-notes.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/reports/project-status-2026-12-02/presentation/README.md
+docs/asfg/12-observability-insights-and-learning/02-owner-feedback.md
+docs/asfg/12-observability-insights-and-learning/06-migration-record.md
+docs/asfg/12-observability-insights-and-learning/reports/project-status-2026-12-02/presentation/01-intended-no-approved-target/speaker-notes.md
+docs/asfg/12-observability-insights-and-learning/reports/project-status-2026-12-02/presentation/02-actual-logs-reach-production/speaker-notes.md
+docs/asfg/12-observability-insights-and-learning/reports/project-status-2026-12-02/presentation/03-planned-no-observability-item/speaker-notes.md
+docs/asfg/12-observability-insights-and-learning/reports/project-status-2026-12-02/presentation/README.md
+docs/reference/README.md
+docs/reference/methodology-adaptation.md
+docs/reference/product-baseline.md
+docs/templates/README.md
+docs/templates/architecture.md
+docs/templates/component.md
+docs/templates/context.md
+docs/templates/contract.md
+docs/templates/deployment.md
+docs/templates/disposition.md
+docs/templates/environment.md
+docs/templates/intent.md
+docs/templates/learning.md
+docs/templates/proof-of-concept.md
+docs/templates/review.md
+docs/templates/specification.md
+docs/templates/sprint-plan-tasks.md
+docs/templates/sprint-plan.md
+docs/templates/test-strategy.md
+docs/templates/use-case.md
+
+## MOVE NOW, AFTER COPYING FACTS OUT (18 pages, 17,318 words)
+docs/asfg/01-context-and-domain-analysis/14-taxonomy-origins.md	naming quirks
+docs/asfg/07-planning/23-sprint-006-rescope.md	decisions
+docs/asfg/07-planning/36-v2.1-sprint-009-scope-change.md	decisions
+docs/asfg/07-planning/39-sprint-010-start-definition.md	decisions
+docs/asfg/07-planning/40-sprint-012-decisions-and-scope.md	decisions
+docs/asfg/07-planning/42-sprint-012-owner-questions.md	decisions
+docs/asfg/08-low-level-design/gui-specs/11-open-questions.md	decisions
+docs/asfg/08-low-level-design/gui-specs/31-sprint-012-decisions-and-questions.md	decisions
+docs/asfg/08-low-level-design/gui-specs/v2/06-decisions.md	decisions
+docs/asfg/08-low-level-design/ui-model/09-criteria-changes-and-questions.md	decisions
+docs/asfg/10-document-review-and-release/sprint-006-review-evidence.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-006-review.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review-evidence.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-006-screen-fixes-review.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-010-r1-criteria.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-010-r1-evidence.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-010-r1-review.md	open conditions
+docs/asfg/10-document-review-and-release/sprint-010-r2-recheck.md	open conditions
+
+## ATTACHMENTS THAT GO WITH THEM (106 files)
+docs/05-high-level-architecture/mockups/assistant-chatkit-desktop-chat.png
+docs/05-high-level-architecture/mockups/assistant-chatkit-desktop-welcome.png
+docs/05-high-level-architecture/mockups/assistant-chatkit-phone-chat.png
+docs/05-high-level-architecture/mockups/assistant-chatkit-phone-welcome.png
+docs/05-high-level-architecture/mockups/assistant-chatkit.html
+docs/05-high-level-architecture/mockups/assistant-dictation-desktop-listening.png
+docs/05-high-level-architecture/mockups/assistant-dictation-phone-transcript.png
+docs/05-high-level-architecture/mockups/assistant-dictation.html
+docs/05-high-level-architecture/mockups/category-status-matrix-original.png
+docs/09-build-and-test/sprint-003-evidence/boundaries-1440.png
+docs/09-build-and-test/sprint-003-evidence/boundaries-320.png
+docs/09-engineering/sprint-004/assistant-phone-welcome.png
+docs/09-engineering/sprint-004/hosted-recovery-1440.png
+docs/09-engineering/sprint-004/hosted-recovery-390.png
+docs/asfg/01-context-and-domain-analysis/evidence/production-config/browser-run.log.txt
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-001/browser-run.log.txt
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-001/rules-run.log.txt
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-002/browser-run.log.txt
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-002/rules-run.log.txt
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-003/boundaries-1440.png
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-004/assistant-phone-welcome.png
+docs/asfg/01-context-and-domain-analysis/evidence/sprint-004/hosted-recovery-1440.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/02c-awareness-in-feel.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/04c-overview-large.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/05x-concern-act.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/07f-family-page.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/07w-we-page.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/08t-body-from-thinking.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/09b-thinking-child.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/12-assistant-voice.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/13c-syncing.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/14-color-meanings.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/15-concern-act.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/16-reflection-examples.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/21-journey-reflection.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/22-journey-return.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/23-journey-offline.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/24-seven-questions.png
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/00-storyboard.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/01-before-opening.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/02-awareness-variants.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/02a-awareness-summary.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/02b-awareness-grouped.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/02c-awareness-in-feel.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/03-feel.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/04-overview-before-after.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/04a-overview-before.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/04b-overview-after.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/04c-overview-large.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/05-guided-planning.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/05x-concern-act.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/06-tree.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/07-bucket-page.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/07f-family-page.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/07w-we-page.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/08-sub-buckets.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/08t-body-from-thinking.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/09-detailed-thinking.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/09a-thinking-order.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/09b-thinking-child.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/10-do.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/11-menu.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/12-assistant-voice.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/12a-assistant-listening.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/12b-assistant-transcript.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/12c-assistant-answer.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/12d-dictation.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/13-sync-states.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/13b-offline-edits.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/13c-syncing.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/14-color-meanings.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/15-concern-act.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/16-reflection-examples.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/17-navigation.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/19-close-shared.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/20-journey-children.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/21-journey-reflection.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/22-journey-return.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/23-journey-offline.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/24-seven-questions.html
+docs/asfg/08-low-level-design/gui-specs/v2/images/src/v2.css
+docs/asfg/08-low-level-design/reports/project-status-2026-12-02/checker-result.json
+docs/asfg/09-build-and-test-cycle/evidence/sprint-001-dependency-audit.json
+docs/asfg/09-build-and-test-cycle/evidence/sprint-004-live-result.json
+docs/asfg/10-document-review-and-release/evidence/sprint-006-reviewed-files-sha256.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-006-screen-fixes-reviewed-files-sha256.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1-reviewed-files-sha256.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/00-environment.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/01-typecheck.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/02-build.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/03-unit.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/04-production-config.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/05-python.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/06-rules.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/07-browser.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r1/summary.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2-reviewed-files-sha256.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/00-environment.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/01-typecheck.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/02-build.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/03-unit.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/04-production-config.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/05-python.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/06-rules.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/07-browser.txt
+docs/asfg/10-document-review-and-release/evidence/sprint-010-r2/summary.txt
+
+## WAIT (53 pages, 51,411 words)
+docs/09-build-and-test/sprint-001-delivered-scope.md	linked from README.md
+docs/09-build-and-test/sprint-001-setup.md	linked from README.md
+docs/09-build-and-test/sprint-001-test-report.md	linked from README.md
+docs/README.md	linked from README.md
+docs/asfg/04-benchmarks-and-eval-strategy/11-sprint-006-drive-criteria.md	defines 7 IDs in use, e.g. S006-AC01
+docs/asfg/04-benchmarks-and-eval-strategy/13-sprint-006-sign-in-design-criteria.md	defines 4 IDs in use, e.g. S006-AC01
+docs/asfg/04-benchmarks-and-eval-strategy/14-sprint-006-tracker-criteria.md	defines 9 IDs in use, e.g. S006-AC01
+docs/asfg/04-benchmarks-and-eval-strategy/16-daily-cycle-criteria.md	defines 6 IDs in use, e.g. S006-AC02
+docs/asfg/04-benchmarks-and-eval-strategy/18-sprint-009-rows-restated-for-v2.1.md	defines 3 IDs in use, e.g. S009-AC06
+docs/asfg/04-benchmarks-and-eval-strategy/19-sprint-010-criteria.md	defines 28 IDs in use, e.g. S010-AC01
+docs/asfg/04-benchmarks-and-eval-strategy/20-sprint-012-criteria.md	defines 13 IDs in use, e.g. S012-AC01
+docs/asfg/04-benchmarks-and-eval-strategy/24-sprint-013-proposed-row-changes.md	SPRINT-013 is still open
+docs/asfg/05-high-level-design-and-architecture/08-documented-versus-built.md	code cites page 8
+docs/asfg/05-high-level-design-and-architecture/32-sprint-012-verification-readiness.md	code cites page 32
+docs/asfg/05-high-level-design-and-architecture/39-sprint-013-hybrid-access-alternatives.md	SPRINT-013 is still open
+docs/asfg/05-high-level-design-and-architecture/decisions/Google Drive access for the server/01-options.md	the Drive decision SPRINT-013 is built on
+docs/asfg/05-high-level-design-and-architecture/decisions/Google Drive access for the server/02-google-facts.md	the Drive decision SPRINT-013 is built on
+docs/asfg/05-high-level-design-and-architecture/decisions/Google Drive access for the server/03-proof-for-06.md	the Drive decision SPRINT-013 is built on
+docs/asfg/05-high-level-design-and-architecture/decisions/Google Drive access for the server/README.md	the Drive decision SPRINT-013 is built on
+docs/asfg/06-viable-proof-of-concept/17-sprint-013-hybrid-proof-plan.md	SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/18-sprint-013-hybrid-proof-setup.md	code cites page 18; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/19-sprint-013-experiments-a-to-d.md	code cites page 19; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/20-sprint-013-experiments-e-to-g.md	code cites page 20; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/21-sprint-013-proof-gate-and-options.md	SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/22-sprint-013-if-c1-fails.md	code cites page 22; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/23-sprint-013-experiment-g-revocation.md	code cites page 23; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/25-sprint-013-session-script.md	SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/26-sprint-013-c4-copying-an-adopted-tracker.md	code cites page 26; SPRINT-013 is still open
+docs/asfg/06-viable-proof-of-concept/28-sprint-013-phase-1-day-2-run-list.md	SPRINT-013 is still open
+docs/asfg/07-planning/10-sprint-006-acceptance.md	defines 5 IDs in use, e.g. S006-AC01
+docs/asfg/07-planning/44-sprint-013-planning-brief.md	SPRINT-013 is still open
+docs/asfg/07-planning/48-sprint-013-current-state.md	SPRINT-013 is still open
+docs/asfg/07-planning/49-sprint-013-scope-order-and-owners.md	SPRINT-013 is still open
+docs/asfg/08-low-level-design/08-assistant-endpoint.md	code cites page 8
+docs/asfg/08-low-level-design/23-sprint-006-tracker-specs.md	code cites page 23
+docs/asfg/08-low-level-design/25-sprint-006-tracker-data-and-storage.md	code cites page 25
+docs/asfg/08-low-level-design/26-sprint-006-tracker-linking-and-ownership.md	code cites page 26
+docs/asfg/08-low-level-design/35-sprint-013-dev-test-queue.md	SPRINT-013 is still open
+docs/asfg/09-build-and-test-cycle/17-sprint-013-feasibility-sizes.md	SPRINT-013 is still open
+docs/asfg/09-build-and-test-cycle/18-sprint-013-a3-generic-integration.md	SPRINT-013 is still open
+docs/asfg/09-build-and-test-cycle/19-sprint-013-experiment-paths.md	code cites page 19; SPRINT-013 is still open
+docs/asfg/11-operational-reality-devops-and-user-acceptance/16-sprint-006-tracker-release.md	code cites page 16
+docs/asfg/11-operational-reality-devops-and-user-acceptance/19-sprint-007-dev-release-1.md	defines 2 IDs in use, e.g. S007-AC05
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/07-rollback-and-lessons.md	linked from .github/workflows/deploy-dev-hosting.md
+docs/asfg/11-operational-reality-devops-and-user-acceptance/20-push-to-deploy/08-lifebuckets-record.md	defines 1 IDs in use, e.g. S007-AC05
+docs/asfg/11-operational-reality-devops-and-user-acceptance/26-sprint-012-dev-oauth-setup.md	code cites page 26
+docs/asfg/11-operational-reality-devops-and-user-acceptance/28-sprint-013-integration-identity-and-consent.md	SPRINT-013 is still open
+docs/asfg/11-operational-reality-devops-and-user-acceptance/29-sprint-013-test-accounts-and-folders.md	SPRINT-013 is still open
+docs/asfg/11-operational-reality-devops-and-user-acceptance/30-sprint-013-migration-and-rollback.md	SPRINT-013 is still open
+docs/asfg/11-operational-reality-devops-and-user-acceptance/31-sprint-013-oauth-codes-in-logs.md	SPRINT-013 is still open
+docs/asfg/11-operational-reality-devops-and-user-acceptance/33-sprint-013-phase-2-gate-evidence.md	SPRINT-013 is still open
+docs/templates/delivered-scope.md	linked from README.md
+docs/templates/test-report.md	linked from README.md
