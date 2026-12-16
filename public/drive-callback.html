@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeBuckets</title>
+</head>
+<body>
+<p id="message">Finishing the connection…</p>
+<noscript>This page needs JavaScript to finish connecting. Go back to LifeBuckets and try again.</noscript>
+<script>
+// ADR-15 (05): Google's approval returns here when the user connects a shared folder. The code leaves the address at once and goes to the
+// server in a POST body, so it never reaches a request log or a referrer. The page loads nothing from other sites.
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var body = { state: params.get('state') || '' };
+  if (params.get('code')) body.code = params.get('code');
+  if (params.get('error')) body.error = params.get('error');
+  window.history.replaceState(null, '', window.location.pathname);
+  fetch('/api/drive/callback', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    referrerPolicy: 'no-referrer', credentials: 'omit', cache: 'no-store'
+  }).then(function (response) {
+    return response.ok ? response.json() : { outcome: 'google_unavailable' };
+  }).catch(function () {
+    return { outcome: 'google_unavailable' };
+  }).then(function (answer) {
+    var outcome = /^[a-z_]{1,40}$/.test(answer && answer.outcome) ? answer.outcome : 'google_unavailable';
+    window.location.replace('/?drive=' + outcome);
+  });
+})();
+</script>
+</body>
+</html>

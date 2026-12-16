@@ -24,6 +24,7 @@ import type {Registration} from '../../data/registration';
 import type {UploadProgress,SetupAnswer} from '../../data/drive';
 import AccountMenu from '../account/AccountMenu';
 import ConnectDrive,{type DriveActions} from '../account/ConnectDrive';
+import ConnectFolder from '../account/ConnectFolder';
 import CloseAccount,{type CloseActions,type ClosedAccount} from '../account/CloseAccount';
 import {LocalNotice,StorageFull,saveFile} from '../account/LocalNotice';
 import {DriveApprovalBand,UploadBand} from '../account/DriveApproval';
@@ -391,7 +392,8 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   catch(e){setAccountNote(e instanceof Error?e.message:'Try again.')}
  }
  async function download(){const file=await account?.localDownload();if(file)saveFile(file.name,file.bytes)}
- const connected=(_:SetupAnswer)=>{setConnect(null);setAccountNote('')};
+ const connected=(_:SetupAnswer)=>{setConnect(null);setAccountNote('');void account?.finishConnect().catch(()=>{})};
+ const [keptLink]=useState(()=>driveOutcome==='connected'?account?.takeFolderLink()??'':'');
  const drill=screen==='awareness'&&shownAddress.detail==='reds'&&!isView;
  const reds=feelRows(view).length;
  return <Cycle.Provider value={context}><section className="daily-cycle" aria-busy={busy||undefined}>
@@ -429,8 +431,10 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   <div className="cycle-screen" data-screen={screen} data-category={screen==='planning'?planningCategory(view,shownAddress):undefined}>{body}</div>
   {menu&&<Menu onClose={()=>setMenu(false)}/>}
   {connect&&account&&<div className="account-backdrop"><div className="account-dialog" role="dialog" aria-modal="true" aria-label="Google Drive">
-   <ConnectDrive purpose={connect} account={accountName} openDay={!!view.openDay} offline={!online} actions={account}
-    startPicking={driveOutcome==='connected'} onDone={connected} onCancel={()=>setConnect(null)}/></div></div>}
+   {registration?.flow==='four_steps'&&connect==='connect'?<ConnectFolder address={registration.integrationAddress} openDay={!!view.openDay} offline={!online}
+     actions={account} resumed={driveOutcome==='connected'} initialLink={keptLink} onDone={connected} onCancel={()=>setConnect(null)}/>:
+    <ConnectDrive purpose={connect} account={accountName} openDay={!!view.openDay} offline={!online} actions={account}
+     startPicking={driveOutcome==='connected'} onDone={connected} onCancel={()=>setConnect(null)}/>}</div></div>}
   {closing&&account&&<CloseAccount account={accountName} local={mode==='local'} waiting={queued.length} actions={account}
    onSyncNow={actions.syncNow} onCancel={()=>setClosing(false)} onClosed={c=>{setClosing(false);onAccountClosed?.(c)}}/>}
   {asking&&<AssistantSheet screen={screenTitle(shownAddress,view)} ask={askFor(shownAddress,shown,draft)} onClose={()=>setAsking(false)}/>}

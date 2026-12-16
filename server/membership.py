@@ -280,12 +280,14 @@ class Membership:
         link = await link_store.get(uid) if link_store is not None else None
         key, now = digest(challenge), self.clock()
         from server.gwi.credentials import record_id
+        from server.gwi.folders import FOLDERS
         from server.gwi.oauth import STATES as OAUTH_STATES
 
         def work(tx):
             record = tx.get(CHALLENGES, key)
             current = tx.get(MEMBERS, uid)
             pending = tx.where(OAUTH_STATES, "uid", uid)   # a consent state holds a Google subject or an email (page 31)
+            folders = tx.where(FOLDERS, "uid", uid)        # the shared folder is free to be registered again
             if record is None or record["used"] or record["expires"] < now:
                 raise MemberError("challenge_expired")
             if current is None or current["regId"] != reg_id:
@@ -293,6 +295,8 @@ class Membership:
             tx.put(CHALLENGES, key, {**record, "used": True})
             for doc_id, _ in pending:
                 tx.delete(OAUTH_STATES, doc_id)
+            for doc_id, _ in folders:
+                tx.delete(FOLDERS, doc_id)
             tx.delete(MEMBERS, uid)
             tx.delete(CREDENTIALS, record_id(uid))
             for col, found in ((CLOSE_RECORDS, closes), (AUDIT, audits)):

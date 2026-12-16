@@ -13,8 +13,8 @@ import {readRegistration,register,recordLocal,requestKey,REG_HEADER,SIGN_OUT_COD
 import {LocalStore,StoreFull,indexedDbBackend,localPresence,starterTracker,sheetsToTracker,parseCells,askPersistence,rememberRegId,
  recalledRegId,forgetRegId,databaseName,type SheetRows} from './local-store';
 import {applyChanges,applyEvent,RuleError} from './local-rules';
-import {connectConsent,consentUrl,outcomeIn,relayConsentOutcome,listFolders,setupFolder,disconnectDrive,uploadSnapshots,
- type ConsentPurpose,type UploadProgress} from './drive';
+import {connectConsent,consentUrl,outcomeIn,relayConsentOutcome,listFolders,setupFolder,disconnectDrive,uploadSnapshots,checkFolderLink,keepLink,
+ takeLink,type ConsentPurpose,type FolderTarget,type UploadProgress} from './drive';
 import {startClose,confirmClose,trackerWorkbook,xlsx,downloadName} from './account';
 export const hosted=config.hosted;
 export const signInMethod=config.signIn;
@@ -482,10 +482,14 @@ export async function connectDrive(purpose:ConsentPurpose):Promise<Awaited<Retur
  if(outcome==='connected'&&purpose==='reconnect'&&live(r,user,token)){r.sync?.syncNow();await read(r,user,token)}
  return outcome;
 }
-/** The consent in this window: the callback brings the browser back to `/?drive=<outcome>`. */
-export async function continueConsentHere(purpose:ConsentPurpose):Promise<void>{
- const {user}=session();location.assign(await consentUrl(bound(user),purpose));
+/** The consent in this window: the callback brings the browser back to `/?drive=<outcome>`, and a pasted folder link
+ *  waits in this tab for it. */
+export async function continueConsentHere(purpose:ConsentPurpose,link?:string):Promise<void>{
+ const {user}=session(),url=await consentUrl(bound(user),purpose);
+ if(link)keepLink(link);
+ location.assign(url);
 }
+export const takeFolderLink=()=>takeLink();
 /** The outcome the callback put in this page's address, read once and cleared from it. */
 export function consumeDriveOutcome():ReturnType<typeof outcomeIn>{
  if(typeof location==='undefined')return null;
@@ -494,20 +498,31 @@ export function consumeDriveOutcome():ReturnType<typeof outcomeIn>{
  return outcome;
 }
 export function driveFolders(parent?:string){const {user}=session();return listFolders(bound(user),parent)}
+export function checkFolder(link:string){const {user}=session();return checkFolderLink(bound(user),link)}
 /** Setup with the chosen root (UI model page 16). A local member's tracker goes as Sheet rows; when the root holds
  *  trackers the answer is `choose`, and the screen asks again with a tracker's ID or "new". A D3 member sends only the
- *  folder. Changes pause while it runs and waiting changes go first; once linked, the membership is read again, the
- *  page switches to the Sheet, and earlier days start uploading. */
-export async function connectFolder(folderId:string,choice?:string){
+ *  folder. Changes pause while it runs and waiting changes go first. Once linked, changes stay paused while the screen
+ *  says so, until `finishConnect`: switching at once replaced the page, and the success message with it. */
+export async function connectFolder(folder:FolderTarget,choice?:string){
  const {r,user,token}=session();
+ let linked=false;
  emit({...state,connecting:true});
  try{
   if(r.sync?.entries().length&&(await r.sync.drain())!=='saved')throw new ActionError('Your changes must reach your tracker first. Try again.','queue');
   if(r.local)await r.local.chain;
-  const answer=await setupFolder(bound(user),folderId,{choice,tracker:r.local?.tracker,base:r.local?.cells});
-  if(answer.kind==='linked'&&live(r,user,token))await syncRegistration(r,user,token);
+  const answer=await setupFolder(bound(user),folder,{choice,tracker:r.local?.tracker,base:r.local?.cells});
+  linked=answer.kind==='linked';
   return answer;
- }finally{if(live(r,user,token))emit({...state,connecting:false})}
+ }finally{if(!linked&&live(r,user,token))emit({...state,connecting:false})}
+}
+/** Continue, after a folder connected: the membership is read again, the page switches to the Sheet, and earlier days
+ *  start uploading. If that read fails, the page reloads, so nothing more is written to the browser's old tracker. */
+export async function finishConnect():Promise<void>{
+ const {r,user,token}=session(),was=r.registration?.state;
+ await syncRegistration(r,user,token);
+ if(!live(r,user,token))return;
+ if(was==='local'&&r.local){location.reload();return}
+ if(state.connecting)emit({...state,connecting:false});
 }
 /** Uploads earlier days still waiting, as when the app opens. */
 export async function retryUploads():Promise<void>{const {r,user,token}=session();await resumeUploads(r,user,token)}

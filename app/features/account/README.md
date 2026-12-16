@@ -4,6 +4,7 @@ This folder holds SPRINT-012's account screens (GUI pages 26 to 33). They cover 
 
 - [Register](Register.md): the signed-out choice, and Log in finding no account.
 - [Local notice](LocalNotice.md): where the work is saved, the missing or unreadable copy, and a full store.
+- [Connect a shared folder](ConnectFolder.md), SPRINT-013's flow: share, paste the link, approve. Shown when the registration says `four_steps`.
 - [Connect Google Drive](ConnectDrive.md) and its [folder browser](FolderBrowser.md); D3's folder step uses them too.
 - [Drive needs approval](DriveApproval.md), with the earlier days' upload band.
 - [The account menu](AccountMenu.md), with Disconnect Google; [Close account](CloseAccount.md); [Confirm](Confirm.md).

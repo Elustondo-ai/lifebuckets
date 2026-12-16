@@ -24,7 +24,7 @@ export type ConsentPurpose='connect'|'reconnect'|'folder';
 /** Where the callback sends the browser, as `/?drive=<outcome>`; `closed` when the user closed the pop-up first (Back to
  *  safety on the unverified-app screen included), which changes nothing. */
 export const CONSENT_OUTCOMES=['connected','denied','account_mismatch','scope_missing','consent_needed','state_invalid',
- 'not_invited','google_unavailable','membership_changed'] as const;
+ 'not_invited','google_unavailable','membership_changed','scope_refused'] as const;
 export type ConsentOutcome=typeof CONSENT_OUTCOMES[number]|'closed';
 export const isOutcome=(v:unknown):v is typeof CONSENT_OUTCOMES[number]=>(CONSENT_OUTCOMES as readonly unknown[]).includes(v);
 /** `POST /api/drive/connect {purpose}`: Google's authorization URL; 403 `not_invited`, 409 `wrong_state`. */
@@ -90,6 +90,24 @@ export async function listFolders(call:ApiCall,parent?:string):Promise<{parent:F
   folders:Array.isArray(answer.body.folders)?answer.body.folders.map(folder):[]};
 }
 
+// ---- A shared folder (SPRINT-013): its pasted link -------------------------------------------------------------------
+
+/** What setup connects: a folder picked in the old flow's browser, by ID, or the link of one shared with LifeBuckets. */
+export type FolderTarget=string|{link:string};
+/** `POST /api/drive/folder`: LifeBuckets can open and edit the linked folder. A refusal says what to fix, such as
+ *  `folder_unreachable` before it is shared. Whose folder it is, setup checks after Google's approval. */
+export function checkFolderLink(call:ApiCall,link:string):Promise<void>{
+ return post(call,'/api/drive/folder',{link},'LifeBuckets couldn’t check that link. Try again.',b=>{
+  if(b.shared!==true)throw new DriveError('Something went wrong. Try again.','invalid_answer');
+ });
+}
+/** The link, kept for this tab only while Google's approval takes over the window; read once. */
+const LINK_KEY='lifebuckets.folder-link';
+export function keepLink(link:string,store:Pick<Storage,'setItem'>=sessionStorage){try{store.setItem(LINK_KEY,link)}catch{}}
+export function takeLink(store:Pick<Storage,'getItem'|'removeItem'>=sessionStorage):string{
+ try{const link=store.getItem(LINK_KEY)??'';store.removeItem(LINK_KEY);return link}catch{return ''}
+}
+
 // ---- Setup: History, the tracker, the check, the switch --------------------------------------------------------------
 
 /** The setup body is at most 300 KB (T3). */
@@ -101,8 +119,8 @@ export type SetupAnswer={kind:'linked';linked:Linked}|{kind:'choose';trackers:Fo
  *  and no `choice` was sent, the answer is `choose`, with the trackers to offer. `choice` is a tracker's ID, to use it
  *  as it is (the local work stays in the browser, inactive), or "new" with the tracker to create "LifeBuckets". A D3
  *  member sends only the folder. A found file is never overwritten. */
-export async function setupFolder(call:ApiCall,folderId:string,options:{choice?:string;tracker?:TrackerData;base?:SheetRows|null}={}):Promise<SetupAnswer>{
- const body:Record<string,unknown>={folderId};
+export async function setupFolder(call:ApiCall,target:FolderTarget,options:{choice?:string;tracker?:TrackerData;base?:SheetRows|null}={}):Promise<SetupAnswer>{
+ const body:Record<string,unknown>=typeof target==='string'?{folderId:target}:{folderLink:target.link};
  if(options.choice)body.choice=options.choice;
  if(options.tracker&&(!options.choice||options.choice==='new'))body.tracker=trackerToSheets(options.tracker,options.base);
  if(setupBytes(body)>MAX_SETUP_BYTES)throw new DriveError('Your tracker is too large to move in one step. Download it instead.','too_large');
@@ -112,7 +130,7 @@ export async function setupFolder(call:ApiCall,folderId:string,options:{choice?:
  if(answer==='offline'||!answer.ok)throw fail(answer,'Your folder was not connected. Nothing changed. Try again.');
  const b=answer.body;
  if(typeof b.trackerId!=='string'||typeof b.historyId!=='string')throw new DriveError('Something went wrong. Try again.','invalid_answer');
- return {kind:'linked',linked:{state:'linked',rootId:String(b.rootId??folderId),historyId:b.historyId,trackerId:b.trackerId,
+ return {kind:'linked',linked:{state:'linked',rootId:String(b.rootId??(typeof target==='string'?target:'')),historyId:b.historyId,trackerId:b.trackerId,
   created:b.created===true,trackerOutside:b.trackerOutside===true}};
 }
 /** Disconnect Google: revokes the whole grant, keeps the membership and every file; 502 `revoke_failed` on a refusal. */

@@ -120,6 +120,11 @@ export const setDriveFailure=fail=>drive({fail});
 export const allowlist=emails=>drive({allowlist:emails});
 /** Makes a folder in a synthetic account's simulated My Drive and returns its ID, for the folder browser. */
 export const addFolder=async(name,folder,parent)=>(await drive({folders:[{email:name+'@example.test',name:folder,...(parent?{parent}:{})}]})).folders[0];
+/** SPRINT-013's Connect for the running server, until the next reset: share a folder, paste its link, approve drive.file. */
+export const useSharedFolders=()=>drive({flow:'constrained'});
+/** What the person does by hand in Google Drive: shares a folder with LifeBuckets as `writer` or `reader`, or stops (null). */
+export const shareFolder=(id,role='writer')=>drive({share:id,role});
+export const folderLink=id=>'https://drive.google.com/drive/folders/'+id+'?usp=sharing';
 /** Puts a tracker-shaped Sheet, made from the starter, in that folder, and returns its ID. */
 export const addTracker=async(name,title,parent)=>(await drive({trackers:[{email:name+'@example.test',name:title,parent}]})).trackers[0];
 export async function driveReport() {

@@ -54,7 +54,15 @@ class GoogleDriveApi:
         return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
 
     async def get(self, token, file_id):
-        return await self.http.request("GET", f"{self.BASE}/{file_id}", token=token, params={"fields": FILE_FIELDS})
+        return await self.fetch(token, file_id, FILE_FIELDS)
+
+    async def fetch(self, token, file_id, fields):
+        return await self.http.request("GET", f"{self.BASE}/{file_id}", token=token, params={"fields": fields})
+
+    async def about(self, token):
+        """Who the token belongs to, as Drive's permission ID only."""
+        return await self.http.request("GET", "https://www.googleapis.com/drive/v3/about", token=token,
+                                       params={"fields": "user(permissionId)"})
 
     async def list(self, token, parent_id, mime=None, name=None, prop=None, folders_only=False):
         terms = [f"{self._quote(parent_id)} in parents", "trashed = false"]

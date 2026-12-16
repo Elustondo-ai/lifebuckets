@@ -15,6 +15,9 @@ describe('registration (UI model page 14)',()=>{
  it('reads the four states, a regId exactly when registered, under the header T2 names',()=>{
   expect(REG_HEADER).toBe('X-LifeBuckets-Registration');
   expect(parseRegistration(LOCAL)).toEqual({...LOCAL,local:null});
+  // SPRINT-013's flow and the address to share with; an answer without them keeps the old Connect.
+  expect(parseRegistration({...LOCAL,flow:'four_steps',integrationAddress:'a@b.test'})).toMatchObject({flow:'four_steps',integrationAddress:'a@b.test'});
+  expect(parseRegistration({...LOCAL,flow:'other',integrationAddress:'a@b.test'})).toEqual({...LOCAL,local:null});
   // GET /api/registration and POST /api/register carry the markers as `local` (ec4500f), each null until posted.
   expect(parseRegistration({...LOCAL,local:MARKERS}).local).toEqual({startedAt:'2026-12-10',snapshotDay:'2026-12-11',snapshotCount:3});
   expect(parseRegistration({...LOCAL,local:{started:null,snapshotDay:null,snapshots:null}}).local).toEqual({startedAt:null,snapshotDay:null,snapshotCount:null});

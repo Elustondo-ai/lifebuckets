@@ -12,6 +12,8 @@ export interface Registration {
  formerLink:boolean;
  /** What the membership remembers about the local store, with no content (`local`, ec4500f); null for a non-member. */
  local:LocalMarkers|null;
+ /** SPRINT-013's Connect: the user shares a folder with `integrationAddress` and pastes its link. Absent: the old one. */
+ flow?:'four_steps';integrationAddress?:string;
 }
 /** One call to the server: the client adds the ID token and the regId header. 'offline' is a network failure. */
 export type Answer={ok:boolean;status:number;body:Record<string,any>}|'offline';
@@ -40,7 +42,8 @@ export function parseRegistration(value:unknown):Registration{
  if(!STATES.includes(v.state as RegistrationState))throw new RegistrationError('Something went wrong. Reload and try again.','invalid_answer');
  const state=v.state as RegistrationState,regId=typeof v.regId==='string'&&v.regId?v.regId:null;
  if((state==='none')!==(regId===null))throw new RegistrationError('Something went wrong. Reload and try again.','invalid_answer');
- return {state,regId,driveAllowed:v.driveAllowed===true,formerLink:v.formerLink===true,local:parseMarkers(v.local)};
+ return {state,regId,driveAllowed:v.driveAllowed===true,formerLink:v.formerLink===true,local:parseMarkers(v.local),
+  ...(v.flow==='four_steps'?{flow:v.flow,...(typeof v.integrationAddress==='string'&&v.integrationAddress?{integrationAddress:v.integrationAddress}:{})}:{})};
 }
 function failure(answer:Answer):RegistrationError{
  if(answer==='offline')return new RegistrationError(UNREACHABLE,'offline');

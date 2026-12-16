@@ -492,7 +492,8 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
                 return fail("simulated", "invalid_request")
 
 
-def add_account_routes(app, verifier, membership, limiter, accept_password, credentials=None, link_store=None):
+def add_account_routes(app, verifier, membership, limiter, accept_password, credentials=None, link_store=None,
+                       describe=lambda answer: answer):
     """Registration and Close account (05's page 25; UI model pages 14, 19 and 22). Sign-in, the verified email and
     the limit come first, as on the tracker routes; Register and the registration read need no membership, and Close
     account's two steps need the page's regId."""
@@ -539,13 +540,13 @@ def add_account_routes(app, verifier, membership, limiter, accept_password, cred
     @app.get("/api/registration")
     async def registration(request: Request):
         async def work(claims, email, reg_id, body):
-            return await membership.registration(claims["uid"], email)
+            return describe(await membership.registration(claims["uid"], email))
         return await call(request, "registration", work)
 
     @app.post("/api/register")
     async def register(request: Request):
         async def work(claims, email, reg_id, body):
-            return await membership.register(claims["uid"], email, body["requestKey"])
+            return describe(await membership.register(claims["uid"], email, body["requestKey"]))
         return await call(request, "register", work, {"requestKey"})
 
     @app.get("/api/registration/starter")
@@ -594,7 +595,7 @@ async def _clear_firestore(docs):
     def work():
         client = docs.client()
         for col in ("members", "credentials", "allowlist", "former_links", "close_challenges", "close_records",
-                    "audit", "oauth_states"):
+                    "audit", "oauth_states", "folders"):
             for snapshot in client.collection(col).stream():
                 snapshot.reference.delete()
     await asyncio.to_thread(work)
@@ -631,6 +632,7 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
             return reply(op, 403, {"error": "Sign in with your Google account to use LifeBuckets.", "code": "email_unverified"})
         if not limiter.allow(claims["uid"]):
             return reply(op, 429, {"error": "Too many requests. Wait a minute and try again.", "code": "rate_limited"})
+        request.state.google = claims.get("google")   # the sign-in's Google account, which the approval must match
         await sweep_states_quietly(membership, claims["uid"])
         body = None
         if required is not None:
@@ -662,8 +664,32 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
     @app.post("/api/drive/connect")
     async def drive_connect(request: Request):
         async def work(member, email, body):
-            return await setup.connect_url(member, email, body["purpose"])
+            return await setup.connect_url(member, email, body["purpose"], google=request.state.google)
         return await call(request, "connect", work, {"purpose"})
+
+    @app.post("/api/drive/folder")
+    async def drive_folder(request: Request):
+        """SPRINT-013: does the pasted link name a folder shared with LifeBuckets as an Editor?"""
+        async def work(member, email, body):
+            return await setup.check_link(member, email, body["link"])
+        return await call(request, "folder", work, {"link"})
+
+    @app.post("/api/drive/callback")
+    async def drive_callback_page(request: Request):
+        """ADR-15: Google returns to the static page /drive-callback.html, which sends the code here in a body, so it
+        never reaches a request log. As on the redirect below, only the outcome's name comes back."""
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw.extend(chunk)
+            if len(raw) > MAX_TRACKER_BYTES:
+                break
+        body = tracker_body(bytes(raw), {"state"}, {"code", "error"}) if len(raw) <= MAX_TRACKER_BYTES else None
+        if body is None or not all(isinstance(v, str) for v in body.values()):
+            return reply("callback", 400, {"error": "Something went wrong. Reload and try again.", "code": "invalid_request"})
+        outcome = "drive_not_configured" if setup is None else await setup.callback(
+            body.get("code"), body["state"], body.get("error"))
+        DRIVE_LOG.info("drive op=callback code=%s", outcome)
+        return JSONResponse({"outcome": outcome}, headers=HEADERS)
 
     @app.get("/api/drive/callback")
     async def drive_callback(request: Request):
@@ -686,8 +712,9 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
     @app.post("/api/drive/setup")
     async def drive_setup(request: Request):
         async def work(member, email, body):
-            return await setup.setup(member, email, body["folderId"], body.get("choice"), body.get("tracker"))
-        return await call(request, "setup", work, {"folderId"}, {"choice", "tracker"}, limit=MAX_SETUP_BYTES)
+            return await setup.setup(member, email, body.get("folderId"), body.get("choice"), body.get("tracker"),
+                                     link=body.get("folderLink"))
+        return await call(request, "setup", work, set(), {"folderId", "folderLink", "choice", "tracker"}, limit=MAX_SETUP_BYTES)
 
     @app.post("/api/drive/snapshots")
     async def drive_snapshots(request: Request):
@@ -710,13 +737,13 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
             from urllib.parse import urlencode
             params = request.query_params
             state = params.get("state", "")
+            back = (STATIC_CALLBACK if setup.shares_folder else "/api/drive/callback") + "?"
             if params.get("deny"):
-                return RedirectResponse("/api/drive/callback?" + urlencode({"error": "access_denied", "state": state}),
-                                        status_code=302)
+                return RedirectResponse(back + urlencode({"error": "access_denied", "state": state}), status_code=302)
             scopes = params.get("scopes", params.get("scope", "")).split()
-            code = google.issue_code(params.get("account") or params.get("login_hint", ""), scopes,
+            code = google.issue_code(params.get("account") or params.get("login_hint") or setup.gwi.last_email, scopes,
                                      refresh=params.get("norefresh") is None)
-            return RedirectResponse("/api/drive/callback?" + urlencode({"code": code, "state": state}), status_code=302)
+            return RedirectResponse(back + urlencode({"code": code, "state": state}), status_code=302)
 
         def drive_report():
             files = {k: {"name": v["name"], "mimeType": v["mimeType"], "parents": v["parents"],
@@ -733,6 +760,7 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
             docs = membership.docs
             if body == {"reset": True}:
                 google.reset()
+                setup.gwi.use_flow("legacy")
                 setup.gwi.credentials._cache.clear()
                 setup.uploads.clear()
                 if hasattr(docs, "data"):
@@ -744,6 +772,10 @@ def add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
                     await docs.put("allowlist", str(email).casefold(), {"addedAt": time.time(), "by": "test"})
             elif isinstance(body, dict) and set(body) == {"fail"} and isinstance(body["fail"], list):
                 google.fail = set(body["fail"])
+            elif isinstance(body, dict) and set(body) == {"flow"} and body["flow"] in ("legacy", "constrained"):
+                setup.gwi.use_flow(body["flow"])
+            elif isinstance(body, dict) and set(body) == {"share", "role"} and body["share"] in google.files:
+                google.owner_shares(body["share"], role=body["role"])   # what the member does by hand in Google Drive
             elif isinstance(body, dict) and set(body) == {"folders"} and isinstance(body["folders"], list):
                 # Folders in an account's simulated My Drive, for the folder browser: [{email, name, parent?}].
                 made = [google.add_folder(f["email"].casefold(), f["name"], *([f["parent"]] if f.get("parent") else []))
@@ -894,7 +926,8 @@ def create_app(verifier=None, provider=None, store=None, allowed_owner=None, tra
     limiter = limiter or RateLimiter()
     add_ask_route(app, verifier, tracker, server.provider, allowed_owner, accept_password, membership)
     add_account_routes(app, verifier, membership, limiter, accept_password, credentials,
-                       tracker.store if tracker is not None else None)
+                       tracker.store if tracker is not None else None,
+                       **({"describe": setup.describe} if setup is not None else {}))
     add_drive_routes(app, verifier, membership, setup, limiter, accept_password)
     app.state.setup = setup
     add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner, membership)
@@ -955,7 +988,8 @@ def configured_app():
         gwi = SimulatedComponent(tracker.google, project=project, docs=docs,
                                  redirect_uri=os.environ.get("LIFEBUCKETS_OAUTH_REDIRECT_URI") or
                                  "http://127.0.0.1:4173/api/drive/callback",
-                                 authorize_url="/api/drive/simulated/consent")
+                                 authorize_url="/api/drive/simulated/consent",
+                                 flow="constrained" if os.environ.get(FLOW_SETTING) == "constrained" else "legacy")
     membership = Membership(docs)
     setup = DriveSetup(membership, gwi, tracker.store) if gwi is not None else None
     tracker.attach(membership, gwi)
@@ -1048,7 +1082,8 @@ def google_component(docs, project, environ=None, reported=runtime_project):
         oauth = OAuthManager(docs, tokens, credentials, values["LIFEBUCKETS_OAUTH_CLIENT_ID"],
                              values["LIFEBUCKETS_OAUTH_REDIRECT_URI"])
     return SimpleNamespace(credentials=credentials, oauth=oauth, audit=AuditManager(docs), drive_api=GoogleDriveApi(http),
-                           sheets_api=GoogleSheetsApi(http), docs_api=GoogleDocsApi(http), flow=flow, account=account)
+                           sheets_api=GoogleSheetsApi(http), docs_api=GoogleDocsApi(http), flow=flow, account=account,
+                           account_address=address or None)
 
 
 app = configured_app()

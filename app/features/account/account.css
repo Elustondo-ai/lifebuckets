@@ -15,3 +15,5 @@
 .connect-drive,.folder-browser{display:grid;gap:10px;line-height:1.5}.connect-drive h2,.folder-browser h2{margin:0;font-size:22px;font-weight:500}.connect-drive p{margin:0}
 .folder-path{font-size:14px}.folder-list{list-style:none;margin:0;padding:0;display:grid}.folder-row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 8px;border:0;border-bottom:1px solid #e5e7eb;background:none;font:inherit;text-align:left}
 .progress-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.found-tracker{display:grid;gap:6px}
+.connect-steps{display:grid;gap:16px;margin:0;padding-left:22px}.connect-steps li{padding-left:4px}.connect-steps li::marker{font-weight:600}.connect-steps li>*+*,.connect-steps form>*+*{margin-top:8px}.connect-steps h3{margin:0;font-size:17px;font-weight:600}
+.share-address{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.share-address code{overflow-wrap:anywhere;user-select:all}.step-done{color:#166534;font-size:14px;font-weight:600}

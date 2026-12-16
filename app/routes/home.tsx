@@ -6,7 +6,7 @@ import DailyCycle from '../features/daily-cycle/DailyCycle';
 import {RegisterChoice,NoAccount,ALREADY_REGISTERED,REGISTRATION_TEXT} from '../features/account/Register';
 import {LocalMissing,LocalUnreadable} from '../features/account/LocalNotice';
 import {DriveApprovalScreen} from '../features/account/DriveApproval';
-import {AccountClosed,type ClosedAccount} from '../features/account/CloseAccount';
+import CloseAccount,{AccountClosed,type ClosedAccount} from '../features/account/CloseAccount';
 import {UnsavedChanges,type State} from '../data/client';
 type Client=typeof import('../data/client');
 const initial:State={phase:'loading',trusted:false};
@@ -26,7 +26,7 @@ function Connected({client}:{client:Client}) {
  const [shareWith,setShareWith]=useState<string|undefined>();
  const online=useOnline(),[unsent,setUnsent]=useState(0);
  const form=useRef<HTMLFormElement>(null),[choosing,setChoosing]=useState<null|'register'|'login'>(null);
- const [closed,setClosed]=useState<ClosedAccount|null>(null),[signedOutNote,setSignedOutNote]=useState('');
+ const [closed,setClosed]=useState<ClosedAccount|null>(null),[moving,setMoving]=useState(false),[signedOutNote,setSignedOutNote]=useState('');
  // The consent callback's outcome, when Google's approval ran in this window: read once and cleared from the address.
  const [driveOutcome]=useState(()=>client.consumeDriveOutcome());
  // Page 27, fix 4: only the server's yes, on the live map, while the browser is online. In v2.1 it is the round
@@ -50,6 +50,12 @@ function Connected({client}:{client:Client}) {
   catch(e){setError(e instanceof Error&&e.message.startsWith('Persistence')?e.message:REGISTRATION_TEXT.sign_in_failed)}
   finally{setChoosing(null)}
  }
+ /** Reconnect from a device that keeps nothing. An account connected the old way can't: it says so and offers to close. */
+ async function reconnect(){
+  setError('');setMoving(false);
+  try{await client.connectDrive('reconnect')}
+  catch(e){setError(e instanceof Error?e.message:'Try again.');setMoving((e as {code?:string}).code==='move_needed')}
+ }
  async function registerHere(){setChoosing('register');setError('');try{await client.registerAccount()}catch(e){setError(e instanceof Error?e.message:'Try again.')}finally{setChoosing(null)}}
  async function leave(){
   const local=state.mode==='local';await signOut();
@@ -71,7 +77,7 @@ function Connected({client}:{client:Client}) {
    message={state.message} onRegister={()=>void registerHere()} onOther={()=>void signOut()} onCancel={()=>void signOut()}/>:
   state.phase==='local-missing'?<LocalMissing onSignOut={()=>void signOut()}/>:
   state.phase==='drive-approval'&&state.driveApproval?<DriveApprovalScreen reason={state.driveApproval}
-   onReconnect={()=>void client.connectDrive('reconnect').catch(()=>{})} onSignOut={()=>void signOut()}/>:
+   onReconnect={()=>void reconnect()} onSignOut={()=>void signOut()}/>:
   state.phase==='error'&&state.code==='storage'?<LocalUnreadable onSignOut={()=>void signOut()}/>:
   state.phase==='ready'&&state.view?<DailyCycle key={state.uid} view={state.view} offline={state.offline} online={online}
     notice={state.notice??(state.already?ALREADY_REGISTERED:undefined)} pending={state.pending} unsaved={state.unsaved} queued={state.queued} sync={state.sync}
@@ -96,6 +102,8 @@ function Connected({client}:{client:Client}) {
    <button className="primary" onClick={()=>setUnsent(0)}>Stay signed in</button>
    <button className="plain-button" onClick={()=>void signOut(true)}>Sign out and lose {unsent===1?'it':'them'}</button></div>}
   <OfflineShell/>
+  {moving&&state.phase==='drive-approval'&&<CloseAccount account={account} local={false} waiting={state.queued?.length??0} actions={client}
+   onSyncNow={()=>{}} onCancel={()=>setMoving(false)} onClosed={c=>{setMoving(false);setClosed(c)}}/>}
   {error&&<p className="notice error" role="alert">{error}</p>}
   {signedIn&&state.phase==='ready'&&<footer className="connection-note" aria-live="polite">
     <span>{state.offline?'Offline · loaded '+loadedAt(state.offline):'Tracker loaded '+(state.view?loadedAt(state.view.readAt):'')}</span>

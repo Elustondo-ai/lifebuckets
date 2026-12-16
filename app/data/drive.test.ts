@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {connectConsent,relayConsentOutcome,outcomeIn,listFolders,setupFolder,disconnectDrive,uploadSnapshots,DriveError,MAX_SETUP_BYTES,UPLOAD_SPACING_MS,RATE_WAIT_MS} from './drive';
+import {checkFolderLink,keepLink,takeLink,connectConsent,relayConsentOutcome,outcomeIn,listFolders,setupFolder,disconnectDrive,uploadSnapshots,DriveError,MAX_SETUP_BYTES,UPLOAD_SPACING_MS,RATE_WAIT_MS} from './drive';
 import {LocalStore,memoryBackend} from './local-store';
 import type {TrackerData} from './model';
 import type {Answer,ApiCall} from './registration';
@@ -126,5 +126,23 @@ describe('uploading earlier snapshots (D6, T3)',()=>{
   expect(await uploadSnapshots(rest.call,fresh,()=>{},async()=>{})).toMatchObject({done:3,total:3});
   expect(rest.calls.map(c=>c.body.snapshotId)).toEqual(['s1','s2']);
   expect((await uploadSnapshots(server(()=>ok({status:'pending'})).call,await storeWith(1),()=>{},async()=>{})).items[0].state).toBe('failed');
+ });
+});
+
+describe('a shared folder (SPRINT-013)',()=>{
+ const link='https://drive.google.com/drive/folders/abcdefghijkl';
+ it('checks the pasted link, then sends the link and never a folder ID to setup',async()=>{
+  const s=server(path=>path==='/api/drive/folder'?ok({shared:true}):ok({state:'linked',rootId:'root',historyId:'h',trackerId:'t',created:true,trackerOutside:false}));
+  await checkFolderLink(s.call,link);
+  const answer=await setupFolder(s.call,{link},{tracker:tracker('2026-12-12')});
+  expect(answer).toMatchObject({kind:'linked',linked:{rootId:'root',trackerId:'t'}});
+  expect(s.calls.map(c=>[c.path,c.body.link??c.body.folderLink,c.body.folderId])).toEqual([['/api/drive/folder',link,undefined],['/api/drive/setup',link,undefined]]);
+ });
+ it('passes on what the server says is wrong with the share',async()=>{
+  await expect(checkFolderLink(server(()=>no(409,'folder_unreachable')).call,link)).rejects.toMatchObject({code:'folder_unreachable'});
+ });
+ it('keeps the link across Google’s page for this tab, and reads it once',()=>{
+  const kept=new Map<string,string>(),store={setItem:(k:string,v:string)=>void kept.set(k,v),getItem:(k:string)=>kept.get(k)??null,removeItem:(k:string)=>void kept.delete(k)};
+  keepLink(link,store);expect(takeLink(store)).toBe(link);expect(takeLink(store)).toBe('');
  });
 });

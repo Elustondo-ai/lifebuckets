@@ -79,8 +79,10 @@ Their log lines are `account op=<route> code=<code>`, with no email, regId or ch
 | --- | --- | --- |
 | `POST /api/drive/connect` | `{purpose}`: `connect`, `reconnect` or `folder` | `{url}`, the consent URL the page opens; 403 `not_invited`, 409 `wrong_state` |
 | `GET /api/drive/callback?code&state` or `?error&state` | none | 302 to `/?drive=<outcome>`; the outcome names no account, code or state |
+| `POST /api/drive/callback` | `{state, code}` or `{state, error}`, from the static page `/drive-callback.html` (SPRINT-013, ADR-15), with no sign-in: the state names the member | `{outcome}`, the same names |
+| `POST /api/drive/folder` | `{link}` (SPRINT-013) | `{shared: true}`; or what to fix, such as 409 `folder_unreachable` or `folder_not_editable` |
 | `GET /api/drive/folders?parent=` | none | `{parent, folders: [{id, name}]}` |
-| `POST /api/drive/setup` | `{folderId, choice?, tracker?}`, up to 300 KB | `{state, rootId, historyId, trackerId, created, trackerOutside}`; 409 `choose_tracker` with `trackers`; 400 `folder_invalid`; 502 `verify_failed` |
+| `POST /api/drive/setup` | `{folderId, choice?, tracker?}`, up to 300 KB; SPRINT-013 sends `folderLink` instead of `folderId` | `{state, rootId, historyId, trackerId, created, trackerOutside}`; 409 `choose_tracker` with `trackers`; 400 `folder_invalid`; 502 `verify_failed` |
 | `POST /api/drive/snapshots` | `{snapshotId, day, closedAt, tracker}` | `{snapshotId, fileId, status, created}`; 429 `rate_limited` |
 | `POST /api/drive/disconnect` | `{}` | `{disconnected, state}`; 502 `revoke_failed` |
 | `GET /api/registration/starter` | none | The starter's `{daily, lifebuckets}`, for a member |

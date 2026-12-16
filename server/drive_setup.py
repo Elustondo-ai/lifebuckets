@@ -7,6 +7,10 @@ the root in My Drive. Setup lists the root's children, reuses a History folder, 
 or creates "LifeBuckets" from the starter and the browser's local tracker, never writes local work into a found file,
 verifies the fingerprint, and only then switches the membership in one transaction. Snapshots go to History one at a
 time, at most 10 a minute, found again by their tag on a retry. Disconnect revokes the grant and keeps the member.
+
+SPRINT-013's flow (`gwi.flow == "constrained"`; 05's page 42) has no folder browser and never asks for full Drive. The
+member shares a folder with the integration account and pastes its link; `check_link` says whether that worked; the
+member approves drive.file; and setup runs the five binding checks before it makes anything, then continues as above.
 """
 import hashlib
 import json
@@ -18,8 +22,9 @@ from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
-from server.gwi import FOLDER_MIME, SHEET_MIME, GoogleError, GwiError
+from server.gwi import FOLDER_MIME, PROOF_SCOPES, SHEET_MIME, GoogleError, GwiError
 from server.gwi.drive import APP_TAG, MemberDrive, Principal
+from server.gwi.folders import FOLDERS, DriveIdentity, FolderChecks, Registry
 from server.gwi.sheets import MemberSheets
 from server.membership import MemberError
 
@@ -41,6 +46,20 @@ ERRORS = {
     "consent_needed": (409, "Connect Google Drive again to finish."),
     "state_invalid": (400, "This connection expired. Start again."),
     "folder_invalid": (400, "Choose a folder in your My Drive."),
+    # SPRINT-013's shared folder: one line for each check that can refuse it (server/gwi/folders.py).
+    "folder_link_invalid": (400, "That isn't a Google Drive folder link. In Drive, open your folder and copy its link."),
+    "folder_unreachable": (409, "LifeBuckets can't open that folder yet. Share it with the address above, then try again."),
+    "not_a_folder": (422, "That link isn't a folder in My Drive. Use a folder you own, not a file or a shared drive."),
+    "folder_not_editable": (409, "LifeBuckets can see that folder but can't add to it. Change its role to Editor, then try again."),
+    "owner_unverified": (409, "LifeBuckets couldn't confirm who owns that folder. Try again."),
+    "folder_not_owned": (403, "That folder belongs to another Google account. Use a folder you own."),
+    "folder_claimed": (409, "That folder is already connected to another LifeBuckets account."),
+    "folder_nested": (409, "That folder is inside one connected to another LifeBuckets account. Use a different folder."),
+    "folder_contains_other": (409, "That folder holds one connected to another LifeBuckets account. Use a different folder."),
+    "folder_too_large": (409, "That folder has too many folders inside it to check. Use one only for LifeBuckets."),
+    "registry_unavailable": (503, "LifeBuckets is unavailable right now. Try again later."),
+    "move_needed": (409, "This account was connected the old way. Close it from the account menu, then register again to "
+                         "share a folder. Your files stay in Google Drive."),
     "choose_tracker": (409, "Choose a tracker, or create a new one."),
     "tracker_invalid": (422, "That spreadsheet isn't a LifeBuckets tracker."),
     "verify_failed": (502, "LifeBuckets couldn't check the new tracker, so nothing changed. Try again."),
@@ -208,6 +227,38 @@ class DriveSetup:
         self.membership, self.gwi, self.link_store, self.starter_path, self.clock = \
             membership, gwi, link_store, starter_path, clock
         self.uploads: dict[str, deque] = {}
+        self.registry = Registry(membership.docs, FOLDERS)
+        self.checks = FolderChecks(self.registry)
+
+    @property
+    def shares_folder(self):
+        """SPRINT-013's flow: the member shares a folder and approves drive.file. Otherwise, SPRINT-012's full Drive."""
+        return getattr(self.gwi, "flow", "legacy") == "constrained"
+
+    def describe(self, answer):
+        """What a registration answer adds for the page in SPRINT-013's flow: the flow, and, when Drive is open to the
+        account, the address to share the folder with."""
+        if not self.shares_folder:
+            return answer
+        return {**answer, "flow": "four_steps",
+                **({"integrationAddress": self.gwi.account_address} if answer.get("driveAllowed") else {})}
+
+    def _identities(self, uid):
+        """The integration account's client and the member's own, for the binding checks."""
+        return DriveIdentity(self.gwi.drive_api, self.gwi.account), \
+            DriveIdentity(self.gwi.drive_api, lambda: self.gwi.credentials.access_token(uid))
+
+    async def check_link(self, member, email, link):
+        """POST /api/drive/folder: whether the pasted link names a folder LifeBuckets can open and edit, before the
+        member approves anything. It answers no name and no owner, since a link doesn't prove whose folder it is."""
+        await self._invited(email)
+        if not self.shares_folder or member["state"] != "local":
+            raise SetupError("wrong_state")
+        try:
+            await self.checks.shared(link, self._identities(member["uid"])[0])
+        except GwiError as refused:
+            raise SetupError.refused(refused, member) from None
+        return {"shared": True}
 
     def principal(self, member, root_id=None):
         return Principal(member["uid"], member["regId"], root_id=root_id or member.get("rootId"),
@@ -225,14 +276,25 @@ class DriveSetup:
         if not await self.membership.allowed(email):
             raise SetupError("not_invited")
 
-    async def connect_url(self, member, email, purpose):
+    async def connect_url(self, member, email, purpose, google=None):
         """Connect Google Drive's consent start: the allowlist first, then the code flow's URL."""
         if purpose not in PURPOSES:
             raise SetupError("invalid_request")
         await self._invited(email)
         if member["state"] not in PURPOSES[purpose]:
             raise SetupError("wrong_state")
-        return {"url": await self.gwi.oauth.start(member["uid"], member["regId"], email, purpose=purpose)}
+        if not self.shares_folder:
+            return {"url": await self.gwi.oauth.start(member["uid"], member["regId"], email, purpose=purpose)}
+        if purpose == "folder" or purpose == "reconnect" and await self.registry.root_of(member["uid"]) is None:
+            raise SetupError("move_needed")   # connected by SPRINT-012's flow: no shared folder to come back to
+        if google is None and hasattr(self.gwi, "subject_for"):
+            # Local runs sign in by password, so their token names no Google account; the stand-in consent answers as them.
+            google, self.gwi.last_email = self.gwi.subject_for(email), email
+        try:
+            return {"url": await self.gwi.oauth.start(member["uid"], member["regId"], None, scopes=PROOF_SCOPES,
+                                                      purpose=purpose, google=google)}
+        except GwiError as refused:
+            raise SetupError.refused(refused, member) from None
 
     async def callback(self, code, state, error=None):
         """Google's redirect to /api/drive/callback. Returns the outcome the page is sent back with."""
@@ -240,7 +302,9 @@ class DriveSetup:
             if error is not None:
                 await self.gwi.oauth.take_state(state)   # used up, and nothing stored
                 return "denied"
-            record = await self.gwi.oauth.callback(code, state, allow=self.membership.allowed)
+            # By Google subject the answer carries no email to look up. The allowlist was asked when the consent started,
+            # at most 10 minutes ago, and setup asks it again before anything is made.
+            record = await self.gwi.oauth.callback(code, state, allow=None if self.shares_folder else self.membership.allowed)
         except GwiError as refused:
             return refused.code
         except (GoogleError, MemberError):
@@ -254,6 +318,8 @@ class DriveSetup:
 
     async def folders(self, member, email, parent):
         await self._invited(email)
+        if self.shares_folder:
+            raise SetupError("operation_not_allowed")   # no Drive tree in SPRINT-013's flow
         try:
             found = await self.gwi_browser().folders(member["uid"], member["regId"], parent or "root")
         except GwiError as refused:
@@ -290,8 +356,23 @@ class DriveSetup:
         cells = (header[0] if header else []) + [None] * 13
         return all(text(cells[i]) == label for i, label in DAILY_HEADER.items())
 
-    async def setup(self, member, email, folder_id, choice=None, local=None):
-        """POST /api/drive/setup. Idempotent per regId: a retry finds its tagged History and tracker."""
+    async def _usable(self, member, file):
+        """In SPRINT-013's flow, only a tracker the member's drive.file grant opens is offered: one LifeBuckets made.
+        Close day copies the tracker on that grant, which another app's Sheet would refuse, so that one is left alone
+        and a new tracker is made beside it, until the one-time copy of 05's page 49 is built."""
+        if not self.shares_folder:
+            return True
+        try:
+            await self.gwi.drive_api.get(await self.gwi.credentials.access_token(member["uid"]), file["id"])
+            return True
+        except GoogleError as error:
+            if error.status in (403, 404):
+                return False
+            raise
+
+    async def setup(self, member, email, folder_id=None, choice=None, local=None, link=None):
+        """POST /api/drive/setup. Idempotent per regId: a retry finds its tagged History and tracker. SPRINT-013's flow
+        takes the pasted link and never a folder ID, and binds the folder first: its five checks run here in full."""
         await self._invited(email)
         if member["state"] not in ("local", "linked_no_folder"):
             raise SetupError("wrong_state")
@@ -299,7 +380,15 @@ class DriveSetup:
             raise SetupError("invalid_request")
         if choice is not None and not isinstance(choice, str):
             raise SetupError("invalid_request")
+        if (link is not None) != self.shares_folder or (folder_id is None) != self.shares_folder:
+            raise SetupError("invalid_request")
+        if self.shares_folder and member["state"] != "local":
+            raise SetupError("move_needed")
         try:
+            if self.shares_folder:
+                await self.gwi.credentials.access_token(member["uid"])   # no approval yet, or it ended: say so first
+                bound = await self.checks.bind(member["uid"], member["regId"], link, *self._identities(member["uid"]))
+                folder_id = bound["id"]
             return await self._setup(member, folder_id, choice, local)
         except GwiError as refused:
             raise SetupError.refused(refused, member) from None
@@ -307,7 +396,8 @@ class DriveSetup:
             raise SetupError("unconfirmed" if error.timed_out else "google_unavailable") from None
 
     async def _setup(self, member, folder_id, choice, local):
-        await self._root(member, folder_id)
+        if not self.shares_folder:
+            await self._root(member, folder_id)   # the binding checks cover it in SPRINT-013's flow
         principal = self.principal({**member, "trackerOutside": False}, root_id=folder_id)
         drive = self.drive(principal)
         sheets = self.sheets(drive)
@@ -327,7 +417,8 @@ class DriveSetup:
         elif "tracker" in ours:
             tracker_id = ours["tracker"]["id"]
         else:
-            found = [f for f in children if f.get("mimeType") == SHEET_MIME and await self._is_tracker(sheets, f)]
+            found = [f for f in children if f.get("mimeType") == SHEET_MIME and await self._is_tracker(sheets, f)
+                     and await self._usable(member, f)]
             if choice is None and found:
                 raise SetupError("choose_tracker", trackers=[{"id": f["id"], "name": f.get("name", "")} for f in found])
             if choice not in (None, "new"):

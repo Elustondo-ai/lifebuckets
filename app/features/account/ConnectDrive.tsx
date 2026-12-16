@@ -1,13 +1,15 @@
 import {useState} from 'react';
-import type {ConsentOutcome,ConsentPurpose,Folder,SetupAnswer} from '../../data/drive';
+import type {ConsentOutcome,ConsentPurpose,Folder,FolderTarget,SetupAnswer} from '../../data/drive';
 import FolderBrowser from './FolderBrowser';
 import {NOT_OPEN} from './DriveApproval';
 import './account.css';
 
 /** What Connect Google Drive needs from the client (client.ts in the app, stubs in tests). */
 export interface DriveActions {
- connectDrive:(purpose:ConsentPurpose)=>Promise<ConsentOutcome>;continueConsentHere:(purpose:ConsentPurpose)=>Promise<void>;
- driveFolders:(parent?:string)=>Promise<{parent:Folder|null;folders:Folder[]}>;connectFolder:(folderId:string,choice?:string)=>Promise<SetupAnswer>;
+ connectDrive:(purpose:ConsentPurpose)=>Promise<ConsentOutcome>;continueConsentHere:(purpose:ConsentPurpose,link?:string)=>Promise<void>;
+ driveFolders:(parent?:string)=>Promise<{parent:Folder|null;folders:Folder[]}>;connectFolder:(folder:FolderTarget,choice?:string)=>Promise<SetupAnswer>;
+ /** SPRINT-013's shared folder (ConnectFolder.tsx): the link's check, the link kept across Google's page, and Continue. */
+ checkFolder:(link:string)=>Promise<void>;takeFolderLink:()=>string;finishConnect:()=>Promise<void>;
 }
 type Stage='explain'|'approving'|'picking'|'connecting'|'choose'|'connected'|'failed';
 /** Approval outcomes, as GUI page 28 words them. */
@@ -17,6 +19,7 @@ export const OUTCOME_TEXT:Partial<Record<ConsentOutcome|'popup_blocked',string>>
  scope_missing:'Google Drive wasn’t connected: the permission LifeBuckets needs wasn’t given. Nothing changed.',
  consent_needed:'Google asked for your approval again. Connect Google Drive once more.',
  state_invalid:'That approval expired. Nothing changed. Try again.',google_unavailable:'Google Drive could not be reached. Nothing changed. Try again.',
+ scope_refused:'Google still has an older approval that covers your whole Drive, so nothing was connected. Remove LifeBuckets at myaccount.google.com/connections, then approve again.',
  membership_changed:'This account changed on another device, so this tab signed out.'};
 const STEPS=['Creating the History folder in {folder}','Creating the LifeBuckets spreadsheet','Copying your tracker, today included','Checking the copy','Switching to Google Drive'];
 

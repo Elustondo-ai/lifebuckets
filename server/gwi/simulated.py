@@ -11,7 +11,10 @@ import copy
 import hashlib
 import itertools
 
-from server.gwi import CONNECT_SCOPES, DOC_MIME, FOLDER_MIME, GOOGLE_STATUS, SHEET_MIME, SHORTCUT_MIME, GoogleError
+from server.gwi import CONNECT_SCOPES, DOC_MIME, DRIVE_FILE_SCOPE, DRIVE_SCOPE, FOLDER_MIME, GOOGLE_STATUS, SHEET_MIME, SHORTCUT_MIME, GoogleError
+
+
+INTEGRATION_ADDRESS = "lifebuckets-drive@demo-lifebuckets.iam.gserviceaccount.com"
 
 
 class _Tx:
@@ -196,6 +199,36 @@ class SimulatedGoogle:
 
     # ---- Drive ------------------------------------------------------------------------------------------------------
 
+    def owner_shares(self, file_id, address=INTEGRATION_ADDRESS, role="writer"):
+        """The owner shares a file or folder in Google Drive, as they would by hand; a role of None stops sharing it."""
+        shares = self.files[file_id].setdefault("shares", {})
+        shares.pop(address, None)
+        if role:
+            shares[address] = role
+
+    def account_token(self):
+        """The integration account's own token, which IAM mints on the real server."""
+        return self._access(INTEGRATION_ADDRESS, [DRIVE_SCOPE])
+
+    def _role(self, token, meta):
+        """What this token may do with the file, as 06 saw on real Google (its pages 24 and 27): the integration account
+        has the role shared on the file or a folder above it; a drive.file grant owns only what LifeBuckets made on it."""
+        email = self._account(token)
+        if email == INTEGRATION_ADDRESS:
+            current = meta
+            for _ in range(40):
+                if current is None or current.get("trashed"):
+                    return None
+                role = current.get("shares", {}).get(email)
+                if role:
+                    return role
+                current = self.files.get((current.get("parents") or [None])[0])
+            return None
+        scopes = self.access_tokens[token]["scopes"]
+        if meta["owner"] == email and (DRIVE_SCOPE in scopes or DRIVE_FILE_SCOPE in scopes and meta.get("app")):
+            return "owner"
+        return None
+
     def _account(self, token):
         info = self.access_tokens.get(token)
         if info is None:
@@ -215,14 +248,41 @@ class SimulatedGoogle:
     def _file(self, token, file_id):
         email = self._account(token)
         meta = self._meta(self.root(email) if file_id == "root" else file_id)
-        if meta is None or meta["owner"] != email:
+        if meta is None or not self._role(token, meta):
             GOOGLE_STATUS.set(404)
             raise GoogleError(404, "notFound")
         return meta
 
+    def _writable(self, token, file_id):
+        meta = self._file(token, file_id)
+        if self._role(token, meta) == "reader":
+            GOOGLE_STATUS.set(403)
+            raise GoogleError(403, "insufficientFilePermissions")
+        return meta
+
+    def _parent(self, token, parent_id):
+        """Where a create or copy may go. A drive.file grant may also create in the member's own folder that it can't
+        open, as 06's experiment C1 showed on real Google."""
+        email, meta = self._account(token), self._meta(parent_id)
+        if meta is not None and meta["owner"] == email and DRIVE_FILE_SCOPE in self.access_tokens[token]["scopes"]:
+            return meta
+        return self._writable(token, parent_id)
+
     @staticmethod
     def _public(meta):
-        return {k: copy.deepcopy(v) for k, v in meta.items() if k != "owner"}
+        return {k: copy.deepcopy(v) for k, v in meta.items() if k not in ("owner", "shares", "app")}
+
+    async def fetch(self, token, file_id, fields):
+        """`get` with the owner's permission ID and what this token may do, for the binding checks."""
+        meta = self._file(token, file_id)
+        self._log("drive.get", meta["id"])
+        edit = self._role(token, meta) != "reader"
+        return {**self._public(meta), "owners": [{"permissionId": "perm-" + subject_for(meta["owner"])}],
+                "capabilities": {"canEdit": edit, "canAddChildren": edit and meta["mimeType"] == FOLDER_MIME}}
+
+    async def about(self, token):
+        self._log("drive.about")
+        return {"user": {"permissionId": "perm-" + subject_for(self._account(token))}}
 
     async def get(self, token, file_id):
         meta = self._file(token, file_id)
@@ -247,7 +307,9 @@ class SimulatedGoogle:
 
     async def create(self, token, name, mime, parent_id, props, media=None, media_mime=None):
         email = self._account(token)
-        parent = self._file(token, parent_id)
+        parent = self._parent(token, parent_id)
+        if email == INTEGRATION_ADDRESS and mime != FOLDER_MIME:
+            raise GoogleError(403, "storageQuotaExceeded")
         if "create_refused" in self.fail:
             raise GoogleError(500)
         if mime == SHEET_MIME:
@@ -261,12 +323,13 @@ class SimulatedGoogle:
             self.files[file_id]["appProperties"] = dict(props)
         else:
             file_id = self._put(email, name, mime, parent["id"], props)
+        self.files[file_id]["app"] = True
         self._log("drive.create", file_id)
         return self._public(self.files[file_id])
 
     async def copy(self, token, file_id, name, parent_id, props):
         email = self._account(token)
-        source, parent = self._file(token, file_id), self._file(token, parent_id)
+        source, parent = self._file(token, file_id), self._parent(token, parent_id)
         if "copy_refused" in self.fail:
             raise GoogleError(500)
         new_id = self._put(email, name, source["mimeType"], parent["id"], {**source.get("appProperties", {}), **props})
@@ -279,11 +342,12 @@ class SimulatedGoogle:
                 if daily and len(daily) > 1:
                     daily[1] = list(daily[1]) + [None] * 13
                     daily[1][4] = 99   # the copy no longer matches its source
+        self.files[new_id]["app"] = True
         self._log("drive.copy", new_id)
         return self._public(self.files[new_id])
 
     async def update(self, token, file_id, name=None, props=None):
-        meta = self._file(token, file_id)
+        meta = self._writable(token, file_id)
         if name is not None:
             meta["name"] = name
         if props is not None:
@@ -305,6 +369,7 @@ class SimulatedGoogle:
 
     async def write_range(self, token, sheet_id, cells, rows):
         self._sheet(token, sheet_id)
+        self._writable(token, sheet_id)
         return await self.sheets_world.write_range(sheet_id, cells, rows)
 
     async def sheet_grid(self, token, sheet_id):
@@ -313,6 +378,7 @@ class SimulatedGoogle:
 
     async def batch_update(self, token, sheet_id, requests):
         self._sheet(token, sheet_id)
+        self._writable(token, sheet_id)
         file = self.sheets_world.files[sheet_id]
         metadata = [r for r in requests if next(iter(r)) in ("createDeveloperMetadata", "updateDeveloperMetadata")]
         others = [r for r in requests if r not in metadata]
@@ -381,7 +447,7 @@ class SimulatedComponent:
     the real one: for tests and local runs."""
 
     def __init__(self, sheets=None, project="demo-lifebuckets", clock=None, docs=None, redirect_uri=None,
-                 authorize_url=None):
+                 authorize_url=None, flow="legacy"):
         import time
         from server.gwi.audit import AuditManager
         from server.gwi.credentials import CredentialManager
@@ -391,9 +457,30 @@ class SimulatedComponent:
         self.docs = docs if docs is not None else MemoryDocs()
         self.audit = AuditManager(self.docs, clock=self.clock)
         self.credentials = CredentialManager(self.docs, self.google, self.google, project, clock=self.clock)
-        extra = {"authorize_url": authorize_url} if authorize_url else {}
-        self.oauth = OAuthManager(self.docs, self.google, self.credentials, "sim-client",
-                                  redirect_uri or "http://127.0.0.1:8001/api/drive/callback", clock=self.clock, **extra)
+        self._authorize = {"authorize_url": authorize_url} if authorize_url else {}
+        self._redirect = redirect_uri or "http://127.0.0.1:8001/api/drive/callback"
+        self.last_email = ""   # who started the latest approval: the stand-in consent page answers as them
+        self.use_flow(flow)
+
+    subject_for = staticmethod(subject_for)   # local accounts sign in by password, with no Google account of their own
+
+    def use_flow(self, flow):
+        """SPRINT-012's full-Drive approval, or SPRINT-013's shared folder with drive.file, as server/app.py builds each
+        from its settings. The credential manager stays one object, since the routes hold it."""
+        from server.gwi.oauth import OAuthManager
+        self.flow, shared = flow, flow == "constrained"
+        self.account_address = INTEGRATION_ADDRESS if shared else None
+        self.account = self._account_token if shared else None
+        self.credentials.default_scope = DRIVE_FILE_SCOPE if shared else DRIVE_SCOPE
+        self.oauth = OAuthManager(
+            self.docs, self.google, self.credentials, "sim-client",
+            self._redirect.replace("/api/drive/callback", "/drive-callback.html") if shared else self._redirect,
+            clock=self.clock, **self._authorize,
+            **(dict(required_scope=DRIVE_FILE_SCOPE, refused_scopes=(DRIVE_SCOPE,), include_granted_scopes=False,
+                    by_subject=True) if shared else {}))
+
+    async def _account_token(self):
+        return self.google.account_token()
 
     @property
     def drive_api(self):

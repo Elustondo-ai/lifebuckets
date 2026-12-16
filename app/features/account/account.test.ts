@@ -4,6 +4,7 @@ import {renderToStaticMarkup as html} from 'react-dom/server';
 import {RegisterChoice,NoAccount,REGISTRATION_TEXT} from './Register';
 import {LocalNotice,LocalMissing,StorageFull} from './LocalNotice';
 import ConnectDrive,{type DriveActions} from './ConnectDrive';
+import ConnectFolder from './ConnectFolder';
 import FolderBrowser from './FolderBrowser';
 import {DriveApprovalBand,DriveApprovalScreen,UploadBand} from './DriveApproval';
 import AccountMenu from './AccountMenu';
@@ -12,7 +13,7 @@ import Confirm from './Confirm';
 
 const none=async()=>{},nothing=()=>{};
 const drive:DriveActions={connectDrive:async()=>'connected',continueConsentHere:none,driveFolders:async()=>({parent:null,folders:[]}),
- connectFolder:async()=>({kind:'choose',trackers:[]})};
+ connectFolder:async()=>({kind:'choose',trackers:[]}),checkFolder:none,takeFolderLink:()=>'',finishConnect:none};
 const close:CloseActions={closeAccountStart:async()=>({challenge:'c',expiresIn:300}),
  closeAccountConfirm:async()=>({revoked:true,hadGrant:false,sharedTracker:false,deleteFailed:false}),localDownload:async()=>null,signInAgain:none};
 const menu=(extra:Record<string,unknown>={})=>html(h(AccountMenu,{account:'Pat Doe',mode:'local',driveAllowed:true,needsApproval:false,offline:false,waiting:0,
@@ -54,6 +55,22 @@ describe('local mode (GUI page 27)',()=>{
   expect(missing).toContain('Your LifeBuckets tracker isn&#x27;t in this browser.');expect(missing).not.toContain('Connect Google Drive');
   expect((missing.match(/<button/g)||[]).length).toBe(1);
   expect(html(h(StorageFull,{driveAllowed:false,onDownload:nothing,onConnect:nothing}))).toContain('>Download my data</button>');
+ });
+});
+
+describe('Connect a shared folder (GUI pages 34 and 35; SPRINT-013)',()=>{
+ const page=(extra:Record<string,unknown>={})=>html(h(ConnectFolder,{address:'lifebuckets@example.test',actions:drive,onDone:nothing,onCancel:nothing,...extra} as never));
+ it('asks for three things in order, shares with the server’s address, and never mentions the whole Drive as the permission',()=>{
+  const text=page();
+  expect([...text.matchAll(/<h3>(.*?)<\/h3>/g)].map(m=>m[1].trim())).toEqual(['Share a folder','Enter its link','Approve Google']);
+  expect(text).toContain('<code class="share-with">lifebuckets@example.test</code>');expect(text).toContain('<strong>Editor</strong>');
+  expect(text).not.toContain('all of your Google Drive files');
+  expect(text).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Approve with Google<\/button>/);   // not before the link passed
+ });
+ it('says when the address is missing, and finishes by itself when Google’s approval came back in this window',()=>{
+  expect(page({address:undefined})).toContain('LifeBuckets can’t show the address right now.');
+  expect(page({resumed:true,initialLink:'https://drive.google.com/drive/folders/abcdefghijkl'})).toContain('Checking your folder');
+  expect(page({resumed:true})).toContain('Connect this folder');   // approved already, but the link was lost
  });
 });
 

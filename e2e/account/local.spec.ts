@@ -32,6 +32,8 @@ test('DC-34 and DC-46: a whole day in local mode, with the local notice on every
  await button(page,'Continue to Feel').click();await shows(page,'check-in');
  await button(page,'Start planning').click();await shows(page,'overview');
  await page.goto('/?step=thinking');await shows(page,'thinking');
+ // The starter comes with a bucket already planned, so thinking opens on its list; Skip leads to the end.
+ await page.getByRole('button',{name:/^Start: /}).click();await button(page,'Skip the rest and see the list').click();
  await button(page,'Start Do').click();await shows(page,'do');
  await button(page,'Go to Close').click();await shows(page,'close');
  await button(page,'Close day, '+long(TODAY)).click();
@@ -48,6 +50,7 @@ test('DC-34 and DC-46: a whole day in local mode, with the local notice on every
 
 test('DC-34: offline, Register and Log in are disabled',async({page,context})=>{
  await page.goto('/');
+ await expect(page.getByRole('button',{name:'Register with your Google account'})).toBeVisible();   // loaded before the connection goes
  await context.setOffline(true);
  await expect(page.getByRole('button',{name:'Register with your Google account'})).toHaveAttribute('aria-disabled','true');
  await expect(page.getByRole('button',{name:'Log in with your Google account'})).toHaveAttribute('aria-disabled','true');

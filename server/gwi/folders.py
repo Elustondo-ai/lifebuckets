@@ -27,6 +27,7 @@ FILE_FIELDS = "id,name,mimeType,trashed,driveId,parents,shortcutDetails(targetId
 MAX_DEPTH = 20
 SCAN_LIMIT = 200   # folders scanned below a candidate root before it counts as too large
 ROOTS = "proof_roots"
+FOLDERS = "folders"   # the product's registered folders (05's page 42), apart from the proof's
 EVIDENCE = ("folder", "capabilities", "owner", "member", "scan")   # what the proof may withhold, one at a time
 _ID = r"[A-Za-z0-9_-]{10,200}"
 _LINKS = (re.compile(rf"^https://drive\.google\.com/drive/(?:u/\d+/)?folders/({_ID})/?(?:\?[^#\s]*)?$"),
@@ -142,6 +143,22 @@ async def ancestors(account, meta, item="ancestor"):
     return found
 
 
+class DriveIdentity:
+    """One identity's client for these checks, over the Drive adapter: `token` is its async token source."""
+
+    def __init__(self, api, token):
+        self.api, self.token = api, token
+
+    async def get(self, file_id, fields, item=None):
+        return await self.api.fetch(await self.token(), file_id, fields)
+
+    async def children(self, parent_id, folders_only=False, item=None):
+        return await self.api.list(await self.token(), parent_id, folders_only=folders_only)
+
+    async def about(self, item=None):
+        return await self.api.about(await self.token())
+
+
 class FolderChecks:
     """Pablo's five binding checks, as the integration account, with the member's own grant only for `about.get`."""
 
@@ -151,6 +168,34 @@ class FolderChecks:
     async def bind(self, uid, reg_id, link, account, member, withhold=None, scan_limit=None):
         """Registers the folder for `uid` and returns its name, or raises FolderRefused naming the failed check.
         `withhold` drops one piece of evidence (the proof's F4), which must make its check refuse."""
+        folder_id, meta, checks = await self.shared(link, account, withhold)
+
+        def refuse(code, name):
+            checks[name] = "no"
+            raise FolderRefused(code, checks)
+        owners = None if withhold == "owner" else meta.get("owners")
+        owner_ids = [o.get("permissionId") for o in owners or [] if isinstance(o, dict)]
+        if len(owner_ids) != 1 or not isinstance(owner_ids[0], str) or not owner_ids[0]:
+            refuse("owner_unverified", "owner")
+        try:
+            me = None if withhold == "member" else await member.about(item="member")
+        except GoogleError:
+            me = None
+        mine = ((me or {}).get("user") or {}).get("permissionId")
+        if not isinstance(mine, str) or not mine:
+            refuse("owner_unverified", "owner")
+        if owner_ids[0] != mine:
+            refuse("folder_not_owned", "owner")
+        checks["owner"] = "yes"
+        await self._unclaimed(uid, folder_id, meta, account, withhold, scan_limit or self.scan_limit, refuse)
+        checks["unclaimed"] = "yes"
+        await self.registry.claim(uid, reg_id, folder_id, hashlib.sha256((meta.get("name") or "").encode()).hexdigest(),
+                                  owner_hash(owner_ids[0]))
+        return {"id": folder_id, "name": meta.get("name") or "", "checks": checks}
+
+    async def shared(self, link, account, withhold=None):
+        """The checks the account can make alone, before the member approves anything: the link names a folder in My
+        Drive that the account reaches and may edit. It registers nothing and says nothing about who owns the folder."""
         checks = {}
 
         def refuse(code, name):
@@ -175,25 +220,7 @@ class FolderChecks:
         if not isinstance(caps, dict) or caps.get("canEdit") is not True or caps.get("canAddChildren") is not True:
             refuse("folder_not_editable", "editable")
         checks["editable"] = "yes"
-        owners = None if withhold == "owner" else meta.get("owners")
-        owner_ids = [o.get("permissionId") for o in owners or [] if isinstance(o, dict)]
-        if len(owner_ids) != 1 or not isinstance(owner_ids[0], str) or not owner_ids[0]:
-            refuse("owner_unverified", "owner")
-        try:
-            me = None if withhold == "member" else await member.about(item="member")
-        except GoogleError:
-            me = None
-        mine = ((me or {}).get("user") or {}).get("permissionId")
-        if not isinstance(mine, str) or not mine:
-            refuse("owner_unverified", "owner")
-        if owner_ids[0] != mine:
-            refuse("folder_not_owned", "owner")
-        checks["owner"] = "yes"
-        await self._unclaimed(uid, folder_id, meta, account, withhold, scan_limit or self.scan_limit, refuse)
-        checks["unclaimed"] = "yes"
-        await self.registry.claim(uid, reg_id, folder_id, hashlib.sha256((meta.get("name") or "").encode()).hexdigest(),
-                                  owner_hash(owner_ids[0]))
-        return {"name": meta.get("name") or "", "checks": checks}
+        return folder_id, meta, checks
 
     async def _unclaimed(self, uid, folder_id, meta, account, withhold, limit, refuse):
         try:

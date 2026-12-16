@@ -17,7 +17,7 @@ stateDiagram-v2
 
 | Name | Contract |
 | --- | --- |
-| `Registration` | `{state, regId, driveAllowed, formerLink, local}`. GET answers the first four; `local` holds the membership's content-free markers once `recordLocal` has read them. |
+| `Registration` | `{state, regId, driveAllowed, formerLink, local}`, plus `flow: 'four_steps'` and `integrationAddress` in SPRINT-013's Connect. GET answers the first four; `local` holds the membership's content-free markers once `recordLocal` has read them. |
 | `parseRegistration` | Throws unless the state is known and a regId is present exactly when registered. Reads `local`, the markers (ec4500f), or null for a non-member. |
 | `readRegistration(call)` | `GET /api/registration`; offline and refusals throw `RegistrationError` with the code. |
 | `register(call, key)` | `POST /api/register {requestKey}`. The same key returns the same regId. A member's 409 `already_registered` answers `already: true`, and the page continues as Log in. |
