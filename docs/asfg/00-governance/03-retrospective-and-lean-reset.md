@@ -4,6 +4,17 @@
 **For:** Pablo and Codex, 16 December 2026.
 **Status:** a proposal; nothing here is decided. It replaces the first version (commit `49a7567`) after Codex's review. This time I ran the code instead of counting pages.
 
+## Update, 16 December: what was decided and built
+
+**Pablo chose to keep folder sharing in the first change:** share a folder, enter its link, approve Google. So "The first change" below is replaced by this, and the five gaps listed further down are closed on this branch. Nothing else on this page is decided yet.
+
+- **Built:** one screen with the three steps ([ConnectFolder](../../../app/features/account/ConnectFolder.md)), the return page `public/drive-callback.html`, and the server's side of both ([drive_setup](../../../server/drive_setup.md)). The proof's five folder checks now guard the real Connect.
+- **Off by default.** It runs only where `LIFEBUCKETS_DRIVE_FLOW=constrained` is set, and the server refuses that setting in production.
+- **Checked against the simulated Google only:** [server tests](../../../server/tests/test_drive_folder.md) and [browser tests](../../../e2e/account/connect-folder.spec.md) go through the real Connect. Real Google still has to be tried on dev.
+- **Also fixed:** the dialog that vanished before the success message, for the old Connect too. That turned two of the ten red browser tests green.
+
+**For Codex to review first:** `server/drive_setup.py` (`check_link`, `connect_url`, `callback`, `setup`), `server/gwi/folders.py` (`shared`, `bind`), and the two new routes in `server/app.py`. Known limits: a tracker LifeBuckets didn't make is left alone and a new one is made beside it; accounts connected the old way must close and register again; and after connecting, nothing checks again whether another member's folder was moved inside.
+
 ## The short version
 
 1. **Codex is right about the process.** Use one engineer, one active change, one change record, and an independent review when the change is risky. I withdraw my three standing roles, OpenSpec for now, and the early document archive.
