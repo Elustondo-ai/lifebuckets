@@ -4,7 +4,7 @@ These screens come before and at the start of a day. New day opens today. An old
 
 ![Awareness, a mockup: two cards, "Time-critical today" and "In poor condition now", with counts by category and a link to show the red areas.](../gui-specs/v2/images/02a-awareness-summary.png)
 
-*Figure 1: Awareness's summary. This is a GUI v2.1 mockup, not a screenshot; the bar is drawn as it was before SPRINT-014. It draws "Continue: Feel" dark, but in the code it's an outlined step, while "Undo opening" is drawn outlined although it moves the day ([page 07](07-differences-and-questions.md), D1).*
+*Figure 1: Awareness's summary. This is a GUI v2.1 mockup, not a screenshot; the bar is drawn as it was before SPRINT-014. It draws "Continue: Feel" dark, but in the code it's an outlined step, and it draws "Undo opening" outlined. Pablo decided on 17 December that Undo opening becomes dark, because it moves the day ([page 07](07-differences-and-questions.md), D1).*
 
 ## New day (`new-day`)
 
