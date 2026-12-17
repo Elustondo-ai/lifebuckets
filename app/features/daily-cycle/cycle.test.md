@@ -13,7 +13,7 @@ flowchart LR
 | --- | --- | --- |
 | What each screen lists | New day none; Awareness's drill-down A1 and B2; the overview two categories; A to G A1 and A2; the tree all five; Do, Close and Closed as before. A step of another phase opens as a view. The tree's marks are plain marks in Feel, Do and Close, buttons in Plan. | GS-14 |
 | Address | Steps and views round-trip through the query string. | AC26 |
-| Frame | ☰, the chip, the steps bar and line, dark New day and older-day buttons, Planned ahead; a view's header and Return. | Pages 01, 02, 22 |
+| Frame | ☰ (with its voice hook `frame.menu`), the chip, the steps bar and line, dark New day and older-day buttons, Planned ahead; a view's header and Return. | Pages 01, 02, 22 |
 | Offline | The trusted banner and live marks; an untrusted device's disabled marks; disabled dark buttons. | AC11, AC27 |
 | Chip and dots | "3 waiting", "Offline · 3", "Paused · 1", "1 not saved"; `data-waiting` and ", not yet saved". | GS-01, page 24 |
 | Awareness, Feel | Counts, drill-down, Undo opening only before marks or reflections; four Not set sliders and a set one. | GS-11, GS-20, GS-29 |

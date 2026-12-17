@@ -15,3 +15,5 @@
 | Forward | **Start planning** sends `next` with `{energy, mood, stress, motivation, note}` and lands on the overview. Offline it is disabled with "Saving a check-in needs a connection."; a failure says "Your check-in was not saved. Try again." |
 
 Answers read from `cycle.checkIn` come back after Back and on another device. A stored note longer than 280 characters, migrated from Sprint 009, is sent back unchanged.
+
+**Voice (SPRINT-015, catalog page 02).** Each slider, set or not, carries `data-control="check-in.{measure}"`, its value in `data-value` (empty for Not set) and its name in `data-label`. The note's wrapper carries `check-in.note` with the text. The back slot is `check-in.back`, and Start planning is `check-in.start-planning`, which moves the day, so a voice command waits for a yes (C3). Each measure and the note register a setter (`useVoiceSetter`), so the [command bar](CommandBar.md) sets them as a slider, × or typing would. `change` updates the draft as it stands when the change lands, so up to five voice steps in a row each keep the others.

@@ -1,39 +1,38 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {AssistantError,command} from '../../data/assistant';
-import {COMMAND_SCREENS,MARK_FIELD,MARK_KIND,doneLine,type Change,type CommandStep,type Mark} from '../../data/commands';
-import {colors,type Color} from '../../data/model';
-import {useCycle,type CycleContext,type VoiceUndo} from './DailyCycle';
+import {doneLine,type Change,type CommandStep,type Mark,type NoteMode} from '../../data/commands';
+import {phases,type Color,type ColorField,type Phase} from '../../data/model';
+import {FIRST_STEP,ORIGIN_NAMES,useCycle,type CycleContext,type VoicePending,type VoiceUndo} from './DailyCycle';
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 import {findRow,rowName} from './Plan';
+import {menuLabel} from './Menu';
+import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,noteAfter,screenControls,type Found} from './controls';
 
-/** How long a target lights up before the step presses it, so the user sees what happens (page 55). */
+/** How long a target lights up before the step works it, so the user sees what happens (page 55). */
 export const SHOW_MS=600;
 const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 function light(element:Element){element.classList.add('voice-target');setTimeout(()=>element.classList.remove('voice-target'),SHOW_MS*2)}
-export const PRIVACY='Your words and this screen go to OpenAI. It can change colors when you ask. Nothing is kept.';
+/** SPRINT-015's notice (C10), shown while the bar is in use, so before the first send. */
+export const PRIVACY='Your words and this screen go to OpenAI, which doesn’t train on them and may hold them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.';
+const MARK_FIELD:Record<Mark,ColorField>={circle:'status',square:'actionStatusDay'};
+const capital=(text:string)=>text[0].toUpperCase()+text.slice(1);
+/** "Say yes to start planning." becomes "Start planning cancelled." */
+const cancelled=(waiting:VoicePending)=>waiting.undo?'Undo cancelled.':capital(waiting.ask.replace(/^Say yes to /,'').replace(/\.$/,''))+' cancelled.';
+/** A control's value as its hook shows it now (`data-value`), to check an Undo against. */
+function shownValue(control:string):number|string|null|undefined{
+ const element=document.querySelector<HTMLElement>(`[data-control="${CSS.escape(control)}"]`);
+ if(!element)return undefined;
+ const raw=element.dataset.value??'';
+ return kindOf(control)==='measure'?(/^\d+$/.test(raw)?Number(raw):null):raw;
+}
+type Outcome={part:string;change?:Change}|{failed:string};
 
-/** A row's circle or square button on this screen, found as the user would: inside the row (`data-code`), or by its
- *  accessible name where the screen has no row code. Exactly one, or none. */
-export function markButton(itemId:string,mark:Mark,name:string):HTMLButtonElement|null{
- const kind=MARK_KIND[mark]+' for ',named=(b:Element,prefix:string)=>(b.getAttribute('aria-label')??'').startsWith(prefix);
- const inRow=[...document.querySelectorAll(`[data-code="${CSS.escape(itemId)}"] button.color-trigger`)].filter(b=>named(b,kind));
- const found=inRow.length?inRow:[...document.querySelectorAll('button.color-trigger')].filter(b=>named(b,kind+name+':'));
- return found.length===1?found[0] as HTMLButtonElement:null;
-}
-/** The color the button shows now. */
-export function shownColor(button:Element):Color|null{
- const mark=button.querySelector('.indicator');
- return mark?colors.find(c=>mark.classList.contains(c))??null:null;
-}
-function menuItem(label:string){
- return [...document.querySelectorAll<HTMLButtonElement>('.menu-panel button.menu-item')]
-  .find(b=>{const name=b.getAttribute('aria-label')??'';return name===label||name===label+', current screen'})??null;
-}
-
-/** The voice and text bar at the foot of every action bar (SPRINT-014, page 55): for users who have the assistant,
- *  online. The words go to the command route; its checked steps run here as taps would, each lit up first, with
- *  Undo. Anything that is not a command opens the assistant's answer. Its last result lives in the cycle, so it
- *  outlives the screen a step changes. */
+/** The voice and text bar at the foot of every action bar (SPRINT-014's page 55, widened by SPRINT-015): for users who
+ *  have the assistant, online. The words go to the command route with the controls this screen shows and lets you
+ *  use. Its checked steps are checked again here, then each control is lit and worked as a tap would work it, with
+ *  Undo. A control that moves the day waits for a yes, said or typed, matched here and never by the model. Anything
+ *  that is not a command opens the assistant's answer. The last result lives in the cycle, so it outlives the screen
+ *  a step changes. */
 export default function CommandBar(){
  const cycle=useCycle(),latest=useRef<CycleContext>(cycle);latest.current=cycle;
  const voice=cycle.voice,privacyId=useId();
@@ -56,77 +55,140 @@ export default function CommandBar(){
  async function send(text:string){
   const said=text.trim(),c=latest.current;
   if(!said||sending.current||!c.voice)return;
-  sending.current=true;setBusy(true);setProblem(null);c.voice.setResult(null);
-  const key=c.voice.screenKey;
+  const v=c.voice,wait=v.pending;
+  // A yes is matched here, from a short fixed list, and only for what waits on this screen (R3, C3).
+  if(wait){
+   v.setPending(null);
+   if(isYes(said)){setWords('');heard.current='';return void confirm(said,wait)}
+   if(isNo(said)){setWords('');heard.current='';return refuse('“'+said+'” · '+cancelled(wait)+' Nothing else changed.')}
+  }else if(isYes(said)){setWords('');heard.current='';return refuse('Nothing is waiting for a yes. Nothing changed.')}
+  sending.current=true;setBusy(true);setProblem(null);v.setResult(null);
+  const key=v.screenKey;
   try{
-   const answer=await command({...c.voice.about,question:said});
+   const answer=await command({...v.about,question:said},screenControls(document,v.goTo).map(f=>f.listed));
    const now=latest.current.voice;
    if(!now)return;
    if(now.screenKey!==key)return refuse('The screen changed, so nothing was done.');
    setWords('');
-   if(!answer.steps.length)return now.showAnswer(said,answer.answer);
-   await run(said,answer.steps);
+   // The check's refusal goes on the line (R2); any other answer opens in the assistant's sheet.
+   if(!answer.steps.length)return answer.refused?refuse(answer.answer):now.showAnswer(said,answer.answer);
+   // Anything but a yes cancels what was waiting; the words then went on as a command of their own.
+   await run(said,answer.steps,wait?[cancelled(wait).replace(/\.$/,'')]:[]);
   }catch(error){
    latest.current.voice?.setResult({kind:'error',line:error instanceof AssistantError?error.message:'Not sent. Try again.'});
   }finally{sending.current=false;setBusy(false);heard.current=''}
  }
- /** Every step is checked against the screen first (C3, C5, C8); one that fails runs none. */
- async function run(said:string,steps:CommandStep[]){
-  const c=latest.current,v=c.voice!;
-  const checked:{step:CommandStep;button?:HTMLButtonElement;from?:Color;name?:string}[]=[];
-  for(const step of steps){
-   if(step.do==='open'&&!c.phase)return refuse('No day is open, so '+COMMAND_SCREENS[step.screen]+' isn’t available. Nothing changed.');
-   if(step.do==='next'){
-    // The forward button, as the user would press it: only a step (outlined). A dark button moves the day itself, a
-    // phase event, which stays a tap (page 55).
-    const forward=document.querySelector<HTMLButtonElement>('.action-bar .bar-next');
-    if(!forward||forward.getAttribute('aria-disabled')==='true')return refuse('There’s nothing to continue to on this screen. Nothing changed.');
-    if(forward.classList.contains('dark'))return refuse('“'+forward.textContent?.trim()+'” moves your day, so tap it yourself. Nothing changed.');
-    checked.push({step,button:forward,name:forward.textContent?.trim()??''});continue;
+ /** Every step is checked against the controls shown now first (R2, R4, C3); one that fails runs none. The steps then
+  *  run in order; a last one that moves the day waits for a yes instead (C5). */
+ async function run(said:string,steps:CommandStep[],before:string[]){
+  const c=latest.current,v=c.voice!,found=screenControls(document,v.goTo);
+  const text=steps.find(s=>kindOf(s.control)==='text');
+  const note=text?String(found.find(f=>f.listed.name===text.control)?.element.dataset.value??''):'';
+  const result=checkSteps(steps,found,{feel:c.address.screen==='check-in',words:said,note});
+  if('refused' in result)return refuse(result.refused);
+  const undo:VoiceUndo={place:v.place(),changes:[]},parts=[...before];
+  for(const {step,found:f} of result.checked){
+   if(movesDay(step.control)){
+    const ask=askLine(step.control);
+    v.setPending({screenKey:v.now().screenKey,ask,control:step.control});
+    v.setResult({kind:'done',line:doneLine(said,[...parts,ask]),...(undo.changes.length?{undo}:{})});
+    return;
    }
-   if(step.do!=='color'){checked.push({step});continue}
-   const row=findRow(c.view,step.itemId),name=row?rowName(row):step.itemId;
-   const button=c.editable?markButton(step.itemId,step.mark,name):null;
-   const from=button&&button.getAttribute('aria-disabled')!=='true'?shownColor(button):null;
-   if(!button||!from)return refuse('You can’t change '+name+'’s '+step.mark+' on this screen. Nothing changed.');
-   checked.push({step,button,from,name});
-  }
-  const undo:VoiceUndo={place:v.place(),changes:[]};let pressed='';
-  for(const {step,button,from,name} of checked){
-   if(step.do==='menu'){v.setMenuOpen(true);await pause(SHOW_MS);continue}
-   if(step.do==='next'){light(button!);await pause(SHOW_MS);pressed=name!;button!.click();continue}
-   if(step.do==='open'){
-    v.setMenuOpen(true);await pause(SHOW_MS/2);
-    const item=menuItem(COMMAND_SCREENS[step.screen]);
-    if(!item){v.setMenuOpen(false);break}
-    light(item);await pause(SHOW_MS);item.click();continue;
+   if(!step.control.startsWith('frame.go:')){light(f.element);await pause(SHOW_MS)}
+   const outcome=await work(step,f);
+   if('failed' in outcome){
+    v.setResult({kind:'error',line:doneLine(said,[...parts,outcome.failed+(undo.changes.length?'.':'. Nothing changed.')]),
+     ...(undo.changes.length?{undo}:{})});
+    return;
    }
-   light(button!);await pause(SHOW_MS);
-   const change:Change={itemId:step.itemId,name:name!,field:MARK_FIELD[step.mark],mark:step.mark,from:from!,to:step.color};
-   if(from!==step.color){
-    try{await c.actions.setColor({itemId:step.itemId,field:change.field,expected:from!,color:step.color})}
-    catch{
-     v.setResult({kind:'error',line:'“'+said+'” · Couldn’t change '+name+'.',...(undo.changes.length?{undo}:{})});
-     return;
-    }
-   }
-   undo.changes.push(change);
+   parts.push(outcome.part);
+   if(outcome.change)undo.changes.push(outcome.change);
   }
   // Opening the menu alone needs no Undo: the open menu covers the bar, and its own ✕ closes it.
-  const only=steps.every(step=>step.do==='menu');
-  v.setResult({kind:'done',line:doneLine(said,steps,undo.changes,pressed),...(only?{}:{undo})});
+  const menuOnly=result.checked.every(({step})=>step.control==='frame.menu');
+  v.setResult({kind:'done',line:doneLine(said,parts),...(menuOnly?{}:{undo})});
  }
- /** Undo (C6): each color back, expecting the new one, then the screen and the menu as they were. */
- async function undoLast(undo:VoiceUndo){
-  const c=latest.current,failed:string[]=[];
-  for(const change of [...undo.changes].reverse()){
-   const row=findRow(c.view,change.itemId),now=row?(change.field==='status'?row.status:row.actionStatus):null;
-   if(now!==change.to){failed.push(change.name);continue}
-   try{await c.actions.setColor({itemId:change.itemId,field:change.field,expected:change.to,color:change.from})}
-   catch{failed.push(change.name)}
+ /** One control, worked as a tap would: a mark through the same queue as the palette, a measure or a note as its
+  *  own input sets it, a button pressed. Nothing here is written per button. */
+ async function work(step:CommandStep,f:Found):Promise<Outcome>{
+  const c=latest.current,v=c.voice!;
+  if(f.kind==='mark'){
+   const mark=step.control.slice(0,step.control.indexOf(':')) as Mark,itemId=step.control.slice(mark.length+1);
+   const row=findRow(c.view,itemId),name=row?rowName(row):itemId,from=f.listed.value as Color,to=step.value as Color;
+   if(!c.editable)return {failed:'You can’t change '+name+'’s '+mark+' on this screen'};
+   if(from!==to){
+    try{await c.actions.setColor({itemId,field:MARK_FIELD[mark],expected:from,color:to})}
+    catch{return {failed:'Couldn’t change '+name}}
+   }
+   return {part:name+'’s '+mark+' is now '+to,change:{kind:'mark',itemId,name,field:MARK_FIELD[mark],mark,from,to}};
   }
-  c.voice?.restore(undo.place);
-  c.voice?.setResult(failed.length?{kind:'error',line:'Couldn’t undo '+failed.join(', ')+': it changed.'}:{kind:'done',line:'Undone.'});
+  if(f.kind==='measure'||f.kind==='text'){
+   const from=f.kind==='measure'?f.listed.value as number|null:f.element.dataset.value??'';
+   const to=f.kind==='measure'?step.value as number|null:noteAfter(from as string,step.value as NoteMode,step.text??'');
+   if(!v.setValue(step.control,to))return {failed:'Couldn’t change '+f.label};
+   const part=f.kind==='measure'?f.label+(to===null?' not set':' '+to+' of 10'):
+    step.value==='clear'?f.label+' cleared':f.label+(step.value==='add'?' added':' replaced')+': “'+step.text+'”';
+   return {part,change:{kind:'value',control:step.control,label:f.label,from,to}};
+  }
+  if(step.control.startsWith('frame.go:')){
+   // The menu entry, as the user would press it; a step of today's phase opens as a step, any other as a view (C5).
+   const screen=step.control.slice('frame.go:'.length);
+   v.setMenuOpen(true);await pause(SHOW_MS/2);
+   const item=document.querySelector<HTMLElement>(`.menu-panel [data-control="${CSS.escape(step.control)}"]`);
+   if(!item||!isShown(item)||!isEnabled(item)){v.setMenuOpen(false);return {failed:menuLabel(screen)+' isn’t in the menu here'}}
+   light(item);await pause(SHOW_MS);item.click();
+   return {part:menuLabel(screen)+' opened'};
+  }
+  if(!isShown(f.element)||!isEnabled(f.element))return {failed:f.label+' isn’t there any more'};
+  f.element.click();
+  return {part:step.control==='frame.menu'?'Menu opened':f.label+' pressed'};
+ }
+ /** The yes (C3): the waiting control, if this screen still shows it and lets you use it, pressed as a tap; or the
+  *  Undo that waited. The day's new phase is read once the move has answered. */
+ async function confirm(said:string,wait:VoicePending){
+  const c=latest.current,v=c.voice!;
+  if(wait.screenKey!==v.screenKey)return refuse('The screen changed, so nothing was done.');
+  if(wait.undo)return void undoLast(wait.undo,true);
+  const f=screenControls(document,v.goTo).find(x=>x.listed.name===wait.control);
+  if(!f)return refuse('You can’t do that on this screen now. Nothing changed.');
+  const before=c.phase,place=v.place();
+  light(f.element);await pause(SHOW_MS);
+  f.element.click();
+  await pause(50);
+  for(let waited=0;v.now().busy&&waited<20_000;waited+=100)await pause(100);
+  const after=v.now().phase;
+  if(!after||after===before)return v.setResult({kind:'error',line:doneLine(said,[f.label+' didn’t go through. Nothing changed.'])});
+  const undo:VoiceUndo={place,changes:before?[{kind:'day',from:before,to:after}]:[]};
+  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(undo.changes.length&&phases.indexOf(after)>phases.indexOf(before!)?{undo}:{})});
+ }
+ /** Undo (R5, C6): each change back, newest first, expecting what the command set; one that changed since is left
+  *  alone. A day the command moved asks for a yes first, then goes back to the phase and screen it left. */
+ async function undoLast(undo:VoiceUndo,confirmed=false){
+  const c=latest.current,v=c.voice;
+  if(!v)return;
+  const day=undo.changes.find(change=>change.kind==='day');
+  if(day&&!confirmed){
+   const ask='Say yes to move the day back to '+ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from as Phase]}).screen]+'.';
+   v.setPending({screenKey:v.screenKey,ask,undo});
+   return v.setResult({kind:'done',line:ask});
+  }
+  const failed:string[]=[];
+  for(const change of [...undo.changes].reverse()){
+   if(change.kind==='mark'){
+    const row=findRow(c.view,change.itemId),now=row?(change.field==='status'?row.status:row.actionStatus):null;
+    if(now!==change.to){failed.push(change.name);continue}
+    try{await c.actions.setColor({itemId:change.itemId,field:change.field,expected:change.to,color:change.from})}
+    catch{failed.push(change.name)}
+   }else if(change.kind==='value'){
+    if(shownValue(change.control)!==change.to||!v.setValue(change.control,change.from))failed.push(change.label);
+   }else{
+    if(c.phase!==change.to){failed.push('the day');continue}
+    const landing=undo.place.address??{screen:FIRST_STEP[change.from]};
+    if(!await c.send({event:'back',to:change.from},landing))failed.push('the day');
+   }
+  }
+  if(!day)v.restore(undo.place);
+  v.setResult(failed.length?{kind:'error',line:'Couldn’t undo '+failed.join(', ')+': it changed.'}:{kind:'done',line:'Undone.'});
  }
  function listen(){
   if(dictation.active){dictation.stop();return}

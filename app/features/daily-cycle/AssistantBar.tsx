@@ -31,7 +31,7 @@ export function AssistantSheet({screen,ask:about,answered,onClose}:{screen:strin
    <h2 id={titleId}>Assistant · about {screen}</h2>
    {offline?<><p role="status">The assistant needs a connection.</p>
     <button type="button" className="plain-button" aria-label="Close the assistant" onClick={close}>Close</button></>:<>
-    {stage!=='answered'&&<p className="privacy" id={privacyId}>Your question and this screen go to OpenAI to answer. Nothing is kept.</p>}
+    {stage!=='answered'&&<p className="privacy" id={privacyId}>Your question and this screen go to OpenAI to answer. OpenAI doesn’t train on them and may hold them up to 30 days for abuse checks.</p>}
     {stage==='listening'&&<>
      <p>Listening… tap the red button to stop.{words&&<> “{words}”</>}</p>
      <button type="button" className="assistant-mic listening" aria-label="Stop listening" aria-pressed="true"
@@ -56,7 +56,7 @@ export function AssistantSheet({screen,ask:about,answered,onClose}:{screen:strin
     </>}
     {stage==='answered'&&<div className="answer" aria-live="polite">
      <p className="asked">“{words}”</p><p>{answer}</p>
-     <p className="help">Close, or leave this screen, and the conversation is gone. Nothing is kept.</p>
+     <p className="help">Close, or leave this screen, and LifeBuckets forgets the conversation.</p>
      <button type="button" className="plain-button" aria-label="Close the assistant" onClick={close}>Close</button>
     </div>}
    </>}

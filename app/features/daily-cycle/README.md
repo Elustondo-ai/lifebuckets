@@ -10,5 +10,6 @@ Start with the [cycle companion](DailyCycle.md): how a screen is chosen, steps a
 - [The workspace](Workspace.md), every bucket's page, and the tree, which is [the life map](../life-map/README.md) shown as a view.
 - [Do](DoList.md), and [Close and Closed](CloseDay.md).
 - [The menu](Menu.md), [the sync chip](SyncChip.md), [the command bar](CommandBar.md), [the assistant's sheet](AssistantBar.md) and [field dictation](DictationField.md).
+- Voice for every control (SPRINT-015): [the controls a screen shows](controls.md), and [the phrase table](voice-phrases.md) every test uses, with its tests in [voice.test.md](voice.test.md).
 
 SPRINT-012 adds the [account screens](../account/README.md) to the frame, Not today as a recorded outcome (D5), and Close into a copy or a browser snapshot. The unit tests are in [cycle.test.md](cycle.test.md); the browser journeys are in `e2e/daily-cycle/`. Styles are in `cycle.css`.

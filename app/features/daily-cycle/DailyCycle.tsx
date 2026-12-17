@@ -1,4 +1,4 @@
-import {createContext,useCallback,useContext,useEffect,useId,useMemo,useRef,useState,type ReactNode} from 'react';
+import {createContext,useCallback,useContext,useEffect,useId,useMemo,useRef,useState,type Dispatch,type ReactNode,type SetStateAction} from 'react';
 import {displayDay,localDay,opening,phases,type CellColor,type CheckIn,type ColorEdit,type ColorField,type MapRow,
  type MapView,type Phase} from '../../data/model';
 import type {CycleMove,Queued,Unsaved} from '../../data/client';
@@ -14,7 +14,7 @@ import Thinking,{selectedRows} from './Thinking';
 import Workspace from './Workspace';
 import DoList from './DoList';
 import {CloseScreen,Closed} from './CloseDay';
-import Menu from './Menu';
+import Menu,{menuScreens} from './Menu';
 import SyncChip,{SyncBanners} from './SyncChip';
 import {AssistantSheet} from './AssistantBar';
 import CommandBar from './CommandBar';
@@ -132,7 +132,7 @@ export interface CycleContext {
  offline:boolean;trusted:boolean;canMark:boolean;assistant:boolean;
  busy:boolean;pending:number;unsaved:Unsaved[];queued:Queued[];sync?:SyncStatus;reflections:Record<string,string>;
  send:(move:CycleMove,landing?:Address|null,wording?:Wording)=>Promise<boolean>;error:string;focusTick:number;
- draft:CheckIn|null;setDraft:(draft:CheckIn|null)=>void;
+ draft:CheckIn|null;setDraft:Dispatch<SetStateAction<CheckIn|null>>;
  /** The stored phase while a day is open, the address shown, and whether it is a view. */
  phase:Phase|null;address:Address;isView:boolean;
  /** A step within the phase (inside a view it stays a view, keeping the Return chain, unless `asStep`, as the menu's
@@ -154,8 +154,17 @@ export interface CycleContext {
 export interface Place {address:Address|null;stack:Origin[];last:Address|null;menu:boolean}
 export interface VoiceUndo {place:Place;changes:Change[]}
 export interface VoiceResult {kind:'done'|'refused'|'error';line:string;undo?:VoiceUndo}
+/** A step that moves the day, or an Undo that would, waiting for a spoken or typed yes on this screen (R3, C3). */
+export type VoicePending={screenKey:string;ask:string}&({control:string;undo?:undefined}|{undo:VoiceUndo;control?:undefined});
 export interface VoiceControls {
  result:VoiceResult|null;setResult:(result:VoiceResult|null)=>void;
+ pending:VoicePending|null;setPending:(pending:VoicePending|null)=>void;
+ /** SPRINT-015: a control that takes a value (a measure, a note) is set as its own input would set it. */
+ setValue:(control:string,value:unknown)=>boolean;register:(control:string,set:((value:unknown)=>void)|null)=>void;
+ /** The menu's screens, each `frame.go:{screen}` while the menu button is shown. */
+ goTo:readonly string[];
+ /** The cycle as it is now, for a bar whose screen a step has since replaced. */
+ now:()=>{phase:Phase|null;busy:boolean;screenKey:string};
  place:()=>Place;restore:(place:Place)=>void;setMenuOpen:(open:boolean)=>void;
  /** What a command says about this screen, as a question would (05's page 23), and the key that changes with it. */
  about:Omit<AskRequest,'question'>;screenKey:string;
@@ -170,6 +179,12 @@ export function useCycle(){const cycle=useContext(Cycle);if(!cycle)throw Error('
 export function useWaiting(){
  const {queued}=useCycle();
  return (itemId:string,field:ChangeField)=>queued.some(q=>q.itemId===itemId&&q.field===field);
+}
+/** A control that takes a value registers how a tap or a key sets it, for the command bar (SPRINT-015): the latest
+ *  setter, each render, so a step after another sees the screen as it is now. */
+export function useVoiceSetter(control:string,set:(value:unknown)=>void){
+ const {voice}=useCycle(),latest=useRef(set);latest.current=set;
+ useEffect(()=>{voice?.register(control,v=>latest.current(v));return()=>voice?.register(control,null)},[control,!!voice]);
 }
 /** A screen names the Item IDs it shows, so the assistant reads only those. */
 export function useShown(ids:string[]){
@@ -189,7 +204,9 @@ export function DayHeading({prefix}:{prefix?:string}){
  const {view}=useCycle(),day=view.openDay!;
  return <Heading day={day} className="day-heading">{prefix}<time dateTime={day}>{displayDay(day)}</time></Heading>;
 }
-export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string}
+/** `control` is the button's stable name for voice (08's catalog). An outlined forward button without one is
+ *  `frame.next`; a dark one, which moves the day, gets a hook only with its own name, so it asks for a yes. */
+export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string;control?:string}
 /** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot and
  *  the forward slot, and under them the command bar (SPRINT-014), which replaced the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
  *  Return. A disabled button stays focusable, with aria-disabled and its reason. */
@@ -198,8 +215,9 @@ export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?
  const button=(b:BarButton,className:string)=>{
   const off=!!b.disabled||busy;
   const described=[off&&reason?reasonId:'',b.describedBy??''].filter(Boolean).join(' ')||undefined;
+  const control=b.control??(className==='bar-next'&&!b.dark?'frame.next':undefined);
   return <button type="button" className={className+(b.dark?' dark':' outline')} aria-label={b.name} aria-disabled={off||undefined}
-   aria-describedby={described} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
+   aria-describedby={described} data-control={control} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
  };
  return <div className="action-bar">
   {!isView&&error&&<p className="bar-error" role="alert">{error}</p>}
@@ -285,6 +303,8 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const [accountOpen,setAccountOpen]=useState(false),[linking,setLinking]=useState(false),[menu,setMenu]=useState(false);
  const [asking,setAsking]=useState(false),[shown,setShown]=useState<string[]>([]);
  const [answered,setAnswered]=useState<{words:string;answer:string}|null>(null),[voiceResult,setVoiceResult]=useState<VoiceResult|null>(null);
+ const [voicePending,setPending]=useState<VoicePending|null>(null),setters=useRef(new Map<string,(value:unknown)=>void>());
+ const nowRef=useRef<{phase:Phase|null;busy:boolean;screenKey:string}>({phase:null,busy:false,screenKey:''});
  const [thinking,setThinking]=useState<{day:string;ids:string[]}|null>(null);
  const landing=useRef<Address|null>(null),scrollTo=useRef<number|null>(null);
  // The stored phase this page last showed: undefined until the first render, so a link opened at another phase's step
@@ -315,9 +335,12 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const editable=canMark&&!plainMarks;
  const thinkingIds=thinking&&thinking.day===view.openDay?thinking.ids:thinkingList(view,shownAddress.item);
  const screenKey=addressQuery(shownAddress)+' '+(phase??noDay);
+ nowRef.current={phase,busy,screenKey};
  const firstRender=useRef(true);
  useEffect(()=>{
   setError('');setAsking(false);
+  // A yes waits on the screen it was asked on: after a screen change there is nothing waiting (C3).
+  setPending(p=>p&&p.screenKey===screenKey?p:null);
   if(firstRender.current){firstRender.current=false;return}
   setFocusTick(t=>t+1);setAnnounce(screenTitle(shownAddress,view));
   // After the screen's layout, and once more after the heading's focus and late renders, so the page ends where it was.
@@ -404,7 +427,10 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const context:CycleContext={view,today,actions,offline,trusted,canMark,assistant:assistant&&!offline&&mode!=='local',busy,pending,unsaved,queued,
   sync,reflections,send,error,focusTick,draft,setDraft,phase,address:shownAddress,isView,go,open,back,returnLabel,
   origin:returnLabel,editable:editable&&!connecting,plainMarks,setShown,thinkingIds,mode,registration,closedCopy,localClosed,driveApproval,connecting};
- const voice:VoiceControls={result:voiceResult,setResult:setVoiceResult,screenKey,
+ const voice:VoiceControls={result:voiceResult,setResult:setVoiceResult,screenKey,pending:voicePending,setPending,
+  setValue:(control,value)=>{const set=setters.current.get(control);if(!set)return false;set(value);return true},
+  register:(control,set)=>{if(set)setters.current.set(control,set);else setters.current.delete(control)},
+  goTo:menuScreens(phase),now:()=>nowRef.current,
   about:{...askFor(shownAddress,shown,draft),storedNote:view.cycle.checkIn?.note??null},
   place:()=>({address,stack,last,menu}),
   restore:p=>{setMenu(p.menu);scrollTo.current=0;commit(p.address,p.stack,true,p.last)},
@@ -423,7 +449,7 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const reds=feelRows(view).length;
  return <Cycle.Provider value={context}><section className="daily-cycle" aria-busy={busy||undefined}>
   <header className="cycle-header">
-   <button type="button" className="menu-button" aria-label="Menu" aria-expanded={menu} onClick={()=>setMenu(true)}>☰</button>
+   <button type="button" className="menu-button" aria-label="Menu" aria-expanded={menu} data-control="frame.menu" onClick={()=>setMenu(true)}>☰</button>
    {isView?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label={'Return to '+returnLabel}
      onClick={back}>‹ {screenTitle(shownAddress,view,true)}</button></>:
     drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary"

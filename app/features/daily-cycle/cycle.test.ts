@@ -83,7 +83,7 @@ describe('the frame: header, steps, views and the address (GUI pages 01, 02 and 
  });
  it('draws the header with the menu, the sync chip and the account, and the steps bar and line while a day is open',()=>{
   const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'});
-  expect(html).toContain('aria-label="Menu" aria-expanded="false">☰</button>');
+  expect(html).toContain('aria-label="Menu" aria-expanded="false" data-control="frame.menu">☰</button>');
   expect(html).toContain('class="sync-chip green" data-state="saved" aria-label="Sync: everything is saved. Show details"');
   expect(html).toContain('aria-label="Go back to Opening"');expect(html).toContain('aria-label="Plan, current group"');
   expect(html).toContain('aria-label="Overview, done">Overview ✓</button>');
@@ -139,7 +139,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('What should I know about today?');expect(html).toContain('2 areas have a red status.');
   expect(html).toContain('aria-label="A-Life, 1 red"');expect(html).toContain('aria-label="Show the 2 red areas">Show the 2 areas ›</button>');
   expect(html).toContain('aria-label="Undo opening; today will not be open">Undo opening</button>');
-  expect(html).toContain('aria-label="Continue to Feel">Continue: Feel</button>');
+  expect(html).toContain('aria-label="Continue to Feel" data-control="frame.next">Continue: Feel</button>');
   expect(render(view(TODAY,'feel'))).not.toContain('Undo opening');
   expect(render(view(TODAY,'feel',BLANK),null,{reflections:{A1:'kept'}})).not.toContain('Undo opening');
   const drill=render(view(TODAY,'feel'),{screen:'awareness',detail:'reds'});
@@ -152,7 +152,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('How am I arriving today?');
   for(const name of ['Energy','Mood','Stress','Motivation'])expect(html).toContain('aria-label="'+name+', not set"');
   expect(html).not.toContain('Calm</button>');
-  expect(html).toContain('class="bar-next dark" aria-label="Start planning">Start planning</button>');
+  expect(html).toContain('class="bar-next dark" aria-label="Start planning" data-control="check-in.start-planning">Start planning</button>');
   const set=render(view(TODAY,'feel',FOUR,{checkIn:{...NO_ANSWERS,energy:6,note:'Slept badly'}}),{screen:'check-in'});
   expect(set).toContain('aria-valuetext="6 of 10"');expect(set).toContain('aria-label="Clear Energy"');expect(set).toContain('>Slept badly</textarea>');
  });
@@ -163,7 +163,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   const html=render(view(TODAY,'plan'));
   expect(html).toContain('4 planned today, 1 of them sub-buckets inside a row.<br/>1 red · 1 yellow · 1 green · 1 done');
   expect(html).toContain('class="bar-back dark" aria-label="Back to Feel">‹ Back to Feel</button>');
-  expect(html).toContain('aria-label="Continue to A–G planning">Continue: A–G</button>');
+  expect(html).toContain('aria-label="Continue to A–G planning" data-control="frame.next">Continue: A–G</button>');
  });
  it('A to G lists one category’s buckets with the square’s meaning in words, names without their code (GS-09, GS-25)',()=>{
   const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'});

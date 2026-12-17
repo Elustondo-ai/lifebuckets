@@ -1,10 +1,15 @@
 import {useEffect,useRef} from 'react';
 import {displayDay} from '../../data/model';
 import {PHASE_NAMES,STEP_PHASE,useCycle,type ScreenName} from './DailyCycle';
+import type {Phase} from '../../data/model';
 
 const GROUPS:[string,[ScreenName,string][]][]=[['Opening',[['awareness','Awareness'],['check-in','Feel']]],
  ['Plan',[['overview','Whole-life overview'],['planning','Daily planning A–G'],['thinking','Detailed thinking']]],
  ['Do',[['do','Do']]],['Close',[['close','Close']]],['Exploration',[['tree','LifeBuckets tree']]]];
+/** The screens the menu offers while a day is open, each `frame.go:{screen}` for voice (SPRINT-015); none without one. */
+export const menuScreens=(phase:Phase|null):ScreenName[]=>phase?GROUPS.flatMap(([,items])=>items.map(([screen])=>screen)):[];
+/** A menu screen's label, as the menu shows it: "Do", "Whole-life overview". */
+export const menuLabel=(screen:string)=>GROUPS.flatMap(([,items])=>items).find(([s])=>s===screen)?.[1]??screen;
 /** The menu (GUI page 22): every screen, grouped like the steps bar. An item of the stored phase is a step; any other
  *  opens as a view with Return. With no day open the day's items are grey and the tree is left out. */
 export default function Menu({onClose}:{onClose:()=>void}){
@@ -29,7 +34,7 @@ export default function Menu({onClose}:{onClose:()=>void}){
     return <section key={group} className="menu-group" aria-label={group}><h3>{group}</h3><ul>{shown.map(([screen,label])=>{
      const current=address.screen===screen;
      return <li key={screen}>{phase?<button type="button" className={'menu-item'+(current?' current':'')} aria-current={current?'page':undefined}
-       aria-label={label+(current?', current screen':'')} onClick={()=>choose(screen)}>{label} <span aria-hidden="true">›</span></button>:
+       aria-label={label+(current?', current screen':'')} data-control={'frame.go:'+screen} onClick={()=>choose(screen)}>{label} <span aria-hidden="true">›</span></button>:
       <span className="menu-item off">{label} · No day is open</span>}</li>;
     })}</ul></section>;
    })}

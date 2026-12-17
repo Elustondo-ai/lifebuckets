@@ -11,4 +11,5 @@
 | Panel | A dialog "Menu" with `data-screen="menu"`; ✕, Esc or a tap outside closes it and focuses ☰. Head: "LifeBuckets · {day} · day open · {phase}", or "No day open". |
 | Items | Awareness, Feel; Whole-life overview, Daily planning A–G, Detailed thinking; Do; Close; LifeBuckets tree. The current one is bold with `aria-current="page"`. The tree opened from A to G opens that category. |
 | No day open | The day's items are grey with "No day is open", and the tree is left out. |
+| Voice | Each item carries `data-control="frame.go:{screen}"`. `menuScreens(phase)` lists them while a day is open (none without one), so the command bar can offer them before the menu opens. `menuLabel(screen)` is the item's label for the bar's line (SPRINT-015). |
 | Extras | "Assistant, full page ↗" for users who have the assistant; "Tasks · Calendar · History · LATER"; "Opening a screen here never moves your day…". |
