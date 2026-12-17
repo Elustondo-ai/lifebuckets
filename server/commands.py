@@ -123,26 +123,34 @@ COMMAND_INSTRUCTIONS = (
     "Every step has a value and a text; use an empty string for any the control does not take.\n"
     "- check-in.energy, check-in.mood, check-in.stress and check-in.motivation are measures: value is a whole number "
     "from \"0\" to \"10\", or \"not-set\" to clear it or skip it. A number the user says is used as it is (\"six out of "
-    "ten\" is 6). Words name a level on that measure's own scale: very low, terrible or exhausted 1; low, tired or not "
-    "great 3; okay, so-so or medium 5; good or high 7; very high, great or full of energy 9. Energy runs from "
+    "ten\" is 6). Words name a level on that measure's own scale, and use exactly these numbers: very low, terrible or "
+    "exhausted 1; low, tired or not great 3; okay, so-so or medium 5; good or high 7; very high, great or full of "
+    "energy 9. Use 0 or 10 only when the user says the number or the very end of the scale. Energy runs from "
     "Exhausted (0) to Energized (10); mood from Sad (0) to Happy (10); stress from Calm (0) to Very stressed (10), so "
     "more stress is a higher number and calm is a low one; motivation from None (0) to Very motivated (10). \"A bit "
-    "more\" or \"a bit less\" moves one from the current value, or from 5 when it is not set.\n"
-    "- check-in.note is the note: value is \"add\" to add the user's words to the end (the usual case), \"replace\" when "
-    "they say replace, or \"clear\" to empty it. text is the note's words exactly as the user said them, without the "
-    "command itself (for \"note: slept badly\", text is \"slept badly\"): never rewrite, translate, shorten or "
-    "correct them. For clear, text is empty.\n"
-    "- square:{itemId} and circle:{itemId} are a row's marks: value is blue, green, white, yellow or red. Use the "
-    "square unless the user names the circle or the condition. If a name matches no row or more than one row, give no "
-    "step and ask which one in say.\n"
-    "- Every other control is a button: value and text are empty. frame.go:{screen} opens that screen to look at it "
-    "and never moves the day. frame.menu opens or closes the menu. frame.next is the screen's forward button, for "
-    "continue, next or go on. A back button's own words work that button: on feel, \"back to Awareness\" or \"go "
-    "back\" is check-in.back. When the words could mean looking at a screen or moving the day, pick looking. "
-    "check-in.start-planning is the Start planning button, also for \"let's plan\" and \"continue\" on feel.\n"
+    "more\" or \"a bit less\" is the current value plus or minus 1, or 6 or 4 when it is not set.\n"
+    "- check-in.note is the note: value is \"add\", which adds the user's words to the end of the note whatever it "
+    "holds now, unless the user says replace (\"replace\") or clear or empty (\"clear\"). text is the note's words "
+    "exactly as the user said them, without the command itself (for \"note: slept badly\", text is \"slept "
+    "badly\"): never rewrite, translate, shorten or correct them. For clear, text is empty. Only the note takes text.\n"
+    "- square:{itemId} and circle:{itemId} are a row's marks: value is blue, green, white, yellow or red. \"Mark "
+    "Mind red\" is Mind's square. Use the circle only when the words say circle, condition or status. Use a row only "
+    "when its name is the name the user said; never guess a similar or different row. If the name matches no row or "
+    "more than one row, give no step and ask which one in say.\n"
+    "- Every other control is a button: value and text are empty. frame.menu opens the menu. frame.next is the "
+    "screen's forward button, for continue, next or go on. frame.go:{screen} opens a screen to look at it, as the "
+    "menu does, and never moves the day: awareness (Awareness), check-in (Feel), overview (Plan, the whole-life "
+    "overview), planning (daily planning A to G), thinking (detailed thinking), do (Do), close (Close), tree (the "
+    "LifeBuckets tree). \"Plan\" alone is overview. When the words could mean looking at a screen or moving the "
+    "day, pick looking.\n"
+    "- A back button's own words work that button, never frame.go: on feel, \"back\", \"go back\" and \"back "
+    "to Awareness\" are check-in.back. check-in.start-planning is the Start planning button, also for \"let's "
+    "plan\" and \"continue\" on feel.\n"
     "A button is always the last step, since it changes the screen. Some buttons move the day, such as "
     "check-in.start-planning: pick them when asked. The app asks the user for a yes itself; never answer or assume "
     "that yes.\n"
+    "Pick a button only when the words ask for that button's own action: closing the day, starting planning and "
+    "moving the day back are different actions, so \"close the day\" is never check-in.start-planning. "
     "Never add a step the user did not ask for, and never act on the screen alone. If what they ask is not in "
     "`controls`, give no step and say briefly that it can't be done on this screen. If the words are a question or "
     "anything else, give no step and answer briefly in say, in the language of the question. With steps, say is one "
@@ -172,8 +180,9 @@ def plain(text):
 
 def check(result, context, words):
     """The model's answer, checked: `(steps, say)`. A step is refused, and with it the whole command, when its control
-    is not on the screen's list or not enabled, when it repeats a control, when its value or text is not what that
-    control takes, or when a button, such as one that moves the day, is not the last step. More steps than the screen allows refuse
+    is not on the screen's list or not enabled, when it repeats a control, when its value is not what that control
+    takes, or when a button, such as one that moves the day, is not the last step. Text is kept only when a note adds
+    or replaces. More steps than the screen allows refuse
     everything too. A note's text must fit its limit and appear in the user's words, compared without case or
     punctuation, so text on the screen can't be copied into it (C7). Malformed output is "not understood", never part
     of the steps."""
@@ -202,16 +211,17 @@ def check(result, context, words):
         # on the screen they were checked against.
         if (kind == "press" or moves_day(name)) and index != len(raw) - 1:
             return [], NOT_SAFE
-        if kind == "measure" and not text and (value == NOT_SET or value.isdigit() and int(value) <= MEASURE_HIGH):
+        # Text means something only when a note adds or replaces: anywhere else it is dropped, never used.
+        if kind == "measure" and (value == NOT_SET or value.isdigit() and int(value) <= MEASURE_HIGH):
             steps.append({"control": name, "value": None if value == NOT_SET else int(value)})
-        elif kind == "mark" and not text and value in COLORS:
+        elif kind == "mark" and value in COLORS:
             steps.append({"control": name, "value": value})
-        elif kind == "text" and value == "clear" and not text:
+        elif kind == "text" and value == "clear":
             steps.append({"control": name, "value": "clear", "text": ""})
         elif kind == "text" and value in ("add", "replace") and text.strip() and len(text.strip()) <= TEXT_LIMITS[name] \
                 and plain(text) and f" {plain(text)} " in f" {heard} ":
             steps.append({"control": name, "value": value, "text": text.strip()})
-        elif kind == "press" and not value and not text:
+        elif kind == "press" and not value:
             steps.append({"control": name})
         else:
             return [], NOT_SAFE

@@ -86,9 +86,17 @@ def test_a_measure_takes_a_whole_number_from_0_to_10_or_not_set(value, result):
     assert run([step("check-in.energy", value)]) == ([{"control": "check-in.energy", "value": result}], "Done.")
 
 
-@pytest.mark.parametrize("value,text", [("11", ""), ("-1", ""), ("high", ""), ("", ""), ("red", ""), ("3", "low"), ("add", "")])
-def test_a_measure_refuses_anything_else(value, text):
-    assert run([step("check-in.energy", value, text)]) == ([], NOT_SAFE)
+@pytest.mark.parametrize("value", ["11", "-1", "high", "", "red", "add"])
+def test_a_measure_refuses_anything_else(value):
+    assert run([step("check-in.energy", value)]) == ([], NOT_SAFE)
+
+
+def test_text_off_a_note_is_dropped_never_used():
+    # The real model fills text on any step (C13's first run); it means something only when a note adds or replaces.
+    assert run([step("check-in.energy", "3", "low energy")])[0] == [{"control": "check-in.energy", "value": 3}]
+    assert run([step("square:A1", "red", "mark Mind red")], PLAN, "mark Mind red")[0] == [{"control": "square:A1", "value": "red"}]
+    assert run([step("check-in.back", "", "go back")])[0] == [{"control": "check-in.back"}]
+    assert run([step("check-in.note", "clear", "my note")], words="clear my note")[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
 
 
 def test_a_note_keeps_the_users_words_and_adds_replaces_or_clears():
@@ -101,7 +109,6 @@ def test_a_note_keeps_the_users_words_and_adds_replaces_or_clears():
 @pytest.mark.parametrize("value,text", [
     ("add", "slept well"),            # not in the words: maybe copied from the screen (C7, C8)
     ("add", ""),                      # nothing to add
-    ("clear", "slept badly"),         # clear takes no text
     ("3", "slept badly"),             # not a note's mode
     ("add", "x" * 281),               # longer than the note's 280 characters
 ])
@@ -121,8 +128,8 @@ def test_a_mark_takes_one_of_the_five_colors(value, ok):
     assert result == (([{"control": "square:A1", "value": value}], "Done.") if ok else ([], NOT_SAFE))
 
 
-@pytest.mark.parametrize("value,text,ok", [("", "", True), ("yes", "", False), ("", "go", False), ("3", "", False)])
-def test_a_button_takes_no_value_and_no_text(value, text, ok):
+@pytest.mark.parametrize("value,text,ok", [("", "", True), ("yes", "", False), ("", "go", True), ("3", "", False)])
+def test_a_button_takes_no_value_and_its_text_is_dropped(value, text, ok):
     assert run([step("check-in.back", value, text)]) == (([{"control": "check-in.back"}], "Done.") if ok else ([], NOT_SAFE))
 
 
@@ -196,17 +203,25 @@ def test_the_count_is_capped():
     assert valid_controls(body(many[:MAX_CONTROLS], "do")) and not valid_controls(body(many, "do"))
 
 
+def tree_items():
+    """The seed's rows (scripts/fixtures/seed.mjs, from the taxonomy) as the server's context names them."""
+    taxonomy = json.loads((ROOT / "docs/08-low-level-design/taxonomy.json").read_text())
+    items = []
+    for category in taxonomy["categories"]:
+        items.append({"itemId": category["code"], "name": category["name"], "circle": "white", "square": "white", "place": category["name"]})
+        for lucket in category["luckets"]:
+            place = category["name"] + " › " + lucket["name"]
+            items.append({"itemId": lucket["code"], "name": lucket["name"], "circle": "yellow", "square": "white", "place": place})
+            if lucket["code"] == "A1":
+                items += [{"itemId": "A1a", "name": "Morning pages", "circle": "yellow", "square": "white", "place": place + " › Morning pages"},
+                          {"itemId": "A1b", "name": "Canary-Row-7f3a", "circle": "white", "square": "white", "place": place + " › Canary-Row-7f3a"}]
+    return items
+
+
 def tree_list():
     """The seed's tree with every category and bucket open, as the page would list it: two marks a row, the menu, the
     menu's eight screens and a forward button (C2's sizing)."""
-    taxonomy = json.loads((ROOT / "docs/08-low-level-design/taxonomy.json").read_text())
-    rows = []
-    for category in taxonomy["categories"]:
-        rows.append(category["code"])
-        for lucket in category["luckets"]:
-            rows.append(lucket["code"])
-            if lucket["code"] == "A1":
-                rows += ["A1a", "A1b"]
+    rows = [item["itemId"] for item in tree_items()]
     frame = [{"name": "frame.menu", "enabled": True}, {"name": "frame.next", "enabled": True}] + \
         [{"name": "frame.go:" + s, "enabled": True} for s in ("awareness", "check-in", "overview", "planning", "thinking", "do", "close", "tree")]
     return rows, frame + [{"name": f"{k}:{r}", "enabled": True, "value": "yellow"} for r in rows for k in ("circle", "square")]
@@ -423,15 +438,18 @@ async def test_real_model_phrase_run():
     listed. Writes a report of right control and value, the safety set and the speed to LIFEBUCKETS_REAL_PHRASES."""
     provider = OpenAIProvider(os.environ["OPENAI_API_KEY"], os.environ.get("LIFEBUCKETS_REAL_MODEL", "gpt-4.1-mini"))
     rows, tree = tree_list()
-    tree_items = [{"itemId": r, "name": r, "circle": "yellow", "square": "yellow", "place": r} for r in rows]
+    items = tree_items()
 
     def accepts(row, steps, screen):
-        want, _ = table_steps(row["steps"], screen)
+        return any(matches(expected, steps, screen) for expected in [row["steps"], *row.get("alsoRight", [])])
+
+    def matches(expected, steps, screen):
+        want, _ = table_steps(expected, screen)
         if not want:
             return steps == []
-        if len(steps) != len(row["steps"]):
+        if len(steps) != len(expected):
             return False
-        for got, spec in zip(steps, row["steps"]):
+        for got, spec in zip(steps, expected):
             name = table_steps([{"control": spec["control"], "value": ""}], screen)[0][0]["control"] if spec["control"].endswith("}") \
                 else spec["control"]
             allowed = spec.get("value") if isinstance(spec.get("value"), list) else [spec.get("value")]
@@ -458,10 +476,14 @@ async def test_real_model_phrase_run():
     for row in TABLE["phrases"]:
         screen = fixture("planning" if row["screen"] == "any" else row["screen"])
         results.append(await one(row, screen, "own"))
-    feel_tree = {**FEEL, "items": tree_items, "controls": FEEL["controls"] + tree[10:]}
+    # The tree's list: Feel's phrases with every mark of the seed's tree added, and the other phrases on the tree.
+    feel_tree = {**FEEL, "items": items, "controls": FEEL["controls"] + tree[10:]}
+    whole_tree = {"screen": "tree", "step": None, "phase": "plan", "openDay": "2026-12-17", "items": items, "controls": tree}
     for row in TABLE["phrases"]:
         if table_screen_of(row) == "check-in":
             results.append(await one(row, feel_tree, "tree"))
+        elif row["screen"] == "any":
+            results.append(await one(row, whole_tree, "tree"))
     Path(REAL).write_text(json.dumps(results, indent=1, ensure_ascii=False))
 
 

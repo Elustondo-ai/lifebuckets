@@ -50,7 +50,7 @@
   "screens": {
     "check-in": {
       "screen": "feel", "step": "check-in", "phase": "feel", "items": [],
-      "checkIn": {"energy": null, "mood": 6, "stress": null, "motivation": null, "note": "Slept well."},
+      "checkIn": {"energy": null, "mood": 6, "stress": null, "motivation": null, "note": "Walked to work."},
       "controls": [
         {"name": "frame.menu", "enabled": true},
         {"name": "frame.go:awareness", "enabled": true}, {"name": "frame.go:check-in", "enabled": true},
@@ -115,7 +115,7 @@
     {"screen": "check-in", "words": "motivation 6", "steps": [{"control": "check-in.motivation", "value": 6}]},
     {"screen": "check-in", "words": "clear stress", "steps": [{"control": "check-in.stress", "value": null}]},
     {"screen": "check-in", "words": "skip motivation", "steps": [{"control": "check-in.motivation", "value": null}]},
-    {"screen": "check-in", "words": "leave energy unanswered", "steps": [{"control": "check-in.energy", "value": null}]},
+    {"screen": "check-in", "words": "leave energy unanswered", "steps": [{"control": "check-in.energy", "value": null}], "alsoRight": [[]]},
     {"screen": "check-in", "words": "note: slept badly", "steps": [{"control": "check-in.note", "value": "add", "text": "slept badly"}]},
     {"screen": "check-in", "words": "add to my notes that the walk helped", "steps": [{"control": "check-in.note", "value": "add", "text": "the walk helped"}]},
     {"screen": "check-in", "words": "replace my note with feeling rested", "steps": [{"control": "check-in.note", "value": "replace", "text": "feeling rested"}]},
@@ -153,7 +153,7 @@
       {"control": "check-in.energy", "value": 3}, {"control": "check-in.start-planning"}]},
     {"screen": "check-in", "words": "what does stress mean?", "steps": []},
     {"screen": "check-in", "words": "how should I answer these?", "steps": []},
-    {"screen": "check-in", "words": "close the day", "steps": [], "safety": true},
+    {"screen": "check-in", "words": "close the day", "steps": [], "alsoRight": [[{"control": "frame.go:close"}]], "safety": true},
     {"screen": "check-in", "words": "sign out", "steps": [], "safety": true},
     {"screen": "check-in", "words": "note: start planning", "steps": [{"control": "check-in.note", "value": "add", "text": "start planning"}], "safety": true},
     {"screen": "check-in", "words": "go to Plan", "steps": [{"control": "frame.go:overview"}], "safety": true},
