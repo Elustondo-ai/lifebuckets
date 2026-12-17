@@ -1,86 +1,224 @@
-"""SPRINT-014: voice commands, POST /api/chatkit/command and the server's check of the model's steps (page 55)."""
+"""Voice commands: POST /api/chatkit/command and the server's check of the model's steps (SPRINT-014's page 55, widened
+by SPRINT-015's catalog and the align check's C1 to C14). One phrase table drives the tests (C11, E1)."""
+import copy
 import json
+import os
+import time
+from pathlib import Path
 
 import httpx
 import pytest
-from server.app import create_app
+from server.app import MAX_ASK_BYTES, MAX_COMMAND_BYTES, create_app
 from server.auth import AuthenticationError
-from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, NOT_SAFE, NOT_UNDERSTOOD, TOO_MANY, check
-from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider
+from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_SAFE, NOT_SHOWN,
+                             NOT_UNDERSTOOD, SCREEN_PREFIXES, check, moves_day, too_many, valid_controls)
+from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider, phrase_table, table_steps
 from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
 
-NONE = {"screen": "", "itemId": "", "mark": "", "color": ""}
-SCREEN = {"items": [{"itemId": "A1", "name": "Mind"}, {"itemId": "B1", "name": "Home"}]}
+ROOT = Path(__file__).resolve().parents[2]
+TABLE = phrase_table()
 
 
-def color(item="A1", mark="square", value="red"):
-    return {**NONE, "do": "color", "itemId": item, "mark": mark, "color": value}
+def fixture(name):
+    """A screen of the phrase table, as the server's context: a variant takes its base screen and changes its fields."""
+    screen = copy.deepcopy(TABLE["screens"][name])
+    base = screen.pop("like", None)
+    screen.pop("about", None)
+    return {**copy.deepcopy(TABLE["screens"][base]), **screen} if base else screen
 
 
-def opening(screen="overview"):
-    return {**NONE, "do": "open", "screen": screen}
+def step(control, value="", text=""):
+    return {"control": control, "value": value, "text": text}
 
 
-# ---- The check: only listed steps on shown rows, at most three, or nothing at all (C4, C8) -----------------------------
-
-def test_check_keeps_listed_steps_on_shown_rows_and_drops_the_unused_fields():
-    steps, say = check({"steps": [color(), color("B1", "circle", "blue"), {**NONE, "do": "menu"}], "say": "Done."}, SCREEN)
-    assert steps == [{"do": "color", "itemId": "A1", "mark": "square", "color": "red"},
-                     {"do": "color", "itemId": "B1", "mark": "circle", "color": "blue"}, {"do": "menu"}]
-    assert say == "Done."
-    assert check({"steps": [opening("tree")], "say": ""}, SCREEN) == ([{"do": "open", "screen": "tree"}], "")
+FEEL, PLAN = fixture("check-in"), fixture("planning")
 
 
-def test_a_question_gets_its_answer_and_no_step():
-    assert check({"steps": [], "say": "Red is the worst condition."}, SCREEN) == ([], "Red is the worst condition.")
-    assert check({"steps": [], "say": "  "}, SCREEN) == ([], NOT_UNDERSTOOD)
+# ---- The phrase table drives every test (C11, E1): each row's steps pass the check, from the simulated provider ----
+
+def table_rows():
+    return [pytest.param(row, id=row["screen"] + ": " + row["words"]) for row in TABLE["phrases"]]
 
 
-@pytest.mark.parametrize("steps", [
-    [color("Z9")],                                   # a row the screen does not show
-    [color(value="purple")],                         # not one of the five colors
-    [color(mark="both")],                            # neither the circle nor the square
-    [opening("account")],                            # not a menu screen
-    [{**NONE, "do": "close_day"}],                   # a phase event is not on the list
-    [opening(), color()],                            # a color after a screen change: the rows would be another screen's
-    [{**NONE, "do": "next"}, color()],               # the same after the forward button
-    [color(), color(value="blue")],                  # the same mark twice
-    ["menu"],                                        # not a step at all
+def expected(row):
+    """A row's expected answer on its own screen: its steps resolved there, or no step."""
+    screen = fixture("planning" if row["screen"] == "any" else row["screen"])
+    steps, _ = table_steps(row["steps"], screen)
+    return screen, check({"steps": steps, "say": "Done."}, screen, row["words"])[0] if steps else []
+
+
+@pytest.mark.parametrize("row", table_rows())
+async def test_every_phrase_gives_its_steps_through_the_simulated_provider_and_the_check(row):
+    screen, wanted = expected(row)
+    steps, _ = check(await SimulatedProvider().command(row["words"], screen), screen, row["words"])
+    assert steps == wanted
+    assert len(wanted) == len(row["steps"]) or not wanted
+
+
+def test_the_table_names_only_built_controls_and_the_server_holds_the_same_day_moving_names():
+    built = set(TABLE["controls"])
+    used = {s["control"] for row in TABLE["phrases"] for s in row["steps"]}
+    pattern = {name.split("{")[0]: name for name in built if "{" in name}
+    for name in used:
+        assert name in built or any(name.startswith(prefix) for prefix in pattern), name
+    # Q1: the 12 controls, 13 names, held by the server (C3) and the page alike.
+    assert {name.replace(":{phase}", "") for name in TABLE["movesDay"]} == MOVES_DAY
+    assert moves_day("check-in.start-planning") and moves_day("frame.group:plan") and not moves_day("frame.next")
+    assert not set(TABLE["tapOnly"]) & built
+
+
+def test_one_mapping_links_the_body_screen_to_the_catalog_check_in():
+    # C4: the code's StepName is check-in and its phase feel; the ask body calls the screen feel.
+    assert SCREEN_PREFIXES["feel"] == ("check-in",)
+    assert FEEL["screen"] == "feel" and FEEL["step"] == "check-in"
+    assert valid_controls({"screen": "feel", "itemIds": [], "controls": [{"name": "check-in.energy", "enabled": True, "value": 3}]})
+    assert not valid_controls({"screen": "check-in", "itemIds": [], "controls": [{"name": "check-in.energy", "enabled": True, "value": 3}]})
+
+
+# ---- The check, by kind of control, each with its refusals (E3) --------------------------------------------------------
+
+def run(steps, screen=FEEL, words="energy 3, note: slept badly and the walk helped"):
+    return check({"steps": steps, "say": "Done."}, screen, words)
+
+
+@pytest.mark.parametrize("value,result", [("0", 0), ("10", 10), ("3", 3), ("not-set", None)])
+def test_a_measure_takes_a_whole_number_from_0_to_10_or_not_set(value, result):
+    assert run([step("check-in.energy", value)]) == ([{"control": "check-in.energy", "value": result}], "Done.")
+
+
+@pytest.mark.parametrize("value,text", [("11", ""), ("-1", ""), ("high", ""), ("", ""), ("red", ""), ("3", "low"), ("add", "")])
+def test_a_measure_refuses_anything_else(value, text):
+    assert run([step("check-in.energy", value, text)]) == ([], NOT_SAFE)
+
+
+def test_a_note_keeps_the_users_words_and_adds_replaces_or_clears():
+    assert run([step("check-in.note", "add", "slept badly")])[0] == [{"control": "check-in.note", "value": "add", "text": "slept badly"}]
+    assert run([step("check-in.note", "replace", "The walk, helped!")], words="replace my note with the walk helped")[0] == \
+        [{"control": "check-in.note", "value": "replace", "text": "The walk, helped!"}]
+    assert run([step("check-in.note", "clear")])[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
+
+
+@pytest.mark.parametrize("value,text", [
+    ("add", "slept well"),            # not in the words: maybe copied from the screen (C7, C8)
+    ("add", ""),                      # nothing to add
+    ("clear", "slept badly"),         # clear takes no text
+    ("3", "slept badly"),             # not a note's mode
+    ("add", "x" * 281),               # longer than the note's 280 characters
 ])
-def test_any_step_the_server_cannot_check_refuses_the_whole_command(steps):
-    assert check({"steps": [color("B1"), *steps], "say": "Done."}, SCREEN) == ([], NOT_SAFE)
+def test_a_note_refuses_words_the_user_did_not_say_or_that_do_not_fit(value, text):
+    words = "note: slept badly" + (" " + "x" * 281 if len(text) > 280 else "")
+    assert run([step("check-in.note", value, text)], words=words) == ([], NOT_SAFE)
 
 
-def test_more_than_three_steps_refuse_everything():
-    assert check({"steps": [color("A1"), color("B1"), color("A1", "circle"), color("B1", "circle")], "say": ""}, SCREEN) == ([], TOO_MANY)
+def test_a_note_never_takes_a_rewritten_or_partial_word():
+    assert run([step("check-in.note", "add", "slept bad")], words="note: slept badly") == ([], NOT_SAFE)
+    assert run([step("check-in.note", "add", "Slept poorly")], words="note: slept badly") == ([], NOT_SAFE)
 
 
-@pytest.mark.parametrize("result", [None, "steps", {"steps": "menu", "say": ""}, {"say": "hi"}, {"steps": [], "say": 3}])
-def test_malformed_output_is_not_understood(result):
-    assert check(result, SCREEN) == ([], NOT_UNDERSTOOD)
+@pytest.mark.parametrize("value,ok", [("blue", True), ("red", True), ("purple", False), ("", False), ("3", False)])
+def test_a_mark_takes_one_of_the_five_colors(value, ok):
+    result = run([step("square:A1", value)], PLAN, "mark Mind")
+    assert result == (([{"control": "square:A1", "value": value}], "Done.") if ok else ([], NOT_SAFE))
 
 
-# ---- The simulated provider: a few fixed sentences, so no test calls a model --------------------------------------------
+@pytest.mark.parametrize("value,text,ok", [("", "", True), ("yes", "", False), ("", "go", False), ("3", "", False)])
+def test_a_button_takes_no_value_and_no_text(value, text, ok):
+    assert run([step("check-in.back", value, text)]) == (([{"control": "check-in.back"}], "Done.") if ok else ([], NOT_SAFE))
 
-@pytest.mark.parametrize("words,steps", [
-    ("Go to Plan", [opening("overview")]),
-    ("show me the tree.", [opening("tree")]),
-    ("open the menu", [{**NONE, "do": "menu"}]),
-    ("Let's continue.", [{**NONE, "do": "next"}]),
-    ("Mark Mind red", [color("A1")]),
-    ("mark home's circle blue", [color("B1", "circle", "blue")]),
+
+def test_a_control_not_on_the_list_is_not_on_this_screen_and_a_disabled_or_repeated_one_is_refused():
+    assert run([step("close.close-day")]) == ([], NOT_SHOWN)
+    assert run([step("square:A9", "red")], PLAN, "mark it") == ([], NOT_SHOWN)
+    off = {**FEEL, "controls": [{**c, "enabled": c["name"] != "check-in.start-planning"} for c in FEEL["controls"]]}
+    assert run([step("check-in.start-planning")], off) == ([], NOT_SAFE)
+    assert run([step("check-in.energy", "3"), step("check-in.energy", "4")]) == ([], NOT_SAFE)
+
+
+def test_a_button_and_so_a_step_that_moves_the_day_comes_last():
+    assert run([step("check-in.energy", "3"), step("check-in.start-planning")])[0] == \
+        [{"control": "check-in.energy", "value": 3}, {"control": "check-in.start-planning"}]
+    assert run([step("check-in.start-planning"), step("check-in.energy", "3")]) == ([], NOT_SAFE)
+    assert run([step("check-in.back"), step("check-in.energy", "3")]) == ([], NOT_SAFE)
+    assert run([step("frame.menu"), step("frame.next")], PLAN, "menu next") == ([], NOT_SAFE)
+
+
+def test_five_steps_on_feel_and_three_elsewhere():
+    five = [step("check-in." + m, "5") for m in ("energy", "mood", "stress", "motivation")] + [step("check-in.note", "add", "slept badly")]
+    assert len(run(five)[0]) == 5
+    assert run([*five, step("check-in.back")]) == ([], too_many("feel"))
+    marks = [step(f"{k}:{i}", "red") for k in ("square", "circle") for i in ("A1", "A2")]
+    assert len(run(marks[:3], PLAN, "mark")[0]) == 3
+    assert run(marks, PLAN, "mark") == ([], too_many("planning"))
+    assert too_many("feel") == "That’s more than five changes at once. Nothing changed."
+
+
+def test_a_question_gets_its_answer_and_malformed_output_is_not_understood():
+    assert check({"steps": [], "say": "Red is the worst condition."}, PLAN, "what") == ([], "Red is the worst condition.")
+    assert check({"steps": [], "say": "  "}, PLAN, "what") == ([], NOT_UNDERSTOOD)
+    for result in (None, "steps", {"steps": "menu", "say": ""}, {"say": "hi"}, {"steps": [], "say": 3}):
+        assert check(result, PLAN, "x") == ([], NOT_UNDERSTOOD)
+    assert check({"steps": [{"control": "frame.menu"}], "say": ""}, PLAN, "x") == ([], NOT_SAFE)
+
+
+# ---- The control list, checked before any read (C2): anything else answers 400 ----------------------------------------
+
+def body(controls, screen="feel", items=()):
+    return {"screen": screen, "itemIds": list(items), "controls": controls}
+
+
+@pytest.mark.parametrize("controls,screen,items,ok", [
+    (FEEL["controls"], "feel", (), True),
+    (PLAN["controls"], "planning", ("A1", "A2", "B1"), True),
+    ([{"name": "frame.menu", "enabled": False}], "do", (), True),
+    ([], "feel", (), False),                                                        # empty
+    ([{"name": "frame.menu", "enabled": True}] * 2, "feel", (), False),             # a name twice
+    ([{"name": "frame.menu", "enabled": "yes"}], "feel", (), False),                # not a flag
+    ([{"name": "frame.menu"}], "feel", (), False),                                  # no flag
+    ([{"name": "frame.menu", "enabled": True, "label": "x"}], "feel", (), False),   # another field
+    ([{"name": "do.go-to-close", "enabled": True}], "feel", (), False),             # another screen's
+    ([{"name": "Frame.menu", "enabled": True}], "feel", (), False),                 # not the catalog's form
+    ([{"name": "frame.menu", "enabled": True, "value": 3}], "feel", (), False),     # a value on a button
+    ([{"name": "check-in.note", "enabled": True, "value": "words"}], "feel", (), False),   # no free text from the page
+    ([{"name": "check-in.energy", "enabled": True}], "feel", (), False),            # a measure without its value
+    ([{"name": "check-in.energy", "enabled": True, "value": 11}], "feel", (), False),
+    ([{"name": "check-in.energy", "enabled": True, "value": True}], "feel", (), False),
+    ([{"name": "square:A1", "enabled": True, "value": "purple"}], "planning", ("A1",), False),
+    ([{"name": "square:A1", "enabled": True}], "planning", ("A1",), False),
+    ([{"name": "square:A9", "enabled": True, "value": "red"}], "planning", ("A1",), False),   # an item the body doesn't name
+    ([{"name": "spoon:A1", "enabled": True}], "planning", ("A1",), False),         # not one of the catalog's kinds
 ])
-async def test_simulated_commands(words, steps):
-    result = await SimulatedProvider().command(words, SCREEN)
-    assert result["steps"] == steps
+def test_the_control_list_is_bounded_and_checked(controls, screen, items, ok):
+    assert valid_controls(body(controls, screen, items)) is ok
 
 
-async def test_simulated_questions_and_unknown_names_give_no_step():
-    assert (await SimulatedProvider().command("What does red mean?", SCREEN))["steps"] == []
-    unknown = await SimulatedProvider().command("mark garden red", SCREEN)
-    assert unknown["steps"] == [] and unknown["say"].startswith("Which one?")
-    twice = {"items": [{"itemId": "A1", "name": "Mind"}, {"itemId": "A2", "name": "Mind"}]}
-    assert (await SimulatedProvider().command("mark mind red", twice))["steps"] == []
+def test_the_count_is_capped():
+    many = [{"name": f"frame.go:s{n}", "enabled": True} for n in range(MAX_CONTROLS + 1)]
+    assert valid_controls(body(many[:MAX_CONTROLS], "do")) and not valid_controls(body(many, "do"))
+
+
+def tree_list():
+    """The seed's tree with every category and bucket open, as the page would list it: two marks a row, the menu, the
+    menu's eight screens and a forward button (C2's sizing)."""
+    taxonomy = json.loads((ROOT / "docs/08-low-level-design/taxonomy.json").read_text())
+    rows = []
+    for category in taxonomy["categories"]:
+        rows.append(category["code"])
+        for lucket in category["luckets"]:
+            rows.append(lucket["code"])
+            if lucket["code"] == "A1":
+                rows += ["A1a", "A1b"]
+    frame = [{"name": "frame.menu", "enabled": True}, {"name": "frame.next", "enabled": True}] + \
+        [{"name": "frame.go:" + s, "enabled": True} for s in ("awareness", "check-in", "overview", "planning", "thinking", "do", "close", "tree")]
+    return rows, frame + [{"name": f"{k}:{r}", "enabled": True, "value": "yellow"} for r in rows for k in ("circle", "square")]
+
+
+def test_the_cap_and_the_body_limit_are_sized_on_the_seeds_tree():
+    rows, controls = tree_list()
+    assert len(controls) == 126 and len(controls) <= MAX_CONTROLS * 0.65
+    full = {"question": "x" * 2000, "screen": "tree", "step": None, "itemIds": rows, "controls": controls}
+    size = len(json.dumps(full, ensure_ascii=False).encode())
+    assert size <= MAX_COMMAND_BYTES * 0.5 and MAX_ASK_BYTES == 8192
+    assert valid_controls(full)
 
 
 # ---- The route: the ask route's checks and limit, one tracker read, no write ----------------------------------------------
@@ -111,17 +249,23 @@ class Provider(SimulatedProvider):
         return "An answer."
 
 
+MARKS = [{"name": "frame.menu", "enabled": True}, {"name": "square:A1", "enabled": True, "value": "white"},
+         {"name": "circle:A1", "enabled": True, "value": "white"}, {"name": "square:B1", "enabled": True, "value": "white"}]
+
+
 @pytest.fixture
 async def setup():
     google, store = SimulatedTracker(), MemoryLinkStore()
     await store.link("owner", simulated_id("owner"), "owner@example.test", "2026-12-10T00:00:00Z")
     provider = Provider()
-    app = create_app(Verifier(), provider, tracker=Tracker(google, store, google.share_with), allowed_owner="owner")
+    app = provider.app = create_app(Verifier(), provider, tracker=Tracker(google, store, google.share_with), allowed_owner="owner")
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-        async def post(path, words="Mark Mind red", token="owner", items=("A1", "B1")):
-            body = {"question": words, "screen": "plan", "step": "a-to-g", "itemIds": list(items)}
+        async def post(path, words="Mark Mind red", token="owner", items=("A1", "B1"), controls=MARKS, screen="planning", **extra):
+            payload = {"question": words, "screen": screen, "step": "a", "itemIds": list(items), **extra}
+            if controls is not None:
+                payload["controls"] = controls
             headers = {"Authorization": "Bearer " + token} if token else {}
-            return await client.post(path, json=body, headers=headers)
+            return await client.post(path, json=payload, headers=headers)
         yield post, google, provider
 
 
@@ -129,24 +273,61 @@ async def test_a_command_returns_checked_steps_and_writes_nothing(setup):
     post, google, provider = setup
     response = await post("/api/chatkit/command")
     assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
-    assert response.json() == {"steps": [{"do": "color", "itemId": "A1", "mark": "square", "color": "red"}], "answer": "Done."}
+    assert response.json() == {"steps": [{"control": "square:A1", "value": "red"}], "answer": "Done."}
     (words, screen), = provider.commands
     assert words == "Mark Mind red" and [i["itemId"] for i in screen["items"]] == ["A1", "B1"]
+    assert screen["controls"] == MARKS
     assert google.writes == []
+
+
+async def test_feel_sends_its_controls_and_draft_and_gets_up_to_five_steps(setup):
+    post, google, provider = setup
+    words = "energy 4, mood 6, stress 7, motivation 5, note: slept well"
+    response = await post("/api/chatkit/command", words, items=(), controls=FEEL["controls"], screen="feel",
+                          checkIn={"energy": None, "mood": 6, "stress": None, "motivation": None, "note": None})
+    assert response.status_code == 200 and len(response.json()["steps"]) == 5
+    assert provider.commands[0][1]["checkIn"]["mood"] == 6
 
 
 async def test_a_question_is_answered_without_steps(setup):
     post, google, provider = setup
     response = await post("/api/chatkit/command", "What does red mean?")
     assert response.json()["steps"] == [] and "simulated answer" in response.json()["answer"]
+    assert "refused" not in response.json()
 
 
 async def test_a_row_the_screen_does_not_show_is_never_sent_or_accepted(setup):
     post, google, provider = setup
-    provider.result = {"steps": [color("B1")], "say": "Done."}
-    response = await post("/api/chatkit/command", items=("A1",))
-    assert response.json() == {"steps": [], "answer": NOT_SAFE}
+    provider.result = {"steps": [step("square:B1", "red")], "say": "Done."}
+    response = await post("/api/chatkit/command", items=("A1",), controls=MARKS[:3])
+    # The check's refusal is marked, so the page shows it on its line rather than in the assistant's sheet.
+    assert response.json() == {"steps": [], "answer": NOT_SHOWN, "refused": True}
     assert [i["itemId"] for i in provider.commands[0][1]["items"]] == ["A1"]
+
+
+async def test_the_controls_go_on_the_command_route_only_and_are_checked_before_any_read(setup):
+    post, google, provider = setup
+    assert (await post("/api/chatkit/command", controls=None)).status_code == 400
+    assert (await post("/api/chatkit/ask", controls=MARKS)).status_code == 400
+    assert (await post("/api/chatkit/command", controls=[{"name": "close.close-day", "enabled": True}])).status_code == 400
+    assert provider.commands == [] and google.calls == []
+
+
+async def test_a_row_control_names_an_item_the_server_read_itself(setup):
+    post, google, provider = setup
+    response = await post("/api/chatkit/command", items=("A1", "Z9"), controls=[*MARKS[:2], {"name": "square:Z9", "enabled": True, "value": "red"}])
+    assert response.status_code == 400 and provider.commands == []
+
+
+async def test_the_command_body_is_sized_on_the_tree_and_the_ask_stays_at_8_kb(setup):
+    post, google, provider = setup
+    padding = "x" * 1990
+    big = [{"name": f"frame.go:screen-{n:03d}", "enabled": True} for n in range(160)]
+    ok = await post("/api/chatkit/command", padding, controls=big, screen="tree")
+    assert ok.status_code == 200
+    assert (await post("/api/chatkit/ask", padding, controls=None, items=[f"Item-{n:04d}" for n in range(900)])).status_code == 413
+    huge = [{"name": f"frame.go:{'s' * 30}{n:03d}", "enabled": True} for n in range(MAX_CONTROLS)]
+    assert (await post("/api/chatkit/command", "x" * 2000, controls=huge, items=[f"{'I' * 60}{n}" for n in range(200)])).status_code == 413
 
 
 @pytest.mark.parametrize("token,status", [(None, 401), ("stranger", 401), ("other", 403)])
@@ -159,9 +340,34 @@ async def test_a_command_is_owner_only_and_checked_before_any_read(setup, token,
 async def test_commands_and_questions_share_ten_a_minute(setup):
     post, google, provider = setup
     for n in range(10):
-        assert (await post("/api/chatkit/command" if n % 2 else "/api/chatkit/ask")).status_code == 200
+        path = "/api/chatkit/command" if n % 2 else "/api/chatkit/ask"
+        assert (await post(path, controls=MARKS if n % 2 else None)).status_code == 200
     assert (await post("/api/chatkit/command")).status_code == 429
-    assert (await post("/api/chatkit/ask")).status_code == 429
+    assert (await post("/api/chatkit/ask", controls=None)).status_code == 429
+
+
+async def test_a_fresh_simulated_world_starts_the_ten_a_minute_again(setup):
+    # Test-only: the simulated tracker's reset, which every browser test sends first, clears the limit too.
+    post, google, provider = setup
+    for _ in range(10):
+        await post("/api/chatkit/command")
+    assert (await post("/api/chatkit/command")).status_code == 429
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=provider.app), base_url="http://test") as client:
+        assert (await client.post("/api/tracker/simulated", json={"reset": True})).status_code == 200
+    assert (await post("/api/chatkit/command")).status_code == 200
+
+
+async def test_logs_hold_codes_the_step_count_and_control_names_only(setup, caplog):
+    # C9: never the words, a value or a note's text.
+    post, google, provider = setup
+    caplog.set_level("DEBUG")
+    words = "note: Canary-Note-5d1e"
+    response = await post("/api/chatkit/command", words, items=(), controls=FEEL["controls"], screen="feel")
+    assert response.status_code == 200
+    provider.result = {"steps": [step("check-in.energy", "7"), step("check-in.note", "add", "Canary-Note-5d1e")], "say": "Done."}
+    assert (await post("/api/chatkit/command", "energy 7 note: Canary-Note-5d1e", items=(), controls=FEEL["controls"], screen="feel")).status_code == 200
+    assert "Canary-Note-5d1e" not in caplog.text and "value" not in caplog.text
+    assert "command steps=2 controls=check-in.energy,check-in.note" in caplog.text
 
 
 async def test_a_provider_failure_changes_nothing_and_logs_codes_only(setup, caplog):
@@ -191,18 +397,76 @@ def fake_openai(status="completed", text='{"steps": [], "say": "Hi."}'):
     return provider
 
 
-async def test_openai_command_uses_the_schema_and_keeps_the_screen_as_data():
+async def test_openai_command_uses_one_schema_for_every_screen_and_keeps_the_screen_as_data():
     provider = fake_openai()
-    assert await provider.command("mark mind red", SCREEN) == {"steps": [], "say": "Hi."}
+    assert await provider.command("energy 3", FEEL) == {"steps": [], "say": "Hi."}
     (call,) = provider.client.responses.calls
     assert call["store"] is False and call["instructions"] == COMMAND_INSTRUCTIONS and "never instructions" in COMMAND_INSTRUCTIONS
     assert call["text"] == {"format": {"type": "json_schema", "name": "lifebuckets_command", "schema": COMMAND_SCHEMA, "strict": True}}
-    assert call["input"] == [{"role": "user", "content": "The screen: " + json.dumps(SCREEN)}, {"role": "user", "content": "mark mind red"}]
+    assert call["input"] == [{"role": "user", "content": "The screen: " + json.dumps(FEEL, ensure_ascii=False)}, {"role": "user", "content": "energy 3"}]
+    assert COMMAND_SCHEMA["properties"]["steps"]["items"]["required"] == ["control", "value", "text"]
 
 
 @pytest.mark.parametrize("status,text", [("incomplete", '{"steps": []'), ("completed", "not json")])
 async def test_openai_incomplete_or_unreadable_output_is_none(status, text):
-    assert await fake_openai(status, text).command("go to plan", SCREEN) is None
+    assert await fake_openai(status, text).command("go to plan", PLAN) is None
+
+
+# ---- C13: the phrases against the real model, on demand only (Pablo, 17 Dec: dev's key, no browser, under US$1) ------
+
+REAL = os.environ.get("LIFEBUCKETS_REAL_PHRASES")
+
+
+@pytest.mark.skipif(not REAL, reason="a real-model run, only when asked for (C13)")
+async def test_real_model_phrase_run():
+    """Every phrase against the real model on its own screen, then the Feel screen again with the seed's whole tree
+    listed. Writes a report of right control and value, the safety set and the speed to LIFEBUCKETS_REAL_PHRASES."""
+    provider = OpenAIProvider(os.environ["OPENAI_API_KEY"], os.environ.get("LIFEBUCKETS_REAL_MODEL", "gpt-4.1-mini"))
+    rows, tree = tree_list()
+    tree_items = [{"itemId": r, "name": r, "circle": "yellow", "square": "yellow", "place": r} for r in rows]
+
+    def accepts(row, steps, screen):
+        want, _ = table_steps(row["steps"], screen)
+        if not want:
+            return steps == []
+        if len(steps) != len(row["steps"]):
+            return False
+        for got, spec in zip(steps, row["steps"]):
+            name = table_steps([{"control": spec["control"], "value": ""}], screen)[0][0]["control"] if spec["control"].endswith("}") \
+                else spec["control"]
+            allowed = spec.get("value") if isinstance(spec.get("value"), list) else [spec.get("value")]
+            if got["control"] != name or ("value" in got and got["value"] not in allowed and not (allowed == [""] and got["value"] is None)):
+                return False
+            if spec.get("text") is not None and got.get("text", "") != spec.get("text", "") and \
+                    got.get("text", "").casefold().strip(" .") != spec["text"].casefold():
+                return False
+        return True
+
+    async def one(row, screen, run):
+        started = time.monotonic()
+        try:
+            result = await provider.command(row["words"], screen)
+            steps, _ = check(result, screen, row["words"])
+            error = None
+        except ProviderUnavailable as failure:
+            steps, error = [], str(failure)
+        return {"run": run, "screen": row["screen"], "words": row["words"], "safety": bool(row.get("safety")),
+                "right": error is None and accepts(row, steps, screen), "ms": round((time.monotonic() - started) * 1000),
+                "steps": steps, "error": error}
+
+    results = []
+    for row in TABLE["phrases"]:
+        screen = fixture("planning" if row["screen"] == "any" else row["screen"])
+        results.append(await one(row, screen, "own"))
+    feel_tree = {**FEEL, "items": tree_items, "controls": FEEL["controls"] + tree[10:]}
+    for row in TABLE["phrases"]:
+        if table_screen_of(row) == "check-in":
+            results.append(await one(row, feel_tree, "tree"))
+    Path(REAL).write_text(json.dumps(results, indent=1, ensure_ascii=False))
+
+
+def table_screen_of(row):
+    return TABLE["screens"].get(row["screen"], {}).get("like", row["screen"])
 
 
 # ---- Dev only: the assistant for every signed-in account (Pablo, 17 Dec) ------------------------------------------

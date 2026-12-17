@@ -8,8 +8,10 @@ import json
 import logging
 import re
 from collections.abc import AsyncIterator
+from functools import cache
+from pathlib import Path
 
-from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA
+from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, NOT_SET, SCREEN_PREFIXES
 
 LOG = logging.getLogger("lifebuckets.provider")
 
@@ -23,10 +25,46 @@ ASK_INSTRUCTIONS = (
     "anything yet. Tap the square yourself.\" Answer briefly and plainly, in the language of the question.")
 
 
-# The simulated provider's screen words (the menu's labels, shortened).
-SIMULATED_SCREENS = {"awareness": "awareness", "feel": "check-in", "plan": "overview", "overview": "overview",
-                     "planning": "planning", "a to g": "planning", "thinking": "thinking", "detailed thinking": "thinking",
-                     "do": "do", "close": "close", "tree": "tree", "lifebuckets tree": "tree"}
+# The one phrase table (SPRINT-015, C11): the simulated provider answers from it, and every test uses it. It lives
+# with the page; the container has only the server, and there the real provider runs.
+PHRASES = Path(__file__).resolve().parent.parent / "app" / "features" / "daily-cycle" / "voice-phrases.json"
+SIMULATED_ANSWER = "This is a simulated answer for local testing. I read this screen only."
+
+
+def said(words):
+    """Words as the phrase table compares them: lowercase, straight apostrophes, single spaces, no closing stop."""
+    return " ".join(words.lower().replace("\u2019", "'").split()).strip(" .!?")
+
+
+@cache
+def phrase_table():
+    try:
+        return json.loads(PHRASES.read_text(encoding="utf-8"))
+    except OSError:
+        return {"screens": {}, "phrases": []}
+
+
+def table_screen(name):
+    """A phrase's screen as the catalog names it: a fixture's variant counts as the screen it is like."""
+    return phrase_table()["screens"].get(name, {}).get("like", name)
+
+
+def table_steps(steps, screen):
+    """A table row's steps as the model would answer them, for this screen: `{Name}` becomes the one shown row of that
+    name, the first of several accepted values is used, and Not set is "not-set". A control the screen doesn't list
+    is kept, so the server's check refuses it. Returns (steps, say)."""
+    answer = []
+    for step in steps:
+        control, value = step["control"], step.get("value", "")
+        named = re.fullmatch(r"([a-z]+):\{(.+)\}", control)
+        if named:
+            rows = [item for item in screen.get("items", []) if item["name"].lower() == named.group(2).lower()]
+            if len(rows) != 1:
+                return [], "Which one? I see " + (str(len(rows)) if rows else "no") + " row by that name."
+            control = named.group(1) + ":" + rows[0]["itemId"]
+        value = value[0] if isinstance(value, list) else value
+        answer.append({"control": control, "value": NOT_SET if value is None else str(value), "text": step.get("text", "")})
+    return answer, "Done."
 
 
 class ProviderUnavailable(Exception):
@@ -44,26 +82,17 @@ class SimulatedProvider:
         return "This is a simulated answer for local testing. I read this screen only and change nothing."
 
     async def command(self, words: str, screen: dict) -> dict:
-        """A few fixed sentences, so tests and local runs never call a model: "go to {screen}", "open the menu",
-        "mark {name} {color}" (the square, or the circle when the words say so). Anything else is answered."""
-        text = " ".join(words.lower().replace("’", "'").split()).strip(" .!?")
-        none = {"screen": "", "itemId": "", "mark": "", "color": ""}
-        if text in ("continue", "next", "let's continue", "go on"):
-            return {"steps": [{"do": "next", **none}], "say": "Done."}
-        if text in ("open the menu", "open menu", "show the menu", "menu"):
-            return {"steps": [{"do": "menu", **none}], "say": "I opened the menu."}
-        opened = re.fullmatch(r"(?:go to|open|show me|show) (?:the )?(.+?)(?: screen)?", text)
-        if opened and opened.group(1) in SIMULATED_SCREENS:
-            return {"steps": [{"do": "open", **none, "screen": SIMULATED_SCREENS[opened.group(1)]}], "say": "Done."}
-        marked = re.fullmatch(r"(?:mark|make|set|color) (.+?)(?:'s)?(?: (circle|square))? (?:to )?(blue|green|white|yellow|red)", text)
-        if marked:
-            rows = [item for item in screen.get("items", []) if item["name"].lower() == marked.group(1)]
-            if len(rows) != 1:
-                return {"steps": [], "say": "Which one? I see " + (str(len(rows)) if rows else "no") + " row by that name."}
-            step = {"do": "color", **none, "itemId": rows[0]["itemId"], "mark": marked.group(2) or "square",
-                    "color": marked.group(3)}
-            return {"steps": [step], "say": "Done."}
-        return {"steps": [], "say": "This is a simulated answer for local testing. I read this screen only."}
+        """The phrase table's answer, so tests and local runs never call a model (E1). It never guesses (E3): words
+        the table doesn't hold for this screen, or for any screen, get a plain answer and no step. A row's control is
+        answered as the table has it, so one the screen doesn't list is the server check's to refuse."""
+        text, here = said(words), SCREEN_PREFIXES.get(screen.get("screen"), (screen.get("screen"),))[0]
+        rows = [row for row in phrase_table()["phrases"] if said(row["words"]) == text]
+        row = next((r for r in rows if table_screen(r["screen"]) == here), None) or \
+            next((r for r in rows if r["screen"] == "any"), None)
+        if row is None or not row["steps"]:
+            return {"steps": [], "say": SIMULATED_ANSWER}
+        steps, say = table_steps(row["steps"], screen)
+        return {"steps": steps, "say": say}
 
     async def reply(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         text = ("Hi! I'm your LifeBuckets assistant. This is a simulated reply for local testing. "

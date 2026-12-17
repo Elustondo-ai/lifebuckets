@@ -26,7 +26,7 @@ from server.auth import FirebaseVerifier, AuthenticationError
 from server.membership import CURRENT_MEMBER, MEMBERS, REG_HEADER, FirestoreDocs, MemberError, Membership, migrate
 from server.drive_setup import DriveSetup, SetupError, starter
 from server.gwi import GwiError, GoogleError
-from server.commands import check
+from server.commands import check, item_of, refused, valid_controls
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
 from server.tracker import (NOT_TODAY, CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
@@ -60,6 +60,7 @@ MAX_REQUEST_BYTES = 1_400_000
 MAX_TRACKER_BYTES = 4096
 MAX_CHANGES_BYTES = 16_384   # the batch route's limit (05's page 21); the phone ends a batch early rather than pass it
 MAX_ASK_BYTES = 8192         # the ask route's limit (05's page 23)
+MAX_COMMAND_BYTES = 24_576   # the command route's, sized on the seed's tree with every row open (SPRINT-015, C2)
 ASK_PER_MINUTE = 10          # questions a minute per user, apart from the tracker's 30 requests
 SCREEN_NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
 # Beyond each lucket's name, place, circle and square, what a screen also shows, so the help is sent nothing more
@@ -276,6 +277,7 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
     per-minute limit. Both call only the tracker read and hold no write path: a command's steps go back to the page,
     which runs them as taps. Neither keeps anything, and both log codes only, never the words or the answer."""
     asked: dict[str, deque] = {}
+    app.state.asked = asked  # the simulated tracker's reset clears it, as it clears the tracker's limits
 
     def done(op, started, status, body, code):
         LOG.info("%s code=%s duration_ms=%d", op, code, (time.monotonic() - started) * 1000)
@@ -317,13 +319,15 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
                 status, answer = error.body()
                 return done(op, started, status, answer, error.code)
             CURRENT_MEMBER.set(member)
-        raw = bytearray()
+        raw, limit = bytearray(), MAX_COMMAND_BYTES if op == "command" else MAX_ASK_BYTES
         async for chunk in request.stream():
             raw.extend(chunk)
-            if len(raw) > MAX_ASK_BYTES:
+            if len(raw) > limit:
                 return done(op, started, 413, {"error": "Request is too large."}, "too_large")
-        body = tracker_body(bytes(raw), {"question", "screen", "step", "itemIds"}, {"item", "checkIn"})
-        if body is None or not valid_ask(body):
+        # A command also sends the controls shown and enabled on the screen (C2); a question never does.
+        required = {"question", "screen", "step", "itemIds"} | ({"controls"} if op == "command" else set())
+        body = tracker_body(bytes(raw), required, {"item", "checkIn"})
+        if body is None or not valid_ask(body) or (op == "command" and not valid_controls(body)):
             return done(op, started, 400, {"error": "Invalid question."}, "invalid_request")
         now = time.monotonic()
         for key in list(asked):
@@ -349,13 +353,22 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
         except Exception:
             return done(op, started, 503, {"error": "Your tracker is unavailable right now. Try again later."}, "google_unavailable")
         context = screen_context(body, state)
+        if op == "command":
+            # A row's control names an Item ID the server read itself, or the whole command is refused (C2).
+            read = {item["itemId"] for item in context["items"]}
+            if any(item_of(c["name"]) is not None and item_of(c["name"]) not in read for c in body["controls"]):
+                return done(op, started, 400, {"error": "Invalid question."}, "invalid_request")
+            context["controls"] = body["controls"]
         try:
             if op == "command":
-                # One model call, no retries, 15 seconds (page 55, C9); the server checks every step (C4, C8).
+                # One model call, no retries, 15 seconds (page 55, C9); the server checks every step (C2 to C4, C7).
                 async with asyncio.timeout(15):
                     result = await provider.command(body["question"], context)
-                steps, said = check(result, context)
-                return done(op, started, 200, {"steps": steps, "answer": said}, "ok" if steps else "answered")
+                steps, said = check(result, context, body["question"])
+                # Logs: codes, the step count and control names only, never words, values or text (C9).
+                LOG.info("command steps=%d controls=%s", len(steps), ",".join(step["control"] for step in steps) or "-")
+                answer = {"steps": steps, "answer": said, **({"refused": True} if refused(steps, said, body["screen"]) else {})}
+                return done(op, started, 200, answer, "ok" if steps else "refused" if "refused" in answer else "answered")
             async with asyncio.timeout(30):
                 text = await provider.answer(body["question"], context)
         except asyncio.CancelledError:
@@ -503,6 +516,7 @@ def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed
                     # A fresh simulated world also starts the in-memory limits again, so a test suite can run.
                     limiter.requests.clear()
                     limiter.links.clear()
+                    getattr(request.app.state, "asked", {}).clear()
                 return JSONResponse(answer, headers=HEADERS)
             except (TrackerError, ValueError):
                 return fail("simulated", "invalid_request")
