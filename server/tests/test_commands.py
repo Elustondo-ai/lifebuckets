@@ -201,3 +201,32 @@ async def test_openai_command_uses_the_schema_and_keeps_the_screen_as_data():
 @pytest.mark.parametrize("status,text", [("incomplete", '{"steps": []'), ("completed", "not json")])
 async def test_openai_incomplete_or_unreadable_output_is_none(status, text):
     assert await fake_openai(status, text).command("go to plan", SCREEN) is None
+
+
+# ---- Dev only: the assistant for every signed-in account (Pablo, 17 Dec) ------------------------------------------
+
+import server.app as hosted
+from test_hosted import production  # noqa: F401  (the hosted fixture: approved env, mocked clients)
+
+
+def test_the_assistant_for_everyone_is_refused_outside_dev(production, monkeypatch):
+    monkeypatch.setenv("LIFEBUCKETS_ASSISTANT_EVERYONE", "on")
+    with pytest.raises(ValueError, match="only on dev"):
+        hosted.configured_app()
+    assert not any(client.called for client in production)
+
+
+@pytest.mark.parametrize("value,owner", [("on", None), ("", "alice"), ("yes", "alice")])
+def test_on_dev_the_switch_lifts_the_owner_rule(production, monkeypatch, value, owner):
+    monkeypatch.setenv("CHATKIT_FIREBASE_PROJECT", "lifebuckets-dev")
+    monkeypatch.setenv("LIFEBUCKETS_TRACKER_SHARE_WITH", "lifebuckets-chat@lifebuckets-dev.iam.gserviceaccount.com")
+    monkeypatch.setenv("LIFEBUCKETS_ASSISTANT_EVERYONE", value)
+    seen = {}
+    real = hosted.create_app
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+    monkeypatch.setattr(hosted, "create_app", spy)
+    hosted.configured_app()
+    assert seen["allowed_owner"] == owner

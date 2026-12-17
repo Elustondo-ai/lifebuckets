@@ -955,6 +955,10 @@ APPROVED_PROJECTS = ("lifebuckets-bd43d", "lifebuckets-dev")
 # SPRINT-013's constrained Drive flow starts only in a project listed here (05's page 41, 32bc918c8178). Pablo's release
 # adds lifebuckets-bd43d in one reviewed commit to main: no setting lifts it. scripts/chatkit/deploy.py keeps the same list.
 CONSTRAINED_RELEASED_PROJECTS = ("lifebuckets-dev",)
+# SPRINT-014: on dev, LIFEBUCKETS_ASSISTANT_EVERYONE=on gives every signed-in account the assistant and its command bar,
+# so any test account can try it (Pablo, 17 December). Any other project refuses to start with it; production keeps
+# its one owner. The owner UID stays required either way.
+ASSISTANT_EVERYONE_PROJECTS = ("lifebuckets-dev",)
 
 
 def configured_app():
@@ -963,6 +967,9 @@ def configured_app():
     # A declared non-demo project must satisfy the production contract, even outside Cloud Run.
     production = production or bool(project and not project.startswith("demo-"))
     owner = os.environ.get("CHATKIT_OWNER_UID", "").strip()
+    everyone = os.environ.get("LIFEBUCKETS_ASSISTANT_EVERYONE", "").strip() == "on"
+    if everyone and project not in ASSISTANT_EVERYONE_PROJECTS:
+        raise ValueError("The assistant for every account is allowed only on dev")
     if production:
         if project not in APPROVED_PROJECTS:
             raise ValueError("Production requires a declared LifeBuckets project")
@@ -1019,7 +1026,7 @@ def configured_app():
         simulated_google = None if production else gwi.google
         proof = proof_component(os.environ, docs, project, simulated_google=simulated_google,
                                 recorded=getattr(verifier, "google_subject", None))
-    app = create_app(verifier, provider, allowed_owner=owner if production else None,
+    app = create_app(verifier, provider, allowed_owner=owner if production and not everyone else None,
                      tracker=tracker, accept_password=not production, membership=membership,
                      credentials=gwi.credentials if gwi is not None else None, setup=setup)
     if proof is not None:
