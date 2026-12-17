@@ -45,6 +45,7 @@ flowchart TB
 - [Phases, rules and decisions](29-daily-cycle-phases-and-rules.md): what each phase shows, how the user moves between phases, what the tracker stores, the criteria it changes, and Pablo's answers of 8 and 9 December.
 - [Task table for 09](30-daily-cycle-task-table.md): page 24's scope checked against the code, the files in the two new folders, and what each task builds to; its [review](31-daily-cycle-spec-review.md) records the findings, fixes and hashes.
 - Two sub-specialists' folders: [UI model](ui-model/README.md), the state machine and how the tracker stores it, and [GUI specs](gui-specs/README.md), one spec per screen.
+- [Voice catalog](voice/README.md), for SPRINT-015: what you can say on each screen, the control each phrase works, and the rules for every command.
 - [Handoff to ASFG Admin](methodology-drafts/README.md): general guides so every project's 08 creates these two sub-specialists once 03 or 05 has established a GUI.
 
 ## Sprint 006 specifications: Google Drive access
@@ -52,10 +53,8 @@ flowchart TB
 **Superseded on 1 December 2026:** Pablo closed the Drive sprint as unfinished, so pages 11 to 22 are kept only as history.
 
 - [Overview](11-sprint-006-drive-specs.md): baseline, sources, what changes if the spike fails, review questions.
-- Endpoint contracts: [shared rules](12-drive-endpoint-rules.md), [status, connect and callback](13-drive-endpoints-connect.md), [Picker token, picked, read and disconnect](14-drive-endpoints-files.md).
-- Behavior: [connect and Picker flow](15-drive-connect-and-picker-flow.md), [grant states and storage](16-drive-grant-states-and-storage.md), [simulated Google and settings](17-drive-simulated-google-and-settings.md), [Drive page states](18-drive-page-states.md).
-- Outside Drive: [taxonomy path fix and release script](19-sprint-006-taxonomy-and-release.md).
-- Checks and work: [scenarios for AC01 to AC06](20-sprint-006-scenarios-ac01-ac06.md) and [AC07 to AC13](21-sprint-006-scenarios-ac07-ac13.md), [implementation tasks](22-sprint-006-tasks.md).
+- Endpoints and behavior, pages 12 to 18: [shared rules](12-drive-endpoint-rules.md), [status, connect and callback](13-drive-endpoints-connect.md), [Picker token, picked, read and disconnect](14-drive-endpoints-files.md), [connect and Picker flow](15-drive-connect-and-picker-flow.md), [grant states and storage](16-drive-grant-states-and-storage.md), [simulated Google and settings](17-drive-simulated-google-and-settings.md) and [Drive page states](18-drive-page-states.md).
+- Release, checks and work, pages 19 to 22: [taxonomy path fix and release script](19-sprint-006-taxonomy-and-release.md), [scenarios for AC01 to AC06](20-sprint-006-scenarios-ac01-ac06.md) and [AC07 to AC13](21-sprint-006-scenarios-ac07-ac13.md), and [implementation tasks](22-sprint-006-tasks.md).
 
 ## Related evidence
 

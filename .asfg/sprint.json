@@ -1,7 +1,37 @@
 {
-  "status": "inactive",
-  "sprint_id": null,
-  "objective": null,
-  "scope": [],
-  "acceptance_criteria": []
+  "status": "active",
+  "sprint_id": "SPRINT-015",
+  "objective": "Voice for every control: a per-screen catalog of what you can say, and one generic design that lets the bar work any button, field or mark on the current screen, built screen by screen starting with Feel's check-in.",
+  "scope": [
+    "app/features/daily-cycle/",
+    "app/data/commands.ts",
+    "app/data/commands.md",
+    "app/data/commands.test.ts",
+    "app/data/commands.test.md",
+    "app/data/assistant.ts",
+    "app/data/assistant.md",
+    "app/data/assistant.test.ts",
+    "app/data/assistant.test.md",
+    "server/app.py",
+    "server/app.md",
+    "server/provider.py",
+    "server/provider.md",
+    "server/commands.py",
+    "server/commands.md",
+    "server/tests/test_commands.py",
+    "server/tests/test_commands.md",
+    "server/tests/test_chat.py",
+    "e2e/daily-cycle/voice-commands.spec.ts",
+    "e2e/daily-cycle/voice-commands.spec.md",
+    "scripts/fixtures/seed.mjs",
+    "scripts/fixtures/seed.md"
+  ],
+  "acceptance_criteria": [
+    "S015-AC01: A per-screen catalog lists every button, field and mark on each daily-cycle screen, with what you can say, the control it works, whether it moves the day, and Undo; 08 Specs has checked it and Pablo has accepted it.",
+    "S015-AC02: The bar gives the AI the controls shown on the current screen; the page works the chosen control as a tap would, only if it is still shown and enabled, with no code written per button.",
+    "S015-AC03: On Feel's check-in, \"my energy is low\" sets Energy (0 to 10) by voice and by typing, and Undo puts it back.",
+    "S015-AC04: Every control in the accepted catalog works by voice, screen by screen; Start planning and Close day run only after a spoken \"yes\".",
+    "S015-AC05: SPRINT-014 carry-over runs live on dev: \"mark {a row} red\" with Undo, and \"go to Do\".",
+    "S015-AC06: Server, unit and browser tests cover AC02 to AC04 with the simulated provider; the feature works on lifebuckets-dev with the real provider, with pushes to dev authorized for Pablo's tests; production is unchanged."
+  ]
 }
