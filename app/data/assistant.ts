@@ -1,5 +1,6 @@
 import {validCheckIn,type CheckIn} from './model';
 import {REG_HEADER} from './registration';
+import {commandSteps,NOT_UNDERSTOOD,type CommandAnswer} from './commands';
 
 /** The assistant's two calls in the data layer (GUI pages 12 and 25): the read-only question of the round microphone,
  *  `POST /api/chatkit/ask` (05's page 23), and dictation, the existing `input.transcribe` request of `POST /api/chatkit`
@@ -80,6 +81,19 @@ export async function ask(request:AskRequest,deps:Partial<AssistantDeps>={}):Pro
  const answer=(await post(d,'/api/chatkit/ask',body,NOT_SENT)).answer;
  if(typeof answer!=='string'||!answer.trim())throw new AssistantError(NO_REPLY);
  return answer;
+}
+/** A voice command (SPRINT-014): the same body and checks as a question, sent to `POST /api/chatkit/command`. The
+ *  answer is the server's checked steps and a short answer; steps that fail the page's own check become "not
+ *  understood", with no step (page 55, C8). The page runs the steps; nothing here changes the screen. */
+export async function command(request:AskRequest,deps:Partial<AssistantDeps>={}):Promise<CommandAnswer>{
+ const body=askBody(request),d=await resolve(deps);
+ if(!d.online())throw new AssistantError(NO_CONNECTION);
+ try{await d.saveQueue()}catch{}
+ const value=await post(d,'/api/chatkit/command',body,NOT_SENT);
+ const steps=commandSteps(value.steps),answer=typeof value.answer==='string'?value.answer.trim():'';
+ if(steps===null)return {steps:[],answer:NOT_UNDERSTOOD};
+ if(!steps.length&&!answer)throw new AssistantError(NO_REPLY);
+ return {steps,answer};
 }
 async function base64(audio:Blob):Promise<string>{
  const bytes=new Uint8Array(await audio.arrayBuffer());

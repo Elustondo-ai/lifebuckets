@@ -20,7 +20,8 @@ export function useSpeechSupport(recordingAllowed:boolean){
  useEffect(()=>{setSupported(!!recognitionClass()||(recordingAllowed&&canRecord()))},[recordingAllowed]);
  return supported;
 }
-export function useDictation({onText,onProblem}:{onText:(heard:string)=>void;onProblem:(problem:DictationProblem)=>void}){
+/** `continuous: false` (the command bar) lets the browser's recognition end by itself when the user stops speaking. */
+export function useDictation({onText,onProblem,continuous=true}:{onText:(heard:string)=>void;onProblem:(problem:DictationProblem)=>void;continuous?:boolean}){
  const [active,setActive]=useState(false),id=useId();
  const stopper=useRef<(()=>void)|null>(null),handlers=useRef({onText,onProblem});handlers.current={onText,onProblem};
  useEffect(()=>{
@@ -32,7 +33,7 @@ export function useDictation({onText,onProblem}:{onText:(heard:string)=>void;onP
   window.dispatchEvent(new CustomEvent(MIC_EVENT,{detail:id}));
   const Speech=recognitionClass();
   if(Speech){
-   const r=new Speech();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en';
+   const r=new Speech();r.continuous=continuous;r.interimResults=true;r.lang=navigator.language||'en';
    r.onresult=e=>handlers.current.onText(Array.from(e.results).map(x=>x[0]?.transcript??'').join(''));
    r.onerror=e=>handlers.current.onProblem(e.error==='not-allowed'||e.error==='service-not-allowed'?'blocked':'failed');
    r.onend=()=>{setActive(false);stopper.current=null};

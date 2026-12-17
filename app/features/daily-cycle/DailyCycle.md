@@ -27,7 +27,7 @@ The props add `mode`, `registration`, `driveApproval`, `upload`, `closedCopy`, `
 | --- | --- |
 | `DailyCycle` | Props from home.tsx: `view`, `offline` (saved copy's time), `online`, `notice`, `pending`, `unsaved`, `queued`, `sync`, `reflections`, `trusted`, `assistant`, `initial`, `shareWith`, `onSignOut`, `onLink`, `actions`; tests pass `address`. |
 | `useCycle()`, `CycleProvider` | The context: the view, `phase`, `address`, `isView`, `go` (a step), `open` (a view), `back` (Return), `send`, `editable` (marks are buttons here), `canMark`, `offline`, the queue's state and the actions. |
-| `ActionBar` | Back slot, forward slot (`dark` for a phase event, otherwise outlined) and the round microphone. A view shows only "‹ Return to {origin}". Disabled buttons keep focus and say why. |
+| `ActionBar` | Back slot, forward slot (`dark` for a phase event, otherwise outlined) and, under them, the [command bar](CommandBar.md), which replaced the round microphone in SPRINT-014. A view shows only "‹ Return to {origin}". Disabled buttons keep focus and say why. |
 | `Heading`, `DayHeading` | The screen's heading, focused after every screen change. |
 | `useShown(ids)`, `useWaiting()` | A screen names the Item IDs it shows, for the assistant; whether a cell has a change in the queue. |
 | `parseAddress`, `addressQuery`, `FIRST_STEP`, `STEP_PHASE` | The address and the steps of each phase: Awareness, Overview, Do and Close come first. |

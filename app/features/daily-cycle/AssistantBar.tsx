@@ -1,28 +1,24 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {ask,AssistantError,type AskRequest} from '../../data/assistant';
-import {openAssistant,useCycle} from './DailyCycle';
+import {useCycle} from './DailyCycle';
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 
-/** The round microphone at the end of every action bar (GUI page 12): only for users who have the assistant, and only
- *  online. Others see none, and the forward slot widens. */
-export function AssistantMic(){
- const {assistant}=useCycle();
- if(!assistant)return null;
- return <button type="button" className="assistant-mic" aria-label="Ask the assistant" onClick={openAssistant}><span aria-hidden="true">🎙</span></button>;
-}
 type Stage='listening'|'check'|'sending'|'answered';
 /** The assistant's sheet: listen, check the words, send, read the answer. It reads the screen it opened over, sending
- *  the queue first, and keeps nothing: closing it or leaving the screen forgets the conversation. */
-export function AssistantSheet({screen,ask:about,onClose}:{screen:string;ask:Omit<AskRequest,'question'>;onClose:()=>void}){
+ *  the queue first, and keeps nothing: closing it or leaving the screen forgets the conversation. Since SPRINT-014 the
+ *  command bar opens it with `answered`, a command that was no command and its answer, shown at once. */
+export function AssistantSheet({screen,ask:about,answered,onClose}:{screen:string;ask:Omit<AskRequest,'question'>;
+ answered?:{words:string;answer:string}|null;onClose:()=>void}){
  const {offline,assistant,view}=useCycle(),titleId=useId(),privacyId=useId();
  const supported=useSpeechSupport(assistant);
- const [stage,setStage]=useState<Stage>('check'),[words,setWords]=useState(''),[answer,setAnswer]=useState('');
+ const [stage,setStage]=useState<Stage>(answered?'answered':'check'),[words,setWords]=useState(answered?.words??'');
+ const [answer,setAnswer]=useState(answered?.answer??'');
  const [error,setError]=useState(''),[problem,setProblem]=useState<DictationProblem|null>(null),[heard,setHeard]=useState(false);
  const sheet=useRef<HTMLDivElement>(null);
  const dictation=useDictation({onText:text=>{setWords(text);setHeard(true)},onProblem:p=>{setProblem(p);setStage('check')}});
- useEffect(()=>{if(supported&&!offline){setStage('listening');dictation.start()}},[supported]);
+ useEffect(()=>{if(supported&&!offline&&!answered){setStage('listening');dictation.start()}},[supported]);
  useEffect(()=>{if(stage==='listening'&&!dictation.active&&words)setStage('check')},[dictation.active]);
- function close(){dictation.stop();onClose();document.querySelector<HTMLElement>('.assistant-mic')?.focus()}
+ function close(){dictation.stop();onClose();document.querySelector<HTMLElement>('.command-input')?.focus()}
  async function send(){
   if(!words.trim()||stage==='sending')return;
   setStage('sending');setError('');

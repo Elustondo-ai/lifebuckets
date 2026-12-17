@@ -1,6 +1,6 @@
 # Assistant calls
 
-[Source: assistant.ts](assistant.ts) holds the assistant's two calls in the data layer. `ask` is the read-only question of the round microphone (GUI page 12, 05's page 23, S010-AC31). `transcribe` is dictation, for the small microphone inside a field (GUI page 25) and for the round one. The screens that use them are T8's.
+[Source: assistant.ts](assistant.ts) holds the assistant's calls in the data layer. SPRINT-014 adds `command`, the [command bar](../features/daily-cycle/CommandBar.md)'s call. `ask` is the read-only question of the round microphone (GUI page 12, 05's page 23, S010-AC31). `transcribe` is dictation, for the small microphone inside a field (GUI page 25) and for the round one. The screens that use them are T8's.
 
 ```mermaid
 sequenceDiagram
@@ -25,6 +25,7 @@ sequenceDiagram
 | --- | --- |
 | `askBody(request)` | `{question, screen, step, itemIds, item?, checkIn?}`. `item` names the one row whose Current Focus or reflection the screen shows (a workspace's bucket, a thinking step's) and is added to `itemIds`. The question is trimmed to 1 to 2,000 characters. Screen and step are lowercase names, such as `feel` or `workspace`, and `step` is null when there is none. Duplicate Item IDs go, and a check-in goes only on `feel`, passing `validCheckIn`. The body stays within 8 KB. Anything else throws before sending. |
 | `ask(request, deps?)` | Offline: "The assistant needs a connection." Otherwise it sends the queue, then the question with a fresh ID token, and answers `answer`. A failed request gives "Not sent. Try again."; a refusal gives the server's `error`; an empty answer "No reply received. Please try again." |
+| `command(request, deps?)` | The same body and checks as `ask`, sent to `POST /api/chatkit/command` after the queue. Answers `{steps, answer}`; steps that fail [`commandSteps`](commands.md) become "I didn't understand that. Nothing changed." with no step. No step and no answer: "No reply received. Please try again." |
 | `transcribe(audio, deps?)` | `audio/webm`, `audio/ogg` or `audio/mp4`, up to 1 MB, as `{type: 'input.transcribe', params: {audio_base64, mime_type}}`. Answers `text`. Failures give "Dictation isn't available right now. Type instead." or the server's `error`. |
 | `AssistantError` | `message` is what the sheet or field shows; `status` is the server's, when there is one. |
 | `AssistantDeps` | `token`, `saveQueue`, `fetch` and `online`; by default `getChatToken`, `saveNow`, `fetch` and `navigator.onLine`. Tests pass their own. |

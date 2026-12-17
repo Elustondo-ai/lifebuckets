@@ -26,6 +26,7 @@ from server.auth import FirebaseVerifier, AuthenticationError
 from server.membership import CURRENT_MEMBER, MEMBERS, REG_HEADER, FirestoreDocs, MemberError, Membership, migrate
 from server.drive_setup import DriveSetup, SetupError, starter
 from server.gwi import GwiError, GoogleError
+from server.commands import check
 from server.provider import OpenAIProvider, SimulatedProvider, ProviderUnavailable
 from server.store import MemoryStore, OwnershipError, CapacityError
 from server.tracker import (NOT_TODAY, CHANGE_FIELDS, COLOR_NUMBERS, FIELD_COLUMNS, GOOGLE_STATUS, MAX_CELL, MAX_CHANGES,
@@ -271,33 +272,41 @@ def screen_context(body, state):
 
 
 def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_password, membership=None):
-    """The assistant's read-only help (05's page 23). It calls only the tracker read, holds no write path, sends no
-    cycle event or color, keeps nothing, and logs codes only, never the question or the answer."""
+    """The assistant's read-only help (05's page 23) and SPRINT-014's voice commands, which share its checks and its
+    per-minute limit. Both call only the tracker read and hold no write path: a command's steps go back to the page,
+    which runs them as taps. Neither keeps anything, and both log codes only, never the words or the answer."""
     asked: dict[str, deque] = {}
 
-    def done(started, status, body, code):
-        LOG.info("ask code=%s duration_ms=%d", code, (time.monotonic() - started) * 1000)
+    def done(op, started, status, body, code):
+        LOG.info("%s code=%s duration_ms=%d", op, code, (time.monotonic() - started) * 1000)
         headers = {**HEADERS, "Retry-After": "60"} if status == 429 else HEADERS
         return JSONResponse(body, status_code=status, headers=headers)
 
     @app.post("/api/chatkit/ask")
     async def ask(request: Request):
+        return await handle(request, "ask")
+
+    @app.post("/api/chatkit/command")
+    async def command(request: Request):
+        return await handle(request, "command")
+
+    async def handle(request: Request, op: str):
         started = time.monotonic()
         if not verifier or tracker is None:
-            return done(started, 503, {"error": "Assistant is not configured."}, "not_configured")
+            return done(op, started, 503, {"error": "Assistant is not configured."}, "not_configured")
         authorization = request.headers.get("authorization", "")
         if not authorization.startswith("Bearer ") or len(authorization) > 8192:
-            return done(started, 401, {"error": "Sign in to use Assistant."}, "signed_out")
+            return done(op, started, 401, {"error": "Sign in to use Assistant."}, "signed_out")
         try:
             claims = await verifier.claims(authorization[7:])
         except AuthenticationError:
-            return done(started, 401, {"error": "Sign in again to use Assistant."}, "signed_out")
+            return done(op, started, 401, {"error": "Sign in again to use Assistant."}, "signed_out")
         email = verified_email(claims, accept_password)
         if not email:
-            return done(started, 403, {"error": "Sign in with your Google account to use Assistant."}, "email_unverified")
+            return done(op, started, 403, {"error": "Sign in with your Google account to use Assistant."}, "email_unverified")
         uid = claims["uid"]
         if not may_use_assistant(uid, allowed_owner):
-            return done(started, 403, {"error": "Assistant is available only to the personal owner."}, "not_owner")
+            return done(op, started, 403, {"error": "Assistant is available only to the personal owner."}, "not_owner")
         if membership is not None:
             # A member only, and never in local mode: AI stays off while the tracker lives in the browser (D8).
             try:
@@ -306,16 +315,16 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
                     raise MemberError("local_mode")
             except MemberError as error:
                 status, answer = error.body()
-                return done(started, status, answer, error.code)
+                return done(op, started, status, answer, error.code)
             CURRENT_MEMBER.set(member)
         raw = bytearray()
         async for chunk in request.stream():
             raw.extend(chunk)
             if len(raw) > MAX_ASK_BYTES:
-                return done(started, 413, {"error": "Request is too large."}, "too_large")
+                return done(op, started, 413, {"error": "Request is too large."}, "too_large")
         body = tracker_body(bytes(raw), {"question", "screen", "step", "itemIds"}, {"item", "checkIn"})
         if body is None or not valid_ask(body):
-            return done(started, 400, {"error": "Invalid question."}, "invalid_request")
+            return done(op, started, 400, {"error": "Invalid question."}, "invalid_request")
         now = time.monotonic()
         for key in list(asked):
             while asked[key] and asked[key][0] <= now - 60:
@@ -324,31 +333,38 @@ def add_ask_route(app, verifier, tracker, provider, allowed_owner, accept_passwo
                 del asked[key]
         recent = asked.setdefault(uid, deque())
         if len(recent) >= ASK_PER_MINUTE:
-            return done(started, 429, {"error": "Please wait a minute before asking again."}, "rate_limited")
+            return done(op, started, 429, {"error": "Please wait a minute before asking again."}, "rate_limited")
         recent.append(now)
         try:
             # A linked member's question reads their own tracker under their grant, as the tracker routes do.
             state = await tracker.read(await tracker.resolve(uid, email))
         except TrackerError as error:
             status, answer = error.body(tracker.share_with)
-            return done(started, status, answer, error.code)
+            return done(op, started, status, answer, error.code)
         except GwiError as error:
             code = "grant_ended" if error.code == "grant_ended" else "google_unavailable"
             extra = {"reason": error.reason or "ended"} if code == "grant_ended" else {}
             status, answer = TrackerError(code, **extra).body(tracker.share_with)
-            return done(started, status, answer, code)
+            return done(op, started, status, answer, code)
         except Exception:
-            return done(started, 503, {"error": "Your tracker is unavailable right now. Try again later."}, "google_unavailable")
+            return done(op, started, 503, {"error": "Your tracker is unavailable right now. Try again later."}, "google_unavailable")
+        context = screen_context(body, state)
         try:
+            if op == "command":
+                # One model call, no retries, 15 seconds (page 55, C9); the server checks every step (C4, C8).
+                async with asyncio.timeout(15):
+                    result = await provider.command(body["question"], context)
+                steps, said = check(result, context)
+                return done(op, started, 200, {"steps": steps, "answer": said}, "ok" if steps else "answered")
             async with asyncio.timeout(30):
-                text = await provider.answer(body["question"], screen_context(body, state))
+                text = await provider.answer(body["question"], context)
         except asyncio.CancelledError:
             raise
         except ProviderUnavailable as error:
-            return done(started, 503, {"error": str(error)}, "provider_unavailable")
+            return done(op, started, 503, {"error": str(error)}, "provider_unavailable")
         except Exception:
-            return done(started, 503, {"error": "The assistant is unavailable right now. Please try again."}, "provider_unavailable")
-        return done(started, 200, {"answer": text}, "ok")
+            return done(op, started, 503, {"error": "The assistant is unavailable right now. Please try again."}, "provider_unavailable")
+        return done(op, started, 200, {"answer": text}, "ok")
 
 
 def add_tracker_routes(app, verifier, tracker, limiter, accept_password, allowed_owner=None, membership=None):

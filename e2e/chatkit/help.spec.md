@@ -1,6 +1,6 @@
 # The assistant's help and field dictation
 
-[Source: help.spec.ts](help.spec.ts) checks the bottom bar's round microphone and the small microphone inside a text field, GUI page 16's GS-26 and GS-27, for S010-AC31. The simulated provider answers fixed text, so no model is called, and speech is stubbed in the page.
+[Source: help.spec.ts](help.spec.ts) checks the bottom bar's answers (the round microphone until SPRINT-014, now the [command bar](../daily-cycle/voice-commands.spec.md)) and the small microphone inside a text field, GUI page 16's GS-26 and GS-27, for S010-AC31. The simulated provider answers fixed text, so no model is called, and speech is stubbed in the page.
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
 
 | Test | Shows | Criteria |
 | --- | --- | --- |
-| GS-26 | With no speech support, the round microphone opens the sheet at "Or type here…" with the privacy line; Send asks once, with A to G's screen and its Item IDs A1 and A2 but not B2, and no token; the answer shows, nothing is written and no cycle event or change is sent; Close forgets it | S010-AC31 |
+| GS-26 | With no speech support, the command bar shows its privacy line when focused; words that are no command go once to the command route, with A to G's screen and its Item IDs A1 and A2 but not B2, and no token; the answer shows, nothing is written and no cycle event or change is sent; the answer opens in the sheet, and Close forgets it | S010-AC31; S014-AC05 |
 | GS-27 | A stubbed recognizer hears "a short walk"; the field microphone types it into "Today's engagement with Mind", and no request reaches `/api/chatkit` or the assistant | S010-AC31 |
 | R1 M3 | On a workspace the ask names its own item (`item`), with its children among the Item IDs; on the thinking list it names none, so the server sends no Current Focus or reflection for rows that don't show them | S010-AC31 |
 

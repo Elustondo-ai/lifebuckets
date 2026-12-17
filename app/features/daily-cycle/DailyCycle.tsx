@@ -16,7 +16,10 @@ import DoList from './DoList';
 import {CloseScreen,Closed} from './CloseDay';
 import Menu from './Menu';
 import SyncChip,{SyncBanners} from './SyncChip';
-import {AssistantMic,AssistantSheet} from './AssistantBar';
+import {AssistantSheet} from './AssistantBar';
+import CommandBar from './CommandBar';
+import type {AskRequest} from '../../data/assistant';
+import type {Change} from '../../data/commands';
 import {categoryLabel,findRow,rowName} from './Plan';
 import {ColorKey} from './Overview';
 import {dayCounts} from '../../data/model';
@@ -143,6 +146,21 @@ export interface CycleContext {
  driveApproval?:'disconnected'|'ended';connecting:boolean;
  /** The Item IDs this screen shows, which the assistant may read (S010-AC31). */
  setShown:(ids:string[])=>void;thinkingIds:string[];
+ /** The command bar's link to the cycle; absent where a test draws one screen. */
+ voice?:VoiceControls;
+}
+/** SPRINT-014's command bar (page 55): where the user was, so Undo can go back (C6), and the last command's line,
+ *  kept here so it outlives the screen a step changes. */
+export interface Place {address:Address|null;stack:Origin[];last:Address|null;menu:boolean}
+export interface VoiceUndo {place:Place;changes:Change[]}
+export interface VoiceResult {kind:'done'|'refused'|'error';line:string;undo?:VoiceUndo}
+export interface VoiceControls {
+ result:VoiceResult|null;setResult:(result:VoiceResult|null)=>void;
+ place:()=>Place;restore:(place:Place)=>void;setMenuOpen:(open:boolean)=>void;
+ /** What a command says about this screen, as a question would (05's page 23), and the key that changes with it. */
+ about:Omit<AskRequest,'question'>;screenKey:string;
+ /** A command that is no command: its answer opens in the assistant's sheet, as the round microphone's did. */
+ showAnswer:(words:string,answer:string)=>void;
 }
 const Cycle=createContext<CycleContext|null>(null);
 /** Only for tests, to draw one screen with a chosen context; the app gets its context from DailyCycle. */
@@ -172,8 +190,8 @@ export function DayHeading({prefix}:{prefix?:string}){
  return <Heading day={day} className="day-heading">{prefix}<time dateTime={day}>{displayDay(day)}</time></Heading>;
 }
 export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string}
-/** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot, the
- *  forward slot and the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
+/** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot and
+ *  the forward slot, and under them the command bar (SPRINT-014), which replaced the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
  *  Return. A disabled button stays focusable, with aria-disabled and its reason. */
 export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?:BarButton;reason?:string;note?:ReactNode}){
  const {error,busy,isView,back:goBack,returnLabel}=useCycle(),reasonId=useId();
@@ -191,9 +209,9 @@ export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?
     {back==='empty'?<span className="bar-back" aria-hidden="true"/>:back&&button(back,'bar-back')}
     {next&&button(next,'bar-next')}
    </>}
-   <AssistantMic/>
   </div>
   {!isView&&note}
+  <CommandBar/>
  </div>;
 }
 /** The steps bar: Opening · Plan · Do · Close. An earlier group sends `back` and lands on its first step. */
@@ -266,6 +284,7 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const [draft,setDraft]=useState<CheckIn|null>(null),[oldShown,setOldShown]=useState<string|null>(null);
  const [accountOpen,setAccountOpen]=useState(false),[linking,setLinking]=useState(false),[menu,setMenu]=useState(false);
  const [asking,setAsking]=useState(false),[shown,setShown]=useState<string[]>([]);
+ const [answered,setAnswered]=useState<{words:string;answer:string}|null>(null),[voiceResult,setVoiceResult]=useState<VoiceResult|null>(null);
  const [thinking,setThinking]=useState<{day:string;ids:string[]}|null>(null);
  const landing=useRef<Address|null>(null),scrollTo=useRef<number|null>(null);
  // The stored phase this page last showed: undefined until the first render, so a link opened at another phase's step
@@ -385,6 +404,12 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const context:CycleContext={view,today,actions,offline,trusted,canMark,assistant:assistant&&!offline&&mode!=='local',busy,pending,unsaved,queued,
   sync,reflections,send,error,focusTick,draft,setDraft,phase,address:shownAddress,isView,go,open,back,returnLabel,
   origin:returnLabel,editable:editable&&!connecting,plainMarks,setShown,thinkingIds,mode,registration,closedCopy,localClosed,driveApproval,connecting};
+ const voice:VoiceControls={result:voiceResult,setResult:setVoiceResult,screenKey,
+  about:{...askFor(shownAddress,shown,draft),storedNote:view.cycle.checkIn?.note??null},
+  place:()=>({address,stack,last,menu}),
+  restore:p=>{setMenu(p.menu);scrollTo.current=0;commit(p.address,p.stack,true,p.last)},
+  setMenuOpen:setMenu,showAnswer:(words,answer)=>{setAnswered({words,answer});setAsking(true)}};
+ context.voice=voice;
  const driveAllowed=registration?.driveAllowed===true;
  async function reconnect(){
   if(!account)return;
@@ -437,8 +462,8 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
      startPicking={driveOutcome==='connected'} onDone={connected} onCancel={()=>setConnect(null)}/>}</div></div>}
   {closing&&account&&<CloseAccount account={accountName} local={mode==='local'} waiting={queued.length} actions={account}
    onSyncNow={actions.syncNow} onCancel={()=>setClosing(false)} onClosed={c=>{setClosing(false);onAccountClosed?.(c)}}/>}
-  {asking&&<AssistantSheet screen={screenTitle(shownAddress,view)} ask={askFor(shownAddress,shown,draft)} onClose={()=>setAsking(false)}/>}
-  <MicOpener onOpen={()=>setAsking(true)}/>
+  {asking&&<AssistantSheet screen={screenTitle(shownAddress,view)} ask={askFor(shownAddress,shown,draft)} answered={answered}
+   onClose={()=>{setAsking(false);setAnswered(null)}}/>}
   <p className="sr-only" aria-live="polite">{announce}</p>
  </section></Cycle.Provider>;
 }
@@ -447,10 +472,6 @@ function thinkingList(view:MapView,item?:string){
  const ids=new Set(selectedRows(view).map(r=>r.itemId));if(item)ids.add(item);
  return luckets(view).filter(r=>ids.has(r.itemId)).map(r=>r.itemId);
 }
-/** The round microphone, wherever an action bar draws it, opens the one assistant sheet. */
-const opener={current:(()=>{}) as ()=>void};
-export const openAssistant=()=>opener.current();
-function MicOpener({onOpen}:{onOpen:()=>void}){opener.current=onOpen;return null}
 /** What the assistant is told about this screen (05's page 23): the server's screen names, with Feel as `feel`. */
 export function askFor(a:Address,ids:string[],draft:CheckIn|null){
  const screen=a.screen==='check-in'?'feel':a.screen==='day-left-open'?'new-day':a.screen;

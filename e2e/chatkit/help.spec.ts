@@ -1,9 +1,10 @@
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {resetTracker,resetLinks,report,setTabs,HEADER,PASSWORD} from '../../scripts/fixtures/seed.mjs';
 
-// The bottom bar's round microphone and the small field microphone: GS-26 and GS-27 of GUI page 16, for S010-AC31.
+// The bottom bar's answers (the round microphone until SPRINT-014, now the command bar) and the small field
+// microphone: GS-26 and GS-27 of GUI page 16, for S010-AC31.
 // The simulated provider answers fixed text, so no model is called. Speech is stubbed: GS-26 removes the browser's
-// SpeechRecognition, so the sheet opens at "Or type here…"; GS-27 makes it hear "a short walk".
+// SpeechRecognition, so the words are typed into the bar; GS-27 makes it hear "a short walk".
 test.use({timezoneId:'UTC',viewport:{width:375,height:812}});
 const dayOf=(date:Date)=>date.toISOString().slice(0,10);
 const TODAY=dayOf(new Date());
@@ -37,18 +38,19 @@ function requests(page:Page){
 }
 test.beforeEach(async()=>{await resetTracker();await resetLinks()});
 
-test('GS-26: the round microphone opens a read-only assistant that sees only what this screen shows',async({page})=>{
+test('GS-26: words that are no command get a read-only answer about what this screen shows (S014-AC05)',async({page})=>{
  await page.addInitScript(()=>{delete (window as any).SpeechRecognition;delete (window as any).webkitSpeechRecognition});
  const sent=requests(page);
  await load(page,F_PLAN(),'/?step=planning&category=a');
- await button(page,'Ask the assistant').click();
+ // SPRINT-014: the command bar replaced the round microphone; a question goes to the command route and gets no step.
+ const bar=page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
+ await bar.focus();
+ await expect(page.getByText('Your words and this screen go to OpenAI. It can change colors when you ask. Nothing is kept.')).toBeVisible();
+ await bar.fill('Mark Mind done');await bar.press('Enter');
  const sheet=page.getByRole('dialog',{name:'Assistant'});
- await expect(sheet).toBeVisible();
- await expect(sheet).toContainText('Your question and this screen go to OpenAI to answer. Nothing is kept.');
- await sheet.getByLabel('Type your question',{exact:true}).fill('Mark Mind done');
- await button(sheet,'Send to the assistant').click();
- await expect(sheet).toContainText('This is a simulated answer for local testing. I read this screen only and change nothing.');
- const asked=sent.filter(r=>r.path==='/api/chatkit/ask');
+ await expect(sheet).toContainText('This is a simulated answer for local testing. I read this screen only.');
+ await expect(sheet).toContainText('Mark Mind done');
+ const asked=sent.filter(r=>r.path==='/api/chatkit/command');
  expect(asked).toHaveLength(1);
  expect(asked[0].body).toMatchObject({question:'Mark Mind done',screen:'planning'});
  expect(asked[0].body.itemIds).toEqual(expect.arrayContaining(['A1','A2']));
@@ -58,7 +60,7 @@ test('GS-26: the round microphone opens a read-only assistant that sees only wha
  await expect(button(page.locator('.lucket-row[data-code="A1"]'),/^Action for Mind: white/)).toBeVisible();
  await button(sheet,'Close the assistant').click();
  await expect(sheet).toHaveCount(0);
- await button(page,'Ask the assistant').click();
+ await bar.fill('What is red?');await bar.press('Enter');
  await expect(page.getByRole('dialog',{name:'Assistant'})).not.toContainText('Mark Mind done');
  expect((await report()).writes).toEqual([]);
 });
@@ -95,15 +97,14 @@ test('R1 M3: on a workspace the page names its own item, and on the thinking lis
  const sent=requests(page);
  await load(page,F_PLAN(),'/?view=workspace&item=A2');
  const ask=async()=>{
-  await button(page,'Ask the assistant').click();
+  const bar=page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
+  await bar.fill('What is this?');await bar.press('Enter');
   const sheet=page.getByRole('dialog',{name:'Assistant'});
-  await sheet.getByLabel('Type your question',{exact:true}).fill('What is this?');
-  await button(sheet,'Send to the assistant').click();
   await expect(sheet).toContainText('simulated answer');await button(sheet,'Close the assistant').click();
  };
  await ask();
  await page.goto('/?step=thinking');await loaded(page);await ask();
- const [workspace,listing]=sent.filter(r=>r.path==='/api/chatkit/ask').map(r=>r.body);
+ const [workspace,listing]=sent.filter(r=>r.path==='/api/chatkit/command').map(r=>r.body);
  expect(workspace).toMatchObject({screen:'workspace',item:'A2'});
  expect(workspace.itemIds).toEqual(expect.arrayContaining(['A2','A21']));
  expect(listing.screen).toBe('thinking');expect(listing).not.toHaveProperty('item');

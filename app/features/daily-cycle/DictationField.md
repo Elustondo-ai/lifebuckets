@@ -9,7 +9,7 @@
 | Export | Contract |
 | --- | --- |
 | `DictationField` | Label, value and `onChange`, `maxLength`, `help` (linked by `aria-describedby`) and an optional counter. Words go in at the cursor; the text stays editable. The microphone, "Dictate into {label}", becomes "Stop dictating" with `aria-pressed`. |
-| `useDictation` | One microphone at a time. It uses the browser's `SpeechRecognition` where it exists, so words show as heard. Otherwise, for users who have the assistant, it records and sends `input.transcribe` through [assistant.ts](../../data/assistant.md) when it stops. |
+| `useDictation` | One microphone at a time. `continuous: false`, for the [command bar](CommandBar.md), lets the browser's recognition end when the user stops speaking. It uses the browser's `SpeechRecognition` where it exists, so words show as heard. Otherwise, for users who have the assistant, it records and sends `input.transcribe` through [assistant.ts](../../data/assistant.md) when it stops. |
 | `useSpeechSupport`, `PROBLEM_TEXT` | Hides the microphone without support; "Allow the microphone in your browser settings, or type instead." and "Dictation isn't available right now. Type instead." |
 
 Starting any microphone stops the others, including the assistant's.

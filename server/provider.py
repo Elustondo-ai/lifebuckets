@@ -5,7 +5,10 @@ keeps no stored application state (store=False) and does not train on it, though
 the content for up to 30 days (05's page 31)."""
 import asyncio
 import json
+import re
 from collections.abc import AsyncIterator
+
+from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA
 
 # The instructions for the ask route's read-only help. The screen arrives as JSON in its own input message.
 ASK_INSTRUCTIONS = (
@@ -15,6 +18,12 @@ ASK_INSTRUCTIONS = (
     "white Not planned, red Bad if missed, yellow Warning, green Under control, blue Done. You can read this screen "
     "only, and you change nothing. If asked to change a color, a phase or anything else, answer: \"I can't change "
     "anything yet. Tap the square yourself.\" Answer briefly and plainly, in the language of the question.")
+
+
+# The simulated provider's screen words (the menu's labels, shortened).
+SIMULATED_SCREENS = {"awareness": "awareness", "feel": "check-in", "plan": "overview", "overview": "overview",
+                     "planning": "planning", "a to g": "planning", "thinking": "thinking", "detailed thinking": "thinking",
+                     "do": "do", "close": "close", "tree": "tree", "lifebuckets tree": "tree"}
 
 
 class ProviderUnavailable(Exception):
@@ -30,6 +39,26 @@ class SimulatedProvider:
     async def answer(self, question: str, screen: dict) -> str:
         """A fixed answer, so tests and local runs never call a model."""
         return "This is a simulated answer for local testing. I read this screen only and change nothing."
+
+    async def command(self, words: str, screen: dict) -> dict:
+        """A few fixed sentences, so tests and local runs never call a model: "go to {screen}", "open the menu",
+        "mark {name} {color}" (the square, or the circle when the words say so). Anything else is answered."""
+        text = " ".join(words.lower().replace("’", "'").split()).strip(" .!?")
+        none = {"screen": None, "itemId": None, "mark": None, "color": None}
+        if text in ("open the menu", "open menu", "show the menu", "menu"):
+            return {"steps": [{"do": "menu", **none}], "say": "I opened the menu."}
+        opened = re.fullmatch(r"(?:go to|open|show me|show) (?:the )?(.+?)(?: screen)?", text)
+        if opened and opened.group(1) in SIMULATED_SCREENS:
+            return {"steps": [{"do": "open", **none, "screen": SIMULATED_SCREENS[opened.group(1)]}], "say": "Done."}
+        marked = re.fullmatch(r"(?:mark|make|set|color) (.+?)(?:'s)?(?: (circle|square))? (?:to )?(blue|green|white|yellow|red)", text)
+        if marked:
+            rows = [item for item in screen.get("items", []) if item["name"].lower() == marked.group(1)]
+            if len(rows) != 1:
+                return {"steps": [], "say": "Which one? I see " + (str(len(rows)) if rows else "no") + " row by that name."}
+            step = {"do": "color", **none, "itemId": rows[0]["itemId"], "mark": marked.group(2) or "square",
+                    "color": marked.group(3)}
+            return {"steps": [step], "say": "Done."}
+        return {"steps": [], "say": "This is a simulated answer for local testing. I read this screen only."}
 
     async def reply(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         text = ("Hi! I'm your LifeBuckets assistant. This is a simulated reply for local testing. "
@@ -96,6 +125,35 @@ class OpenAIProvider:
             raise
         except Exception:
             raise ProviderUnavailable("The assistant is unavailable right now. Please try again.") from None
+
+    async def command(self, words: str, screen: dict) -> dict | None:
+        """One command (page 55, C9): the screen as JSON data in its own message, the words in another, structured
+        output in COMMAND_SCHEMA, no retries, 15 seconds and store=False. An incomplete or unreadable answer is None,
+        which the server's check treats as not understood, never as part of the steps."""
+        try:
+            async with asyncio.timeout(15):
+                response = await self.client.responses.create(
+                    model=self.model,
+                    instructions=COMMAND_INSTRUCTIONS,
+                    input=[{"role": "user", "content": "The screen: " + json.dumps(screen, ensure_ascii=False)},
+                           {"role": "user", "content": words}],
+                    text={"format": {"type": "json_schema", "name": "lifebuckets_command", "schema": COMMAND_SCHEMA,
+                                     "strict": True}},
+                    max_output_tokens=600,
+                    store=False,
+                )
+        except asyncio.CancelledError:
+            raise
+        except TimeoutError:
+            raise ProviderUnavailable("That took too long. Nothing changed.") from None
+        except Exception:
+            raise ProviderUnavailable("The assistant is unavailable right now. Nothing changed.") from None
+        if response.status != "completed":
+            return None
+        try:
+            return json.loads(response.output_text or "")
+        except ValueError:
+            return None
 
     async def reply(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         try:

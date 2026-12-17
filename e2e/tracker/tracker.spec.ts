@@ -108,9 +108,10 @@ test('the avatar shows each user’s own initial and never the email',async({bro
   }finally{await context.close()}
  }
 });
-test('the round microphone and the full assistant page show only to an allowed user, and the microphone only online',async({page,context})=>{
- // The header's Assistant link gave way to the round microphone and the menu's full page (GUI pages 02, 12 and 22).
- const mic=page.getByRole('button',{name:'Ask the assistant',exact:true});
+test('the command bar and the full assistant page show only to an allowed user, and the bar only online',async({page,context})=>{
+ // The header's Assistant link gave way to the round microphone and the menu's full page (GUI pages 02, 12 and 22);
+ // SPRINT-014's command bar replaced the round microphone (S014-AC01).
+ const mic=page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
  const fullPage=async()=>{
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   const count=await page.getByRole('dialog',{name:'Menu'}).getByRole('link',{name:/^Assistant, full page/}).count();

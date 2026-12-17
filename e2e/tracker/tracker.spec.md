@@ -8,7 +8,7 @@
 | A non-sheet link and four ownership failures are refused with their message, and the page still names the address once; nothing is written and the other user's sheet is never read | AC01, AC10, AC16 |
 | Copy, with clipboard access granted, is at least 32 px high with 14 px text, reads "Copied", and puts the address on the clipboard | AC16 |
 | `owner` sees O (from the email) and `other` sees Z (from "Zoë Example"); neither page's HTML holds an email | AC17 |
-| The round microphone and the menu's "Assistant, full page" show for `owner` and hide when the answer says no; the microphone also hides on the trusted offline copy while online, and offline, and returns online | AC18; S010-AC31 |
+| The command bar (the round microphone until SPRINT-014) and the menu's "Assistant, full page" show for `owner` and hide when the answer says no; the bar also hides on the trusted offline copy while online, and offline, and returns online | AC18; S010-AC31; S014-AC01 |
 | An unverified email cannot use a tracker and causes no Google call | AC01, AC09 |
 | Two users see only their own tracker; one cannot link the other's; no request from one reaches the other's sheet | AC10 |
 | In Kiritimati (UTC+14), Open today opens and stores the local date; in Toronto the same day shows at the same phase, labelled Planned ahead; after Close day there, a queued tap in the first browser is refused, writes nothing, and it shows Closed | S010-AC01, AC02, AC04, AC10 |
