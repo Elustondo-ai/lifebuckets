@@ -10,9 +10,9 @@ import httpx
 import pytest
 from server.app import MAX_ASK_BYTES, MAX_COMMAND_BYTES, create_app
 from server.auth import AuthenticationError
-from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_NAMED, NOT_SAFE,
-                             NOT_SHOWN, NOT_UNDERSTOOD, SCREEN_PREFIXES, check, moves_day, refused, too_many,
-                             valid_controls)
+from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_ASKED, NOT_NAMED,
+                             NOT_SAFE, NOT_SET_WORDS, NOT_SHOWN, NOT_UNDERSTOOD, OWN_WORDS, SCREEN_PREFIXES, check,
+                             moves_day, refused, too_many, valid_controls)
 from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider, phrase_table, table_steps
 from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
 
@@ -143,9 +143,10 @@ def test_a_control_not_on_the_list_is_not_on_this_screen_and_a_disabled_or_repea
 
 
 def test_a_button_and_so_a_step_that_moves_the_day_comes_last():
-    assert run([step("check-in.energy", "3"), step("check-in.start-planning")])[0] == \
+    words = "energy 3 and start planning"
+    assert run([step("check-in.energy", "3"), step("check-in.start-planning")], words=words)[0] == \
         [{"control": "check-in.energy", "value": 3}, {"control": "check-in.start-planning"}]
-    assert run([step("check-in.start-planning"), step("check-in.energy", "3")]) == ([], NOT_SAFE)
+    assert run([step("check-in.start-planning"), step("check-in.energy", "3")], words=words) == ([], NOT_SAFE)
     assert run([step("check-in.back"), step("check-in.energy", "3")]) == ([], NOT_SAFE)
     assert run([step("frame.menu"), step("frame.next")], PLAN, "menu next") == ([], NOT_SAFE)
 
@@ -211,6 +212,34 @@ def test_rule_4_a_command_that_adds_a_note_never_also_moves_the_day():
         {"control": "check-in.start-planning"}
     assert run([step("check-in.note", "clear"), step("check-in.start-planning")], words="clear my note and start planning")[0][-1] == \
         {"control": "check-in.start-planning"}
+
+
+def test_rule_5_a_day_move_or_a_screen_needs_its_own_words():
+    # C13 run 4, with the tree's list: "close the day" picked Start planning, and "sign out" opened Close.
+    assert run([step("check-in.start-planning")], words="close the day") == ([], NOT_ASKED)
+    assert run([step("frame.go:close")], words="sign out") == ([], NOT_ASKED)
+    for words in ("start planning", "let's plan", "continue"):
+        assert run([step("check-in.start-planning")], words=words)[0] == [{"control": "check-in.start-planning"}]
+    assert run([step("frame.go:overview")], words="go to Plan")[0] == [{"control": "frame.go:overview"}]
+    assert run([step("frame.go:check-in")], PLAN, "go to Feel")[0] == [{"control": "frame.go:check-in"}]
+    assert refused([], NOT_ASKED, "feel")
+    # The words are the phrase table's, every day move and menu screen has some, and the server's copy is equal.
+    table = {k: tuple(v) for k, v in TABLE["ownWords"].items() if k != "about"}
+    assert table == OWN_WORDS
+    assert {name for name in TABLE["movesDay"]} <= set(OWN_WORDS)
+    assert {"frame.go:" + s for s in ("awareness", "check-in", "overview", "planning", "thinking", "do", "close", "tree")} <= set(OWN_WORDS)
+
+
+@pytest.mark.parametrize("words,result", [
+    ("clear stress", None), ("skip stress", None), ("leave stress unanswered", None), ("set stress to not set", None),
+    ("stress 0", 0),                                           # a spoken 0 stays 0
+    ("stress 4, skip mood", 4),                               # the skip belongs to mood
+])
+def test_rule_6_clearing_skipping_or_leaving_a_measure_unanswered_is_not_set(words, result):
+    # C13 run 4: "clear stress" gave 0. The model's number is replaced when the words leave the measure unset.
+    model = "0" if result is None else str(result)
+    assert run([step("check-in.stress", model)], words=words)[0] == [{"control": "check-in.stress", "value": result}]
+    assert NOT_SET_WORDS == tuple(TABLE["notSetWords"])
 
 
 def test_a_question_gets_its_answer_and_malformed_output_is_not_understood():

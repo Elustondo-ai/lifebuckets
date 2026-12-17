@@ -41,6 +41,35 @@ NOT_NAMED = "I didn’t hear that row’s name. Say it, and I’ll try again. No
 CIRCLE_WORDS = ("circle", "circles", "condition", "status")
 SQUARE_WORDS = ("square", "squares")
 CLEAR_WORDS = ("clear", "empty", "erase", "delete", "remove")
+# Rule 5: a step that moves the day, or frame.go, needs one of its own words in what was said. The phrase table's
+# `ownWords` is the source; test_commands keeps this copy equal to it, since the container holds only the server.
+OWN_WORDS = {
+    "frame.go:awareness": ('awareness',),
+    "frame.go:check-in": ('feel', 'feeling', 'check in', 'checkin'),
+    "frame.go:overview": ('plan', 'overview', 'whole life'),
+    "frame.go:planning": ('planning', 'a to g', 'a g'),
+    "frame.go:thinking": ('thinking', 'detailed'),
+    "frame.go:do": ('do',),
+    "frame.go:close": ('close', 'closing'),
+    "frame.go:tree": ('tree',),
+    "new-day.open-today": ('open', 'today', 'start'),
+    "day-left-open.review": ('review', 'close'),
+    "awareness.undo-opening": ('undo',),
+    "check-in.start-planning": ('plan', 'planning', 'continue', 'next', 'go on', 'start'),
+    "overview.back-to-feel": ('back', 'feel'),
+    "thinking.start-do": ('do', 'start'),
+    "do.back-to-plan": ('back', 'plan'),
+    "do.go-to-close": ('close', 'next', 'continue'),
+    "close.back-to-do": ('back', 'do'),
+    "close.close-day": ('close',),
+    "closed.plan-tomorrow": ('plan', 'tomorrow'),
+    "frame.group:{phase}": ('back', 'opening', 'plan', 'do'),
+    "frame.review-old-day": ('review', 'close'),
+}
+# Rule 6: clearing, skipping or leaving a measure unanswered is Not set, never 0, when one of these words is said
+# within three words of the measure's name (the table's `notSetWords`).
+NOT_SET_WORDS = ('clear', 'skip', 'unanswered', 'unset', 'not set', 'blank', 'remove')
+NOT_ASKED = "That isn’t what I heard you ask for. Nothing changed."
 
 
 def too_many(screen):
@@ -50,7 +79,7 @@ def too_many(screen):
 def refused(steps, say, screen):
     """Whether an answer with no step is the check's refusal, which the page shows on its line, rather than an answer
     for the assistant's sheet."""
-    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, NOT_NAMED, too_many(screen))
+    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, NOT_NAMED, NOT_ASKED, too_many(screen))
 
 
 def item_of(name):
@@ -197,6 +226,36 @@ def shown_name(item_id, name):
     return name[len(prefix):] if name.startswith(prefix) and len(name) > len(prefix) else name
 
 
+def own_words(name):
+    """Rule 5's words for a control: its own, or its `{…}` pattern's; None when the rule doesn't cover it."""
+    if name in OWN_WORDS:
+        return OWN_WORDS[name]
+    form = SCREEN_CONTROL.fullmatch(name)
+    return OWN_WORDS.get(form.group(1) + "." + form.group(2) + ":{phase}") if form and form.group(3) else None
+
+
+def left_unset(measure, heard):
+    """Rule 6: a Not set word next to the measure's name, up to three words before or after it ("clear stress",
+    "leave energy unanswered"), not reaching past a number, another measure or "and" ("energy 5, skip mood")."""
+    words = heard.split()
+    stops = {*MEASURES, "and"}
+
+    def reach(seq):
+        near = []
+        for word in seq:
+            if word.isdigit() or word in stops:
+                break
+            near.append(word)
+        return " ".join(near)
+    for at, word in enumerate(words):
+        if word == measure:
+            before = " ".join(reversed(reach(reversed(words[max(0, at - 3):at])).split()))
+            near = before + " | " + reach(words[at + 1:at + 4])
+            if any(said_in(term, plain(part)) for part in near.split(" | ") for term in NOT_SET_WORDS):
+                return True
+    return False
+
+
 def named(item_id, items, heard):
     """Whether the words name this row: its name as shown, its full name, or its Item ID (SPRINT-015's rule 3)."""
     name = items.get(item_id, "")
@@ -211,10 +270,11 @@ def check(result, context, words):
     punctuation, so text on the screen can't be copied into it (C7). Malformed output is "not understood", never part
     of the steps.
 
-    Four rules decide from the words, not the model (SPRINT-015, after C13): a mark is the square unless the words
-    name the circle (or say both); a note adds unless the words outside its text say replace, and clears only when
-    they say clear; a row's control needs that row's name, or its Item ID, in the words; and a command that adds to
-    or replaces a note never also moves the day, so that step is dropped."""
+    Six rules decide from the words, not the model (SPRINT-015, after C13): 1, a mark is the square unless the words
+    name the circle (or say both); 2, a note adds unless the words outside its text say replace, and clears only when
+    they say clear; 3, a row's control needs that row's name, or its Item ID, in the words; 4, a command that adds to
+    or replaces a note never also moves the day, so that step is dropped; 5, a day move or frame.go needs one of its
+    own words; 6, clearing, skipping or leaving a measure unanswered is Not set, never a number."""
     if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or not isinstance(result.get("say"), str):
         return [], NOT_UNDERSTOOD
     say = result["say"].strip()[:600]
@@ -245,13 +305,16 @@ def check(result, context, words):
         used.add(name)
         if item is not None and not named(item, items, heard):
             return [], NOT_NAMED       # rule 3: never a row the user didn't name
+        if own_words(name) is not None and not any(said_in(word, heard) for word in own_words(name)):
+            return [], NOT_ASKED       # rule 5: a day move or a screen needs its own words
         # A button changes the screen or the day, so it is always the last step; the steps before it change values
         # on the screen they were checked against.
         if (kind == "press" or moves_day(name)) and index != len(raw) - 1:
             return [], NOT_SAFE
         # Text means something only when a note adds or replaces: anywhere else it is dropped, never used.
         if kind == "measure" and (value == NOT_SET or value.isdigit() and int(value) <= MEASURE_HIGH):
-            steps.append({"control": name, "value": None if value == NOT_SET else int(value)})
+            unset = value == NOT_SET or left_unset(name.split(".", 1)[1], heard)     # rule 6
+            steps.append({"control": name, "value": None if unset else int(value)})
         elif kind == "mark" and value in COLORS:
             steps.append({"control": name, "value": value})
         elif kind == "text" and value == "clear":
