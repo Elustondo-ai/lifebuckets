@@ -42,7 +42,9 @@
     "e2e/account/local.spec.ts",
     "e2e/account/local.spec.md",
     "scripts/fixtures/seed.mjs",
-    "scripts/fixtures/seed.md"
+    "scripts/fixtures/seed.md",
+    "e2e/app.spec.ts",
+    "e2e/app.spec.md"
   ],
   "acceptance_criteria": [
     "S014-AC01: The bar shows on every daily-cycle screen and view for a user who has the assistant, and not for others or offline.",

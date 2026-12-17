@@ -77,11 +77,11 @@ test('the tree is the Daily tab in sheet order, with its marks, code and name pe
  expect(await buckets.locator('.row-code').allTextContents()).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.code)));
  expect((await buckets.locator('.row-name').allTextContents()).map(t=>t.trim())).toEqual(taxonomy.categories.flatMap((c:any)=>c.luckets.map((r:any)=>r.name)));
  // Each row has its circle and square, each with its hidden "More colors" button, then its code and its name, which
- // opens the bucket's page; nothing to type into (GUI page 23).
+ // opens the bucket's page; nothing to type into (GUI page 23), apart from SPRINT-014's command bar.
  const row=page.locator('[data-code="A1"]');
  await expect(row.locator('.color-trigger')).toHaveCount(2);await expect(row.locator('.more-colors')).toHaveCount(2);
  await expect(row.getByRole('button',{name:"Open A1 Mind's page"})).toBeVisible();
- expect(await page.locator('.cycle-screen input, .cycle-screen textarea, .cycle-screen [contenteditable]').count()).toBe(0);
+ expect(await page.locator('.cycle-screen input:not(.command-input), .cycle-screen textarea, .cycle-screen [contenteditable]').count()).toBe(0);
  const subRows=page.locator('[data-level="sub-bucket"]');
  await expect(subRows.first()).toBeHidden();
  // The toggle's name follows its state: Show, then Hide (GUI page 23).

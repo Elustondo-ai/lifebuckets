@@ -4,7 +4,7 @@
 
 | Test | Criteria |
 | --- | --- |
-| The tree is the Daily tab in sheet order: 7 categories and 49 buckets matching the taxonomy, each row's two marks with their hidden "More colors", its code and a name that opens its page, sub-buckets behind their own toggle, nothing to type into, no Firestore request, only the two `LifeBuckets!A1:B13` writes of Open today and Start planning, no horizontal scroll at 320 and 1440 pixels | S006-AC02, AC03; S010-AC02, AC32 |
+| The tree is the Daily tab in sheet order: 7 categories and 49 buckets matching the taxonomy, each row's two marks with their hidden "More colors", its code and a name that opens its page, sub-buckets behind their own toggle, nothing to type into apart from the command bar (SPRINT-014), no Firestore request, only the two `LifeBuckets!A1:B13` writes of Open today and Start planning, no horizontal scroll at 320 and 1440 pixels | S006-AC02, AC03; S010-AC02, AC32 |
 | A change made in the sheet appears after a reload, at the stored phase | S006-AC02, S009-AC05 |
 | A session-only sign-in ends at reload and keeps no tracker row on the device | S006-AC08 |
 | A trusted device opens the last tracker offline at its saved phase, Plan's overview, with the offline banner; Back to Feel is `aria-disabled` while marks in the tree still work and queue; Close day is not in the panel; nothing is written; sign-out leaves no canary row or token | S006-AC08, AC11; S010-AC11, AC27 |
