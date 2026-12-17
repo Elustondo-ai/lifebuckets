@@ -1,8 +1,9 @@
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {resetTracker,resetLinks,report,setTabs,HEADER,PASSWORD} from '../../scripts/fixtures/seed.mjs';
 
-// SPRINT-014 (07's page 55): the command bar on every daily-cycle screen. The simulated provider understands a few
-// fixed sentences ("go to …", "open the menu", "mark {name} {color}"), so no model is called.
+// SPRINT-014 (07's page 55) and SPRINT-015 (page 56, 08's voice catalog): the command bar on every daily-cycle screen.
+// The simulated provider answers from the one phrase table, app/features/daily-cycle/voice-phrases.json, so no model
+// is called; every phrase here is a row of that table.
 test.use({timezoneId:'UTC',viewport:{width:375,height:812}});
 const TODAY=new Date().toISOString().slice(0,10);
 const LABELS=['Open day','Phase','Revision','Changed at','Opened at','Last closed day','Closed at','Energy','Mood','Stress',
@@ -89,10 +90,11 @@ test('"let\'s continue" presses the forward button when it is a step, and Undo r
 });
 
 test('S014-AC04: a color on a screen where colors are not buttons is refused, and nothing changes',async({page})=>{
- // During Opening the tree shows every row, but its marks are plain, not buttons (GUI pages 05 and 23).
+ // During Opening the tree shows every row, but its marks are plain, not buttons (GUI pages 05 and 23), so they are
+ // not on the screen's list, and the server's check refuses the step (R2).
  await load(page,'feel','/?view=tree');
  await say(page,'mark Mind red');
- await expect(line(page)).toHaveText('You can’t change Mind’s square on this screen. Nothing changed.');
+ await expect(line(page)).toHaveText('You can’t do that on this screen. Nothing changed.');
  expect((await report()).writes).toEqual([]);
 });
 
@@ -126,4 +128,135 @@ test('S014-AC01: the bar shows on every daily-cycle screen and view of the day',
   await page.goto(path);await loaded(page);
   await expect(bar(page)).toBeVisible();
  }
+});
+
+// ---- SPRINT-015: Feel's check-in by voice (catalog page 02; S015-AC03; C3, C5, C7; E4) -----------------------------------
+
+const hook=(page:Page,control:string)=>page.locator(`[data-control="${control}"]`);
+const note=(page:Page)=>page.getByLabel('In your own words',{exact:true});
+const cycleWrites=async()=>(await report()).writes.filter((w:any)=>JSON.stringify(w).includes('LifeBuckets'));
+
+test('S015-AC03: "my energy is low" sets Energy to 3 by typing, and Undo puts Not set back',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','');
+ await say(page,'my energy is low');
+ await expect(line(page)).toContainText('“my energy is low” · Energy 3 of 10');
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','3');
+ await expect(page.getByRole('slider',{name:'Energy'})).toHaveValue('3');
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Undone.');
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','');
+ // The draft stays on the device until Start planning sends it.
+ expect(await cycleWrites()).toEqual([]);
+});
+
+test('S015-AC03: five answers in one command, by voice, each checked before, after and after Undo (E4)',async({page,context})=>{
+ await context.grantPermissions(['microphone']);
+ await page.addInitScript(()=>{
+  class Recognizer{
+   continuous=true;interimResults=false;lang='en';onresult:any=null;onend:any=null;onerror:any=null;
+   start(){setTimeout(()=>{this.onresult?.({results:[[{transcript:'energy 4, mood 6, stress 7, motivation 5, note: slept well'}]]});this.onend?.()},50)}
+   stop(){this.onend?.()}
+   abort(){this.stop()}
+  }
+  (window as any).SpeechRecognition=Recognizer;(window as any).webkitSpeechRecognition=Recognizer;
+ });
+ await load(page,'feel','/?step=check-in');
+ const before={energy:'',mood:'',stress:'',motivation:''},after={energy:'4',mood:'6',stress:'7',motivation:'5'};
+ for(const [m,v] of Object.entries(before))await expect(hook(page,'check-in.'+m)).toHaveAttribute('data-value',v);
+ await button(page,'Speak to LifeBuckets').click();
+ await expect(line(page)).toContainText('Energy 4 of 10 · Mood 6 of 10 · Stress 7 of 10 · Motivation 5 of 10 · Note added: “slept well”');
+ for(const [m,v] of Object.entries(after))await expect(hook(page,'check-in.'+m)).toHaveAttribute('data-value',v);
+ await expect(note(page)).toHaveValue('slept well');
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Undone.');
+ for(const [m,v] of Object.entries(before))await expect(hook(page,'check-in.'+m)).toHaveAttribute('data-value',v);
+ await expect(note(page)).toHaveValue('');
+});
+
+test('C7: a note keeps the words as heard, and adds them on a new line',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await say(page,'note: slept badly');
+ await expect(line(page)).toContainText('Note added: “slept badly”');
+ await say(page,'add to my notes that the walk helped');
+ await expect(note(page)).toHaveValue('slept badly\nthe walk helped');
+ await say(page,'clear my note');
+ await expect(note(page)).toHaveValue('');
+});
+
+test('C3: Start planning waits for a typed yes, then sends the check-in; its Undo asks again and moves the day back',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await say(page,'energy 3 and start planning');
+ await expect(line(page)).toContainText('“energy 3 and start planning” · Energy 3 of 10 · Say yes to start planning.');
+ await shows(page,'check-in');
+ expect(await cycleWrites()).toEqual([]);
+ await say(page,'yes');
+ await shows(page,'overview');
+ await expect(line(page)).toContainText('“yes” · Start planning pressed');
+ expect(JSON.stringify(await cycleWrites())).toContain('plan');
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Say yes to move the day back to Feel.');
+ await say(page,'Yes.');
+ await shows(page,'check-in');
+ await expect(line(page)).toHaveText('Undone.');
+ // The check-in stays saved: Energy still shows 3.
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','3');
+});
+
+test('C3: a spoken yes works the same; "continue" on Feel now asks first',async({page,context})=>{
+ await context.grantPermissions(['microphone']);
+ await page.addInitScript(()=>{
+  const heard=['continue','yes'];
+  class Recognizer{
+   continuous=true;interimResults=false;lang='en';onresult:any=null;onend:any=null;onerror:any=null;
+   start(){const words=heard.shift()??'';setTimeout(()=>{this.onresult?.({results:[[{transcript:words}]]});this.onend?.()},50)}
+   stop(){this.onend?.()}
+   abort(){this.stop()}
+  }
+  (window as any).SpeechRecognition=Recognizer;(window as any).webkitSpeechRecognition=Recognizer;
+ });
+ await load(page,'feel','/?step=check-in');
+ await button(page,'Speak to LifeBuckets').click();
+ await expect(line(page)).toContainText('“continue” · Say yes to start planning.');
+ await shows(page,'check-in');
+ await button(page,'Speak to LifeBuckets').click();
+ await shows(page,'overview');
+});
+
+test('C3, C5: anything but yes cancels only Start planning; the answers stay, and a later yes does nothing',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await say(page,'yes');
+ await expect(line(page)).toHaveText('Nothing is waiting for a yes. Nothing changed.');
+ await say(page,'energy 3 and start planning');
+ await expect(line(page)).toContainText('Say yes to start planning.');
+ await say(page,'no');
+ await expect(line(page)).toHaveText('“no” · Start planning cancelled. Nothing else changed.');
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','3');
+ // Other words cancel it too, and go on as a command of their own.
+ await say(page,'start planning');
+ await say(page,'mood 7');
+ await expect(line(page)).toContainText('“mood 7” · Start planning cancelled · Mood 7 of 10');
+ await say(page,'yes');
+ await expect(line(page)).toHaveText('Nothing is waiting for a yes. Nothing changed.');
+ // A yes after a screen change does nothing either.
+ await say(page,'start planning');
+ await button(page,'Back to Awareness').click();
+ await shows(page,'awareness');
+ await page.getByRole('button',{name:/^Continue to Feel/}).click();
+ await shows(page,'check-in');
+ await say(page,'yes');
+ await expect(line(page)).toHaveText('Nothing is waiting for a yes. Nothing changed.');
+ await shows(page,'check-in');
+ expect(await cycleWrites()).toEqual([]);
+});
+
+test('"back to Awareness" works the back button, and the answers are kept',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await say(page,'stress 8');
+ await say(page,'back to Awareness');
+ await shows(page,'awareness');
+ await expect(line(page)).toContainText('“back to Awareness” · ‹ Awareness pressed');
+ await button(page,'Undo').click();
+ await shows(page,'check-in');
+ await expect(hook(page,'check-in.stress')).toHaveAttribute('data-value','8');
 });
