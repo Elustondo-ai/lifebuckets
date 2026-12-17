@@ -1,6 +1,6 @@
 # Navigation: the steps bar, the action bar and Return
 
-While a day is open, the LifeBuckets user can always see where they are and what moves the day. A steps bar at the top names the four groups, and a line under it lists the current group's steps. A sticky action bar at the bottom holds a back button, a forward button and the assistant's round microphone. Only dark buttons move the day. What each one sends is named on [UI model page 11](../ui-model/11-v2.1-phase-events-and-navigation.md): six phase events, plus `step`, `view` and `return`.
+While a day is open, the LifeBuckets user can always see where they are and what moves the day. A steps bar at the top names the four groups, and a line under it lists the current group's steps. A sticky action bar at the bottom holds a back button and a forward button, with the assistant's command bar under them. Only dark buttons move the day. What each one sends is named on [UI model page 11](../ui-model/11-v2.1-phase-events-and-navigation.md): six phase events, plus `step`, `view` and `return`.
 
 **Status.** Updated on 10 December 2026 for v2.1, on Pablo's choices of that day ([v2 page 06](v2/06-decisions.md)). Sprint 009 built the earlier version; Git keeps it, last at `d237d84`. This is a GUI Specs proposal: not reviewed, and v2.1 isn't built.
 
@@ -13,10 +13,10 @@ While a day is open, the LifeBuckets user can always see where they are and what
 | # | Element | Exact text | Accessible name | Behaviour |
 | --- | --- | --- | --- | --- |
 | 1 | Steps bar, a `<nav>` with four buttons, each at least 44 px tall | Opening · Plan · Do · Close | Nav "Day steps"; "Go back to Opening"; "Plan, current group"; "Do, not reached yet" | An earlier group sends `back` with `to` and lands on that group's first step. The current and later groups do nothing. Opening's stored phase is `feel` |
-| 2 | Steps line, 13 px grey | The group's steps, such as "Overview ✓ · A–G planning · Detailed thinking" | Each step is a button: "Overview, done"; "A–G planning, current step" | An earlier step sends `step`; later steps aren't tappable. ✓ marks a step already passed. Do and Close have one step, so they show no line |
+| 2 | Steps line, 13 px grey | The group's steps, such as "Overview ✓ · A–G planning · Detailed thinking" | Each step is a button: "Overview, done"; "A–G planning, current step" | An earlier step sends `step`; later steps aren't tappable. ✓ marks a step already passed. From Detailed thinking, "A–G planning ✓" reopens category G, where A to G ended, as the code does (`DailyCycle.tsx`). Do and Close have one step, so they show no line |
 | 3 | Back slot, outlined, 96 px or wider | Per screen, below | Names where it goes | A phase event or a `step`, per the table |
 | 4 | Forward slot, the rest of the row, 52 px tall | Per screen, below | The label, plus the day for `open`, `review` and `close` | **Dark** (filled near-black) for a phase event. **Outlined**, 2 px near-black, for a step |
-| 5 | Round microphone, 52 px, blue, at the right end | (icon) | "Ask the assistant" | Opens the assistant ([page 12](12-assistant-bar.md)). It's missing for users without the assistant |
+| 5 | Command bar, full width under the two slots; since SPRINT-014 it replaces the round microphone ([07 page 55](../../07-planning/55-sprint-014-voice-commands.md)) | "Tell LifeBuckets…", with Send ↑ and a microphone | "Tell LifeBuckets what to do"; "Send"; "Speak to LifeBuckets" | Runs a command with Undo, or answers a question ([page 12](12-assistant-bar.md)). Only for users who have the assistant, online and not in local mode |
 | 6 | Busy, during a phase event | Saving… | The main region has `aria-busy="true"` | Both slots and the steps bar are disabled until the tracker answers. Marks never wait ([page 24](24-sync-chip.md)) |
 | 7 | Event failed | Not saved. Your tracker still shows {phase}. Try again. | `role="alert"` | Shown above the buttons, which work again |
 | 8 | Offline | Moving the day needs a connection. | Linked to the dark button by `aria-describedby` | Only dark buttons are disabled. Steps, views and Return still work, because they write nothing |

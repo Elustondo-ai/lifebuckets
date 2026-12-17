@@ -6,12 +6,12 @@ Every daily-cycle screen shares the same frame and says "loading", "offline", "w
 
 <a href="v2/images/13b-offline-edits.png"><img src="v2/images/13b-offline-edits.png" width="300" alt="MOCKUP. A to G while offline: the header with the menu, the chip Offline · 3 and the avatar; the steps bar and steps line; a banner saying the changes are kept on the phone; rows whose changed squares carry a small dark dot; the action bar with ‹ Overview, Next: B · Things and the round microphone."></a>
 
-*Figure: MOCKUP, not the live app. The shared frame while offline, rendered in Chrome on 9 December 2026. The banner's final wording is in the states table.*
+*Figure: MOCKUP, not the live app. The shared frame while offline, rendered in Chrome on 9 December 2026. The banner's final wording is in the states table. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## The frame
 
-- **Header**, left to right: ☰ "Menu" (44 px, [page 22](22-menu-views-and-return.md)); the title "LifeBuckets", or in a view "‹ {view's name}", which works like Return; the sync chip ([page 24](24-sync-chip.md)); and the avatar "Account" (48 px). Its panel keeps "Link a different tracker" and "Sign out and clear this device". With changes waiting, signing out sends them first or asks before discarding them.
-- **The owner-only "Assistant ↗" link leaves the header.** The round microphone replaces it, and the full assistant page moves into the menu.
+- **Header**, left to right: ☰ "Menu" (44 px, [page 22](22-menu-views-and-return.md)); the title "LifeBuckets", or in a view "‹ {view's name}", which works like Return; the sync chip ([page 24](24-sync-chip.md)); and the avatar "Account" (48 px). Its panel is [page 32](32-account-menu-and-drive-approval.md)'s account menu: Connect Google Drive, Reconnect Google or Disconnect Google, Sign out, and Close account…. The code also shows "Link a different tracker" there (`AccountMenu.tsx`), which page 32 doesn't list. With changes waiting, signing out sends them first or asks before discarding them.
+- **The owner-only "Assistant ↗" link leaves the header.** The round microphone replaced it, and since SPRINT-014 the command bar ([page 01](01-navigation.md), row 5); the full assistant page moves into the menu.
 - **Below the header**, while a day is open: the [steps bar and steps line](01-navigation.md), then the screen's heading. "Planned ahead", a grey chip, follows the date when the open day is later than the device's.
 - **Bottom:** the sticky [action bar](01-navigation.md), then today's footer note on when the tracker was loaded.
 - **The color key** opens the overview, A to G and the tree: "□ Today: not planned · warning · under control · done · bad if missed · not today  ● Status: how the area is", each word beside its color. It is one line that wraps at 375 px, 13 px text, and screen readers read it as a list.

@@ -6,7 +6,7 @@ Awareness is the first step of the Opening group, right after Open today. It ans
 
 <a href="v2/images/02a-awareness-summary.png"><img src="v2/images/02a-awareness-summary.png" width="280" alt="MOCKUP. Awareness: What should I know about today?; a card Time-critical today, Nothing time-critical in your tracker today; a card In poor condition now, 6 areas have a red status, with A-Life 2, B-Things 3, C-Work 1, and Show the 6 areas ›; the action bar with Undo opening, Continue: Feel and the round microphone."></a> <a href="v2/images/02b-awareness-grouped.png"><img src="v2/images/02b-awareness-grouped.png" width="280" alt="MOCKUP. The drill-down, titled ‹ The 6 areas: A-Life · 2 red open, with A1 Mind and A31 Lelia · in A3 We, each saying No reason recorded · Add a note; B-Things · 3 red and C-Work · 1 red closed; the action bar with ‹ Summary and Continue: Feel."></a>
 
-*Figure: MOCKUP, not the live app. The summary, left, and its drill-down, right; rendered in Chrome on 9 December 2026 on v2.1's example data.*
+*Figure: MOCKUP, not the live app. The summary, left, and its drill-down, right; rendered in Chrome on 9 December 2026 on v2.1's example data. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## The summary
 

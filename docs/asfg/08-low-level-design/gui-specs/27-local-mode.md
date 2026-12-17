@@ -33,7 +33,7 @@ The avatar's panel lists the signed-in account, then "Connect Google Drive", "Si
 
 ## The assistant in local mode
 
-The assistant stays owner-only and is blocked in local mode (D8); the server refuses an ask from a `local` member. For the owner, the round microphone shows dimmed; a tap opens the sheet with "The assistant works once your tracker is in Google Drive." and "Connect Google Drive" and Close. No assistant request is made. Other users see no microphone, as before ([page 12](12-assistant-bar.md)).
+The assistant stays owner-only and is blocked in local mode (D8); the server refuses an ask from a `local` member. Since SPRINT-014, local mode shows no command bar at all ([page 01](01-navigation.md), row 5; [07 page 55](../../07-planning/55-sprint-014-voice-commands.md), C10), so the earlier dimmed round microphone and its "works once your tracker is in Google Drive" sheet are gone. No assistant request is made. Other users see no bar, as before ([page 12](12-assistant-bar.md)).
 
 ## When the copy isn't here
 

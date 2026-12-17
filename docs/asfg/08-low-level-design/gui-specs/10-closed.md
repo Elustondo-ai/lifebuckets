@@ -19,7 +19,7 @@ The header and date are as on [New day](03-new-day.md). There is no steps bar an
 | 2a | Open in Google Sheets, outlined, 44 px, Drive only | Open in Google Sheets ↗ | "Open the saved copy in Google Sheets, new tab" | **Confirmed by Pablo** (brief: show where the day was saved) |
 | 3 | Forward, dark | Plan Wednesday, Dec 9 now | The same | Optional. Sends `open` with tomorrow's date, then shows [Awareness](17-awareness.md) for Wednesday, with the chip "Planned ahead". Today is never offered again |
 | 4 | Rest line, under the button | Or rest. After midnight this page shows Wednesday as a new day. | Plain text | Linked to the button by `aria-describedby` |
-| 5 | Round microphone | (icon) | "Ask the assistant" | [Page 12](12-assistant-bar.md) |
+| 5 | Command bar | "Tell LifeBuckets…" | As on [page 01](01-navigation.md), row 5 | [Page 12](12-assistant-bar.md) |
 
 The Assistant's evening summary and tomorrow's commitments stay deferred (07's D2, [GQ-10](11-open-questions.md)). The menu leaves out the tree and the day's screens, since no day is open.
 

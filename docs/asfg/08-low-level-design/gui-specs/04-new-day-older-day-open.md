@@ -6,7 +6,7 @@ Sometimes the user goes to bed without closing the day, or skips LifeBuckets for
 
 <a href="images/04-older-day-open.png"><img src="images/04-older-day-open.png" width="300" alt="MOCKUP. Header, the date Tuesday, Dec 8 and the chip New day · not open yet, then an amber card: Saturday, Dec 5 is still open. That was 3 days ago. Close it first, then open today. At the bottom, a white ← Dec 5 button and a dark Review and close Dec 5 button."></a>
 
-*Figure: MOCKUP, not the live app: Sprint 009's mockup, rendered in Chrome on 9 December 2026. In v2.1 the header and action bar follow [page 02](02-shared-layout-and-states.md): ☰, the sync chip and the round microphone, with "‹ Dec 5" in place of "← Dec 5".*
+*Figure: MOCKUP, not the live app: Sprint 009's mockup, rendered in Chrome on 9 December 2026. In v2.1 the header and action bar follow [page 02](02-shared-layout-and-states.md): ☰, the sync chip and the command bar ([page 01](01-navigation.md), row 5), with "‹ Dec 5" in place of "← Dec 5".*
 
 ## Elements
 
@@ -17,7 +17,7 @@ The header, date and chip are as on [New day](03-new-day.md). Commitments stay h
 | 1 | Warning card, amber | **{Day} is still open.** That was {n} days ago. / Close it first, then open today. | Section "{Day} is still open" | One day old: "That was yesterday." The stored date, not the opening time, is what is old |
 | 2 | Back slot, outlined | ‹ Dec 5 | "Go back to Saturday, Dec 5" | A `step` to that day's stored phase, at its first step. It writes nothing, and the next load asks again |
 | 3 | Forward, dark | Review and close Dec 5 | "Review and close Saturday, Dec 5" | Sends `review`, then shows [Close](09-close.md) for that day. If its stored phase is already Close, it is a `step` that only shows Close |
-| 4 | Round microphone | (icon) | "Ask the assistant" | As everywhere ([page 12](12-assistant-bar.md)) |
+| 4 | Command bar | "Tell LifeBuckets…" | As on [page 01](01-navigation.md), row 5 | As everywhere ([page 12](12-assistant-bar.md)) |
 
 {Day} uses `displayDay` ("Saturday, Dec 5"); the buttons use the short form ("Dec 5"), so both fit beside the microphone at 375 px.
 

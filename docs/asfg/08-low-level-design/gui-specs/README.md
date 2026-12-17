@@ -23,7 +23,7 @@ This folder holds the screen-by-screen specifications for LifeBuckets' daily cyc
 | [09 Close](09-close.md) | Outcome counts, one choice per row, checks, and Close day | `close` |
 | [10 Closed](10-closed.md) | The evening after closing: where the day was saved, and an optional plan-ahead | `day-closed` |
 | [11 Questions and answers](11-open-questions.md) | GQ-01 to GQ-17, Pablo's seven choices, and what is still open | – |
-| [12 Assistant](12-assistant-bar.md) | The round microphone: listen, check the words, read the answer | – |
+| [12 Assistant](12-assistant-bar.md) | The command bar since SPRINT-014: commands with Undo, and answers to questions | – |
 | [13 Map rows](13-map-row-layout.md) | 44 px tap areas at 375 px, nine pairs, the tree's toggle | Tree |
 | [14 Browser scenarios](14-browser-scenarios.md) | Fixtures, criterion-to-scenario map, and gaps for 04 | – |
 | [15 Scenarios: marks and the queue](15-scenarios-marks.md) | GS-01 to GS-07, GS-15 to GS-19, GS-28 | All phases |

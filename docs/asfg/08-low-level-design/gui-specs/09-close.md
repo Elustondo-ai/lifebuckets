@@ -6,7 +6,7 @@ Close is the review before the day ends, usually at night. The LifeBuckets user 
 
 <a href="v2/images/19-close-shared.png"><img src="v2/images/19-close-shared.png" width="640" alt="MOCKUP. Close as Sprint 009 specified it, beside panels listing what v2.1 added: the menu and sync chip in the header, the round microphone in the action bar, and Close day waiting for an empty queue."></a>
 
-*Figure: MOCKUP, not the live app: v2.1's Close, rendered in Chrome on 9 December 2026. SPRINT-012 changes its tiles, its rows' choices and the line under Close day, as below.*
+*Figure: MOCKUP, not the live app: v2.1's Close, rendered in Chrome on 9 December 2026. SPRINT-012 changes its tiles, its rows' choices and the line under Close day, as below. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## Elements
 
@@ -21,7 +21,7 @@ Close is the review before the day ends, usually at night. The LifeBuckets user 
 | 6 | Forward, dark | Close day | "Close day, Tuesday, Dec 8" | `aria-disabled` until every check passes or waits. Then it runs [page 29](29-close-copy-and-recovery.md)'s steps. No dialog ([GQ-07](11-open-questions.md)) |
 | 7 | Copy line, under the buttons | In Drive: "Close day saves a copy of your whole tracker in the History folder in your Google Drive, then clears today's Action squares." Local: "Close day saves today in this browser, then clears today's Action squares." | Linked to Close day | Always shown. A linked user with no folder adds "First, you'll choose where saved days go." (D3). No History-tab wording remains |
 | 8 | Risk line, 12 px grey, Drive only | Avoid editing your tracker in Google Sheets while Close day runs. | Plain text | The brief's residual risk between the copy and the clearing |
-| 9 | Header and microphone | ☰ · sync chip · round microphone | As on [page 02](02-shared-layout-and-states.md) | The assistant reads and answers; it never resolves a lucket |
+| 9 | Header and command bar | ☰ · sync chip · the command bar | As on [page 02](02-shared-layout-and-states.md) and [page 01](01-navigation.md), row 5 | In the code a command can't resolve a lucket here; SPRINT-015 adds that, and Close day after a yes ([voice catalog](../voice/06-do-close-and-closed.md)) |
 
 The brief's example: with 12 planned, 3 done and the other 9 marked Not today, the tiles read 12 · 3 · 0 · 9 · 0 and Close day is enabled. With 8 marked Not today and 1 still yellow, they read 12 · 3 · 0 · 8 · 1, and Close day stays disabled.
 

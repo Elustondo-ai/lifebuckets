@@ -23,7 +23,7 @@ flowchart LR
 | 4 | Awareness is summary A with drill-down B, Opening's first step; the stored phase stays `feel` | [05](05-feel.md), [17](17-awareness.md) |
 | 5 | Feel has four optional sliders, each "Not set"; words or voice alone are enough | [06](06-check-in.md) |
 | 6 | A blue Status circle is the best condition, the end of its order; never done | [02](02-shared-layout-and-states.md) |
-| 7 | The assistant sits in the bottom bar with the round microphone; read-only help now, actions later; it reads the whole screen and keeps nothing | [12](12-assistant-bar.md) |
+| 7 | The assistant sits in the bottom bar with the round microphone; read-only help now, actions later; it reads the whole screen and keeps nothing. Since SPRINT-014, the command bar ([page 01](01-navigation.md), row 5) | [12](12-assistant-bar.md) |
 
 ## Questions of 8 December
 
@@ -39,7 +39,7 @@ flowchart LR
 | GQ-08 | [Opening](05-feel.md) | Is a screen without Back acceptable once the day has marks? | **8 Dec:** yes, hidden; the slot stays empty. In v2.1 the button is "Undo opening" |
 | GQ-09 | [Closed](10-closed.md) | Keep "Plan Wednesday now"? | **8 Dec:** keep it as an optional plan-ahead |
 | GQ-10 | [New day](03-new-day.md) | Hide commitments until they have a source? | **8 Dec:** yes, hidden on every screen |
-| GQ-11 | [Assistant](12-assistant-bar.md) | Keep the "Assistant ↗" link on New day? | **8 Dec:** keep it, and add a bar. **10 Dec:** the round microphone replaces the link; the full page moves to the menu (choice 7) |
+| GQ-11 | [Assistant](12-assistant-bar.md) | Keep the "Assistant ↗" link on New day? | **8 Dec:** keep it, and add a bar. **10 Dec:** the round microphone replaces the link; the full page moves to the menu (choice 7). Since SPRINT-014, the command bar ([page 01](01-navigation.md), row 5) |
 | GQ-12 | [Shared](02-shared-layout-and-states.md) | How does the backup palette open? | **8 Dec:** long press, Shift+Enter, or a "More colors" button |
 | GQ-13 | [Shared](02-shared-layout-and-states.md) | What does a tap do on white, and on blue? | **8 Dec:** white → yellow → green → blue; blue is final; red only from the palette |
 | GQ-14 | [Shared](02-shared-layout-and-states.md) | Do Status circles also step on tap? | **8 Dec:** both, in the same order |

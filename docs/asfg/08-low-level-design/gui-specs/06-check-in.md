@@ -6,7 +6,7 @@ Feel is the second step of the Opening group, after [Awareness](17-awareness.md)
 
 <a href="v2/images/03-feel.png"><img src="v2/images/03-feel.png" width="300" alt="MOCKUP. Steps bar with Opening current and the line Awareness ✓ · Feel: how I arrive; the heading How am I arriving today?; Energy 4 of 10 and Mood 6 of 10 set, each with a clear button; Stress and Motivation not set, as buttons; a text field In your own words with its own small microphone; and the action bar with ‹ Awareness, Start planning and the round microphone."></a>
 
-*Figure: MOCKUP, not the live app, rendered in Chrome on 9 December 2026. The values are samples.*
+*Figure: MOCKUP, not the live app, rendered in Chrome on 9 December 2026. The values are samples. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## Elements
 
@@ -21,7 +21,7 @@ Feel is the second step of the Opening group, after [Awareness](17-awareness.md)
 | 7 | Field microphone, small and square, inside the field | (icon) | "Dictate into In your own words" | Types into this field only, never the assistant ([page 25](25-dictation.md)). Help text: "The small microphone types into this field. It is saved with your check-in." |
 | 8 | Back slot | ‹ Awareness | "Back to Awareness" | A `step`; answers not yet sent stay on screen |
 | 9 | Forward, dark | Start planning | "Start planning" | Sends `next` with `checkIn`: {energy, mood, stress, motivation: 0 to 10 or null; note or null}. Always enabled, even with nothing answered |
-| 10 | Round microphone | (icon) | "Ask the assistant" | [Page 12](12-assistant-bar.md) |
+| 10 | Command bar | "Tell LifeBuckets…" | As on [page 01](01-navigation.md), row 5 | [Page 12](12-assistant-bar.md); what Feel accepts by voice is in the [voice catalog](../voice/02-feel-check-in.md) |
 
 The names and the 0 to 10 scale are the UI model's and 05's: rows 8 to 11 hold a whole number or blank, and row 12 the note. Close day copies them to History's check-in row and blanks them. Sprint 009's moods go.
 

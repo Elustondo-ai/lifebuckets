@@ -6,7 +6,7 @@ After the overview, the LifeBuckets user goes through the seven categories in or
 
 <a href="v2/images/05-guided-planning.png"><img src="v2/images/05-guided-planning.png" width="300" alt="MOCKUP. Daily planning at A-Life: category tabs A to G with A current; A · Life · 1 of 7, 7 planned; the hint Tap a square: white → yellow → green → blue. Long press for red or any color.; rows A0 Awareness under control, A1 Mind warning, A2 Body 2 of 3 planned › not planned, A3 We 1 of 4 planned › warning, A4 Plan under control, A5 to A8 not planned; the action bar with ‹ Overview, Next: B · Things and the round microphone."></a>
 
-*Figure: MOCKUP, not the live app. A-Life on v2.1's example data, rendered in Chrome on 9 December 2026. The color key, missing from the mockup, sits above the hint.*
+*Figure: MOCKUP, not the live app. A-Life on v2.1's example data, rendered in Chrome on 9 December 2026. The color key, missing from the mockup, sits above the hint. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## Elements
 
@@ -23,7 +23,7 @@ After the overview, the LifeBuckets user goes through the seven categories in or
 | 9 | Action square button | (mark only) | "Action for Mind: yellow, warning. Tap for green." | 44 × 44 px. A tap steps white → yellow → green → blue and red → yellow; the palette is the backup ([page 02](02-shared-layout-and-states.md)) |
 | 10 | Back slot, outlined | ‹ Overview at A; ‹ A · Life at B, and so on | "Back to the overview", "Back to A · Life" | `step` |
 | 11 | Forward, outlined | Next: B · Things … ; at G, Continue: Detailed thinking | The label | `step` to the next category, then to `thinking` |
-| 12 | Round microphone | (icon) | "Ask the assistant" | [Page 12](12-assistant-bar.md) |
+| 12 | Command bar | "Tell LifeBuckets…" | As on [page 01](01-navigation.md), row 5 | [Page 12](12-assistant-bar.md) |
 
 One row per bucket row of the category, in tracker order: A-Life shows A0 to A8. Sub-buckets have no row here. They are planned on their parent's workspace or in the tree, and counted in element 7.
 

@@ -6,7 +6,7 @@ New day is what the LifeBuckets user sees when no day is open, usually first thi
 
 <a href="v2/images/01-before-opening.png"><img src="v2/images/01-before-opening.png" width="300" alt="MOCKUP. The header with the menu, LifeBuckets, the chip Saved and the avatar; Wednesday, Dec 9; the chip New day · not open yet; a Before 10 a.m. card with 8:30 Dentist; and the action bar with Open today and the round microphone."></a>
 
-*Figure: MOCKUP, not the live app, rendered in Chrome on 9 December 2026. The Before 10 a.m. card shows how commitments would look; it stays hidden until they have a source.*
+*Figure: MOCKUP, not the live app, rendered in Chrome on 9 December 2026. The Before 10 a.m. card shows how commitments would look; it stays hidden until they have a source. Its round microphone is now the command bar ([page 01](01-navigation.md), row 5).*
 
 ## Elements
 
@@ -17,7 +17,7 @@ New day is what the LifeBuckets user sees when no day is open, usually first thi
 | 3 | State chip | New day · not open yet | The same | Grey pill |
 | 4 | Commitments card | Before 10 a.m. · one line per commitment, such as "8:30 Dentist" | Section "Before 10 a.m." | **Hidden** until commitments have a source ([GQ-10](11-open-questions.md)), and hidden when there are none |
 | 5 | Forward, dark | Open today | "Open today, Wednesday, Dec 9" | The only way a day opens (S010-AC01). Sends `open` with the device's date, then shows [Awareness](17-awareness.md) once the tracker answers. No back button |
-| 6 | Round microphone | (icon) | "Ask the assistant" | Read-only help, as everywhere ([page 12](12-assistant-bar.md)). Nothing is kept |
+| 6 | Command bar | "Tell LifeBuckets…" | As on [page 01](01-navigation.md), row 5 | As on [page 01](01-navigation.md), row 5: a command with Undo, or an answer ([page 12](12-assistant-bar.md)). Nothing is kept |
 
 The menu works here, but leaves out the tree and the day's screens, since no day is open ([page 22](22-menu-views-and-return.md)).
 
