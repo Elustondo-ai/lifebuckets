@@ -35,7 +35,7 @@ Anything else is answered as a question, as the round microphone does today.
 
 ## Added after Pablo's first dev test (17 Dec)
 
-His first real command, "Yeah let's continue" on Awareness, failed in two ways. The OpenAI call failed in under a second. The likely cause is the nullable fields in the answer format; that isn't confirmed, because the logs held codes only. Every field is now a plain string, and the server logs OpenAI's error code if a call fails again. And "continue" was not a command. A fourth step, **next**, now presses the screen's forward button when it is a step (outlined, such as "Continue: Feel"). A dark button moves the day itself (Start Plan, Close day) and stays a tap, as C5 keeps for phase events. Undo returns to the screen.
+His first real command, "Yeah let's continue" on Awareness, failed in two ways. The OpenAI call failed. I first guessed the nullable fields in the answer format and changed every field to a plain string, which is harmless. The new error logging then showed the real cause: OpenAI answered 429 `credit_balance_exhausted`, meaning the dev key's OpenAI account had no credit left. That is a billing step for Pablo, not a code fault. And "continue" was not a command. A fourth step, **next**, now presses the screen's forward button when it is a step (outlined, such as "Continue: Feel"). A dark button moves the day itself (Start Plan, Close day) and stays a tap, as C5 keeps for phase events. Undo returns to the screen.
 
 ## Conditions from the align check (17 Dec)
 
