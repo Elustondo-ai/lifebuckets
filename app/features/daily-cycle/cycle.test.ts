@@ -97,14 +97,14 @@ describe('the frame: header, steps, views and the address (GUI pages 01, 02 and 
   expect(html).toContain('class="bar-next dark" aria-label="Open today, Tuesday, Dec 8">Open today</button>');
   const older=render(view('2026-12-05','plan'));
   expect(older).toContain('<strong>Saturday, Dec 5 is still open.</strong> That was 3 days ago.');
-  expect(older).toContain('aria-label="Go back to Saturday, Dec 5">‹ Dec 5</button>');
+  expect(older).toContain('aria-label="Go back to Saturday, Dec 5" data-control="frame.back">‹ Dec 5</button>');
   expect(older).toContain('class="bar-next dark" aria-label="Review and close Saturday, Dec 5">Review and close Dec 5</button>');
   expect(render(view('2026-12-09','feel'))).toContain('Planned ahead');
  });
  it('a view shows its name in the header and only Return, which names its origin',()=>{
   const html=render(view(TODAY,'do'),{screen:'workspace',view:true,item:'A2'});
-  expect(html).toContain('aria-label="Return to Do">‹ A2 Body</button>');
-  expect(html).toContain('class="bar-return outline">‹ Return to Do</button>');
+  expect(html).toContain('aria-label="Return to Do" data-control="frame.return" data-label="‹ Return to Do">‹ A2 Body</button>');
+  expect(html).toContain('class="bar-return outline" data-control="frame.return">‹ Return to Do</button>');
   expect(html).not.toContain('bar-next');
  });
  it('offline, only dark buttons are disabled; a trusted device still queues marks, another makes none',()=>{
@@ -172,7 +172,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('aria-label="Open A1 Mind&#x27;s page"');expect(html).not.toContain('A1-Mind<');
   expect(html).toContain('class="meaning red">Bad if missed</span>');expect(html).toContain('class="meaning yellow">Warning</span>');
   expect(html).toContain('aria-label="Body: 1 of 1 sub-buckets planned. Open Body&#x27;s page">1 of 1 planned ›</button>');
-  expect(html).toContain('aria-label="Back to the overview">‹ Overview</button>');expect(html).toContain('>Next: B · Things</button>');
+  expect(html).toContain('aria-label="Back to the overview" data-control="frame.back">‹ Overview</button>');expect(html).toContain('>Next: B · Things</button>');
   expect(render(view(TODAY,'plan'),{screen:'planning',category:'b'})).toContain('>Continue: Detailed thinking</button>');
   expect(rowName({itemId:'A1',name:'A1-Mind'})).toBe('Mind');expect(rowName({itemId:'A1',name:'A1-'})).toBe('A1-');
  });

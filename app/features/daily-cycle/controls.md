@@ -7,7 +7,8 @@
 | Name | Contract |
 | --- | --- |
 | `kindOf(name)`, `limitOf(name)` | The kind (`measure`, `text`, `mark`, `press`) and the text limit, from the registry. A name ending in `{…}` covers every name with that prefix. |
-| `movesDay(name)`, `askLine(name)` | Pablo's Q1: the 13 names of the 12 controls that move the day, and "Say yes to {what}." in the table's words. |
+| `movesDay(name)`, `askLine(name, label)` | Pablo's Q1: the 13 names of the 12 controls that move the day, and "Say yes to {what}." in the table's words, where `{…}` is the control's label ("move the day back to Opening"). |
+| `undoOf(name)`, `ownLine(name)` | The registry's `undo` ("none", "again", or the control whose press undoes this one) and whether the control writes the bar's line itself (`frame.undo`). |
 | `isYes`, `isNo`, `plainWords` | The yes and no lists, matched exactly after lowercasing and dropping punctuation, so "Yes." counts and "yes and set stress to 10" doesn't (C3). |
 | `isShown(element)`, `isEnabled(element)` | Shown means connected, with no `hidden`, `inert` or `aria-hidden` on it or an ancestor, and visible to `checkVisibility`. So a mark in a closed category of the tree is left out of the list (R2, D4). Enabled means not `:disabled`, `aria-disabled`, or `data-disabled`. |
 | `screenControls(root, goTo)` | The controls shown and enabled, each once: registered hooks, then the marks that are buttons, then the menu's screens. Each comes with what the route is told (`listed`), its element, kind and label. |

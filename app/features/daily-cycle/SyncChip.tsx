@@ -41,7 +41,7 @@ export default function SyncChip(){
  const refused=sync?.notSaved??[];
  return <div className="sync-wrap">
   <button type="button" className={'sync-chip '+dot} data-state={state} aria-label={name} aria-expanded={open} aria-controls={panelId}
-   onClick={toggle}><span className="sync-dot" aria-hidden="true"/>{text}</button>
+   data-control={open?undefined:'frame.sync'} data-label="Sync" onClick={toggle}><span className="sync-dot" aria-hidden="true"/>{text}</button>
   <span className="sr-only" aria-live="polite">{spoken}</span>
   {open&&<div className="sync-panel" id={panelId} role="dialog" aria-label="Sync"
    onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
@@ -54,8 +54,8 @@ export default function SyncChip(){
    {sync?.state==='paused'&&sync.pause?.reason==='sign-in'&&<button type="button" className="sync-now"
     onClick={()=>{setSignIn('');actions.signInAgain().catch(()=>setSignIn('Sign-in did not finish. Try again.'))}}>Sign in again</button>}
    {signIn&&<p role="alert">{signIn}</p>}
-   <button type="button" className="sync-now" onClick={()=>actions.syncNow()}>Sync now</button>
-   <button type="button" className="plain-button" onClick={()=>setOpen(false)}>Close</button>
+   <button type="button" className="sync-now" data-control="frame.sync-now" onClick={()=>actions.syncNow()}>Sync now</button>
+   <button type="button" className="plain-button" data-control="frame.sync-close" data-label="Close sync" onClick={()=>setOpen(false)}>Close</button>
   </div>}
  </div>;
 }
@@ -66,6 +66,6 @@ export function SyncBanners(){
   {offline&&(trusted?<p className="notice offline-banner" role="status">You're offline. Your changes are kept on this device and go to your tracker when you're back. A dot marks each one.</p>:
    <p className="notice" role="status">LifeBuckets cannot reach the server. Check your connection and try again.</p>)}
   {sync?.state==='paused'&&<div className="notice paused-banner" role="alert">Sync is paused. Your changes are kept on this device.
-   <button type="button" className="plain-button" onClick={()=>actions.syncNow()}>Sync now</button></div>}
+   <button type="button" className="plain-button" data-control="frame.sync-now" onClick={()=>actions.syncNow()}>Sync now</button></div>}
  </>;
 }

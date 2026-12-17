@@ -10,7 +10,10 @@ import table from './voice-phrases.json';
  *  where it has one); a row's marks are found inside its `data-code`; the menu's screens come from the menu. */
 
 export type Kind='measure'|'text'|'mark'|'press';
-const REGISTRY=table.controls as Record<string,{kind:Kind;limit?:number}>;
+/** `undo`: "none" for no Undo, "again" to press the same control again, or the control whose press undoes it; by
+ *  default Undo returns to the screen you were on. `line: "own"`: the control writes the bar's line itself (Undo). */
+type Entry={kind:Kind;limit?:number;undo?:string;line?:'own'};
+const REGISTRY=table.controls as Record<string,Entry>;
 const MOVES=table.movesDay as Record<string,string>;
 /** A registry name with `{…}` matches any name with that prefix: `frame.go:{screen}` covers `frame.go:do`. */
 function entry(name:string):string|undefined{
@@ -19,13 +22,16 @@ function entry(name:string):string|undefined{
 }
 export const kindOf=(name:string):Kind|undefined=>{const key=entry(name);return key?REGISTRY[key].kind:undefined};
 export const limitOf=(name:string)=>{const key=entry(name);return key?REGISTRY[key].limit??0:0};
+export const undoOf=(name:string)=>{const key=entry(name);return key?REGISTRY[key].undo:undefined};
+export const ownLine=(name:string)=>{const key=entry(name);return !!key&&REGISTRY[key].line==='own'};
 /** Q1: the 12 controls that move the day (13 names) ask for a spoken yes, which the page matches itself (R3, C3). */
 export function movesDay(name:string):boolean{
  return name in MOVES||Object.keys(MOVES).some(key=>key.includes('{')&&name.startsWith(key.slice(0,key.indexOf('{'))));
 }
-export function askLine(name:string):string{
+/** "Say yes to start planning."; a `{…}` in the table's words is the control's label, such as the steps bar's "Plan". */
+export function askLine(name:string,label=''):string{
  const key=name in MOVES?name:Object.keys(MOVES).find(k=>k.includes('{')&&name.startsWith(k.slice(0,k.indexOf('{'))));
- return 'Say yes to '+(key?MOVES[key]:'go on')+'.';
+ return 'Say yes to '+(key?MOVES[key].replace(/\{[a-z]+\}/,label):'go on')+'.';
 }
 
 /** Words as the yes list compares them: lowercase, straight apostrophes, no punctuation, single spaces. */

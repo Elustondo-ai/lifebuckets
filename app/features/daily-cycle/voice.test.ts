@@ -69,11 +69,17 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
  });
  it('finds a hook on the screen for every built control',()=>{
   const feel=render('feel',{screen:'check-in'}),plan=render('plan',{screen:'planning',category:'a'}),inMenu=menu();
-  const html=feel+plan+inMenu;
+  const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true});
+  // Hooks drawn only after a tap or a command (an open panel, the line's Undo, an older day's notice) are found in
+  // the source, as written on the element.
+  const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day'];
+  const source=readdirSync('app/features/daily-cycle').filter(f=>f.endsWith('.tsx')).map(f=>readFileSync('app/features/daily-cycle/'+f,'utf8')).join('\n');
   for(const name of built){
    if(name==='frame.go:{screen}')for(const screen of menuScreens('feel'))expect(inMenu).toContain('data-control="frame.go:'+screen+'"');
+   else if(name==='frame.group:{phase}')expect(plan).toContain('data-control="frame.group:feel"');
    else if(name==='square:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Action for Mind:/);
    else if(name==='circle:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Status for Mind:/);
+   else if(later.includes(name))expect(source,name+' has no hook').toContain('data-control="'+name+'"');
    else expect(html,name+' has no hook').toContain('data-control="'+name+'"');
   }
  });
@@ -159,7 +165,9 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
   expect(movesDay('check-in.start-planning')&&movesDay('frame.group:plan')&&movesDay('close.close-day')).toBe(true);
   expect(movesDay('check-in.back')||movesDay('frame.next')||movesDay('frame.go:do')).toBe(false);
   expect(askLine('check-in.start-planning')).toBe('Say yes to start planning.');
-  expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBeUndefined();
+  expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBe('press');
+  expect(kindOf('awareness.continue')).toBeUndefined();
+  expect(askLine('frame.group:feel','Opening')).toBe('Say yes to move the day back to Opening.');
  });
 });
 

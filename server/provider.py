@@ -45,8 +45,14 @@ def phrase_table():
 
 
 def table_screen(name):
-    """A phrase's screen as the catalog names it: a fixture's variant counts as the screen it is like."""
-    return phrase_table()["screens"].get(name, {}).get("like", name)
+    """A phrase's screen as the catalog names it: a fixture's variant counts as the screen it is like, and a fixture
+    as the catalog's name for its body's screen ("feel" is check-in)."""
+    screen = phrase_table()["screens"].get(name)
+    if screen is None:
+        return name
+    if "like" in screen:
+        return table_screen(screen["like"])
+    return SCREEN_PREFIXES.get(screen["screen"], (screen["screen"],))[0]
 
 
 def table_steps(steps, screen):

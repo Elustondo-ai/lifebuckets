@@ -34,11 +34,13 @@ export function commandSteps(value:unknown):CommandStep[]|null{
  return steps;
 }
 
-/** One thing a command changed, kept for Undo (C6): a mark's color, a field's value, or the day it moved. */
+/** One thing a command changed, kept for Undo (C6): a mark's color, a field's value, the day it moved, or a panel a
+ *  press opened or closed, undone by pressing `element` again or the control `control`. */
 export type Change=
  {kind:'mark';itemId:string;name:string;field:ColorField;mark:Mark;from:Color;to:Color}|
  {kind:'value';control:string;label:string;from:number|string|null;to:number|string|null}|
- {kind:'day';from:'feel'|'plan'|'do'|'close';to:'feel'|'plan'|'do'|'close'};
+ {kind:'day';from:'feel'|'plan'|'do'|'close';to:'feel'|'plan'|'do'|'close'}|
+ {kind:'press';label:string;control?:string;element?:HTMLElement};
 
 /** The line after a command (R5, C7): the words as heard, then what changed, in order. */
 export function doneLine(words:string,parts:string[]):string{

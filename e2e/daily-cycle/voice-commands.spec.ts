@@ -260,3 +260,99 @@ test('"back to Awareness" works the back button, and the answers are kept',async
  await shows(page,'check-in');
  await expect(hook(page,'check-in.stress')).toHaveAttribute('data-value','8');
 });
+
+// ---- SPRINT-015: the controls on every screen (catalog page 01) -------------------------------------------------------
+
+test('page 01: "go back" works the bar\'s back button, and Undo returns',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ await say(page,'go back');
+ await shows(page,'overview');
+ await expect(line(page)).toContainText('“go back” · ‹ Overview pressed');
+ await button(page,'Undo').click();
+ await shows(page,'planning');
+});
+
+test('page 01: "return" leaves a view by its Return, and Undo goes back into the view',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ await say(page,'go to do');
+ await shows(page,'do');
+ await say(page,'return');
+ await shows(page,'planning');
+ await expect(line(page)).toContainText('“return” · ‹ Return to');
+ await button(page,'Undo').click();
+ await shows(page,'do');
+});
+
+test('page 01: an earlier group in the steps bar moves the day back only after a yes',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ await say(page,'move the day back to Opening');
+ await expect(line(page)).toContainText('Say yes to move the day back to Opening.');
+ await shows(page,'planning');
+ expect(await cycleWrites()).toEqual([]);
+ await say(page,'yes');
+ await shows(page,'awareness');
+ await expect(line(page)).toContainText('“yes” · Opening pressed');
+ expect(JSON.stringify(await cycleWrites())).toContain('feel');
+});
+
+test('page 01: "undo" works the line\'s Undo',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const square=page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/});
+ await say(page,'mark Mind red');
+ await expect(square).toHaveAttribute('aria-label',/: red/);
+ await say(page,'undo');
+ await expect(line(page)).toHaveText('Undone.');
+ await expect(square).toHaveAttribute('aria-label',/: white/);
+});
+
+test('page 01: the sync panel opens, closes and syncs by voice; Undo puts the panel back as it was',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const chip=page.locator('.sync-chip');
+ await say(page,'show sync');
+ await expect(chip).toHaveAttribute('aria-expanded','true');
+ await expect(line(page)).toContainText('“show sync” · Sync pressed');
+ await button(page,'Undo').click();
+ await expect(chip).toHaveAttribute('aria-expanded','false');
+ await say(page,'show sync');
+ await expect(chip).toHaveAttribute('aria-expanded','true');
+ await say(page,'sync now');
+ await expect(line(page)).toHaveText('“sync now” · Sync now pressed');
+ await say(page,'close the sync panel');
+ await expect(chip).toHaveAttribute('aria-expanded','false');
+ await button(page,'Undo').click();
+ await expect(chip).toHaveAttribute('aria-expanded','true');
+});
+
+test('page 01: "open my account" opens the Account panel, and Undo closes it; "sign out" stays a tap',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const avatar=page.locator('.cycle-header .avatar');
+ await say(page,'open my account');
+ await expect(avatar).toHaveAttribute('aria-expanded','true');
+ await expect(page.locator('#account-panel')).toBeVisible();
+ await button(page,'Undo').click();
+ await expect(avatar).toHaveAttribute('aria-expanded','false');
+ // Q4: sign out stays a tap; the words get an answer and nobody is signed out.
+ await say(page,'sign out');
+ await expect(page.getByRole('dialog',{name:'Assistant'})).toBeVisible();
+ await expect(bar(page)).toBeVisible();
+});
+
+test('page 01: an older day\'s "Review and close" moves it to Close only after a yes',async({page})=>{
+ const YESTERDAY=new Date(Date.parse(TODAY+'T12:00:00Z')-86_400_000).toISOString().slice(0,10);
+ await setTabs('owner',{...tabs('plan'),LifeBuckets:cycleTab('plan').map((row,i)=>i===0?['Open day',YESTERDAY]:row)});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ await page.getByRole('button',{name:/^Go back to /}).click();
+ await expect(page.locator('.older-note')).toBeVisible();
+ await say(page,'go to planning');
+ await shows(page,'planning');
+ await say(page,'review and close the old day');
+ await expect(line(page)).toContainText('Say yes to review and close that day.');
+ await say(page,'yes');
+ await shows(page,'close');
+});

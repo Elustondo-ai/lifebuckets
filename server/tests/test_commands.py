@@ -13,7 +13,7 @@ from server.auth import AuthenticationError
 from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_ASKED, NOT_NAMED,
                              NOT_SAFE, NOT_SET_WORDS, NOT_SHOWN, NOT_UNDERSTOOD, OWN_WORDS, SCREEN_PREFIXES, check,
                              moves_day, refused, too_many, valid_controls)
-from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider, phrase_table, table_steps
+from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider, phrase_table, table_screen, table_steps
 from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,11 +21,17 @@ TABLE = phrase_table()
 
 
 def fixture(name):
-    """A screen of the phrase table, as the server's context: a variant takes its base screen and changes its fields."""
+    """A screen of the phrase table, as the server's context: a variant takes its base screen, changes its fields, and
+    adds or drops controls."""
     screen = copy.deepcopy(TABLE["screens"][name])
     base = screen.pop("like", None)
     screen.pop("about", None)
-    return {**copy.deepcopy(TABLE["screens"][base]), **screen} if base else screen
+    add, drop = screen.pop("addControls", []), set(screen.pop("dropControls", []))
+    if base:
+        screen = {**fixture(base), **screen}
+    if add or drop:
+        screen["controls"] = [c for c in screen["controls"] if c["name"] not in drop] + add
+    return screen
 
 
 def step(control, value="", text=""):
@@ -571,7 +577,7 @@ async def test_real_model_phrase_run():
 
 
 def table_screen_of(row):
-    return TABLE["screens"].get(row["screen"], {}).get("like", row["screen"])
+    return table_screen(row["screen"])
 
 
 # ---- Dev only: the assistant for every signed-in account (Pablo, 17 Dec) ------------------------------------------

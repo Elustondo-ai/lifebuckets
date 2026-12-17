@@ -19,5 +19,12 @@
 | A spoken yes | C3 | By voice, "continue" on Feel asks first, a change from SPRINT-014, and a spoken "yes" presses Start planning. |
 | Anything but yes | C3, C5 | A yes with nothing waiting does nothing. "no" cancels only Start planning, and the answers stay. Other words cancel it and run as their own command. A yes after a screen change does nothing. Nothing is written. |
 | "back to Awareness" | C6 | The back button's own words press it, Undo returns, and the answers are kept. |
+| "go back" | Page 01 | On A to G, the bar's back button (`frame.back`) opens the overview, and Undo returns. |
+| "return" | Page 01 | From Do opened as a view, Return goes back to A to G, and Undo goes back into the view. |
+| An earlier group | Page 01, C3 | "move the day back to Opening" asks first, with nothing written; the yes lands on Awareness. |
+| "undo" | Page 01 | After "mark Mind red", "undo" works the line's Undo. |
+| Sync | Page 01 | "show sync" opens the panel and Undo closes it; "sync now" has no Undo; "close the sync panel" closes it and Undo reopens it. |
+| Account | Page 01, Q4 | "open my account" opens the panel and Undo closes it; "sign out" gets an answer and nobody is signed out. |
+| An older day | Page 01, C3 | With yesterday still open, "review and close the old day" asks first, and the yes lands on Close. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

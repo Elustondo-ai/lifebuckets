@@ -17,4 +17,6 @@
 
 The chip is `.sync-chip`, a button with a 44 px hit area and names such as "Sync: 3 changes waiting. Show details". A polite live region reads a change at most every 10 s. Its panel lists the waiting changes ("A1 Mind today"), the ones that didn't apply, the pause's reason, a **Sign in again** button after a 401 (`signInAgain`), and Sync now. `SyncBanners` shows the offline banner on a trusted device, today's "cannot reach the server" on any other, and the paused banner with Sync now.
 
+**Voice (SPRINT-015, catalog page 01).** The chip is `frame.sync` while its panel is closed, so a spoken "show sync" never closes it. The panel's Sync now and the paused banner's are `frame.sync-now`, and the panel's Close is `frame.sync-close`. In the bar's Undo, `frame.sync` presses the chip again, `frame.sync-close` presses `frame.sync`, and Sync now has no Undo.
+
 **Sprint 012.** In local mode the chip reads "Saved in this browser" with a grey dot: there is no queue, and a change shows as saved once the browser wrote it (GUI page 27).

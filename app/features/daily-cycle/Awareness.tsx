@@ -28,7 +28,7 @@ export default function Awareness(){
     onClick={()=>go({screen:'awareness',detail:'reds'})}>Show the {n} areas ›</button>}
   </section>
   <ActionBar reason={undo&&offline?'Undoing the opening needs a connection.':undefined}
-   back={undo?{label:'Undo opening',name:'Undo opening; today will not be open',disabled:offline,
+   back={undo?{label:'Undo opening',name:'Undo opening; today will not be open',dark:true,disabled:offline,
     onClick:()=>void send({event:'cancel'},null,code=>code==='day_has_marks'?'This day already has marks or reflections. Close it instead.':undefined)}:'empty'}
    next={forward}/>
  </>;

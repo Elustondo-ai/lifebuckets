@@ -204,8 +204,9 @@ export function DayHeading({prefix}:{prefix?:string}){
  const {view}=useCycle(),day=view.openDay!;
  return <Heading day={day} className="day-heading">{prefix}<time dateTime={day}>{displayDay(day)}</time></Heading>;
 }
-/** `control` is the button's stable name for voice (08's catalog). An outlined forward button without one is
- *  `frame.next`; a dark one, which moves the day, gets a hook only with its own name, so it asks for a yes. */
+/** `control` is the button's stable name for voice (08's catalog). An outlined forward or back button without one is
+ *  `frame.next` or `frame.back`; a dark one, which moves the day, gets a hook only with its own name, so it asks for a
+ *  yes. */
 export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string;control?:string}
 /** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot and
  *  the forward slot, and under them the command bar (SPRINT-014), which replaced the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
@@ -215,7 +216,7 @@ export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?
  const button=(b:BarButton,className:string)=>{
   const off=!!b.disabled||busy;
   const described=[off&&reason?reasonId:'',b.describedBy??''].filter(Boolean).join(' ')||undefined;
-  const control=b.control??(className==='bar-next'&&!b.dark?'frame.next':undefined);
+  const control=b.control??(b.dark?undefined:className==='bar-next'?'frame.next':className==='bar-back'?'frame.back':undefined);
   return <button type="button" className={className+(b.dark?' dark':' outline')} aria-label={b.name} aria-disabled={off||undefined}
    aria-describedby={described} data-control={control} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
  };
@@ -223,7 +224,7 @@ export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?
   {!isView&&error&&<p className="bar-error" role="alert">{error}</p>}
   {!isView&&reason&&<p className="bar-reason" id={reasonId}>{reason}</p>}
   <div className="bar-buttons">
-   {isView?<button type="button" className="bar-return outline" onClick={goBack}>‹ Return to {returnLabel}</button>:<>
+   {isView?<button type="button" className="bar-return outline" data-control="frame.return" onClick={goBack}>‹ Return to {returnLabel}</button>:<>
     {back==='empty'?<span className="bar-back" aria-hidden="true"/>:back&&button(back,'bar-back')}
     {next&&button(next,'bar-next')}
    </>}
@@ -238,7 +239,8 @@ function StepsBar({phase,onBack}:{phase:Phase;onBack:(to:Phase)=>void}){
  return <nav className="steps-bar" aria-label="Day steps"><ol>{phases.map((step,i)=>{
   const name=PHASE_NAMES[step];
   return <li key={step}>{i<current
-   ?<button type="button" className="step visited" aria-label={'Go back to '+name} aria-disabled={off||undefined} onClick={()=>{if(!off)onBack(step)}}>{name}</button>
+   ?<button type="button" className="step visited" aria-label={'Go back to '+name} aria-disabled={off||undefined} data-control={'frame.group:'+step}
+     data-label={name} onClick={()=>{if(!off)onBack(step)}}>{name}</button>
    :i===current?<button type="button" className="step current" aria-current="step" aria-label={name+', current group'}>{name}</button>
    :<button type="button" className="step later" aria-disabled="true" aria-label={name+', not reached yet'}>{name}</button>}</li>;
  })}</ol></nav>;
@@ -451,11 +453,12 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   <header className="cycle-header">
    <button type="button" className="menu-button" aria-label="Menu" aria-expanded={menu} data-control="frame.menu" onClick={()=>setMenu(true)}>☰</button>
    {isView?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label={'Return to '+returnLabel}
-     onClick={back}>‹ {screenTitle(shownAddress,view,true)}</button></>:
+     data-control="frame.return" data-label={'‹ Return to '+returnLabel} onClick={back}>‹ {screenTitle(shownAddress,view,true)}</button></>:
     drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary"
      onClick={()=>go({screen:'awareness'})}>‹ The {reds} areas</button></>:<h1>LifeBuckets</h1>}
    <SyncChip/>
-   <Avatar initial={initial} aria-expanded={accountOpen} aria-controls="account-panel" onClick={()=>setAccountOpen(!accountOpen)}/>
+   <Avatar initial={initial} aria-expanded={accountOpen} aria-controls="account-panel" data-control={accountOpen?undefined:'frame.account'}
+    data-label="Account" onClick={()=>setAccountOpen(!accountOpen)}/>
   </header>
   {accountOpen&&(account?<AccountMenu account={accountName} mode={mode} driveAllowed={driveAllowed} needsApproval={!!driveApproval}
     offline={!online} waiting={queued.length} trusted={trusted} onConnect={()=>{setAccountOpen(false);setConnect('connect')}}
@@ -540,7 +543,7 @@ function OlderNote({day,daysAgo,phase}:{day:string;daysAgo:number;phase:Phase}){
  const {send,offline,busy}=useCycle();
  return <div className="notice older-note" role="status">
   <p>{displayDay(day)} is still open, {daysAgo===1?'1 day':daysAgo+' days'} ago. Close it to start today.</p>
-  {phase!=='close'&&<button type="button" className="plain-button" aria-disabled={offline||busy||undefined}
+  {phase!=='close'&&<button type="button" className="plain-button" aria-disabled={offline||busy||undefined} data-control="frame.review-old-day"
    onClick={()=>{if(!offline&&!busy)void send({event:'review'},{screen:'close'},()=>shortDay(day)+' did not move to Close. Try again.')}}>Review and close</button>}
  </div>;
 }

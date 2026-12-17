@@ -11,7 +11,7 @@
 | Summary | "What should I know about today?"; "Nothing time-critical in your tracker today."; "{n} areas have a red status." with "A-Life 2" per category, and the note that red is a condition, not a deadline. |
 | Drill-down link | "Show the {n} areas ›" (name "Show the {n} red areas"), the step's `detail=reds`. The header then reads "‹ The {n} areas". |
 | Drill-down | Disclosure groups "A-Life · 2 red", the first open. Each red area is a `.lucket-row[data-code]` with a red circle, "· in {parent}" for a sub-bucket, and "No reason recorded · Add a note"; Add a note opens the workspace with its reflection focused. |
-| Back slot | "Undo opening" (`cancel`, landing on New day) only while no Day cell is colored and no reflection is kept; otherwise empty. |
+| Back slot | "Undo opening" (`cancel`, landing on New day) only while no Day cell is colored and no reflection is kept; otherwise empty. It is dark, as every phase event is (catalog page 07, D1, decided by Pablo on 17 December), so voice gives it no generic `frame.back`. |
 | Forward | "Continue: Feel", a step. |
 
 A closed group's rows stay in the page, hidden, so every red is counted.

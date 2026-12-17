@@ -6,7 +6,7 @@ import {FIRST_STEP,ORIGIN_NAMES,useCycle,type CycleContext,type VoicePending,typ
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 import {findRow,rowName} from './Plan';
 import {menuLabel} from './Menu';
-import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,noteAfter,screenControls,type Found} from './controls';
+import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,noteAfter,ownLine,screenControls,undoOf,type Found} from './controls';
 
 /** How long a target lights up before the step works it, so the user sees what happens (page 55). */
 export const SHOW_MS=600;
@@ -25,7 +25,7 @@ function shownValue(control:string):number|string|null|undefined{
  const raw=element.dataset.value??'';
  return kindOf(control)==='measure'?(/^\d+$/.test(raw)?Number(raw):null):raw;
 }
-type Outcome={part:string;change?:Change}|{failed:string};
+type Outcome={part:string;change?:Change;own?:boolean}|{failed:string};
 
 /** The voice and text bar at the foot of every action bar (SPRINT-014's page 55, widened by SPRINT-015): for users who
  *  have the assistant, online. The words go to the command route with the controls this screen shows and lets you
@@ -62,7 +62,8 @@ export default function CommandBar(){
    if(isYes(said)){setWords('');heard.current='';return void confirm(said,wait)}
    if(isNo(said)){setWords('');heard.current='';return refuse('“'+said+'” · '+cancelled(wait)+' Nothing else changed.')}
   }else if(isYes(said)){setWords('');heard.current='';return refuse('Nothing is waiting for a yes. Nothing changed.')}
-  sending.current=true;setBusy(true);setProblem(null);v.setResult(null);
+  // The last line stays until a new one replaces it, so its Undo is still there for "undo" (frame.undo).
+  sending.current=true;setBusy(true);setProblem(null);
   const key=v.screenKey;
   try{
    const answer=await command({...v.about,question:said},screenControls(document,v.goTo).map(f=>f.listed));
@@ -89,7 +90,7 @@ export default function CommandBar(){
   const undo:VoiceUndo={place:v.place(),changes:[]},parts=[...before];
   for(const {step,found:f} of result.checked){
    if(movesDay(step.control)){
-    const ask=askLine(step.control);
+    const ask=askLine(step.control,f.label);
     v.setPending({screenKey:v.now().screenKey,ask,control:step.control});
     v.setResult({kind:'done',line:doneLine(said,[...parts,ask]),...(undo.changes.length?{undo}:{})});
     return;
@@ -101,12 +102,14 @@ export default function CommandBar(){
      ...(undo.changes.length?{undo}:{})});
     return;
    }
+   // A control that writes the line itself, such as the line's own Undo, has the last word.
+   if(outcome.own)return;
    parts.push(outcome.part);
    if(outcome.change)undo.changes.push(outcome.change);
   }
-  // Opening the menu alone needs no Undo: the open menu covers the bar, and its own ✕ closes it.
-  const menuOnly=result.checked.every(({step})=>step.control==='frame.menu');
-  v.setResult({kind:'done',line:doneLine(said,parts),...(menuOnly?{}:{undo})});
+  // No Undo where nothing can be put back, such as the menu, which covers the bar and has its own ✕, or Sync now.
+  const none=result.checked.every(({step})=>undoOf(step.control)==='none');
+  v.setResult({kind:'done',line:doneLine(said,parts),...(none?{}:{undo})});
  }
  /** One control, worked as a tap would: a mark through the same queue as the palette, a measure or a note as its
   *  own input sets it, a button pressed. Nothing here is written per button. */
@@ -140,8 +143,12 @@ export default function CommandBar(){
    return {part:menuLabel(screen)+' opened'};
   }
   if(!isShown(f.element)||!isEnabled(f.element))return {failed:f.label+' isn’t there any more'};
+  // A panel's Undo presses the same control again, or the one the registry names; other presses return to the screen.
+  const back=undoOf(step.control);
+  const change:Change|undefined=back==='again'?{kind:'press',label:f.label,element:f.element}:
+   back&&back!=='none'?{kind:'press',label:f.label,control:back}:undefined;
   f.element.click();
-  return {part:step.control==='frame.menu'?'Menu opened':f.label+' pressed'};
+  return {part:step.control==='frame.menu'?'Menu opened':f.label+' pressed',change,own:ownLine(step.control)};
  }
  /** The yes (C3): the waiting control, if this screen still shows it and lets you use it, pressed as a tap; or the
   *  Undo that waited. The day's new phase is read once the move has answered. */
@@ -181,6 +188,11 @@ export default function CommandBar(){
     catch{failed.push(change.name)}
    }else if(change.kind==='value'){
     if(shownValue(change.control)!==change.to||!v.setValue(change.control,change.from))failed.push(change.label);
+   }else if(change.kind==='press'){
+    const again=change.element&&isShown(change.element)&&isEnabled(change.element)?change.element:undefined;
+    const target=again??(change.control?screenControls(document,v.goTo).find(x=>x.listed.name===change.control)?.element:undefined);
+    if(!target){failed.push(change.label);continue}
+    target.click();
    }else{
     if(c.phase!==change.to){failed.push('the day');continue}
     const landing=undo.place.address??{screen:FIRST_STEP[change.from]};
@@ -197,10 +209,11 @@ export default function CommandBar(){
  const result=voice.result,open=focused||dictation.active||busy;
  return <div className="command-bar">
   {result&&<p className={'command-line '+result.kind} role="status">{result.line}{result.undo&&<> <button type="button"
-   className="link-button command-undo" onClick={()=>void undoLast(result.undo!)}>Undo</button></>}</p>}
+   className="link-button command-undo" data-control="frame.undo" data-label="Undo" onClick={()=>void undoLast(result.undo!)}>Undo</button></>}</p>}
   {problem&&<p className="command-line error" role="status">{PROBLEM_TEXT[problem]}</p>}
   {dictation.active&&<p className="command-line" role="status">Listening…{words&&<> “{words}”</>}</p>}
-  {busy&&<p className="command-line" role="status">Working on it…</p>}
+  {/* Its own class: the last result stays on its line while a command works, so "undo" can still press its Undo. */}
+  {busy&&<p className="command-working" role="status">Working on it…</p>}
   <form className="command-form" onSubmit={e=>{e.preventDefault();void send(words)}}>
    <input type="text" className="command-input" value={words} placeholder="Tell LifeBuckets…" aria-label="Tell LifeBuckets what to do"
     aria-describedby={privacyId} maxLength={2000} enterKeyHint="send" disabled={busy} onChange={e=>setWords(e.target.value)}
