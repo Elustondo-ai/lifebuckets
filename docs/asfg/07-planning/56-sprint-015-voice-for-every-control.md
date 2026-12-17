@@ -11,7 +11,7 @@ What you can say is in 08's [voice catalog](../08-low-level-design/voice/README.
 ```mermaid
 flowchart TD
     g["1 Generic path:<br/>stable names, control list,<br/>server check"] --> f["2 Feel's check-in<br/>catalog page 02"]
-    f --> e["3 Every screen<br/>page 01"] --> n["4 New day, Awareness<br/>page 03"]
+    f -->|"C13: measure on dev"| e["3 Every screen<br/>page 01"] --> n["4 New day, Awareness<br/>page 03"]
     n --> p["5 Plan<br/>page 04"] --> t["6 Thinking, bucket, tree<br/>page 05"] --> d["7 Do, Close, Closed<br/>page 06"]
     c45["D4, D5<br/>CommandBar fixes"] --> g
     c1["D1<br/>Undo opening dark"] --> n
@@ -37,16 +37,16 @@ AC04 names Start planning and Close day. Pablo's Q1 answer, "every one", makes a
 ## Carry-overs from the catalog's page 07, for 09
 
 - **D1, Undo opening's dark class**, with step 4. In `Awareness.tsx`, the back slot gains `dark: true`, as Close's "‹ Back to Do" has. Pablo decided it on 17 Dec: "yes, make it dark".
-- **D4, marks in a closed category**, with step 1. They stay in the page and in the screen's list, so a color command can change a mark you can't see (`CommandBar.tsx`). The fix is R2's rule that a control in a closed group counts as not shown.
+- **D4, marks in a closed category**, with step 1. They stay in the page and in the screen's list, so a color command can change a mark you can't see (`CommandBar.tsx`). The fix is R2's rule that a control in a closed group counts as not shown, so it is left out of the list (C2).
 - **D5, "go to a screen"**, with step 1. When the menu entry is missing, the command stops but still says "{screen} opened" (`CommandBar.tsx`:101). It must say that nothing changed, as page 55's C8 requires.
 
 ## Carry-over from SPRINT-014: S015-AC05
 
-SPRINT-014 closed unfinished on 17 Dec, by Pablo's choice, with its live runs carried here ([review report](sprint-014-review-report.md)). On lifebuckets-dev with the real provider, Pablo tries "mark {a row} red" with Undo, and "go to Do", which are rows 5 and 1 of [page 55](55-sprint-014-voice-commands.md)'s live check. Only 1 of that check's 8 phrases has run so far. Result: not run yet.
+SPRINT-014 closed unfinished on 17 Dec, by Pablo's choice, with its live runs carried here ([review report](sprint-014-review-report.md)). On lifebuckets-dev with the real provider, Pablo tries "mark {a row} red" with Undo, and "go to Do", which are rows 5 and 1 of [page 55](55-sprint-014-voice-commands.md)'s live check. Only 1 of that check's 8 phrases has run so far. C12's live check, L1 to L10 on page 56.1, now replaces that check, and its L4 and L5 are AC05. Result: not run yet.
 
 ## Conditions from the align check
 
-None yet. Stages 02, 03, 04 and 05 are checking independently. 00 will send their conditions, and they will be added here.
+**READY_FOR_09** on 17 Dec. 02, 03, 04 and 05 each said ready with conditions, and no proof of concept is needed. The 14 conditions, C1 to C14, bind the build. They are on [page 56.1](56.1-sprint-015-align-conditions-and-live-check.md), with Pablo's decision on real-model agent runs ("yes, allow it") and the live-check table L1 to L10 for C12. Where they change the order above: C10's new notice goes in with step 1, before the next push to dev, and C13 measures accuracy and speed on dev between steps 2 and 3.
 
 ## At close
 
