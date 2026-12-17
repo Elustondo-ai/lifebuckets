@@ -45,7 +45,8 @@ test('GS-26: words that are no command get a read-only answer about what this sc
  // SPRINT-014: the command bar replaced the round microphone; a question goes to the command route and gets no step.
  const bar=page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
  await bar.focus();
- await expect(page.getByText('Your words and this screen go to OpenAI. It can change colors when you ask. Nothing is kept.')).toBeVisible();
+ // SPRINT-015's notice (C10), before the first send.
+ await expect(page.getByText('Your words and this screen go to OpenAI, which doesn’t train on them and may hold them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.')).toBeVisible();
  await bar.fill('Mark Mind done');await bar.press('Enter');
  const sheet=page.getByRole('dialog',{name:'Assistant'});
  await expect(sheet).toContainText('This is a simulated answer for local testing. I read this screen only.');
@@ -55,6 +56,8 @@ test('GS-26: words that are no command get a read-only answer about what this sc
  expect(asked[0].body).toMatchObject({question:'Mark Mind done',screen:'planning'});
  expect(asked[0].body.itemIds).toEqual(expect.arrayContaining(['A1','A2']));
  expect(asked[0].body.itemIds).not.toContain('B2');
+ // SPRINT-015: the controls this screen shows and lets you use go with it (C2).
+ expect(asked[0].body.controls).toEqual(expect.arrayContaining([{name:'square:A1',enabled:true,value:'white'},{name:'frame.menu',enabled:true}]));
  expect(JSON.stringify(asked[0].body)).not.toMatch(/token|eyJ|ya29/i);
  expect(sent.filter(r=>r.path==='/api/tracker/changes'||r.path==='/api/tracker/cycle')).toEqual([]);
  await expect(button(page.locator('.lucket-row[data-code="A1"]'),/^Action for Mind: white/)).toBeVisible();
