@@ -76,6 +76,14 @@ export default function CommandBar(){
   const checked:{step:CommandStep;button?:HTMLButtonElement;from?:Color;name?:string}[]=[];
   for(const step of steps){
    if(step.do==='open'&&!c.phase)return refuse('No day is open, so '+COMMAND_SCREENS[step.screen]+' isn’t available. Nothing changed.');
+   if(step.do==='next'){
+    // The forward button, as the user would press it: only a step (outlined). A dark button moves the day itself, a
+    // phase event, which stays a tap (page 55).
+    const forward=document.querySelector<HTMLButtonElement>('.action-bar .bar-next');
+    if(!forward||forward.getAttribute('aria-disabled')==='true')return refuse('There’s nothing to continue to on this screen. Nothing changed.');
+    if(forward.classList.contains('dark'))return refuse('“'+forward.textContent?.trim()+'” moves your day, so tap it yourself. Nothing changed.');
+    checked.push({step,button:forward,name:forward.textContent?.trim()??''});continue;
+   }
    if(step.do!=='color'){checked.push({step});continue}
    const row=findRow(c.view,step.itemId),name=row?rowName(row):step.itemId;
    const button=c.editable?markButton(step.itemId,step.mark,name):null;
@@ -83,9 +91,10 @@ export default function CommandBar(){
    if(!button||!from)return refuse('You can’t change '+name+'’s '+step.mark+' on this screen. Nothing changed.');
    checked.push({step,button,from,name});
   }
-  const undo:VoiceUndo={place:v.place(),changes:[]};
+  const undo:VoiceUndo={place:v.place(),changes:[]};let pressed='';
   for(const {step,button,from,name} of checked){
    if(step.do==='menu'){v.setMenuOpen(true);await pause(SHOW_MS);continue}
+   if(step.do==='next'){light(button!);await pause(SHOW_MS);pressed=name!;button!.click();continue}
    if(step.do==='open'){
     v.setMenuOpen(true);await pause(SHOW_MS/2);
     const item=menuItem(COMMAND_SCREENS[step.screen]);
@@ -105,7 +114,7 @@ export default function CommandBar(){
   }
   // Opening the menu alone needs no Undo: the open menu covers the bar, and its own ✕ closes it.
   const only=steps.every(step=>step.do==='menu');
-  v.setResult({kind:'done',line:doneLine(said,steps,undo.changes),...(only?{}:{undo})});
+  v.setResult({kind:'done',line:doneLine(said,steps,undo.changes,pressed),...(only?{}:{undo})});
  }
  /** Undo (C6): each color back, expecting the new one, then the screen and the menu as they were. */
  async function undoLast(undo:VoiceUndo){

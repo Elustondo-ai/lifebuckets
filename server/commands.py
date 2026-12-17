@@ -24,21 +24,23 @@ COMMAND_INSTRUCTIONS = (
     "- open: go to a screen. screen is one of awareness, check-in (Feel), overview (Plan, the whole-life overview), "
     "planning (daily planning A to G), thinking (detailed thinking), do, close, tree (the LifeBuckets tree).\n"
     "- menu: open the menu.\n"
+    "- next: press the screen's main forward button, such as Continue, when the user says continue, next or go on.\n"
     "- color: set one row's mark. itemId is a row from the JSON; mark is square unless the user names the circle "
     "or the condition; color is blue, green, white, yellow or red.\n"
-    "Unused fields are null. Never add a step the user did not ask for, and never act on the screen alone. If a name "
+    "Unused fields are empty strings. Never add a step the user did not ask for, and never act on the screen alone. If a name "
     "matches no row or more than one row, give no step and ask which one in say. A color step never follows an open "
     "step. If the words are a question or anything else, give no step and answer briefly in say, in the language of "
     "the question. With steps, say is one short sentence of what you did.")
 
+# Plain strings only, with "" for an unused field: nothing nullable, which strict structured output always accepts.
 STEP_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["do", "screen", "itemId", "mark", "color"],
     "properties": {
-        "do": {"type": "string", "enum": ["open", "menu", "color"]},
-        "screen": {"type": ["string", "null"], "enum": [*SCREENS, None]},
-        "itemId": {"type": ["string", "null"]},
-        "mark": {"type": ["string", "null"], "enum": [*MARKS, None]},
-        "color": {"type": ["string", "null"], "enum": [*COLORS, None]},
+        "do": {"type": "string", "enum": ["open", "menu", "next", "color"]},
+        "screen": {"type": "string", "enum": [*SCREENS, ""]},
+        "itemId": {"type": "string"},
+        "mark": {"type": "string", "enum": [*MARKS, ""]},
+        "color": {"type": "string", "enum": [*COLORS, ""]},
     },
 }
 COMMAND_SCHEMA = {
@@ -70,6 +72,9 @@ def check(result, context):
             opened = True
         elif kind == "menu":
             steps.append({"do": "menu"})
+        elif kind == "next" and not opened:
+            steps.append({"do": "next"})
+            opened = True
         elif kind == "color" and not opened and step.get("itemId") in shown and step.get("mark") in MARKS and \
                 step.get("color") in COLORS and (step["itemId"], step["mark"]) not in marked:
             marked.add((step["itemId"], step["mark"]))

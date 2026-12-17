@@ -5,10 +5,13 @@ keeps no stored application state (store=False) and does not train on it, though
 the content for up to 30 days (05's page 31)."""
 import asyncio
 import json
+import logging
 import re
 from collections.abc import AsyncIterator
 
 from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA
+
+LOG = logging.getLogger("lifebuckets.provider")
 
 # The instructions for the ask route's read-only help. The screen arrives as JSON in its own input message.
 ASK_INSTRUCTIONS = (
@@ -44,7 +47,9 @@ class SimulatedProvider:
         """A few fixed sentences, so tests and local runs never call a model: "go to {screen}", "open the menu",
         "mark {name} {color}" (the square, or the circle when the words say so). Anything else is answered."""
         text = " ".join(words.lower().replace("’", "'").split()).strip(" .!?")
-        none = {"screen": None, "itemId": None, "mark": None, "color": None}
+        none = {"screen": "", "itemId": "", "mark": "", "color": ""}
+        if text in ("continue", "next", "let's continue", "go on"):
+            return {"steps": [{"do": "next", **none}], "say": "Done."}
         if text in ("open the menu", "open menu", "show the menu", "menu"):
             return {"steps": [{"do": "menu", **none}], "say": "I opened the menu."}
         opened = re.fullmatch(r"(?:go to|open|show me|show) (?:the )?(.+?)(?: screen)?", text)
@@ -146,7 +151,10 @@ class OpenAIProvider:
             raise
         except TimeoutError:
             raise ProviderUnavailable("That took too long. Nothing changed.") from None
-        except Exception:
+        except Exception as error:
+            # Codes only, never the words or the screen: the error's class, HTTP status, and OpenAI's code and param.
+            LOG.warning("command provider_error type=%s status=%s code=%s param=%s", type(error).__name__,
+                        getattr(error, "status_code", None), getattr(error, "code", None), getattr(error, "param", None))
             raise ProviderUnavailable("The assistant is unavailable right now. Nothing changed.") from None
         if response.status != "completed":
             return None

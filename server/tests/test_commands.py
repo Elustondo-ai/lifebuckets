@@ -9,7 +9,7 @@ from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, NOT_SAFE, NOT_
 from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider
 from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
 
-NONE = {"screen": None, "itemId": None, "mark": None, "color": None}
+NONE = {"screen": "", "itemId": "", "mark": "", "color": ""}
 SCREEN = {"items": [{"itemId": "A1", "name": "Mind"}, {"itemId": "B1", "name": "Home"}]}
 
 
@@ -43,6 +43,7 @@ def test_a_question_gets_its_answer_and_no_step():
     [opening("account")],                            # not a menu screen
     [{**NONE, "do": "close_day"}],                   # a phase event is not on the list
     [opening(), color()],                            # a color after a screen change: the rows would be another screen's
+    [{**NONE, "do": "next"}, color()],               # the same after the forward button
     [color(), color(value="blue")],                  # the same mark twice
     ["menu"],                                        # not a step at all
 ])
@@ -65,6 +66,7 @@ def test_malformed_output_is_not_understood(result):
     ("Go to Plan", [opening("overview")]),
     ("show me the tree.", [opening("tree")]),
     ("open the menu", [{**NONE, "do": "menu"}]),
+    ("Let's continue.", [{**NONE, "do": "next"}]),
     ("Mark Mind red", [color("A1")]),
     ("mark home's circle blue", [color("B1", "circle", "blue")]),
 ])

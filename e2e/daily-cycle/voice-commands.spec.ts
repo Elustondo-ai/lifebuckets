@@ -78,6 +78,16 @@ test('S014-AC02: "open the menu" opens it, by voice too, with no Undo, since the
  await expect(button(page,'Undo')).toHaveCount(0);
 });
 
+test('"let\'s continue" presses the forward button when it is a step, and Undo returns (Pablo\'s first dev test)',async({page})=>{
+ await load(page,'feel','/?step=awareness');
+ await say(page,"let's continue");
+ await shows(page,'check-in');
+ await expect(line(page)).toContainText('“let\'s continue” · Continue: Feel pressed');
+ await button(page,'Undo').click();
+ await shows(page,'awareness');
+ expect((await report()).writes).toEqual([]);
+});
+
 test('S014-AC04: a color on a screen where colors are not buttons is refused, and nothing changes',async({page})=>{
  // During Opening the tree shows every row, but its marks are plain, not buttons (GUI pages 05 and 23).
  await load(page,'feel','/?view=tree');

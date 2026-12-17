@@ -33,6 +33,10 @@ Anything else is answered as a question, as the round microphone does today.
 
 **How it works.** The page sends your words, the screen's name and the Item IDs it shows, as the question does today ([assistant.ts](../../../app/data/assistant.md)). A new server route, next to `POST /api/chatkit/ask`, reads those rows from the tracker, asks OpenAI to choose steps from the list above, and checks every step before answering: a screen must exist, a row must be one the screen shows, a color must be red, yellow, green or blue. The page then runs the steps through the same functions the buttons use (`go`, `setColor`), so the queue, saving and rules are unchanged. The simulated provider answers a few fixed sentences, so tests never call a model.
 
+## Added after Pablo's first dev test (17 Dec)
+
+His first real command, "Yeah let's continue" on Awareness, failed in two ways. The OpenAI call failed in under a second. The likely cause is the nullable fields in the answer format; that isn't confirmed, because the logs held codes only. Every field is now a plain string, and the server logs OpenAI's error code if a call fails again. And "continue" was not a command. A fourth step, **next**, now presses the screen's forward button when it is a step (outlined, such as "Continue: Feel"). A dark button moves the day itself (Start Plan, Close day) and stays a tap, as C5 keeps for phase events. Undo returns to the screen.
+
 ## Conditions from the align check (17 Dec)
 
 Stages 02, 03, 04 and 05 each checked this page independently: all four "ready with conditions", and no stage 06 proof of concept is needed (the Responses API, limits and owner gates already run). The build follows these conditions; the six sprint criteria stay as started.

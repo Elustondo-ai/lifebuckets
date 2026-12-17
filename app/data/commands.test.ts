@@ -15,6 +15,7 @@ describe('the steps a command may run (SPRINT-014, page 55)',()=>{
   expect(commandSteps([{do:'open',screen:'overview'},{do:'menu'},{do:'color',itemId:'A1',mark:'square',color:'red'}]))
    .toEqual([{do:'open',screen:'overview'},{do:'menu'},{do:'color',itemId:'A1',mark:'square',color:'red'}]);
   expect(commandSteps([])).toEqual([]);
+  expect(commandSteps([{do:'next'}])).toEqual([{do:'next'}]);
  });
  it('refuses the whole list for any unknown step, field or color, or more than three steps (C8)',()=>{
   for(const bad of [[{do:'close_day'}],[{do:'open',screen:'account'}],[{do:'color',itemId:'A1',mark:'both',color:'red'}],
@@ -28,6 +29,7 @@ describe('the steps a command may run (SPRINT-014, page 55)',()=>{
    .toBe('“mark health red” · Health’s square is now red');
   expect(doneLine('go to plan',[{do:'open',screen:'overview'}],[])).toBe('“go to plan” · '+COMMAND_SCREENS.overview+' opened');
   expect(doneLine('open the menu',[{do:'menu'}],[])).toBe('“open the menu” · Menu opened');
+  expect(doneLine('continue',[{do:'next'}],[],'Continue: Feel')).toBe('“continue” · Continue: Feel pressed');
  });
 });
 
