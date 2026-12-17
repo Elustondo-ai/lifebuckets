@@ -1,12 +1,15 @@
 import {validCheckIn,type CheckIn} from './model';
 import {REG_HEADER} from './registration';
 import {commandSteps,NOT_UNDERSTOOD,type CommandAnswer} from './commands';
+import type {Color} from './model';
 
 /** The assistant's two calls in the data layer (GUI pages 12 and 25): the read-only question of the round microphone,
  *  `POST /api/chatkit/ask` (05's page 23), and dictation, the existing `input.transcribe` request of `POST /api/chatkit`
  *  (08's page 08), which the field microphones and the round one share. Neither keeps anything. */
 
 export const MAX_QUESTION=2000,MAX_ASK_BYTES=8*1024,MAX_AUDIO_BYTES=1_000_000;
+/** The command route's limit, sized on the seed's tree with every row open (SPRINT-015, C2); the ask keeps 8 KB. */
+export const MAX_COMMAND_BYTES=24*1024,MAX_CONTROLS=200;
 export const AUDIO_TYPES=['audio/webm','audio/ogg','audio/mp4'];
 /** Asking first sends the queue, so the tracker holds what the screen shows; it waits at most this long. */
 export const SAVE_FIRST_MS=10_000;
@@ -41,7 +44,7 @@ async function resolve(deps:Partial<AssistantDeps>):Promise<AssistantDeps>{
 }
 /** The body of `POST /api/chatkit/ask`, checked before anything is sent; throws AssistantError when it cannot go.
  *  `step` is always present, null when the screen has none; `checkIn` only on `feel`. */
-export function askBody(request:AskRequest):Record<string,unknown>{
+export function askBody(request:AskRequest,limit=MAX_ASK_BYTES):Record<string,unknown>{
  const question=request.question.trim();
  if(!question||question.length>MAX_QUESTION)throw new AssistantError('Ask in 1 to '+MAX_QUESTION+' characters.');
  const step=request.step??null;
@@ -53,7 +56,7 @@ export function askBody(request:AskRequest):Record<string,unknown>{
  const ids=[...new Set(request.item?[request.item,...request.itemIds]:request.itemIds)];
  const body:Record<string,unknown>={question,screen:request.screen,step,itemIds:ids,...(request.item?{item:request.item}:{}),
   ...(request.checkIn?{checkIn:request.checkIn}:{})};
- if(new TextEncoder().encode(JSON.stringify(body)).length>MAX_ASK_BYTES)throw new AssistantError('This screen is too large to ask about.');
+ if(new TextEncoder().encode(JSON.stringify(body)).length>limit)throw new AssistantError('This screen is too large to ask about.');
  return body;
 }
 async function post(deps:AssistantDeps,path:string,body:unknown,fallback:string):Promise<Record<string,unknown>>{
@@ -82,18 +85,31 @@ export async function ask(request:AskRequest,deps:Partial<AssistantDeps>={}):Pro
  if(typeof answer!=='string'||!answer.trim())throw new AssistantError(NO_REPLY);
  return answer;
 }
-/** A voice command (SPRINT-014): the same body and checks as a question, sent to `POST /api/chatkit/command`. The
- *  answer is the server's checked steps and a short answer; steps that fail the page's own check become "not
- *  understood", with no step (page 55, C8). The page runs the steps; nothing here changes the screen. */
-export async function command(request:AskRequest,deps:Partial<AssistantDeps>={}):Promise<CommandAnswer>{
- const body=askBody(request),d=await resolve(deps);
+/** One control the screen shows and lets you use, as the command route takes it (C2): its stable name, and a value
+ *  only for a measure (0 to 10, or null for Not set) or a mark (its color). */
+export interface ListedControl {name:string;enabled:true;value?:number|null|Color}
+/** The command route's body: a question's, plus the controls, with every row a control names among the Item IDs, so
+ *  the server reads it. Throws AssistantError when it cannot go. */
+export function commandBody(request:AskRequest,controls:ListedControl[]):Record<string,unknown>{
+ if(!controls.length||controls.length>MAX_CONTROLS||new Set(controls.map(c=>c.name)).size!==controls.length)throw new AssistantError(NOT_SENT);
+ const rows=controls.map(c=>/^(square|circle):(.+)$/s.exec(c.name)?.[2]).filter((id):id is string=>!!id);
+ const body={...askBody({...request,itemIds:[...new Set([...request.itemIds,...rows])]},Infinity),controls};
+ if(new TextEncoder().encode(JSON.stringify(body)).length>MAX_COMMAND_BYTES)throw new AssistantError('This screen is too large for a command.');
+ return body;
+}
+/** A voice command (SPRINT-014, widened by SPRINT-015): a question's body and checks, with the screen's controls, sent
+ *  to `POST /api/chatkit/command`. The answer is the server's checked steps and a short answer; steps that fail the
+ *  shape check become "not understood", with no step (page 55, C8). The page checks them again against what is
+ *  shown and runs them; nothing here changes the screen. */
+export async function command(request:AskRequest,controls:ListedControl[],deps:Partial<AssistantDeps>={}):Promise<CommandAnswer>{
+ const body=commandBody(request,controls),d=await resolve(deps);
  if(!d.online())throw new AssistantError(NO_CONNECTION);
  try{await d.saveQueue()}catch{}
  const value=await post(d,'/api/chatkit/command',body,NOT_SENT);
  const steps=commandSteps(value.steps),answer=typeof value.answer==='string'?value.answer.trim():'';
- if(steps===null)return {steps:[],answer:NOT_UNDERSTOOD};
+ if(steps===null)return {steps:[],answer:NOT_UNDERSTOOD,refused:true};
  if(!steps.length&&!answer)throw new AssistantError(NO_REPLY);
- return {steps,answer};
+ return {steps,answer,...(!steps.length&&value.refused===true?{refused:true}:{})};
 }
 async function base64(audio:Blob):Promise<string>{
  const bytes=new Uint8Array(await audio.arrayBuffer());
