@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-17T19:36:55Z",
+  "sprint_sha256": "78a58f49e656345139c6918a921f524180ef9dbeb6a73ec4815d4d452a578500",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-014",
+    "objective": "On every daily-cycle screen, a user who has the assistant speaks or types into one bar; OpenAI chooses from three allowed commands (go to a screen, open the menu, color a row the screen shows), the server checks every step, and the app runs it where the user sees it, with Undo; anything else is answered as today. Deployed to lifebuckets-dev, with no production change.",
+    "scope": [
+      "app/features/daily-cycle/AssistantBar.tsx",
+      "app/features/daily-cycle/AssistantBar.md",
+      "app/features/daily-cycle/CommandBar.tsx",
+      "app/features/daily-cycle/CommandBar.md",
+      "app/features/daily-cycle/DailyCycle.tsx",
+      "app/features/daily-cycle/DailyCycle.md",
+      "app/features/daily-cycle/Menu.tsx",
+      "app/features/daily-cycle/Menu.md",
+      "app/features/daily-cycle/DictationField.tsx",
+      "app/features/daily-cycle/DictationField.md",
+      "app/features/daily-cycle/cycle.css",
+      "app/features/daily-cycle/cycle.test.ts",
+      "app/features/daily-cycle/cycle.test.md",
+      "app/features/daily-cycle/README.md",
+      "app/data/assistant.ts",
+      "app/data/assistant.md",
+      "app/data/assistant.test.ts",
+      "app/data/assistant.test.md",
+      "app/data/commands.ts",
+      "app/data/commands.md",
+      "app/data/commands.test.ts",
+      "app/data/commands.test.md",
+      "server/app.py",
+      "server/app.md",
+      "server/provider.py",
+      "server/commands.py",
+      "server/commands.md",
+      "server/tests/test_commands.py",
+      "server/tests/test_commands.md",
+      "server/tests/test_chat.py",
+      "e2e/daily-cycle/voice-commands.spec.ts",
+      "e2e/daily-cycle/voice-commands.spec.md",
+      "e2e/chatkit/help.spec.ts",
+      "e2e/chatkit/help.spec.md",
+      "e2e/tracker/tracker.spec.ts",
+      "e2e/tracker/tracker.spec.md",
+      "e2e/account/local.spec.ts",
+      "e2e/account/local.spec.md",
+      "scripts/fixtures/seed.mjs",
+      "scripts/fixtures/seed.md",
+      "e2e/app.spec.ts",
+      "e2e/app.spec.md"
+    ],
+    "acceptance_criteria": [
+      "S014-AC01: The bar shows on every daily-cycle screen and view for a user who has the assistant, and not for others or offline.",
+      "S014-AC02: 'go to Plan', 'open the menu' and 'mark {a row on the screen} red' each work by voice and by typing, and the user sees the step happen.",
+      "S014-AC03: Undo restores the colors and the screen the user was on.",
+      "S014-AC04: A step the server does not allow (a row not on the screen, a color not red, yellow, green or blue, a screen that does not exist, or a step the user could not make by clicking) is refused and nothing changes.",
+      "S014-AC05: Anything that is not a command gets an answer, as the round microphone gives today.",
+      "S014-AC06: Server, unit and browser tests cover AC01 to AC05 with the simulated provider and no model call; the feature works on lifebuckets-dev with the real provider; production is unchanged."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-17T19:36:55Z",
+    "revision": "79195109f99a99c5c5a493bd1ccdc634696eaa18",
+    "working_tree": "Untracked: docs/asfg/07-planning/sprint-014-review-report.md (00, the review report).",
+    "criteria": [
+      {
+        "criterion": "S014-AC01: The bar shows on every daily-cycle screen and view for a user who has the assistant, and not for others or offline.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "e2e/daily-cycle/voice-commands.spec.ts",
+          "e2e/tracker/tracker.spec.ts"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S014-AC02: 'go to Plan', 'open the menu' and 'mark {a row on the screen} red' each work by voice and by typing, and the user sees the step happen.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "e2e/daily-cycle/voice-commands.spec.ts",
+          "dev log 2026-12-17T19:28:40Z command code=ok"
+        ],
+        "gap": "Passes with the simulated provider; live with the real model only \"continue\" was run; go, menu and mark not yet tried live"
+      },
+      {
+        "criterion": "S014-AC03: Undo restores the colors and the screen the user was on.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "e2e/daily-cycle/voice-commands.spec.ts"
+        ],
+        "gap": "Undo passes in browser tests; not tried live on dev"
+      },
+      {
+        "criterion": "S014-AC04: A step the server does not allow (a row not on the screen, a color not red, yellow, green or blue, a screen that does not exist, or a step the user could not make by clicking) is refused and nothing changes.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "server/tests/test_commands.py",
+          "e2e/daily-cycle/voice-commands.spec.ts"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S014-AC05: Anything that is not a command gets an answer, as the round microphone gives today.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "e2e/chatkit/help.spec.ts",
+          "dev log 2026-12-17T19:28:59Z and 19:29:28Z command code=answered"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S014-AC06: Server, unit and browser tests cover AC01 to AC05 with the simulated provider and no model call; the feature works on lifebuckets-dev with the real provider; production is unchanged.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-014-review-report.md",
+          "server 704, unit 229, browser voice 6/6; production revision 00003-rx7 unchanged"
+        ],
+        "gap": "Page 55 C11 live check: 1 of 8 phrases run"
+      }
+    ],
+    "limitations": [
+      "Assessed by 00 Governance alone; no independent review.",
+      "Live evidence is from Cloud Run log codes and Pablo's screenshots; the words are not logged."
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "Live check on dev of go, menu, mark and Undo (page 55 C11, 7 of 8 phrases left).",
+    "SPRINT-015: a per-screen catalog of everything the agent can do, readable by Pablo and used by the system as rules, then voice for every control; day-moving buttons only after a spoken yes.",
+    "At close of the voice work: one-line pointers to page 55 C1 in 02 pages 10 and 02 and UC-05 on 03 page 02.",
+    "Pablo: destroy secret version 1 of lifebuckets-chat-openai and delete the old OpenAI key in the Personal organization.",
+    "Dev OpenAI key (ElustondoAI, service account, $50 hard limit) expires around 2027-03-17.",
+    "DC-51: local mode hides the bar where GUI page 27 wanted a dimmed microphone with an explanation."
+  ],
+  "human_decision": "Pablo, 17 Dec 2026, in the 00 Governance chat: \"yes, Yeah, totally. Let's close the sprint. Let's refresh all the session and let's start fresh with this new assignment.\"",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-17T19:36:56Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}
