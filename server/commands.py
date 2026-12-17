@@ -36,6 +36,11 @@ ITEM_CONTROL = re.compile(r"([a-z]+):(.{1,1000})", re.S)
 NOT_UNDERSTOOD = "I didn't understand that. Nothing changed."
 NOT_SAFE = "I couldn’t do that safely. Nothing changed."
 NOT_SHOWN = "You can’t do that on this screen. Nothing changed."
+NOT_NAMED = "I didn’t hear that row’s name. Say it, and I’ll try again. Nothing changed."
+# The words that choose a mark (catalog page 01, C3): the square unless the circle is named.
+CIRCLE_WORDS = ("circle", "circles", "condition", "status")
+SQUARE_WORDS = ("square", "squares")
+CLEAR_WORDS = ("clear", "empty", "erase", "delete", "remove")
 
 
 def too_many(screen):
@@ -45,7 +50,7 @@ def too_many(screen):
 def refused(steps, say, screen):
     """Whether an answer with no step is the check's refusal, which the page shows on its line, rather than an answer
     for the assistant's sheet."""
-    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, too_many(screen))
+    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, NOT_NAMED, too_many(screen))
 
 
 def item_of(name):
@@ -128,7 +133,10 @@ COMMAND_INSTRUCTIONS = (
     "energy 9. Use 0 or 10 only when the user says the number or the very end of the scale. Energy runs from "
     "Exhausted (0) to Energized (10); mood from Sad (0) to Happy (10); stress from Calm (0) to Very stressed (10), so "
     "more stress is a higher number and calm is a low one; motivation from None (0) to Very motivated (10). \"A bit "
-    "more\" or \"a bit less\" is the current value plus or minus 1, or 6 or 4 when it is not set.\n"
+    "more\" or \"a bit less\" is the current value plus or minus 1, or 6 or 4 when it is not set. Worked examples: "
+    "\"high motivation\" is 7, not 9; \"really high stress\" is 9; full of energy is 9, never 10; with energy not "
+    "set, \"slightly more energy\" is 6; with mood at 6, \"slightly less mood\" is 5; with stress at 3, \"a little "
+    "more stress\" is 4.\n"
     "- check-in.note is the note: value is \"add\", which adds the user's words to the end of the note whatever it "
     "holds now, unless the user says replace (\"replace\") or clear or empty (\"clear\"). text is the note's words "
     "exactly as the user said them, without the command itself (for \"note: slept badly\", text is \"slept "
@@ -178,14 +186,35 @@ def plain(text):
     return " ".join(re.sub(r"[^\w]+", " ", text.casefold()).split())
 
 
+def said_in(part, heard):
+    """Whether `part` was said, as whole words, in `heard` (both already plain)."""
+    return bool(part) and f" {part} " in f" {heard} "
+
+
+def shown_name(item_id, name):
+    """A row's name as the page shows it, without its repeated code: "A1-Mind" in row A1 is "Mind" (GUI page 02)."""
+    prefix = item_id + "-"
+    return name[len(prefix):] if name.startswith(prefix) and len(name) > len(prefix) else name
+
+
+def named(item_id, items, heard):
+    """Whether the words name this row: its name as shown, its full name, or its Item ID (SPRINT-015's rule 3)."""
+    name = items.get(item_id, "")
+    return any(said_in(plain(part), heard) for part in (shown_name(item_id, name), name, item_id))
+
+
 def check(result, context, words):
     """The model's answer, checked: `(steps, say)`. A step is refused, and with it the whole command, when its control
     is not on the screen's list or not enabled, when it repeats a control, when its value is not what that control
     takes, or when a button, such as one that moves the day, is not the last step. Text is kept only when a note adds
-    or replaces. More steps than the screen allows refuse
-    everything too. A note's text must fit its limit and appear in the user's words, compared without case or
+    or replaces. A note's text must fit its limit and appear in the user's words, compared without case or
     punctuation, so text on the screen can't be copied into it (C7). Malformed output is "not understood", never part
-    of the steps."""
+    of the steps.
+
+    Four rules decide from the words, not the model (SPRINT-015, after C13): a mark is the square unless the words
+    name the circle (or say both); a note adds unless the words outside its text say replace, and clears only when
+    they say clear; a row's control needs that row's name, or its Item ID, in the words; and a command that adds to
+    or replaces a note never also moves the day, so that step is dropped."""
     if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or not isinstance(result.get("say"), str):
         return [], NOT_UNDERSTOOD
     say = result["say"].strip()[:600]
@@ -196,17 +225,26 @@ def check(result, context, words):
     if len(raw) > (MAX_STEPS_ON_FEEL if screen == "feel" else MAX_STEPS):
         return [], too_many(screen)
     listed = {control["name"]: control for control in context.get("controls", [])}
-    steps, used, heard = [], set(), plain(words)
+    items = {item["itemId"]: item.get("name", "") for item in context.get("items", [])}
+    heard = plain(words)
+    circle = any(said_in(word, heard) for word in CIRCLE_WORDS)
+    square = any(said_in(word, heard) for word in SQUARE_WORDS)
+    steps, used = [], set()
     for index, step in enumerate(raw):
         if not isinstance(step, dict) or not all(isinstance(step.get(key), str) for key in ("control", "value", "text")):
             return [], NOT_SAFE
         name, value, text = step["control"], step["value"], step["text"]
+        kind, item = kind_of(name), item_of(name)
+        if kind == "mark" and not (circle and square):
+            # Rule 1: the words choose the mark, as the catalog says.
+            name = ("circle" if circle else "square") + ":" + item
         if name not in listed:
             return [], NOT_SHOWN
         if not listed[name]["enabled"] or name in used:
             return [], NOT_SAFE
         used.add(name)
-        kind = kind_of(name)
+        if item is not None and not named(item, items, heard):
+            return [], NOT_NAMED       # rule 3: never a row the user didn't name
         # A button changes the screen or the day, so it is always the last step; the steps before it change values
         # on the screen they were checked against.
         if (kind == "press" or moves_day(name)) and index != len(raw) - 1:
@@ -217,12 +255,19 @@ def check(result, context, words):
         elif kind == "mark" and value in COLORS:
             steps.append({"control": name, "value": value})
         elif kind == "text" and value == "clear":
+            if not any(said_in(word, heard) for word in CLEAR_WORDS):
+                return [], NOT_SAFE    # rule 2: a note is cleared only when the user says so
             steps.append({"control": name, "value": "clear", "text": ""})
         elif kind == "text" and value in ("add", "replace") and text.strip() and len(text.strip()) <= TEXT_LIMITS[name] \
-                and plain(text) and f" {plain(text)} " in f" {heard} ":
-            steps.append({"control": name, "value": value, "text": text.strip()})
+                and said_in(plain(text), heard):
+            # Rule 2: replace only when the words outside the note's own text say so; otherwise add (Q3).
+            rest = f" {heard} ".replace(f" {plain(text)} ", " ", 1)
+            steps.append({"control": name, "value": "replace" if said_in("replace", plain(rest)) else "add", "text": text.strip()})
         elif kind == "press" and not value:
             steps.append({"control": name})
         else:
             return [], NOT_SAFE
+    if any(s["control"] in TEXT_LIMITS and s["value"] != "clear" for s in steps):
+        # Rule 4: words for a note are never also a reason to move the day.
+        steps = [s for s in steps if not moves_day(s["control"])]
     return steps, say

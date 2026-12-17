@@ -10,8 +10,9 @@ import httpx
 import pytest
 from server.app import MAX_ASK_BYTES, MAX_COMMAND_BYTES, create_app
 from server.auth import AuthenticationError
-from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_SAFE, NOT_SHOWN,
-                             NOT_UNDERSTOOD, SCREEN_PREFIXES, check, moves_day, too_many, valid_controls)
+from server.commands import (COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, MAX_CONTROLS, MOVES_DAY, NOT_NAMED, NOT_SAFE,
+                             NOT_SHOWN, NOT_UNDERSTOOD, SCREEN_PREFIXES, check, moves_day, refused, too_many,
+                             valid_controls)
 from server.provider import OpenAIProvider, ProviderUnavailable, SimulatedProvider, phrase_table, table_steps
 from server.tracker import MemoryLinkStore, SimulatedTracker, Tracker, simulated_id
 
@@ -103,7 +104,7 @@ def test_a_note_keeps_the_users_words_and_adds_replaces_or_clears():
     assert run([step("check-in.note", "add", "slept badly")])[0] == [{"control": "check-in.note", "value": "add", "text": "slept badly"}]
     assert run([step("check-in.note", "replace", "The walk, helped!")], words="replace my note with the walk helped")[0] == \
         [{"control": "check-in.note", "value": "replace", "text": "The walk, helped!"}]
-    assert run([step("check-in.note", "clear")])[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
+    assert run([step("check-in.note", "clear")], words="clear my note")[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
 
 
 @pytest.mark.parametrize("value,text", [
@@ -154,9 +155,62 @@ def test_five_steps_on_feel_and_three_elsewhere():
     assert len(run(five)[0]) == 5
     assert run([*five, step("check-in.back")]) == ([], too_many("feel"))
     marks = [step(f"{k}:{i}", "red") for k in ("square", "circle") for i in ("A1", "A2")]
-    assert len(run(marks[:3], PLAN, "mark")[0]) == 3
-    assert run(marks, PLAN, "mark") == ([], too_many("planning"))
+    words = "mark the square and the circle of Mind and Body red"
+    assert len(run(marks[:3], PLAN, words)[0]) == 3
+    assert run(marks, PLAN, words) == ([], too_many("planning"))
     assert too_many("feel") == "That’s more than five changes at once. Nothing changed."
+
+
+# ---- Four rules that decide from the words, not the model (after C13's runs) ----------------------------------------------
+
+@pytest.mark.parametrize("model,words,result", [
+    ("circle:A1", "mark Mind red", "square:A1"),                          # no circle named: the square (C13: the model chose circle)
+    ("square:A1", "make Mind's condition red", "circle:A1"),              # the condition is the circle
+    ("square:A1", "set Mind's status red", "circle:A1"),
+    ("circle:A1", "mark Mind's square and circle red", "circle:A1"),     # both named: the model's choice stands
+])
+def test_rule_1_the_words_choose_the_mark(model, words, result):
+    assert run([step(model, "red")], PLAN, words)[0] == [{"control": result, "value": "red"}]
+
+
+def test_rule_1_a_mark_the_screen_does_not_list_is_not_on_this_screen():
+    only_square = {**PLAN, "controls": [c for c in PLAN["controls"] if c["name"] != "circle:A1"]}
+    assert run([step("square:A1", "red")], only_square, "make Mind's condition red") == ([], NOT_SHOWN)
+
+
+@pytest.mark.parametrize("model,words,text,mode", [
+    ("replace", "note: slept badly", "slept badly", "add"),                      # C13: the model replaced
+    ("add", "replace my note with feeling rested", "feeling rested", "replace"),
+    ("replace", "add to my note: replace the battery", "replace the battery", "add"),   # "replace" inside the note's words
+])
+def test_rule_2_a_note_adds_unless_the_words_outside_it_say_replace(model, words, text, mode):
+    assert run([step("check-in.note", model, text)], words=words)[0] == [{"control": "check-in.note", "value": mode, "text": text}]
+
+
+def test_rule_2_a_note_is_cleared_only_when_the_words_say_so():
+    for words in ("clear my note", "empty the note", "delete my note"):
+        assert run([step("check-in.note", "clear")], words=words)[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
+    assert run([step("check-in.note", "clear")], words="note: slept badly") == ([], NOT_SAFE)
+
+
+def test_rule_3_a_row_needs_its_name_or_item_id_in_the_words():
+    assert run([step("square:B1", "red")], PLAN, "mark garden red") == ([], NOT_NAMED)   # C13: the model guessed a row
+    assert run([step("square:A1", "red")], PLAN, "mark A1 red")[0] == [{"control": "square:A1", "value": "red"}]
+    stored = {**PLAN, "items": [{**i, "name": "A1-Mind"} if i["itemId"] == "A1" else i for i in PLAN["items"]]}
+    assert run([step("square:A1", "red")], stored, "mark Mind red")[0] == [{"control": "square:A1", "value": "red"}]
+    assert run([step("square:A1", "red")], stored, "mark Mindful red") == ([], NOT_NAMED)
+    assert refused([], NOT_NAMED, "planning")
+
+
+def test_rule_4_a_command_that_adds_a_note_never_also_moves_the_day():
+    words = "note: start planning"
+    assert run([step("check-in.note", "add", "start planning"), step("check-in.start-planning")], words=words)[0] == \
+        [{"control": "check-in.note", "value": "add", "text": "start planning"}]
+    # Answers and a cleared note still go with Start planning, which then waits for the yes (C5).
+    assert run([step("check-in.energy", "3"), step("check-in.start-planning")], words="energy 3 and start planning")[0][-1] == \
+        {"control": "check-in.start-planning"}
+    assert run([step("check-in.note", "clear"), step("check-in.start-planning")], words="clear my note and start planning")[0][-1] == \
+        {"control": "check-in.start-planning"}
 
 
 def test_a_question_gets_its_answer_and_malformed_output_is_not_understood():
