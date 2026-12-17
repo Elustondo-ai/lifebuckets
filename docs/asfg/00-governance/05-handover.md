@@ -20,7 +20,7 @@
 | On dev | Commit `63ffc03`: the website and Cloud Run revision `lifebuckets-chat-00021-sf8`, 100% of traffic, no errors at deploy. The sprint branch is ahead by `df1ebf2`, a test-only fix that is not deployed. |
 | Waiting on Pablo | **The live test on dev with the real model**: the 8 phrases in page 55's last table, with at least 7 to pass. Every test so far used the simulated provider. Then fix what fails and close SPRINT-014. |
 | Session refresh | The skill `asfg-refresh-session` (ASFG Admin, change record 02.4) does this handover. The first run was done by hand on 17 December, before the skill existed. |
-| Assistant on dev | Only dev's assistant owner sees the bar: Pablo's main account, not the two test accounts. Pablo chose on 17 December to sign in with his main account, so the dev settings are unchanged. |
+| Assistant on dev | Since 17 December, every signed-in dev account has the assistant and the bar: `LIFEBUCKETS_ASSISTANT_EVERYONE=on`, which works on dev only (`48d935b`). Pablo wants nothing hidden on dev. |
 | Production | Untouched: revision `00003-rx7`. No production change without Pablo's explicit yes. |
 | Dev settings | `LIFEBUCKETS_DRIVE_FLOW=constrained` and the `drive-callback.html` redirect are on (revision 00020 onwards). To roll back, use revision 00019-tgr or remove those two settings. Pushes keep Cloud Run's settings. |
 
