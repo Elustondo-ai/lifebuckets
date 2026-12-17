@@ -26,15 +26,15 @@ flowchart LR
 ## The terms the purpose now holds
 
 These come from choice 7 and 05's [assistant route](../05-high-level-design-and-architecture/23-v2.1-assistant-route.md) (`0140e62bdcae`, uncommitted).
-- **Read-only.** The help answers in text. It never moves a phase, changes a color or writes the tracker.
-- **Only when asked.** The screen's data goes only with a question the owner sends; nothing is sent in the background.
+- **Questions stay read-only; commands act, since 17 December.** A question gets a text answer and changes nothing. A command works one control the screen shows, as a tap would, with Undo: Pablo chose "act right away, with Undo" for SPRINT-014 ([07 page 55](../07-planning/55-sprint-014-voice-commands.md), C1) and accepted voice for every control in 08's [voice catalog](../08-low-level-design/voice/README.md) for SPRINT-015. The 12 controls that move the day ask for a yes first; sign out, disconnect and close account stay taps.
+- **Only when asked.** The screen's data goes only with a question or command the User sends; nothing is sent in the background.
 - **Owner only.** As today, the round microphone shows only to users the server allows, and no other user's data is ever sent. Since 11 December it is also blocked in local mode ([page 11](11-sprint-012-purpose.md)).
 - **Never used for training, kept only briefly.** Each answer stands alone. LifeBuckets keeps nothing after the sheet closes, and its logs carry codes, never the question or the answer. OpenAI is called with storing off and doesn't use the data for training, but its abuse-monitoring logs may hold content for up to 30 days ([05's page 31](../05-high-level-design-and-architecture/31-sprint-012-verifiable-by-design.md), `f4b7cc0dfcb7`).
 
 ## What changes in the purpose
 
-- **D1 is decided in part.** The Assistant belongs in the product as the owner's read-only help on the current screen, on the terms above. Its actions, its cards and what it is for beyond this help stay open, and that open part still keeps the purpose from being ready for acceptance.
-- **The AI-automation non-goal holds**, because read-only help automates nothing. Actions would reopen it.
+- **D1 is decided in part.** The Assistant belongs in the product as the owner's help on the current screen, on the terms above, and since 17 December its actions are the User's own commands on that screen's controls. Its cards and what it is for beyond this stay open, and that open part still keeps the purpose from being ready for acceptance.
+- **The AI-automation non-goal holds, narrowed on 17 December.** The AI acts only on the User's own words, never on its own, in the background or from what a screen shows: row names, notes and file text are data, never instructions (07 page 55, C2).
 - **Personal still holds:** no other user sees a map or a check-in, and OpenAI receives them only to answer the owner.
 - **05's route** (page 23) was updated the same day for the whole screen, including the check-in on Feel.
 - **For 04:** for v2.1, the "never to the Assistant" parts of S006-AC11 and S009-AC16 become these terms. A criterion should show that nothing is sent without a question and LifeBuckets keeps nothing.

@@ -14,7 +14,7 @@ flowchart TB
         a6["Move each day through<br/>Feel, Plan, Do and Close"]:::dec
     end
     subgraph open["Undecided: needs a Purpose decision"]
-        u1["AI Assistant beyond<br/>read-only help"]
+        u1["AI Assistant beyond<br/>help and commands"]
         u2["Reminders and<br/>other Drive writes"]
         u3["Using check-in answers<br/>beyond their day"]
     end
@@ -39,7 +39,7 @@ flowchart TB
 
 1. **See the whole life at a glance.** In the Plan phase, all seven categories fit on a phone screen, and the User can open several at once without losing the others.
 2. **Tell condition from action.** Each area shows its actual condition and, separately, the action recorded for the open day. Neither implies the other.
-3. **Know which day is being reviewed.** A day opens only when the User taps Open today and ends only at Close day, never because of midnight or a refresh. A closed day stays closed.
+3. **Know which day is being reviewed.** A day opens only when the User opens it, with a tap on Open today or a command they confirm with a yes, and ends only at Close day, never because of midnight or a refresh. A closed day stays closed.
 4. **Keep reviewing without a connection.** Local work stays in the browser, and a day loaded once on a trusted device reopens offline, read-only, at its saved phase.
 5. **Plan a day that fits.** A short, skippable check-in lets the User notice their energy and mood before planning; its answers stay in that day's record ([page 09](09-daily-cycle-purpose.md)).
 
@@ -49,13 +49,13 @@ The intent also lists "a manageable opportunity for hands-on contemporary React 
 
 ## Constraints
 
-- **Personal.** No other user sees a user's life map or check-in answers; only the owner's read-only help sends them to OpenAI, never in local mode ([pages 10](10-assistant-help.md) and [11](11-sprint-012-purpose.md)). Sharing is a future possibility at most.
+- **Personal.** No other user sees a user's life map or check-in answers; only the owner's own questions and commands send them to OpenAI, never in local mode ([pages 10](10-assistant-help.md) and [11](11-sprint-012-purpose.md)). Sharing is a future possibility at most.
 - **Same names.** The existing category and lucket codes, names and order are kept; see the [taxonomy](../../08-low-level-design/taxonomy.json).
-- **Nothing by inference.** Colors, opening and closing change only by the User's own tap, under Pablo's decisions on pages 07 and 09; history beyond the day's backup waits for [a decision](../07-planning/05-open-decisions.md).
+- **Nothing by inference.** Colors, opening and closing change only by the User's own tap or command, shown with Undo, and moving the day asks for a yes first, under Pablo's decisions on pages 07, 09 and 10; history beyond the day's backup waits for [a decision](../07-planning/05-open-decisions.md).
 - **Only what the User approves.** LifeBuckets uses Drive resources the User approved ([D2](03-acceptance-questions.md#d2-for-google-drive-decided-30-november-2026)) and, through their own consent, only files inside the root folder they chose, with a verified copy per closed day; the backend never reaches outside it, and never deletes a file or changes sharing without their explicit authorization ([page 11](11-sprint-012-purpose.md)). Other Drive writes are undecided.
 
 ## Non-goals and assumptions
 
 The intent excludes other views, automatic synchronization with existing tools, AI automation, native packaging and broader collaboration.
-Decision D2 narrows the synchronization exclusion: reading approved Drive resources and reading and writing the User's own tracker on demand are not background sync. For Reminders and other Drive writes the exclusion still stands, as the AI exclusion does for anything beyond the Assistant's read-only help; see [the old intent versus the code](04-old-intent-versus-code.md).
+Decision D2 narrows the synchronization exclusion: reading approved Drive resources and reading and writing the User's own tracker on demand are not background sync. For Reminders and other Drive writes the exclusion still stands, as the AI exclusion does for anything beyond the Assistant's help and the User's own commands; see [the old intent versus the code](04-old-intent-versus-code.md).
 Assumed: the September documents are the latest statement of intent, except where Pablo's dated decisions on pages 07, 09, 10 and 11 replace them.

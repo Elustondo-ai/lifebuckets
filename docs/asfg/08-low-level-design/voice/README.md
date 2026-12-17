@@ -1,6 +1,6 @@
 # Voice for every control: the catalog
 
-This catalog is for anyone who has LifeBuckets' assistant and would rather say a thing than tap it, starting with Pablo and the first tester. Pablo reads these tables to know what he can say. The build uses the same tables as its rules: the bar tells the AI which controls are on the current screen, and the AI picks one control and a value. The page then works that control as a tap would, but only if it is still shown and enabled. This is for SPRINT-015, "voice for every control" (S015-AC01). **Proposed** by ASFG-08 on 17 December 2026: not reviewed and not built.
+This catalog is for anyone who has LifeBuckets' assistant and would rather say a thing than tap it, starting with Pablo and the first tester. Pablo reads these tables to know what he can say. The build uses the same tables as its rules: the bar tells the AI which controls are on the current screen, and the AI picks one control and a value. The page then works that control as a tap would, but only if it is still shown and enabled. This is for SPRINT-015, "voice for every control" (S015-AC01). **Accepted by Pablo on 17 December 2026** ("yes, accept it"), at commit 7f96d2e; not built yet. The acceptance covers this catalog only, not the whole of stage 08.
 
 ![Feel's check-in, a mockup: Energy at 4 of 10, Mood at 6 of 10, Stress and Motivation not set, a note, and the Start planning button.](../gui-specs/v2/images/03-feel.png)
 

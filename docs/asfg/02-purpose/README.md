@@ -3,7 +3,7 @@
 Why LifeBuckets exists, who it is for, what should get better for them and where the purpose stops.
 Start with [Why LifeBuckets exists](01-purpose.md); its illustration shows the intended vision at a glance.
 
-**Status.** Draft, migrated on 30 November 2026 from the old `docs/02-intent/intent.md` and related records at commit `5737a9b`. Not reviewed or accepted. The open part of decision D1, what the GPT Assistant is for beyond read-only help ([page 10](10-assistant-help.md)), keeps it from being ready for acceptance. Decisions D2 and D3 are settled for the daily cycle ([page 09](09-daily-cycle-purpose.md)) and for SPRINT-012's own Drive folder and daily copies ([page 11](11-sprint-012-purpose.md)); Reminders and other Drive writes remain open.
+**Status.** Draft, migrated on 30 November 2026 from the old `docs/02-intent/intent.md` and related records at commit `5737a9b`. Not reviewed or accepted. The open part of decision D1, what the GPT Assistant is for beyond help and the User's commands ([page 10](10-assistant-help.md)), keeps it from being ready for acceptance. Decisions D2 and D3 are settled for the daily cycle ([page 09](09-daily-cycle-purpose.md)) and for SPRINT-012's own Drive folder and daily copies ([page 11](11-sprint-012-purpose.md)); Reminders and other Drive writes remain open.
 
 ## Reading order
 

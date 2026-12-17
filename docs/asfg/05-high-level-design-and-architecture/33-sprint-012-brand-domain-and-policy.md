@@ -2,7 +2,7 @@
 
 Brand verification is Google's first review. It checks that the consent screen, the home page and the privacy policy name the same app, on a domain its developer owns. This page is part of the checklist that [page 32](32-sprint-012-verification-readiness.md) introduces, and its sources are listed there. Page numbers are this folder's unless another stage is named.
 
-**Status.** ASFG-05, 12 December 2026, updated for Pablo's 15 December choice of production domain, `lifebuckets.ca` (07's [page 46](../07-planning/46-sprint-013-pablos-decisions.md)). That work sits in 07's production backlog ([page 50](../07-planning/50-sprint-013-risks-migration-and-backlog.md)), outside SPRINT-013; dev stays on `lifebuckets-dev.web.app`. Not reviewed; nothing is built.
+**Status.** ASFG-05, 12 December 2026, updated for Pablo's 15 December choice of production domain, `lifebuckets.ca` (07's [page 46](../07-planning/46-sprint-013-pablos-decisions.md)). That work sits in 07's production backlog ([page 50](../07-planning/50-sprint-013-risks-migration-and-backlog.md)), outside SPRINT-013; dev stays on `lifebuckets-dev.web.app`. Updated on 17 December for SPRINT-015, whose assistant works the screen's controls when asked. Not reviewed; nothing is built.
 
 ```mermaid
 flowchart LR
@@ -34,7 +34,7 @@ flowchart LR
 From [Requirements](https://support.google.com/cloud/answer/13464321), [User Data](https://developers.google.com/terms/api-services-user-data-policy) and [Workspace](https://developers.google.com/workspace/workspace-api-user-data-developer-policy), filled in from page 31:
 
 - **What.** The files inside the chosen folder and the recorded tracker, their metadata, and the Google account's email.
-- **Use.** Only the screens' features: the tracker, Close copies, History, and reading or appending to a Doc.
+- **Use.** Only the screens' features: the tracker, Close copies, History, and reading or appending to a Doc. Google asks you to disclose "any actions you take on a user's behalf" ([User Data](https://developers.google.com/terms/api-services-user-data-policy)). So the policy says that the assistant, when asked, makes the change a tap would, adds the member's words to a note or reflection, and asks for a yes before moving the day.
 - **Storage.** Page 31 §4's table: the Firestore records, the KMS-encrypted refresh token, audit records without content, the browser's local store, and logs. Cloud Logging's retention is **unverified**; 11 confirms it.
 - **Sharing.** OpenAI, for the assistant only, with `store=False`, no training, and OpenAI's abuse logs of up to 30 days (page 31 §5). No ads, no sale and no data brokers.
 - **Deletion.** Disconnect Google, Close account, the Google Account's third-party access page, and a contact for anyone who cannot sign in.
