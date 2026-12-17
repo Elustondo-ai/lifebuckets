@@ -51,3 +51,7 @@ SPRINT-014 closed unfinished on 17 Dec, by Pablo's choice, with its live runs ca
 ## At close
 
 Page 55 gets a one-line pointer to the catalog: voice now presses a control that moves the day after a yes, which SPRINT-014's `next` refused. The catalog's page 07 asks for this.
+
+## Open item: a SPRINT-016 candidate, not planned
+
+**A fluid voice conversation.** On 17 Dec Pablo said he would like to talk with the agent and have it change the screen as the conversation goes. There would be no tapping the microphone and no sending each message, as in a similar app Pablo saw. His words, relayed by 00: "not to do today… maybe the next sprint". It builds on this sprint: the control list and stable names become the agent's tools, and the yes before moving the day still applies. Before it is planned, 05 checks the cost, the latency and the privacy notice for always listening.
