@@ -24,7 +24,9 @@
     "e2e/daily-cycle/voice-commands.spec.ts",
     "e2e/daily-cycle/voice-commands.spec.md",
     "scripts/fixtures/seed.mjs",
-    "scripts/fixtures/seed.md"
+    "scripts/fixtures/seed.md",
+    "e2e/chatkit/help.spec.ts",
+    "e2e/chatkit/help.spec.md"
   ],
   "acceptance_criteria": [
     "S015-AC01: A per-screen catalog lists every button, field and mark on each daily-cycle screen, with what you can say, the control it works, whether it moves the day, and Undo; 08 Specs has checked it and Pablo has accepted it.",
