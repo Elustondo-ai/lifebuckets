@@ -1,8 +1,8 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {AssistantError,command} from '../../data/assistant';
 import {doneLine,type Change,type CommandStep,type Mark,type NoteMode} from '../../data/commands';
-import {phases,type Color,type ColorField,type Phase} from '../../data/model';
-import {FIRST_STEP,ORIGIN_NAMES,useCycle,type CycleContext,type VoicePending,type VoiceUndo} from './DailyCycle';
+import {phases,type Color,type ColorField} from '../../data/model';
+import {FIRST_STEP,ORIGIN_NAMES,STEP_PHASE,useCycle,type CycleContext,type VoicePending,type VoiceUndo} from './DailyCycle';
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 import {findRow,rowName} from './Plan';
 import {menuLabel} from './Menu';
@@ -158,15 +158,18 @@ export default function CommandBar(){
   if(wait.undo)return void undoLast(wait.undo,true);
   const f=screenControls(document,v.goTo).find(x=>x.listed.name===wait.control);
   if(!f)return refuse('You can’t do that on this screen now. Nothing changed.');
-  const before=c.phase,place=v.place();
+  const before=c.phase,place=v.place(),key=v.screenKey;
   light(f.element);await pause(SHOW_MS);
   f.element.click();
   await pause(50);
   for(let waited=0;v.now().busy&&waited<20_000;waited+=100)await pause(100);
-  const after=v.now().phase;
-  if(!after||after===before)return v.setResult({kind:'error',line:doneLine(said,[f.label+' didn’t go through. Nothing changed.'])});
-  const undo:VoiceUndo={place,changes:before?[{kind:'day',from:before,to:after}]:[]};
-  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(undo.changes.length&&phases.indexOf(after)>phases.indexOf(before!)?{undo}:{})});
+  const after=v.now().phase,moved=after!==before;
+  // A press that only shows another screen, such as Review and close on a day already at Close, moves nothing.
+  if(!moved&&v.now().screenKey===key)return v.setResult({kind:'error',line:doneLine(said,[f.label+' didn’t go through. Nothing changed.'])});
+  // Undo only for a move forward (Open today counts); a move back, such as Undo opening, has none.
+  const forward=moved&&(before===null?after==='feel':after!==null&&phases.indexOf(after)>phases.indexOf(before));
+  const undo:VoiceUndo={place,changes:forward?[{kind:'day',from:before,to:after}]:[]};
+  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(forward?{undo}:{})});
  }
  /** Undo (R5, C6): each change back, newest first, expecting what the command set; one that changed since is left
   *  alone. A day the command moved asks for a yes first, then goes back to the phase and screen it left. */
@@ -175,7 +178,8 @@ export default function CommandBar(){
   if(!v)return;
   const day=undo.changes.find(change=>change.kind==='day');
   if(day&&!confirmed){
-   const ask='Say yes to move the day back to '+ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from as Phase]}).screen]+'.';
+   const ask=day.from===null?'Say yes to undo opening.':
+    'Say yes to move the day back to '+ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from]}).screen]+'.';
    v.setPending({screenKey:v.screenKey,ask,undo});
    return v.setResult({kind:'done',line:ask});
   }
@@ -195,8 +199,9 @@ export default function CommandBar(){
     target.click();
    }else{
     if(c.phase!==change.to){failed.push('the day');continue}
-    const landing=undo.place.address??{screen:FIRST_STEP[change.from]};
-    if(!await c.send({event:'back',to:change.from},landing))failed.push('the day');
+    // Open today goes back by Undo opening; any other move back to the phase it left, on the screen you were on.
+    const at=undo.place.address,landing=change.from&&at&&STEP_PHASE[at.screen]===change.from?at:change.from?{screen:FIRST_STEP[change.from]}:null;
+    if(!await c.send(change.from?{event:'back',to:change.from}:{event:'cancel'},landing))failed.push('the day');
    }
   }
   if(!day)v.restore(undo.place);

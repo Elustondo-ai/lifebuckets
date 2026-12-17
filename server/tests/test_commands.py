@@ -135,9 +135,10 @@ def test_a_mark_takes_one_of_the_five_colors(value, ok):
     assert result == (([{"control": "square:A1", "value": value}], "Done.") if ok else ([], NOT_SAFE))
 
 
-@pytest.mark.parametrize("value,text,ok", [("", "", True), ("yes", "", False), ("", "go", True), ("3", "", False)])
-def test_a_button_takes_no_value_and_its_text_is_dropped(value, text, ok):
-    assert run([step("check-in.back", value, text)]) == (([{"control": "check-in.back"}], "Done.") if ok else ([], NOT_SAFE))
+@pytest.mark.parametrize("value,text", [("", ""), ("add", ""), ("", "go"), ("3", "back")])
+def test_a_button_takes_nothing_and_drops_a_stray_value_or_text(value, text):
+    # C13 run 9: the model sent "add" to awareness.note, a button that opens a page.
+    assert run([step("check-in.back", value, text)]) == ([{"control": "check-in.back"}], "Done.")
 
 
 def test_a_control_not_on_the_list_is_not_on_this_screen_and_a_disabled_or_repeated_one_is_refused():

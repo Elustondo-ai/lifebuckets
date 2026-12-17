@@ -11,7 +11,7 @@ from collections.abc import AsyncIterator
 from functools import cache
 from pathlib import Path
 
-from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, NOT_SET, SCREEN_PREFIXES
+from server.commands import COMMAND_INSTRUCTIONS, COMMAND_SCHEMA, NOT_SET, SCREEN_PREFIXES, shown_name
 
 LOG = logging.getLogger("lifebuckets.provider")
 
@@ -62,9 +62,11 @@ def table_steps(steps, screen):
     answer = []
     for step in steps:
         control, value = step["control"], step.get("value", "")
-        named = re.fullmatch(r"([a-z]+):\{(.+)\}", control)
+        named = re.fullmatch(r"([a-z][a-z.-]*):\{(.+)\}", control)
         if named:
-            rows = [item for item in screen.get("items", []) if item["name"].lower() == named.group(2).lower()]
+            wanted = named.group(2).lower()
+            rows = [item for item in screen.get("items", [])
+                    if wanted in (item["name"].lower(), shown_name(item["itemId"], item["name"]).lower())]
             if len(rows) != 1:
                 return [], "Which one? I see " + (str(len(rows)) if rows else "no") + " row by that name."
             control = named.group(1) + ":" + rows[0]["itemId"]

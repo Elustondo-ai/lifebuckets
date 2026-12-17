@@ -21,8 +21,11 @@ const view=(phase:Cycle['phase'],checkIn:Cycle['checkIn']={energy:null,mood:6,st
 const none=async()=>{},nothing=()=>{};
 const actions:CycleActions={moveDay:none,setColor:none,stepColor:async()=>true,refresh:async()=>undefined,reload:none,setReflection:nothing,
  keepReflection:nothing,discardReflection:nothing,syncNow:nothing,acknowledgeNotSaved:nothing,saveNow:none,signInAgain:none,snapshot:()=>({}),notToday:none,stillToDo:none};
-const render=(phase:Cycle['phase'],address:Address)=>renderToStaticMarkup(createElement(DailyCycle,{view:view(phase),today:TODAY,onSignOut:nothing,
+const render=(phase:Cycle['phase'],address:Address,v=view(phase))=>renderToStaticMarkup(createElement(DailyCycle,{view:v,today:TODAY,onSignOut:nothing,
  onLink:none,actions,address,trusted:true}));
+/** No day open (New day), or an older day still open (Dec 5, at Plan). */
+const dayView=(openDay:string|null,phase:Cycle['phase'])=>makeMapView({openDay,cycle:{phase,revision:4,changedAt:null,openedAt:null,
+ lastClosedDay:openDay?'2026-12-04':'2026-12-07',closedAt:null,checkIn:null},rows:ROWS,readAt:TODAY+'T12:00:00Z'});
 const menu=()=>{
  const context:CycleContext={view:view('feel'),today:TODAY,actions,offline:false,trusted:true,canMark:true,assistant:true,busy:false,pending:0,
   unsaved:[],queued:[],reflections:{},send:async()=>true,error:'',focusTick:0,draft:null,setDraft:nothing,phase:'feel',address:{screen:'check-in'},
@@ -69,7 +72,8 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
  });
  it('finds a hook on the screen for every built control',()=>{
   const feel=render('feel',{screen:'check-in'}),plan=render('plan',{screen:'planning',category:'a'}),inMenu=menu();
-  const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true});
+  const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true})+render('new-day',{screen:'new-day'},dayView(null,'new-day'))+
+   render('plan',{screen:'day-left-open'},dayView('2026-12-05','plan'))+render('feel',{screen:'awareness'})+render('feel',{screen:'awareness',detail:'reds'});
   // Hooks drawn only after a tap or a command (an open panel, the line's Undo, an older day's notice) are found in
   // the source, as written on the element.
   const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day'];
@@ -80,6 +84,7 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
    else if(name==='square:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Action for Mind:/);
    else if(name==='circle:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Status for Mind:/);
    else if(later.includes(name))expect(source,name+' has no hook').toContain('data-control="'+name+'"');
+   else if(name.includes('{'))expect(html,name+' has no hook').toContain('data-control="'+name.slice(0,name.indexOf('{')));
    else expect(html,name+' has no hook').toContain('data-control="'+name+'"');
   }
  });
@@ -166,7 +171,7 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
   expect(movesDay('check-in.back')||movesDay('frame.next')||movesDay('frame.go:do')).toBe(false);
   expect(askLine('check-in.start-planning')).toBe('Say yes to start planning.');
   expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBe('press');
-  expect(kindOf('awareness.continue')).toBeUndefined();
+  expect(kindOf('overview.continue')).toBeUndefined();
   expect(askLine('frame.group:feel','Opening')).toBe('Say yes to move the day back to Opening.');
  });
 });

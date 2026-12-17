@@ -356,3 +356,82 @@ test('page 01: an older day\'s "Review and close" moves it to Close only after a
  await say(page,'yes');
  await shows(page,'close');
 });
+
+// ---- SPRINT-015: New day, an older day still open, and Awareness (catalog page 03) ------------------------------------
+
+const YESTERDAY=new Date(Date.parse(TODAY+'T12:00:00Z')-86_400_000).toISOString().slice(0,10);
+async function loadWith(page:Page,lifeBuckets:unknown[][],path='/'){
+ await setTabs('owner',{...tabs('plan'),LifeBuckets:lifeBuckets});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ if(path!=='/'){await page.goto(path);await loaded(page)}
+}
+const noDay=()=>LABELS.map((label,i)=>i===2?[label,1]:i===5?[label,YESTERDAY]:[label]);
+
+test('page 03: "open today" opens the day after a yes; its Undo asks again and undoes the opening',async({page})=>{
+ await loadWith(page,noDay());
+ await shows(page,'new-day');
+ await say(page,'open today');
+ await expect(line(page)).toContainText('Say yes to open today.');
+ await shows(page,'new-day');
+ await say(page,'yes');
+ await shows(page,'awareness');
+ await expect(line(page)).toContainText('“yes” · Open today pressed');
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Say yes to undo opening.');
+ await say(page,'yes');
+ await shows(page,'new-day');
+ await expect(line(page)).toHaveText('Undone.');
+});
+
+test('page 03: an older day still open: "go back to the old day" shows it, Undo returns, and closing it asks first',async({page})=>{
+ await loadWith(page,cycleTab('plan').map((row,i)=>i===0?['Open day',YESTERDAY]:row));
+ await shows(page,'day-left-open');
+ await say(page,'go back to the old day');
+ await expect(page.locator('.older-note')).toBeVisible();
+ await button(page,'Undo').click();
+ await shows(page,'day-left-open');
+ await say(page,'close the old day');
+ await expect(line(page)).toContainText('Say yes to review and close that day.');
+ await say(page,'yes');
+ await shows(page,'close');
+});
+
+test('page 03: Awareness by voice: the red areas, a group, a note, the summary and Continue, each with Undo',async({page})=>{
+ await load(page,'feel','/?step=awareness');
+ await say(page,'show the red areas');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('The 1 areas');
+ const life=page.locator('[data-control="awareness.group:A"]');
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ await say(page,'collapse Life');
+ await expect(life).toHaveAttribute('aria-expanded','false');
+ await button(page,'Undo').click();
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ await say(page,'add a note for Mind');
+ await shows(page,'workspace');
+ await button(page,'Undo').click();
+ await expect(page.locator('.cycle-heading h2')).toHaveText('The 1 areas');
+ await say(page,'back to the summary');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('What should I know about today?');
+ await say(page,'continue');
+ await shows(page,'check-in');
+ expect((await report()).writes).toEqual([]);
+});
+
+test('page 03: "undo opening" asks first, while "go back" never undoes the opening',async({page})=>{
+ await load(page,'feel','/?step=awareness');
+ await say(page,'go back');
+ await expect(page.getByRole('dialog',{name:'Assistant'})).toBeVisible();
+ await page.getByRole('button',{name:'Close the assistant'}).click();
+ await shows(page,'awareness');
+ await say(page,'undo opening');
+ await expect(line(page)).toContainText('Say yes to undo opening.');
+ expect(await cycleWrites()).toEqual([]);
+ await say(page,'yes');
+ await shows(page,'new-day');
+});

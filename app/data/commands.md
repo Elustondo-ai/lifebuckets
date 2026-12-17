@@ -8,7 +8,7 @@
 | `CommandAnswer` | `{steps, answer, refused?}`. `refused` means no step because the server's check refused, so the bar shows the answer on its line instead of in the sheet. |
 | `MAX_STEPS`, `MAX_STEPS_ON_FEEL` | 3, and 5 on Feel's check-in (Q5). |
 | `commandSteps(value)` | The steps, or null for any other shape: not an array, more than five steps, a name not in the catalog's form, an unknown field, a value outside the allowed kinds, or text on anything but a note mode (C8). |
-| `Change` | One thing a command changed, kept for Undo: a mark's color, a field's value (`control`, `label`, `from`, `to`), the day's phase, or a panel a press opened or closed, undone by pressing its `element` again or the `control` named. |
+| `Change` | One thing a command changed, kept for Undo: a mark's color, a field's value (`control`, `label`, `from`, `to`), the day's phase (null for no day open), or a panel a press opened or closed, undone by pressing its `element` again or the `control` named. |
 | `doneLine(words, parts)` | "“{words}” · " followed by what changed, in order, or "Nothing to change" (R5, C7). |
 
 The fetch is `command` in [assistant.ts](assistant.md). Tests: [commands.test](commands.test.md).

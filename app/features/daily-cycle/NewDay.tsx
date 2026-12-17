@@ -15,7 +15,7 @@ export function NewDay({day}:{day:string}){
   <Heading className="big-day"><time dateTime={day}>{displayDay(day)}</time></Heading>
   <p className="chip">New day · not open yet</p>
   <ActionBar reason={offline?'Opening a day needs a connection.':undefined} next={{label:busy?'Opening…':'Open today',dark:true,
-   name:'Open today, '+displayDay(day),disabled:offline,onClick:()=>void send({event:'open',date:day},{screen:'awareness'},openWording('Today'))}}/>
+   name:'Open today, '+displayDay(day),disabled:offline,control:'new-day.open-today',onClick:()=>void send({event:'open',date:day},{screen:'awareness'},openWording('Today'))}}/>
  </>;
 }
 
@@ -36,7 +36,7 @@ export function OlderDayOpen({day,daysAgo,phase,onShown}:{day:string;daysAgo:num
    <p>Close it first, then open today.</p>
   </section>
   <ActionBar reason={offline?'Closing needs a connection.':undefined}
-   back={{label:'‹ '+short,name:'Go back to '+long,onClick:()=>show()}}
-   next={{label:'Review and close '+short,name:'Review and close '+long,dark:true,disabled:offline,onClick:()=>void review()}}/>
+   back={{label:'‹ '+short,name:'Go back to '+long,control:'day-left-open.go-back',onClick:()=>show()}}
+   next={{label:'Review and close '+short,name:'Review and close '+long,dark:true,disabled:offline,control:'day-left-open.review',onClick:()=>void review()}}/>
  </>;
 }

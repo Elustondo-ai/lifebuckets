@@ -52,9 +52,9 @@ OWN_WORDS = {
     "frame.go:do": ('do',),
     "frame.go:close": ('close', 'closing'),
     "frame.go:tree": ('tree',),
-    "new-day.open-today": ('open', 'today', 'start'),
+    "new-day.open-today": ('open', 'today', 'start', 'begin'),
     "day-left-open.review": ('review', 'close'),
-    "awareness.undo-opening": ('undo',),
+    "awareness.undo-opening": ('undo', 'didn t mean', 'unopen'),
     "check-in.start-planning": ('plan', 'planning', 'continue', 'next', 'go on', 'start'),
     "overview.back-to-feel": ('back', 'feel'),
     "thinking.start-do": ('do', 'start'),
@@ -183,6 +183,13 @@ COMMAND_INSTRUCTIONS = (
     "- A back button's own words work that button, never frame.go: on feel, \"back\", \"go back\" and \"back "
     "to Awareness\" are check-in.back. check-in.start-planning is the Start planning button, also for \"let's "
     "plan\" and \"continue\" on feel.\n"
+    "- New day: new-day.open-today opens today (\"open today\", \"start my day\"). An older day still open: "
+    "day-left-open.go-back shows that day without moving it (\"go back to Saturday\", \"show me Dec 5\"), and "
+    "day-left-open.review reviews and closes it (\"close the old day\"). Awareness: awareness.show-reds shows the red "
+    "areas; awareness.group:{itemId} opens or closes one category's list, named by the category's row; "
+    "awareness.note:{itemId} is a button that opens that row's page to write a note, with no value or text; awareness.summary goes back to the summary; awareness.continue "
+    "goes on to Feel (\"continue\", \"go to Feel\"); awareness.undo-opening undoes the opening (\"undo opening\"), "
+    "never for a plain \"go back\".\n"
     "- On every screen: frame.back is the bar's back button, for \"go back\" or \"previous\", when it is listed; "
     "where the back button has its own name, such as check-in.back, use that name instead. frame.return leaves a "
     "view, for \"return\" or \"take me back to where I was\". \"Go to\", \"show me\" or \"open\" a screen is "
@@ -278,7 +285,7 @@ def check(result, context, words):
     """The model's answer, checked: `(steps, say)`. A step is refused, and with it the whole command, when its control
     is not on the screen's list or not enabled, when it repeats a control, when its value is not what that control
     takes, or when a button, such as one that moves the day, is not the last step. Text is kept only when a note adds
-    or replaces. A note's text must fit its limit and appear in the user's words, compared without case or
+    or replaces, and a button keeps neither value nor text. A note's text must fit its limit and appear in the user's words, compared without case or
     punctuation, so text on the screen can't be copied into it (C7). Malformed output is "not understood", never part
     of the steps.
 
@@ -315,8 +322,10 @@ def check(result, context, words):
         if not listed[name]["enabled"] or name in used:
             return [], NOT_SAFE
         used.add(name)
-        if item is not None and not named(item, items, heard):
-            return [], NOT_NAMED       # rule 3: never a row the user didn't name
+        form = SCREEN_CONTROL.fullmatch(name)
+        row = item if item is not None else form.group(3) if form and form.group(3) in items else None
+        if row is not None and not named(row, items, heard):
+            return [], NOT_NAMED       # rule 3: never a row the user didn't name, as a mark or inside a screen's control
         if own_words(name) is not None and not any(said_in(word, heard) for word in own_words(name)):
             return [], NOT_ASKED       # rule 5: a day move or a screen needs its own words
         # A button changes the screen or the day, so it is always the last step; the steps before it change values
@@ -338,8 +347,8 @@ def check(result, context, words):
             # Rule 2: replace only when the words outside the note's own text say so; otherwise add (Q3).
             rest = f" {heard} ".replace(f" {plain(text)} ", " ", 1)
             steps.append({"control": name, "value": "replace" if said_in("replace", plain(rest)) else "add", "text": text.strip()})
-        elif kind == "press" and not value:
-            steps.append({"control": name})
+        elif kind == "press":
+            steps.append({"control": name})      # a button takes nothing: a stray value or text is dropped
         else:
             return [], NOT_SAFE
     if any(s["control"] in TEXT_LIMITS and s["value"] != "clear" for s in steps):

@@ -13,3 +13,5 @@
 | `openWording(what)` | A failed `open`: "Today did not open. Try again.", "That day is already closed.", the History-tab message, or the server's own message. |
 
 Neither screen shows a map or a steps bar. The menu leaves out the tree here.
+
+**Voice (SPRINT-015, catalog page 03).** Open today is `new-day.open-today`. "‹ Dec 5" is `day-left-open.go-back`, and Review and close is `day-left-open.review`. Open today and Review and close move the day, so a voice command waits for a yes. Open today's Undo asks "Say yes to undo opening." The older day's "shown" state is part of Undo's place, so Undo after go back returns to this screen.

@@ -39,7 +39,7 @@ export function commandSteps(value:unknown):CommandStep[]|null{
 export type Change=
  {kind:'mark';itemId:string;name:string;field:ColorField;mark:Mark;from:Color;to:Color}|
  {kind:'value';control:string;label:string;from:number|string|null;to:number|string|null}|
- {kind:'day';from:'feel'|'plan'|'do'|'close';to:'feel'|'plan'|'do'|'close'}|
+ {kind:'day';from:'feel'|'plan'|'do'|'close'|null;to:'feel'|'plan'|'do'|'close'|null}|
  {kind:'press';label:string;control?:string;element?:HTMLElement};
 
 /** The line after a command (R5, C7): the words as heard, then what changed, in order. */

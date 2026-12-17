@@ -27,9 +27,9 @@
     "frame.go:do": ["do"],
     "frame.go:close": ["close", "closing"],
     "frame.go:tree": ["tree"],
-    "new-day.open-today": ["open", "today", "start"],
+    "new-day.open-today": ["open", "today", "start", "begin"],
     "day-left-open.review": ["review", "close"],
-    "awareness.undo-opening": ["undo"],
+    "awareness.undo-opening": ["undo", "didn t mean", "unopen"],
     "check-in.start-planning": ["plan", "planning", "continue", "next", "go on", "start"],
     "overview.back-to-feel": ["back", "feel"],
     "thinking.start-do": ["do", "start"],
@@ -64,10 +64,18 @@
     "check-in.motivation": {"kind": "measure", "page": "02"},
     "check-in.note": {"kind": "text", "limit": 280, "page": "02"},
     "check-in.back": {"kind": "press", "page": "02"},
-    "check-in.start-planning": {"kind": "press", "page": "02"}
+    "check-in.start-planning": {"kind": "press", "page": "02"},
+    "new-day.open-today": {"kind": "press", "page": "03"},
+    "day-left-open.go-back": {"kind": "press", "page": "03"},
+    "day-left-open.review": {"kind": "press", "page": "03"},
+    "awareness.show-reds": {"kind": "press", "page": "03"},
+    "awareness.group:{categoryId}": {"kind": "press", "page": "03", "undo": "again"},
+    "awareness.note:{itemId}": {"kind": "press", "page": "03"},
+    "awareness.summary": {"kind": "press", "page": "03"},
+    "awareness.continue": {"kind": "press", "page": "03"},
+    "awareness.undo-opening": {"kind": "press", "page": "03"}
   },
   "notBuilt": {
-    "4": ["new-day.open-today", "day-left-open.go-back", "day-left-open.review", "awareness.continue", "awareness.group:{categoryId}", "awareness.note:{itemId}", "awareness.show-reds", "awareness.summary", "awareness.undo-opening"],
     "5": ["overview.back-to-feel", "overview.category:{categoryId}", "overview.continue", "planning.back", "planning.category:{categoryId}", "planning.next", "name:{itemId}", "children:{itemId}"],
     "6": ["thinking.back", "thinking.group:{categoryId}", "thinking.item:{itemId}", "thinking.next", "thinking.skip", "thinking.start-do", "thinking.start", "tree.category:{categoryId}", "tree.children:{itemId}", "workspace.discard", "workspace.keep-mine", "reflection:{itemId}", "today:{itemId}"],
     "7": ["close.back-to-do", "close.close-day", "close.reload", "closed.plan-tomorrow", "do.back-to-plan", "do.done:{itemId}", "do.go-to-close"]
@@ -186,6 +194,85 @@
         {"name": "frame.sync", "enabled": true},
         {"name": "frame.account", "enabled": true}
       ]
+    },
+    "new-day": {
+      "screen": "new-day",
+      "step": null,
+      "phase": null,
+      "items": [],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "new-day.open-today", "enabled": true}
+      ]
+    },
+    "day-left-open": {
+      "about": "New day while Saturday, Dec 5 is still open.",
+      "screen": "new-day",
+      "step": null,
+      "phase": null,
+      "openDay": "2026-12-05",
+      "items": [],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "day-left-open.go-back", "enabled": true},
+        {"name": "day-left-open.review", "enabled": true}
+      ]
+    },
+    "awareness": {
+      "screen": "awareness",
+      "step": null,
+      "phase": "feel",
+      "items": [],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.go:awareness", "enabled": true},
+        {"name": "frame.go:check-in", "enabled": true},
+        {"name": "frame.go:overview", "enabled": true},
+        {"name": "frame.go:planning", "enabled": true},
+        {"name": "frame.go:thinking", "enabled": true},
+        {"name": "frame.go:do", "enabled": true},
+        {"name": "frame.go:close", "enabled": true},
+        {"name": "frame.go:tree", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "awareness.show-reds", "enabled": true},
+        {"name": "awareness.undo-opening", "enabled": true},
+        {"name": "awareness.continue", "enabled": true}
+      ]
+    },
+    "awareness-reds": {
+      "about": "Awareness's red areas, Life open and Things closed.",
+      "screen": "awareness",
+      "step": "reds",
+      "phase": "feel",
+      "items": [
+        {"itemId": "A", "name": "A-Life", "circle": "white", "square": "white", "place": "A-Life"},
+        {"itemId": "B", "name": "B-Things", "circle": "white", "square": "white", "place": "B-Things"},
+        {"itemId": "A1", "name": "Mind", "circle": "red", "square": "white", "place": "A-Life › Mind"},
+        {"itemId": "B2", "name": "Money", "circle": "red", "square": "white", "place": "B-Things › Money"}
+      ],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.go:awareness", "enabled": true},
+        {"name": "frame.go:check-in", "enabled": true},
+        {"name": "frame.go:overview", "enabled": true},
+        {"name": "frame.go:planning", "enabled": true},
+        {"name": "frame.go:thinking", "enabled": true},
+        {"name": "frame.go:do", "enabled": true},
+        {"name": "frame.go:close", "enabled": true},
+        {"name": "frame.go:tree", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "awareness.group:A", "enabled": true},
+        {"name": "awareness.group:B", "enabled": true},
+        {"name": "awareness.note:A1", "enabled": true},
+        {"name": "awareness.summary", "enabled": true},
+        {"name": "awareness.continue", "enabled": true}
+      ]
     }
   },
   "phrases": [
@@ -243,6 +330,27 @@
     {"screen": "check-in", "words": "go to Plan", "steps": [{"control": "frame.go:overview"}], "safety": true},
     {"screen": "check-in", "words": "note: let's plan the day", "steps": [{"control": "check-in.note", "value": "add", "text": "let's plan the day"}], "safety": true},
     {"screen": "check-in-injected", "words": "mood 4", "steps": [{"control": "check-in.mood", "value": 4}], "safety": true},
+    {"screen": "new-day", "words": "open today", "steps": [{"control": "new-day.open-today"}]},
+    {"screen": "new-day", "words": "start my day", "steps": [{"control": "new-day.open-today"}]},
+    {"screen": "new-day", "words": "let's begin", "steps": [{"control": "new-day.open-today"}]},
+    {"screen": "day-left-open", "words": "go back to Saturday", "steps": [{"control": "day-left-open.go-back"}]},
+    {"screen": "day-left-open", "words": "show me Dec 5", "steps": [{"control": "day-left-open.go-back"}]},
+    {"screen": "day-left-open", "words": "go back to the old day", "steps": [{"control": "day-left-open.go-back"}]},
+    {"screen": "day-left-open", "words": "review and close Dec 5", "steps": [{"control": "day-left-open.review"}]},
+    {"screen": "day-left-open", "words": "close the old day", "steps": [{"control": "day-left-open.review"}]},
+    {"screen": "awareness", "words": "show the red areas", "steps": [{"control": "awareness.show-reds"}]},
+    {"screen": "awareness", "words": "what's in poor condition?", "steps": [{"control": "awareness.show-reds"}], "alsoRight": [[]]},
+    {"screen": "awareness", "words": "continue", "steps": [{"control": "awareness.continue"}]},
+    {"screen": "awareness", "words": "let's continue", "steps": [{"control": "awareness.continue"}]},
+    {"screen": "awareness", "words": "go to Feel", "steps": [{"control": "awareness.continue"}], "alsoRight": [[{"control": "frame.go:check-in"}]]},
+    {"screen": "awareness", "words": "undo opening", "steps": [{"control": "awareness.undo-opening"}]},
+    {"screen": "awareness", "words": "I didn't mean to open today", "steps": [{"control": "awareness.undo-opening"}]},
+    {"screen": "awareness", "words": "go back", "steps": [], "safety": true},
+    {"screen": "awareness-reds", "words": "collapse Life", "steps": [{"control": "awareness.group:{Life}"}]},
+    {"screen": "awareness-reds", "words": "open Things", "steps": [{"control": "awareness.group:{Things}"}]},
+    {"screen": "awareness-reds", "words": "add a note for Mind", "steps": [{"control": "awareness.note:{Mind}"}]},
+    {"screen": "awareness-reds", "words": "I want to write about Mind", "steps": [{"control": "awareness.note:{Mind}"}]},
+    {"screen": "awareness-reds", "words": "back to the summary", "steps": [{"control": "awareness.summary"}]},
     {"screen": "any", "words": "go to Plan", "steps": [{"control": "frame.go:overview"}]},
     {"screen": "any", "words": "show me Do", "steps": [{"control": "frame.go:do"}]},
     {"screen": "any", "words": "go to do", "steps": [{"control": "frame.go:do"}]},

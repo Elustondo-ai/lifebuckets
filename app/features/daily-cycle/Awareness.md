@@ -13,6 +13,7 @@
 | Drill-down | Disclosure groups "A-Life · 2 red", the first open. Each red area is a `.lucket-row[data-code]` with a red circle, "· in {parent}" for a sub-bucket, and "No reason recorded · Add a note"; Add a note opens the workspace with its reflection focused. |
 | Back slot | "Undo opening" (`cancel`, landing on New day) only while no Day cell is colored and no reflection is kept; otherwise empty. It is dark, as every phase event is (catalog page 07, D1, decided by Pablo on 17 December), so voice gives it no generic `frame.back`. |
 | Forward | "Continue: Feel", a step. |
+| Voice | SPRINT-015, catalog page 03: `awareness.show-reds` (the drill-down link), `awareness.group:{itemId}` (each disclosure, by its category's Item ID; Undo presses it again), `awareness.note:{itemId}` (Add a note), `awareness.summary` ("‹ Summary" and the header's "‹ The {n} areas"), `awareness.continue` (Continue: Feel), and `awareness.undo-opening`, which moves the day and so waits for a yes. The drill-down names its categories among the Item IDs it shows, so a command can name a group ("collapse Life"). |
 
 A closed group's rows stay in the page, hidden, so every red is counted.
 

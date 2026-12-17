@@ -26,5 +26,9 @@
 | Sync | Page 01 | "show sync" opens the panel and Undo closes it; "sync now" has no Undo; "close the sync panel" closes it and Undo reopens it. |
 | Account | Page 01, Q4 | "open my account" opens the panel and Undo closes it; "sign out" gets an answer and nobody is signed out. |
 | An older day | Page 01, C3 | With yesterday still open, "review and close the old day" asks first, and the yes lands on Close. |
+| "open today" | Page 03, C3 | On New day it asks first; the yes lands on Awareness; Undo asks "Say yes to undo opening." and the yes returns to New day. |
+| An older day's screen | Page 03, C3 | "go back to the old day" shows it and Undo returns; "close the old day" asks first and the yes lands on Close. |
+| Awareness | Page 03 | The red areas, a group closed and reopened by Undo, a note's page with Undo, the summary, and Continue, with nothing written. |
+| "undo opening" | Page 03, C3 | "go back" gets an answer and never undoes the opening; "undo opening" asks first, and the yes lands on New day. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

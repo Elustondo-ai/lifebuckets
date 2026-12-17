@@ -94,11 +94,11 @@ describe('the frame: header, steps, views and the address (GUI pages 01, 02 and 
  it('New day offers only Open today, dark, for the device’s date; an older day says how long ago',()=>{
   const html=render(view(null,'new-day'));
   expect(html).toContain('<time dateTime="2026-12-08">Tuesday, Dec 8</time>');expect(html).toContain('New day · not open yet');
-  expect(html).toContain('class="bar-next dark" aria-label="Open today, Tuesday, Dec 8">Open today</button>');
+  expect(html).toContain('class="bar-next dark" aria-label="Open today, Tuesday, Dec 8" data-control="new-day.open-today">Open today</button>');
   const older=render(view('2026-12-05','plan'));
   expect(older).toContain('<strong>Saturday, Dec 5 is still open.</strong> That was 3 days ago.');
-  expect(older).toContain('aria-label="Go back to Saturday, Dec 5" data-control="frame.back">‹ Dec 5</button>');
-  expect(older).toContain('class="bar-next dark" aria-label="Review and close Saturday, Dec 5">Review and close Dec 5</button>');
+  expect(older).toContain('aria-label="Go back to Saturday, Dec 5" data-control="day-left-open.go-back">‹ Dec 5</button>');
+  expect(older).toContain('class="bar-next dark" aria-label="Review and close Saturday, Dec 5" data-control="day-left-open.review">Review and close Dec 5</button>');
   expect(render(view('2026-12-09','feel'))).toContain('Planned ahead');
  });
  it('a view shows its name in the header and only Return, which names its origin',()=>{
@@ -137,13 +137,13 @@ describe('the screens (GUI pages 03 to 21)',()=>{
  it('Awareness counts every red calmly, offers the drill-down, and Undo opening only before any mark (GS-11, GS-29)',()=>{
   const html=render(view(TODAY,'feel',BLANK));
   expect(html).toContain('What should I know about today?');expect(html).toContain('2 areas have a red status.');
-  expect(html).toContain('aria-label="A-Life, 1 red"');expect(html).toContain('aria-label="Show the 2 red areas">Show the 2 areas ›</button>');
-  expect(html).toContain('aria-label="Undo opening; today will not be open">Undo opening</button>');
-  expect(html).toContain('aria-label="Continue to Feel" data-control="frame.next">Continue: Feel</button>');
+  expect(html).toContain('aria-label="A-Life, 1 red"');expect(html).toContain('aria-label="Show the 2 red areas" data-control="awareness.show-reds">Show the 2 areas ›</button>');
+  expect(html).toContain('aria-label="Undo opening; today will not be open" data-control="awareness.undo-opening">Undo opening</button>');
+  expect(html).toContain('aria-label="Continue to Feel" data-control="awareness.continue">Continue: Feel</button>');
   expect(render(view(TODAY,'feel'))).not.toContain('Undo opening');
   expect(render(view(TODAY,'feel',BLANK),null,{reflections:{A1:'kept'}})).not.toContain('Undo opening');
   const drill=render(view(TODAY,'feel'),{screen:'awareness',detail:'reds'});
-  expect(drill).toContain('aria-label="Back to the summary">‹ The 2 areas</button>');
+  expect(drill).toContain('aria-label="Back to the summary" data-control="awareness.summary">‹ The 2 areas</button>');
   expect(drill).toContain('aria-label="A1 Mind, status red"');expect(drill).toContain('aria-label="Add a note for A1 Mind"');
   expect(drill).not.toMatch(/class="color-trigger/);
  });

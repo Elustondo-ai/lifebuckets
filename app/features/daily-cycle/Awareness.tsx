@@ -9,10 +9,11 @@ export default function Awareness(){
  const {view,address,go,send,offline,reflections}=useCycle();
  const reds=feelRows(view),n=reds.length,drill=address.detail==='reds';
  const byCategory=view.groups.map(g=>({group:g,rows:reds.filter(r=>placeOf(view,r.itemId)?.category.itemId===g.category.itemId)})).filter(x=>x.rows.length);
- useShown(drill?reds.map(r=>r.itemId):[]);
+ // The drill-down also names its categories, so a command can name a group ("collapse Life", SPRINT-015).
+ useShown(drill?[...byCategory.map(x=>x.group.category.itemId),...reds.map(r=>r.itemId)]:[]);
  // Undo opening only while no Day cell is colored and no reflection is kept (GQ-08).
  const undo=!hasMarks(view)&&Object.keys(reflections).length===0;
- const forward={label:'Continue: Feel',name:'Continue to Feel',onClick:()=>go({screen:'check-in'})};
+ const forward={label:'Continue: Feel',name:'Continue to Feel',control:'awareness.continue',onClick:()=>go({screen:'check-in'})};
  if(drill)return <Drill byCategory={byCategory} forward={forward}/>;
  return <>
   <Heading>What should I know about today?</Heading>
@@ -24,17 +25,17 @@ export default function Awareness(){
    {n>0&&<ul className="red-counts">{byCategory.map(({group,rows})=><li key={group.category.id} aria-label={group.category.name+', '+rows.length+' red'}>
     <span aria-hidden="true">{group.category.name} <span className="indicator circle red key-mark"/>{rows.length}</span></li>)}</ul>}
    <p className="note">Red is a poor condition, not a deadline. How long each has been red will need your saved days, later.</p>
-   {n>0&&<button type="button" className="link-button drill-link" aria-label={'Show the '+n+' red areas'}
+   {n>0&&<button type="button" className="link-button drill-link" aria-label={'Show the '+n+' red areas'} data-control="awareness.show-reds"
     onClick={()=>go({screen:'awareness',detail:'reds'})}>Show the {n} areas ›</button>}
   </section>
   <ActionBar reason={undo&&offline?'Undoing the opening needs a connection.':undefined}
-   back={undo?{label:'Undo opening',name:'Undo opening; today will not be open',dark:true,disabled:offline,
+   back={undo?{label:'Undo opening',name:'Undo opening; today will not be open',dark:true,disabled:offline,control:'awareness.undo-opening',
     onClick:()=>void send({event:'cancel'},null,code=>code==='day_has_marks'?'This day already has marks or reflections. Close it instead.':undefined)}:'empty'}
    next={forward}/>
  </>;
 }
 function Drill({byCategory,forward}:{byCategory:{group:ReturnType<typeof useCycle>['view']['groups'][number];rows:ReturnType<typeof feelRows>}[];
- forward:{label:string;name:string;onClick:()=>void}}){
+ forward:{label:string;name:string;control:string;onClick:()=>void}}){
  const {view,go,open}=useCycle();
  const [opened,setOpened]=useState<Set<string>>(()=>new Set(byCategory[0]?[byCategory[0].group.category.itemId]:[]));
  return <>
@@ -44,7 +45,7 @@ function Drill({byCategory,forward}:{byCategory:{group:ReturnType<typeof useCycl
    const isOpen=opened.has(group.category.itemId);
    return <section key={group.category.id} className="red-group">
     <button type="button" className="disclosure" aria-expanded={isOpen} aria-label={group.category.name+', '+rows.length+' red'}
-     onClick={()=>setOpened(old=>{const s=new Set(old);if(s.has(group.category.itemId))s.delete(group.category.itemId);else s.add(group.category.itemId);return s})}>
+     data-control={'awareness.group:'+group.category.itemId} data-label={rowName(group.category)} onClick={()=>setOpened(old=>{const s=new Set(old);if(s.has(group.category.itemId))s.delete(group.category.itemId);else s.add(group.category.itemId);return s})}>
      {group.category.name} · {rows.length} red {isOpen?'▾':'▸'}</button>
     <ul className="red-list" hidden={!isOpen}>{rows.map(row=>{
      const parent=placeOf(view,row.itemId)?.parent,name=rowName(row);
@@ -53,11 +54,11 @@ function Drill({byCategory,forward}:{byCategory:{group:ReturnType<typeof useCycl
       <StatusIndicator kind="Status" value={row.status}/>
       <span className="red-name">{row.itemId} {name}{parent&&<span className="in-parent"> · in {parent.itemId} {rowName(parent)}</span>}</span>
       <span className="reason">No reason recorded · <button type="button" className="link-button" aria-label={'Add a note for '+row.itemId+' '+name}
-       onClick={()=>open({screen:'workspace',item:row.itemId,focus:'reflection'})}>Add a note</button></span>
+       data-control={'awareness.note:'+row.itemId} data-label={'Add a note for '+name} onClick={()=>open({screen:'workspace',item:row.itemId,focus:'reflection'})}>Add a note</button></span>
      </li>;
     })}</ul>
    </section>;
   })}
-  <ActionBar back={{label:'‹ Summary',name:'Back to the summary',onClick:()=>go({screen:'awareness'})}} next={forward}/>
+  <ActionBar back={{label:'‹ Summary',name:'Back to the summary',control:'awareness.summary',onClick:()=>go({screen:'awareness'})}} next={forward}/>
  </>;
 }

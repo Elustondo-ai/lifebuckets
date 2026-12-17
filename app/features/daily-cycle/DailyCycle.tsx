@@ -151,7 +151,7 @@ export interface CycleContext {
 }
 /** SPRINT-014's command bar (page 55): where the user was, so Undo can go back (C6), and the last command's line,
  *  kept here so it outlives the screen a step changes. */
-export interface Place {address:Address|null;stack:Origin[];last:Address|null;menu:boolean}
+export interface Place {address:Address|null;stack:Origin[];last:Address|null;menu:boolean;older?:string|null}
 export interface VoiceUndo {place:Place;changes:Change[]}
 export interface VoiceResult {kind:'done'|'refused'|'error';line:string;undo?:VoiceUndo}
 /** A step that moves the day, or an Undo that would, waiting for a spoken or typed yes on this screen (R3, C3). */
@@ -434,8 +434,8 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   register:(control,set)=>{if(set)setters.current.set(control,set);else setters.current.delete(control)},
   goTo:menuScreens(phase),now:()=>nowRef.current,
   about:{...askFor(shownAddress,shown,draft),storedNote:view.cycle.checkIn?.note??null},
-  place:()=>({address,stack,last,menu}),
-  restore:p=>{setMenu(p.menu);scrollTo.current=0;commit(p.address,p.stack,true,p.last)},
+  place:()=>({address,stack,last,menu,older:oldShown}),
+  restore:p=>{setMenu(p.menu);setOldShown(p.older??null);scrollTo.current=0;commit(p.address,p.stack,true,p.last)},
   setMenuOpen:setMenu,showAnswer:(words,answer)=>{setAnswered({words,answer});setAsking(true)}};
  context.voice=voice;
  const driveAllowed=registration?.driveAllowed===true;
@@ -454,7 +454,7 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
    <button type="button" className="menu-button" aria-label="Menu" aria-expanded={menu} data-control="frame.menu" onClick={()=>setMenu(true)}>☰</button>
    {isView?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label={'Return to '+returnLabel}
      data-control="frame.return" data-label={'‹ Return to '+returnLabel} onClick={back}>‹ {screenTitle(shownAddress,view,true)}</button></>:
-    drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary"
+    drill?<><h1 className="sr-only">LifeBuckets</h1><button type="button" className="header-return" aria-label="Back to the summary" data-control="awareness.summary"
      onClick={()=>go({screen:'awareness'})}>‹ The {reds} areas</button></>:<h1>LifeBuckets</h1>}
    <SyncChip/>
    <Avatar initial={initial} aria-expanded={accountOpen} aria-controls="account-panel" data-control={accountOpen?undefined:'frame.account'}
