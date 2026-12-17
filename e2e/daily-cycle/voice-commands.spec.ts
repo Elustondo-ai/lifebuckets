@@ -96,6 +96,30 @@ test('S014-AC04: a color on a screen where colors are not buttons is refused, an
  expect((await report()).writes).toEqual([]);
 });
 
+test('D4: a mark inside a closed category is not on the screen, so a color command leaves it alone',async({page})=>{
+ // The tree opens with every category closed: Mind's marks are in the page but hidden (catalog page 07, D4).
+ await load(page,'plan','/?view=tree');
+ await say(page,'mark Mind red');
+ await expect(line(page)).toContainText('Nothing changed');
+ await page.getByRole('button',{name:'A-Life',exact:true}).click();
+ await expect(page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/})).toHaveAttribute('aria-label',/: white/);
+ expect((await report()).writes).toEqual([]);
+});
+
+test('D5: when the menu has no entry for the screen, "go to" says that nothing changed',async({page})=>{
+ // The menu's Do entry disappears as the menu opens, so the command can't press it (catalog page 07, D5).
+ await page.addInitScript(()=>{
+  new MutationObserver(()=>{
+   for(const b of document.querySelectorAll('.menu-panel button.menu-item')){const name=b.getAttribute('aria-label')??'';if(name==='Do'||name.startsWith('Do,'))b.remove()}
+  }).observe(document,{childList:true,subtree:true});
+ });
+ await load(page,'plan','/?step=planning&category=a');
+ await say(page,'go to do');
+ await expect(line(page)).toContainText('Nothing changed');
+ await expect(line(page)).not.toContainText('opened');
+ await shows(page,'planning');
+});
+
 test('S014-AC01: the bar shows on every daily-cycle screen and view of the day',async({page})=>{
  await load(page,'plan','/?step=overview');
  for(const path of ['/?step=overview','/?step=planning&category=a','/?step=thinking','/?view=tree','/?view=do','/?view=close','/?view=awareness']){
