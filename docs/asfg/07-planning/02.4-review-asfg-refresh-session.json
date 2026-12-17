@@ -1,0 +1,76 @@
+{
+  "document": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md",
+  "requester": "Pablo",
+  "acting_role": "ASFG-ADMIN",
+  "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+  "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template (SKILL.md and agents/openai.yaml), one row in asfg/skills/README.md and asfg-help, the human-only list in docs/client-integrations.md, and the package file list. The Claude adapter is left to the update engine.",
+  "authorization": [
+    "Pablo to 00 Governance, 17 December 2026: 'before doing this please create a reusable asfg-refresh-session skill'. Condition from the same exchange: 'Our framework should always record important decisions'.",
+    "Relayed to this Admin chat by the Team 001 lead chat (local_c6d98c54-b405-4a02-bc58-1bdf94f15803). The relay was not treated as approval of the diff.",
+    "Applying the update engine's plan for the Claude adapter: Pablo's own 'yes' typed in this Admin chat."
+  ],
+  "sources": {
+    "worked_example": "docs/asfg/00-governance/05-handover.md (uncommitted, written by 00 Governance)",
+    "adapter_pattern": "asfg/skills/asfg-sprint-close and asfg/templates/.agents/skills/asfg-admin"
+  },
+  "baseline": {
+    "branch": "codex/sprint-014-voice-commands",
+    "commit": "df1ebf2",
+    "git_status": "00 Governance's uncommitted docs/asfg/00-governance/README.md and 05-handover.md present and untouched; SPRINT-014 active"
+  },
+  "workflow": "asfg/admin/skills/maintain-rules/SKILL.md",
+  "changed_files": [
+    {
+      "path": "asfg/skills/asfg-refresh-session/SKILL.md",
+      "before_sha256": null,
+      "after_sha256": "1da6833e82f32f14224c13e5b0da1e67e72687f8119e2c03721b04b6a8a6665b"
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-refresh-session/SKILL.md",
+      "before_sha256": null,
+      "after_sha256": "d917acb81a36cd24ec7229782c9d97be4187f3ecce8e5c43992344cb7b1ee2ed"
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-refresh-session/agents/openai.yaml",
+      "before_sha256": null,
+      "after_sha256": "01c91e098ae4ed057b057aa82736bd6fdaf2239c6ba5a4b5c6c822b7233aafb5"
+    },
+    {
+      "path": "asfg/skills/README.md",
+      "before_sha256": "f57a24286e8d8ff06e507b9b825b23bd347b6b4056f5fcabb44cd063f96557a1",
+      "after_sha256": "11c26e2bf580791e7bdc0ae356c51d64cef850c5bc9bb895fe93500033605cb2"
+    },
+    {
+      "path": "asfg/skills/asfg-help/SKILL.md",
+      "before_sha256": "0f2e4578299facfb3e5289f81a62eae6917143101d796126583d0924918f5cd8",
+      "after_sha256": "1deeadf9420e07056a0e95574acdd1eb9df867181d02cbdd992ab01d0484ad35"
+    },
+    {
+      "path": "asfg/docs/client-integrations.md",
+      "before_sha256": "1732152ffea50892a49339bb4cced3d9093db6c8f30315566cc993bf0439a499",
+      "after_sha256": "3af6d8ba2bbb13dd62822a63d3ee90cc6a3d0dffaa897b43554248101fa339e3"
+    },
+    {
+      "path": "asfg/metadata/package-files.json",
+      "before_sha256": "2e65fa939b395bd47895c003ea1114fb607d2fda2c682f9e1233944aa91028d3",
+      "after_sha256": "6b3b315bd0a21c898202c4f0d8c7fd0d82df2b34c63578cac73619855ef6175e"
+    },
+    {
+      "path": "asfg/00-governance/types/document-reviews.json",
+      "before_sha256": "b585ea5e4e85bec3360048546a677f4c4da4b9e059becb0bb342dbc0d576af2e",
+      "after_sha256": "9b61f358a542cbe0f22d0090d31cba6c11459b9fd41757ea91d19bc3bf3df8ff",
+      "note": "7 AI-MODIFIED receipts appended"
+    }
+  ],
+  "checks": {
+    "check_write": "Admin targets passed for every asfg/ path and the change record; .claude/skills/asfg-refresh-session/SKILL.md returned OUT_OF_SCOPE; .asfg/document-reviews.json passed under review-receipt",
+    "check_py": "python3.13 asfg/scripts/check.py: PASS (automated check)",
+    "suite": "python3.13 -m unittest discover -s asfg/tests: 400 tests, 393 passed, 7 skipped, 0 failed (automated check)",
+    "verify": "Before the adapter: FAILED only on '.claude/skills/asfg-refresh-session/SKILL.md: ASFG-owned integration needs reconciliation'. After applying the update engine's plan: 'ASFG structure verified. ALL GOOD!'",
+    "line_counts": "canonical SKILL.md 35, template 9, skills README 36, asfg-help 50, client-integrations 49 nonblank lines",
+    "update_engine_apply": "Pablo typed 'yes' in this Admin chat (17 December 2026). Applied init --client claude --no-openspec --apply --plan 2026-12-17T18:54:29Z.b3fbdb0a...: added .claude/skills/asfg-refresh-session/SKILL.md (sha256 48eefa70f3b0ac2839cef37fdebe44f362562c00c9b8acda0fe1d3b2b69129c0), one generator receipt in .asfg/document-reviews.json, git-ignored logs/.gitkeep. A yes relayed by 00 was not used."
+  },
+  "not_observed": "No chat has run the skill; native discovery and the fresh-chat start are not observed.",
+  "review_status": "REVIEW_REQUIRED",
+  "committed": false
+}

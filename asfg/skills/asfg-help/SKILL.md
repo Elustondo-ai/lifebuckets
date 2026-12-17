@@ -31,8 +31,7 @@ For “all commands,” include the terminal commands in [the reference](command
 | [/asfg-create-team-admin](../asfg-create-team-admin/SKILL.md) | Create one ASFG Admin chat in its own numbered worktree and branch; authorizes no rule change. |
 | [/asfg-team-create](../asfg-team-create/SKILL.md) | Claude desktop app: type it in a fresh chat; it becomes the team lead and creates the twelve role chats; asks nothing. |
 | [/asfg-team-members-create](../asfg-team-members-create/SKILL.md) | In a team lead chat, create the missing role chats 01–12. |
-| [/asfg-focus](../asfg-focus/SKILL.md) | Select a role, or use `subject` to change its topic independently. |
-| [/asfg-attitude](../asfg-attitude/SKILL.md) | Select a thinking attitude and scope, clear it, or report it. |
+| [/asfg-focus](../asfg-focus/SKILL.md) · [/asfg-attitude](../asfg-attitude/SKILL.md) | Select a role, or use `subject` to change its topic independently. Use the second to select, clear or report a thinking attitude and scope. |
 | [/asfg-status](../asfg-status/SKILL.md) | Report project/session facts and one project-wide next step; facts-only omits advice. |
 | [/asfg-report-project-status](../asfg-report-project-status/SKILL.md) | Deliver editable Markdown, visuals and notes. A reviewed provider renderer produces the PowerPoint export. Governance delegation currently requires Codex named roles. |
 | [/asfg-role](../asfg-role/SKILL.md) | Explain the current role's mandate and boundaries; no selection change. |
@@ -44,6 +43,7 @@ For “all commands,” include the terminal commands in [the reference](command
 | [/asfg-pre-code-review](../asfg-pre-code-review/SKILL.md) | Build a pre-code review PowerPoint with speaker notes from stages 01 to 08. |
 | [/asfg-sprint-review](../asfg-sprint-review/SKILL.md) · [/asfg-sprint-review-report](../asfg-sprint-review-report/SKILL.md) | Assess sprint criteria with the first command. Use the second to create or refresh the story-by-story report for a human reviewer. |
 | [/asfg-sprint-close](../asfg-sprint-close/SKILL.md) | Preserve review/unfinished work and end the explicitly selected sprint. |
+| [/asfg-refresh-session](../asfg-refresh-session/SKILL.md) | Human-only: record a long chat's unwritten decisions and write its handover, then on your yes start a fresh chat for the same role. |
 | [/asfg-suggestion](../asfg-suggestion/SKILL.md) | Recommend one useful next contribution; advice only. |
 | [/asfg-view-dev](../asfg-view-dev/SKILL.md) | Open a relevant file and terminal in supported development panes; UI only. |
 | [/asfg-documentation](../asfg-documentation/SKILL.md) | Author or review readable project documentation under the shared standard. |

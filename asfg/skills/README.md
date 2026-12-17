@@ -25,6 +25,7 @@ Canonical workflows live here; native discovery adapters remain thin references.
 | [Sprint review](asfg-sprint-review/SKILL.md) | Assess evidence against the sprint criteria without changing state |
 | [Sprint review report](asfg-sprint-review-report/SKILL.md) | Prepare or refresh Planning’s human review page with story evidence, a walkthrough and decisions |
 | [Sprint close](asfg-sprint-close/SKILL.md) | Preserve the review and end the explicitly selected sprint, retaining unfinished work |
+| [Refresh session](asfg-refresh-session/SKILL.md) | Human-invoked: record a long role chat's unwritten decisions, write its handover, then start a fresh chat for the same role. Why: in LifeBuckets' SPRINT-014 about 97% of the tokens were the lead chat re-reading some 220k tokens of history on every call |
 | [Suggestion](asfg-suggestion/SKILL.md) | Recommend one useful next step from project evidence and priorities |
 | [Development view](asfg-view-dev/SKILL.md) | Open a useful project file and terminal alongside the chat |
 | [Documentation](asfg-documentation/SKILL.md) | Preserve readable, evidence-based project documents |

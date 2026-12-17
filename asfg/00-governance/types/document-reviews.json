@@ -39890,6 +39890,124 @@
         "visible_review_markers": [],
         "approval_binding": "Legacy declarations only; no approval inferred or transferred."
       }
+    },
+    {
+      "path": "asfg/skills/asfg-refresh-session/SKILL.md",
+      "sha256": "1da6833e82f32f14224c13e5b0da1e67e72687f8119e2c03721b04b6a8a6665b",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      }
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-refresh-session/SKILL.md",
+      "sha256": "d917acb81a36cd24ec7229782c9d97be4187f3ecce8e5c43992344cb7b1ee2ed",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      }
+    },
+    {
+      "path": "asfg/templates/.agents/skills/asfg-refresh-session/agents/openai.yaml",
+      "sha256": "01c91e098ae4ed057b057aa82736bd6fdaf2239c6ba5a4b5c6c822b7233aafb5",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      }
+    },
+    {
+      "path": "asfg/skills/README.md",
+      "sha256": "11c26e2bf580791e7bdc0ae356c51d64cef850c5bc9bb895fe93500033605cb2",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      },
+      "previous_state": {
+        "sha256": "f57a24286e8d8ff06e507b9b825b23bd347b6b4056f5fcabb44cd063f96557a1",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/skills/asfg-help/SKILL.md",
+      "sha256": "1deeadf9420e07056a0e95574acdd1eb9df867181d02cbdd992ab01d0484ad35",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      },
+      "previous_state": {
+        "sha256": "0f2e4578299facfb3e5289f81a62eae6917143101d796126583d0924918f5cd8",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/docs/client-integrations.md",
+      "sha256": "3af6d8ba2bbb13dd62822a63d3ee90cc6a3d0dffaa897b43554248101fa339e3",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      },
+      "previous_state": {
+        "sha256": "1732152ffea50892a49339bb4cced3d9093db6c8f30315566cc993bf0439a499",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
+    },
+    {
+      "path": "asfg/metadata/package-files.json",
+      "sha256": "6b3b315bd0a21c898202c4f0d8c7fd0d82df2b34c63578cac73619855ef6175e",
+      "event": "AI-MODIFIED",
+      "recorded_at": "2026-12-17T18:47:34Z",
+      "human_approval": null,
+      "provenance": {
+        "role_id": "ASFG-ADMIN",
+        "requester": "Pablo",
+        "session": "local_4ae57f1e-356e-4b2f-9e7e-c7ec686df16d",
+        "scope": "New reusable skill asfg-refresh-session: canonical workflow, shared adapter template, README and Help rows, human-only list, package file list",
+        "change_record": "docs/asfg/07-planning/02.4-review-asfg-refresh-session.md"
+      },
+      "previous_state": {
+        "sha256": "2e65fa939b395bd47895c003ea1114fb607d2fda2c682f9e1233944aa91028d3",
+        "visible_review_markers": [],
+        "approval_binding": "No approval inferred or transferred."
+      }
     }
   ],
   "distribution_version": "0.3.0-pilot.2"

@@ -1,0 +1,6 @@
+interface:
+  display_name: "ASFG Refresh session"
+  short_description: "Record unwritten decisions, then start a fresh chat"
+  default_prompt: "Use $asfg-refresh-session to record this chat's unwritten decisions, write its handover and start a fresh chat."
+policy:
+  allow_implicit_invocation: false
