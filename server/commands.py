@@ -52,18 +52,18 @@ OWN_WORDS = {
     "frame.go:do": ('do',),
     "frame.go:close": ('close', 'closing'),
     "frame.go:tree": ('tree',),
-    "new-day.open-today": ('open', 'today', 'start', 'begin'),
+    "new-day.open-today": ('today', 'start', 'begin', 'open the day'),
     "day-left-open.review": ('review', 'close'),
     "awareness.undo-opening": ('undo', 'didn t mean', 'unopen'),
-    "check-in.start-planning": ('plan', 'planning', 'continue', 'next', 'go on', 'start'),
-    "overview.back-to-feel": ('back', 'feel'),
-    "thinking.start-do": ('do', 'start'),
-    "do.back-to-plan": ('back', 'plan'),
+    "check-in.start-planning": ('start planning', 'let s plan', 'lets plan', 'start', 'continue', 'next', 'go on'),
+    "overview.back-to-feel": ('back', 'redo', 'check in'),
+    "thinking.start-do": ('start',),
+    "do.back-to-plan": ('back',),
     "do.go-to-close": ('close', 'next', 'continue'),
-    "close.back-to-do": ('back', 'do'),
+    "close.back-to-do": ('back',),
     "close.close-day": ('close',),
-    "closed.plan-tomorrow": ('plan', 'tomorrow'),
-    "frame.group:{phase}": ('back', 'opening', 'plan', 'do'),
+    "closed.plan-tomorrow": ('tomorrow',),
+    "frame.group:{phase}": ('back',),
     "frame.review-old-day": ('review', 'close'),
 }
 # Rule 6: clearing, skipping or leaving a measure unanswered is Not set, never 0, when one of these words is said
@@ -180,6 +180,8 @@ COMMAND_INSTRUCTIONS = (
     "overview), planning (daily planning A to G), thinking (detailed thinking), do (Do), close (Close), tree (the "
     "LifeBuckets tree). \"Plan\" alone is overview. When the words could mean looking at a screen or moving the "
     "day, pick looking.\n"
+    "- A button that moves the day back needs the word back, and \"go to\" a screen never moves the day: on the "
+    "overview, \"go to Feel\" is frame.go:check-in, never overview.back-to-feel.\n"
     "- A back button's own words work that button, never frame.go: on feel, \"back\", \"go back\" and \"back "
     "to Awareness\" are check-in.back. check-in.start-planning is the Start planning button, also for \"let's "
     "plan\" and \"continue\" on feel.\n"
@@ -190,6 +192,12 @@ COMMAND_INSTRUCTIONS = (
     "awareness.note:{itemId} is a button that opens that row's page to write a note, with no value or text; awareness.summary goes back to the summary; awareness.continue "
     "goes on to Feel (\"continue\", \"go to Feel\"); awareness.undo-opening undoes the opening (\"undo opening\"), "
     "never for a plain \"go back\".\n"
+    "- The overview: overview.category:{itemId} opens A to G at that category (\"plan Life\"); overview.continue goes "
+    "on to A to G; overview.back-to-feel moves the day back to Feel (\"back to Feel\", \"redo my check-in\"). A to G: "
+    "planning.category:{itemId} shows that category's tab; planning.next and planning.back are its forward and back "
+    "buttons (\"next category\", \"go back\"); name:{itemId} opens a row's page (\"open Mind's page\"); "
+    "children:{itemId} opens a parent's page to plan its sub-buckets. The meanings work as colors: warning is "
+    "yellow, under control is green, done is blue, bad if missed is red, not planned is white.\n"
     "- On every screen: frame.back is the bar's back button, for \"go back\" or \"previous\", when it is listed; "
     "where the back button has its own name, such as check-in.back, use that name instead. frame.return leaves a "
     "view, for \"return\" or \"take me back to where I was\". \"Go to\", \"show me\" or \"open\" a screen is "

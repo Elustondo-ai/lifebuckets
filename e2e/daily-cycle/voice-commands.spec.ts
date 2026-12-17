@@ -12,7 +12,7 @@ const cycleTab=(phase:string)=>LABELS.map((label,i)=>i===0?[label,TODAY]:i===1?[
 const row=(item:string,category:string,bucket='',sub='',status:number|null=null,day:number|null=null)=>
  [item,category,bucket,sub,status,day,'','','','','','',''];
 const tabs=(phase:string)=>({Daily:[[...HEADER],row('A','A-Life'),row('A1','A-Life','Mind','',-2),row('A2','A-Life','Body','',-1),
- row('B','B-Things'),row('B1','B-Things','Mastercard','',0)],LifeBuckets:cycleTab(phase)});
+ row('A2a','A-Life','Body','Stretching',0),row('B','B-Things'),row('B1','B-Things','Mastercard','',0)],LifeBuckets:cycleTab(phase)});
 const button=(page:Page|Locator,name:string|RegExp)=>page.getByRole('button',typeof name==='string'?{name,exact:true}:{name});
 const loaded=(page:Page)=>expect(page.getByText(/^Tracker loaded /)).toBeVisible();
 const bar=(page:Page)=>page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
@@ -263,13 +263,13 @@ test('"back to Awareness" works the back button, and the answers are kept',async
 
 // ---- SPRINT-015: the controls on every screen (catalog page 01) -------------------------------------------------------
 
-test('page 01: "go back" works the bar\'s back button, and Undo returns',async({page})=>{
- await load(page,'plan','/?step=planning&category=a');
+test('page 01: "go back" works the bar\'s back button where it has no name of its own, and Undo returns',async({page})=>{
+ await load(page,'plan','/?step=thinking');
  await say(page,'go back');
- await shows(page,'overview');
- await expect(line(page)).toContainText('“go back” · ‹ Overview pressed');
- await button(page,'Undo').click();
  await shows(page,'planning');
+ await expect(line(page)).toContainText('“go back” · ‹ A–G planning pressed');
+ await button(page,'Undo').click();
+ await shows(page,'thinking');
 });
 
 test('page 01: "return" leaves a view by its Return, and Undo goes back into the view',async({page})=>{
@@ -434,4 +434,52 @@ test('page 03: "undo opening" asks first, while "go back" never undoes the openi
  expect(await cycleWrites()).toEqual([]);
  await say(page,'yes');
  await shows(page,'new-day');
+});
+
+// ---- SPRINT-015: the overview, and A to G (catalog page 04) ----------------------------------------------------------
+
+test('page 04: the overview by voice: a category, Continue, and Back to Feel after a yes, whose Undo moves the day forward again',async({page})=>{
+ await load(page,'plan','/?step=overview');
+ await say(page,'plan Life');
+ await shows(page,'planning');
+ await expect(page.locator('.cycle-screen')).toHaveAttribute('data-category','a');
+ await button(page,'Undo').click();
+ await shows(page,'overview');
+ await say(page,'continue');
+ await shows(page,'planning');
+ await button(page,'Undo').click();
+ await shows(page,'overview');
+ await say(page,'back to Feel');
+ await expect(line(page)).toContainText('Say yes to move the day back to Feel.');
+ expect(await cycleWrites()).toEqual([]);
+ await say(page,'yes');
+ await shows(page,'check-in');
+ await button(page,'Undo').click();
+ await expect(line(page)).toContainText('Say yes to move the day forward to');
+ await say(page,'yes');
+ await shows(page,'overview');
+ await expect(line(page)).toHaveText('Undone.');
+});
+
+test('page 04: A to G by voice: a tab, a meaning as a color, a page, a parent\'s sub-buckets, and next and previous',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const category=page.locator('.cycle-screen');
+ await say(page,'go to category B');
+ await expect(category).toHaveAttribute('data-category','b');
+ await button(page,'Undo').click();
+ await expect(category).toHaveAttribute('data-category','a');
+ await say(page,'Mind is under control');
+ await expect(page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/})).toHaveAttribute('aria-label',/: green/);
+ await say(page,"open Mind's page");
+ await shows(page,'workspace');
+ await button(page,'Undo').click();
+ await shows(page,'planning');
+ await say(page,"show Body's sub-buckets");
+ await shows(page,'workspace');
+ await expect(page.locator('.cycle-heading h2')).toContainText('Body');
+ await button(page,'Undo').click();
+ await say(page,'next category');
+ await expect(category).toHaveAttribute('data-category','b');
+ await say(page,'previous category');
+ await expect(category).toHaveAttribute('data-category','a');
 });

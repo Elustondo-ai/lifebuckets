@@ -17,3 +17,5 @@
 Waiting changes show with their dot on the pairs too.
 
 **Sprint 012.** `ColorKey` here adds "not today" and is shared with A to G and the tree; `plannedIn` and `plannedLine` count Not today as planned; a Not today pair has a grey dash inside.
+
+**Voice (SPRINT-015, catalog page 04).** Each category row is `overview.category:{itemId}`, Continue is `overview.continue`, and "‹ Back to Feel" is `overview.back-to-feel`, which moves the day and so waits for a yes. Its Undo asks "Say yes to move the day forward to Whole-life overview." and sends `next` with the check-in the tracker holds. The yes needs the word back (or redo, or check in), so "go to Feel" only opens Feel to look (R2).

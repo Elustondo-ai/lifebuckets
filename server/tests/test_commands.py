@@ -155,7 +155,7 @@ def test_a_button_and_so_a_step_that_moves_the_day_comes_last():
         [{"control": "check-in.energy", "value": 3}, {"control": "check-in.start-planning"}]
     assert run([step("check-in.start-planning"), step("check-in.energy", "3")], words=words) == ([], NOT_SAFE)
     assert run([step("check-in.back"), step("check-in.energy", "3")]) == ([], NOT_SAFE)
-    assert run([step("frame.menu"), step("frame.next")], PLAN, "menu next") == ([], NOT_SAFE)
+    assert run([step("frame.menu"), step("planning.next")], PLAN, "menu next") == ([], NOT_SAFE)
 
 
 def test_five_steps_on_feel_and_three_elsewhere():
@@ -229,6 +229,11 @@ def test_rule_5_a_day_move_or_a_screen_needs_its_own_words():
         assert run([step("check-in.start-planning")], words=words)[0] == [{"control": "check-in.start-planning"}]
     assert run([step("frame.go:overview")], words="go to Plan")[0] == [{"control": "frame.go:overview"}]
     assert run([step("frame.go:check-in")], PLAN, "go to Feel")[0] == [{"control": "frame.go:check-in"}]
+    # A move's words are its action's, never a screen's name (R2): "go to Feel" can't move the day back.
+    overview = {**PLAN, "controls": [*PLAN["controls"], {"name": "overview.back-to-feel", "enabled": True}]}
+    assert run([step("overview.back-to-feel")], overview, "go to Feel") == ([], NOT_ASKED)
+    assert run([step("overview.back-to-feel")], overview, "back to Feel")[0] == [{"control": "overview.back-to-feel"}]
+    assert run([step("check-in.start-planning")], words="go to Plan") == ([], NOT_ASKED)
     assert refused([], NOT_ASKED, "feel")
     # The words are the phrase table's, every day move and menu screen has some, and the server's copy is equal.
     table = {k: tuple(v) for k, v in TABLE["ownWords"].items() if k != "about"}

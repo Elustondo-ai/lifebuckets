@@ -32,7 +32,7 @@ export default function Overview(){
    <div className="overview-rows">{view.groups.map(({category,buckets})=>{
     const k=plannedIn(buckets),label=categoryLabel(category);
     return <button key={category.id} type="button" className="category-row overview-row" data-code={category.itemId}
-     aria-label={label+', '+k+' planned. Plan '+category.name} onClick={()=>go({screen:'planning',category:category.itemId.toLowerCase()})}>
+     aria-label={label+', '+k+' planned. Plan '+category.name} data-control={'overview.category:'+category.itemId} data-label={label} onClick={()=>go({screen:'planning',category:category.itemId.toLowerCase()})}>
      <span className="overview-name"><span>{label}</span><span className="overview-count">{buckets.length?k+' planned':'No buckets yet'}</span></span>
      {buckets.length>10?<span className="matrix-overflow">More than 10 buckets · open to see all</span>:
       <span className="overview-pairs" aria-hidden="true">{buckets.map(row=><span className="matrix-column pair" key={row.id} data-lucket={row.itemId}>
@@ -44,8 +44,8 @@ export default function Overview(){
   <p className="plan-line" role="status">{n.planned===0?'Nothing planned yet. Tap a category to start planning there.':<>
    {n.planned} planned today{n.subs?', '+n.subs+' of them sub-buckets inside a row':''}.<br/>{plannedLine(n)}</>}</p>
   <ActionBar reason={offline?NEEDS_CONNECTION:undefined}
-   back={{label:'‹ Back to Feel',name:'Back to Feel',dark:true,disabled:offline,
+   back={{label:'‹ Back to Feel',name:'Back to Feel',dark:true,disabled:offline,control:'overview.back-to-feel',
     onClick:()=>void send({event:'back',to:'feel'},{screen:'check-in'})}}
-   next={{label:'Continue: A–G',name:'Continue to A–G planning',onClick:()=>go({screen:'planning',category:view.groups[0]?.category.itemId.toLowerCase()})}}/>
+   next={{label:'Continue: A–G',name:'Continue to A–G planning',control:'overview.continue',onClick:()=>go({screen:'planning',category:view.groups[0]?.category.itemId.toLowerCase()})}}/>
  </>;
 }

@@ -15,7 +15,8 @@ import table from './voice-phrases.json';
 const TODAY='2026-12-08';
 const r=(itemId:string,level:TrackerRow['level'],category:string,bucket='',status:TrackerRow['status']='white',day:TrackerRow['actionStatusDay']='white'):TrackerRow=>
  ({itemId,level,category,bucket,subBucket:'',name:bucket||category,status,actionStatusDay:day,currentFocus:''});
-const ROWS=[r('A','category','A-Life'),r('A1','bucket','A-Life','Mind','red'),r('A2','bucket','A-Life','Body'),r('B','category','B-Things'),r('B1','bucket','B-Things','Home')];
+const ROWS=[r('A','category','A-Life'),r('A1','bucket','A-Life','Mind','red'),r('A2','bucket','A-Life','Body'),
+ {...r('A2a','sub-bucket','A-Life','Body'),subBucket:'Stretching',name:'Stretching'},r('B','category','B-Things'),r('B1','bucket','B-Things','Home')];
 const view=(phase:Cycle['phase'],checkIn:Cycle['checkIn']={energy:null,mood:6,stress:null,motivation:null,note:null})=>makeMapView({openDay:TODAY,
  cycle:{phase,revision:4,changedAt:null,openedAt:null,lastClosedDay:'2026-12-07',closedAt:null,checkIn},rows:ROWS,readAt:TODAY+'T12:00:00Z'});
 const none=async()=>{},nothing=()=>{};
@@ -73,7 +74,9 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
  it('finds a hook on the screen for every built control',()=>{
   const feel=render('feel',{screen:'check-in'}),plan=render('plan',{screen:'planning',category:'a'}),inMenu=menu();
   const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true})+render('new-day',{screen:'new-day'},dayView(null,'new-day'))+
-   render('plan',{screen:'day-left-open'},dayView('2026-12-05','plan'))+render('feel',{screen:'awareness'})+render('feel',{screen:'awareness',detail:'reds'});
+   render('plan',{screen:'day-left-open'},dayView('2026-12-05','plan'))+render('feel',{screen:'awareness'})+render('feel',{screen:'awareness',detail:'reds'})+
+   render('plan',{screen:'overview'})+render('plan',{screen:'thinking'},makeMapView({openDay:TODAY,cycle:view('plan').cycle,
+    rows:ROWS.map(row=>row.itemId==='A1'?{...row,actionStatusDay:'yellow' as const}:row),readAt:TODAY+'T12:00:00Z'}));
   // Hooks drawn only after a tap or a command (an open panel, the line's Undo, an older day's notice) are found in
   // the source, as written on the element.
   const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day'];
@@ -171,7 +174,7 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
   expect(movesDay('check-in.back')||movesDay('frame.next')||movesDay('frame.go:do')).toBe(false);
   expect(askLine('check-in.start-planning')).toBe('Say yes to start planning.');
   expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBe('press');
-  expect(kindOf('overview.continue')).toBeUndefined();
+  expect(kindOf('thinking.next')).toBeUndefined();
   expect(askLine('frame.group:feel','Opening')).toBe('Say yes to move the day back to Opening.');
  });
 });

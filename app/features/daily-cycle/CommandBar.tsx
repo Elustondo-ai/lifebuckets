@@ -166,10 +166,12 @@ export default function CommandBar(){
   const after=v.now().phase,moved=after!==before;
   // A press that only shows another screen, such as Review and close on a day already at Close, moves nothing.
   if(!moved&&v.now().screenKey===key)return v.setResult({kind:'error',line:doneLine(said,[f.label+' didn’t go through. Nothing changed.'])});
-  // Undo only for a move forward (Open today counts); a move back, such as Undo opening, has none.
+  // Undo for a move forward (Open today counts) or one phase back, such as Back to Feel; none for Undo opening or a
+  // jump back over several phases.
   const forward=moved&&(before===null?after==='feel':after!==null&&phases.indexOf(after)>phases.indexOf(before));
-  const undo:VoiceUndo={place,changes:forward?[{kind:'day',from:before,to:after}]:[]};
-  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(forward?{undo}:{})});
+  const backOne=moved&&before!==null&&after!==null&&phases.indexOf(after)===phases.indexOf(before)-1;
+  const undo:VoiceUndo={place,changes:forward||backOne?[{kind:'day',from:before,to:after}]:[]};
+  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(forward||backOne?{undo}:{})});
  }
  /** Undo (R5, C6): each change back, newest first, expecting what the command set; one that changed since is left
   *  alone. A day the command moved asks for a yes first, then goes back to the phase and screen it left. */
@@ -178,8 +180,9 @@ export default function CommandBar(){
   if(!v)return;
   const day=undo.changes.find(change=>change.kind==='day');
   if(day&&!confirmed){
-   const ask=day.from===null?'Say yes to undo opening.':
-    'Say yes to move the day back to '+ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from]}).screen]+'.';
+   const where=ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from??'feel']}).screen];
+   const ask=day.from===null?'Say yes to undo opening.':day.to&&phases.indexOf(day.to)<phases.indexOf(day.from)?
+    'Say yes to move the day forward to '+where+'.':'Say yes to move the day back to '+where+'.';
    v.setPending({screenKey:v.screenKey,ask,undo});
    return v.setResult({kind:'done',line:ask});
   }
@@ -199,9 +202,13 @@ export default function CommandBar(){
     target.click();
    }else{
     if(c.phase!==change.to){failed.push('the day');continue}
-    // Open today goes back by Undo opening; any other move back to the phase it left, on the screen you were on.
+    // Open today goes back by Undo opening; a move forward goes back to the phase it left, and a move one phase back
+    // goes forward again (from Feel with the check-in it holds), each landing on the screen you were on.
     const at=undo.place.address,landing=change.from&&at&&STEP_PHASE[at.screen]===change.from?at:change.from?{screen:FIRST_STEP[change.from]}:null;
-    if(!await c.send(change.from?{event:'back',to:change.from}:{event:'cancel'},landing))failed.push('the day');
+    const wentBack=change.from!==null&&change.to!==null&&phases.indexOf(change.to)<phases.indexOf(change.from);
+    const held=c.view.cycle.checkIn??{energy:null,mood:null,stress:null,motivation:null,note:null};
+    const move=!change.from?{event:'cancel' as const}:wentBack?{event:'next' as const,...(change.to==='feel'?{checkIn:held}:{})}:{event:'back' as const,to:change.from};
+    if(!await c.send(move,landing))failed.push('the day');
    }
   }
   if(!day)v.restore(undo.place);

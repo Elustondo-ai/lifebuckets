@@ -17,3 +17,5 @@
 This step has no dark button, so on a trusted device it works fully offline.
 
 **Sprint 012.** `GuidedRow`, exported for the workspace and detailed thinking, reads a white Not today square as "Not today" in grey; `Plan.tsx`'s `PlanRow` is outside SPRINT-012's scope and stays as it was.
+
+**Voice (SPRINT-015, catalog page 04).** Each tab is `planning.category:{itemId}`; the bar's buttons are `planning.back` and `planning.next`. In `GuidedRow`, the name is `name:{itemId}` and "{d} of {n} planned ›" is `children:{itemId}`, so the workspace's children and detailed thinking have them too. Marks work as on every screen, and the meanings work as colors ("Mind is under control" is green).

@@ -89,10 +89,10 @@ export async function ask(request:AskRequest,deps:Partial<AssistantDeps>={}):Pro
  *  only for a measure (0 to 10, or null for Not set) or a mark (its color). */
 export interface ListedControl {name:string;enabled:true;value?:number|null|Color}
 /** The command route's body: a question's, plus the controls, with every row a control names among the Item IDs, so
- *  the server reads it. Throws AssistantError when it cannot go. */
+ *  the server reads it: a mark, a name, a row's children, reflection or today. Throws AssistantError when it cannot go. */
 export function commandBody(request:AskRequest,controls:ListedControl[]):Record<string,unknown>{
  if(!controls.length||controls.length>MAX_CONTROLS||new Set(controls.map(c=>c.name)).size!==controls.length)throw new AssistantError(NOT_SENT);
- const rows=controls.map(c=>/^(square|circle):(.+)$/s.exec(c.name)?.[2]).filter((id):id is string=>!!id);
+ const rows=controls.map(c=>/^(square|circle|name|children|reflection|today):(.+)$/s.exec(c.name)?.[2]).filter((id):id is string=>!!id);
  const body={...askBody({...request,itemIds:[...new Set([...request.itemIds,...rows])]},Infinity),controls};
  if(new TextEncoder().encode(JSON.stringify(body)).length>MAX_COMMAND_BYTES)throw new AssistantError('This screen is too large for a command.');
  return body;

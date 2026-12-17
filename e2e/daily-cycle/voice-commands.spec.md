@@ -19,7 +19,7 @@
 | A spoken yes | C3 | By voice, "continue" on Feel asks first, a change from SPRINT-014, and a spoken "yes" presses Start planning. |
 | Anything but yes | C3, C5 | A yes with nothing waiting does nothing. "no" cancels only Start planning, and the answers stay. Other words cancel it and run as their own command. A yes after a screen change does nothing. Nothing is written. |
 | "back to Awareness" | C6 | The back button's own words press it, Undo returns, and the answers are kept. |
-| "go back" | Page 01 | On A to G, the bar's back button (`frame.back`) opens the overview, and Undo returns. |
+| "go back" | Page 01 | On detailed thinking's list, whose back button has no name of its own yet, `frame.back` opens A to G, and Undo returns. |
 | "return" | Page 01 | From Do opened as a view, Return goes back to A to G, and Undo goes back into the view. |
 | An earlier group | Page 01, C3 | "move the day back to Opening" asks first, with nothing written; the yes lands on Awareness. |
 | "undo" | Page 01 | After "mark Mind red", "undo" works the line's Undo. |
@@ -30,5 +30,7 @@
 | An older day's screen | Page 03, C3 | "go back to the old day" shows it and Undo returns; "close the old day" asks first and the yes lands on Close. |
 | Awareness | Page 03 | The red areas, a group closed and reopened by Undo, a note's page with Undo, the summary, and Continue, with nothing written. |
 | "undo opening" | Page 03, C3 | "go back" gets an answer and never undoes the opening; "undo opening" asks first, and the yes lands on New day. |
+| The overview | Page 04, C3 | "plan Life" and "continue" open A to G with Undo; "back to Feel" asks first and the yes lands on Feel; its Undo asks to move the day forward again, and the yes returns to the overview. |
+| A to G | Page 04 | A tab with Undo, "Mind is under control" as green, a row's page and a parent's sub-buckets with Undo, and next and previous category. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

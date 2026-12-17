@@ -162,8 +162,8 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(blank).toContain('aria-label="A · Life, 0 planned. Plan A-Life"');
   const html=render(view(TODAY,'plan'));
   expect(html).toContain('4 planned today, 1 of them sub-buckets inside a row.<br/>1 red · 1 yellow · 1 green · 1 done');
-  expect(html).toContain('class="bar-back dark" aria-label="Back to Feel">‹ Back to Feel</button>');
-  expect(html).toContain('aria-label="Continue to A–G planning" data-control="frame.next">Continue: A–G</button>');
+  expect(html).toContain('class="bar-back dark" aria-label="Back to Feel" data-control="overview.back-to-feel">‹ Back to Feel</button>');
+  expect(html).toContain('aria-label="Continue to A–G planning" data-control="overview.continue">Continue: A–G</button>');
  });
  it('A to G lists one category’s buckets with the square’s meaning in words, names without their code (GS-09, GS-25)',()=>{
   const html=render(view(TODAY,'plan'),{screen:'planning',category:'a'});
@@ -172,7 +172,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('aria-label="Open A1 Mind&#x27;s page"');expect(html).not.toContain('A1-Mind<');
   expect(html).toContain('class="meaning red">Bad if missed</span>');expect(html).toContain('class="meaning yellow">Warning</span>');
   expect(html).toContain('aria-label="Body: 1 of 1 sub-buckets planned. Open Body&#x27;s page">1 of 1 planned ›</button>');
-  expect(html).toContain('aria-label="Back to the overview" data-control="frame.back">‹ Overview</button>');expect(html).toContain('>Next: B · Things</button>');
+  expect(html).toContain('aria-label="Back to the overview" data-control="planning.back">‹ Overview</button>');expect(html).toContain('>Next: B · Things</button>');
   expect(render(view(TODAY,'plan'),{screen:'planning',category:'b'})).toContain('>Continue: Detailed thinking</button>');
   expect(rowName({itemId:'A1',name:'A1-Mind'})).toBe('Mind');expect(rowName({itemId:'A1',name:'A1-'})).toBe('A1-');
  });
