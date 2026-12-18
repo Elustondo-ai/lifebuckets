@@ -664,3 +664,73 @@ test('page 06: Closed\'s "plan tomorrow" opens it after a yes, and its Undo undo
  await say(page,'yes');
  await shows(page,'closed');
 });
+
+// ---- Codex's review of 5e8789d (17 Dec): voice and taps interleaved. Written to fail first. -----------------------------
+
+test('Codex B: a reply that arrives after the user moved on is refused, and the screen stays where the user took it',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ await page.route('**/api/chatkit/command',async route=>{await new Promise(r=>setTimeout(r,1500));await route.continue()});
+ await bar(page).fill('go to do');await bar(page).press('Enter');
+ await button(page,'Back to the overview').click();
+ await shows(page,'overview');
+ await page.waitForTimeout(2500);
+ await shows(page,'overview');
+ await expect(line(page)).toContainText('The screen changed, so nothing was done.');
+});
+
+test('Codex C: a tap during the highlight wins: the command leaves that square, and nothing the user did is lost',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const square=page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/});
+ await bar(page).fill('mark Mind red');await bar(page).press('Enter');
+ await expect(page.locator('.lucket-row[data-code="A1"] .voice-target')).toBeVisible();
+ await square.click();
+ await expect(square).toHaveAttribute('aria-label',/: yellow/);
+ await expect(line(page)).toContainText('changed');
+ await page.waitForTimeout(1000);
+ await expect(square).toHaveAttribute('aria-label',/: yellow/);
+});
+
+test('Codex C: an Undo never acts on another day: once the open day changes, the old Undo is gone',async({page})=>{
+ await setTabs('owner',{...tabs('plan'),LifeBuckets:cycleTab('plan').map((r,i)=>i===0?['Open day',YESTERDAY]:r)});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ await page.getByRole('button',{name:/^Go back to /}).click();
+ await say(page,'go to planning');
+ await shows(page,'planning');
+ await say(page,'mark Mind red');
+ await expect(line(page)).toContainText('Mind’s square is now red');
+ // Another device closes yesterday and opens today, with Mind red too; this page reads the tracker again.
+ await expect.poll(async()=>(await report()).writes.length).toBeGreaterThan(0);
+ const daily=[[...HEADER],row('A','A-Life'),row('A1','A-Life','Mind','',-2,-2),row('A2','A-Life','Body','',-1),
+  row('A2a','A-Life','Body','Stretching',0),row('B','B-Things'),row('B1','B-Things','Mastercard','',0)];
+ await setTabs('owner',{Daily:daily,LifeBuckets:cycleTab('plan')});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:01:00Z'));
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await expect(page.locator('.older-note')).toHaveCount(0);
+ await expect(button(page,'Undo')).toHaveCount(0);
+});
+
+test('Codex D: the note is checked again just before it changes, so typing during the highlight never passes 280',async({page})=>{
+ const long='x'.repeat(260);
+ await setTabs('owner',{...tabs('feel'),LifeBuckets:cycleTab('feel').map((r,i)=>i===11?['Note',long]:r)});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ await page.goto('/?step=check-in');await loaded(page);
+ await expect(note(page)).toHaveValue(long);
+ await bar(page).fill('note: slept badly');await bar(page).press('Enter');
+ await expect(page.locator('[data-control="check-in.note"].voice-target')).toBeVisible();
+ await note(page).press('End');await note(page).pressSequentially('y'.repeat(15));
+ await page.waitForTimeout(1500);
+ expect((await note(page).inputValue()).length).toBeLessThanOrEqual(280);
+ await expect(line(page)).toContainText('Nothing changed');
+});

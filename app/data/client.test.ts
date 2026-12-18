@@ -49,3 +49,18 @@ describe('the account’s name on screen (S006-AC17)',()=>{
   expect(accountLabel({displayName:null,email:'owner@example.test'} as never)).toBe('');
  });
 });
+
+// Codex's review of 5e8789d, finding C: a change is checked against the value its caller saw, apart from the value the
+// queue started from, so a tap made in between is never overwritten. Written to fail first.
+describe('a change checks the value its caller saw (Codex, finding C)',()=>{
+ it('refuses a color whose caller saw another value, and accepts the one shown, queued changes included',async()=>{
+  const client:Record<string,unknown>=await import('./client');
+  const sawOther=client.expectedMismatch as ((row:{status:string;actionStatus:string},field:'status'|'actionStatusDay',expected:string)=>boolean)|undefined;
+  expect(typeof sawOther).toBe('function');
+  const row=shownRow(makeMapView(tracker),'A21')!;
+  expect(sawOther!(row,'actionStatusDay','yellow')).toBe(false);
+  expect(sawOther!(row,'actionStatusDay','white')).toBe(true);
+  expect(sawOther!(row,'status','green')).toBe(false);
+  expect(sawOther!(row,'status','red')).toBe(true);
+ });
+});

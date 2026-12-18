@@ -619,3 +619,51 @@ def test_on_dev_the_switch_lifts_the_owner_rule(production, monkeypatch, value, 
     monkeypatch.setattr(hosted, "create_app", spy)
     hosted.configured_app()
     assert seen["allowed_owner"] == owner
+
+
+# ---- Codex's review of 5e8789d (17 Dec): written to fail first, each with its expected result written out -------------
+
+def codex(name, default):
+    """A constant the fix adds, or its expected words while the fix isn't in yet (so these tests fail, not error)."""
+    import server.commands as c
+    return getattr(c, name, default)
+
+
+@pytest.mark.parametrize("words,model,screen,want", [
+    # A: the model's right answer is kept, never turned around by a keyword it negated or a word inside a note.
+    ("Don't replace my note; add slept badly", [step("check-in.note", "add", "slept badly")], "feel",
+     [{"control": "check-in.note", "value": "add", "text": "slept badly"}]),
+    ("Energy 7. Note: skip energy drinks today.", [step("check-in.energy", "7"), step("check-in.note", "add", "skip energy drinks today")], "feel",
+     [{"control": "check-in.energy", "value": 7}, {"control": "check-in.note", "value": "add", "text": "skip energy drinks today"}]),
+    ("Don't clear my energy; set it to 7", [step("check-in.energy", "7")], "feel",
+     [{"control": "check-in.energy", "value": 7}]),
+    ("Don't touch Mind's circle, mark it red", [step("square:A1", "red")], "plan",
+     [{"control": "square:A1", "value": "red"}]),
+    # Answers and a note apply at once; Start planning stays, and the page asks for its yes (C3, C5).
+    ("energy 3, note: tired, and start planning", [step("check-in.energy", "3"), step("check-in.note", "add", "tired"), step("check-in.start-planning")], "feel",
+     [{"control": "check-in.energy", "value": 3}, {"control": "check-in.note", "value": "add", "text": "tired"}, {"control": "check-in.start-planning"}]),
+])
+def test_codex_a_a_word_rule_never_reverses_the_users_meaning(words, model, screen, want):
+    assert check({"steps": model, "say": "Done."}, FEEL if screen == "feel" else PLAN, words) == (want, "Done.")
+
+
+@pytest.mark.parametrize("words,model,screen", [
+    # A: where the words and the model disagree, the answer is a refusal that asks again, never a swapped meaning.
+    ("mark Mind red", [step("circle:A1", "red")], "plan"),                       # no circle named, the model chose it
+    ("make Mind's condition red", [step("square:A1", "red")], "plan"),          # the condition named, the model chose the square
+    ("note: slept badly", [step("check-in.note", "replace", "slept badly")], "feel"),   # replace, never said
+    ("clear stress", [step("check-in.stress", "0")], "feel"),                   # cleared, the model said 0
+])
+def test_codex_a_a_disagreement_asks_again_and_changes_nothing(words, model, screen):
+    steps, say = check({"steps": model, "say": "Done."}, FEEL if screen == "feel" else PLAN, words)
+    assert steps == [] and say.startswith("I wasn’t sure") and say.endswith("Nothing changed.")
+    assert refused(steps, say, screen)
+
+
+def test_codex_e_two_rows_with_the_same_name_get_a_question_never_a_guess():
+    twins = {**PLAN, "items": [{**i, "name": "Music"} if i["itemId"] in ("A1", "B1") else i for i in PLAN["items"]]}
+    which = codex("NOT_WHICH", "Which one? More than one row has that name. Nothing changed.")
+    assert check({"steps": [step("square:A1", "red")], "say": "Done."}, twins, "mark Music red") == ([], which)
+    # The Item ID settles it.
+    assert check({"steps": [step("square:A1", "red")], "say": "Done."}, twins, "mark A1 red")[0] == [{"control": "square:A1", "value": "red"}]
+    assert refused([], which, "planning")

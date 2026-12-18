@@ -62,3 +62,16 @@ describe('sending a command',()=>{
   expect(error).toBeInstanceOf(AssistantError);expect((error as Error).message).toBe('Please wait a minute before asking again.');
  });
 });
+
+describe('a command waits for a confirmed save (Codex, finding E)',()=>{
+ it('stops, sending nothing, when the queue times out, fails, pauses or is offline',async()=>{
+  for(const result of ['timeout','failed','paused','offline']){
+   const f=fake({status:200,body:{steps:[{control:'frame.menu'}],answer:'Done.'}});
+   f.deps.saveQueue=async()=>{f.order.push('queue');return result};
+   const error=await command({...about,question:'open the menu'},CONTROLS,f.deps).then(()=>undefined,(e:unknown)=>e);
+   expect(error,result).toBeInstanceOf(AssistantError);
+   expect((error as Error).message,result).toMatch(/haven’t reached your tracker yet/);
+   expect(f.paths,result).toEqual([]);
+  }
+ });
+});

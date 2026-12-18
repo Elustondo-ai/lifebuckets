@@ -83,3 +83,18 @@ describe('dictation',()=>{
    'Dictation is unavailable. Please type instead.');
  });
 });
+
+// Codex's review of 5e8789d, finding E: neither call goes on while the queue reports changes not saved, since the server
+// would read a tracker that differs from the screen. Written to fail first.
+describe('a question waits for a confirmed save (Codex, finding E)',()=>{
+ it('stops, sending nothing, when the queue times out, fails, pauses or is offline',async()=>{
+  for(const result of ['timeout','failed','paused','offline']){
+   const f=fake(()=>({status:200,body:{answer:'An answer.'}}));
+   f.deps.saveQueue=async()=>{f.order.push('queue');return result};
+   const error=await ask({question:'What is red?',screen:'do',itemIds:['A1']},f.deps).then(()=>undefined,(e:unknown)=>e);
+   expect(error,result).toBeInstanceOf(AssistantError);
+   expect((error as Error).message,result).toMatch(/haven’t reached your tracker yet/);
+   expect(f.calls,result).toEqual([]);
+  }
+ });
+});
