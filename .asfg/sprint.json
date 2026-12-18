@@ -26,7 +26,11 @@
     "scripts/fixtures/seed.mjs",
     "scripts/fixtures/seed.md",
     "e2e/chatkit/help.spec.ts",
-    "e2e/chatkit/help.spec.md"
+    "e2e/chatkit/help.spec.md",
+    "app/data/client.ts",
+    "app/data/client.md",
+    "app/data/client.test.ts",
+    "app/data/client.test.md"
   ],
   "acceptance_criteria": [
     "S015-AC01: A per-screen catalog lists every button, field and mark on each daily-cycle screen, with what you can say, the control it works, whether it moves the day, and Undo; 08 Specs has checked it and Pablo has accepted it.",
