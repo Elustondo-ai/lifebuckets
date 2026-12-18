@@ -10,18 +10,18 @@ These controls are on every daily-cycle screen and view, or wherever a row's mar
 
 | What you can say | What it does | Moves the day | Undo |
 | --- | --- | --- | --- |
-| "go to Plan", "show me Do", "open the tree" | `frame.go:{screen}` works the menu entry. A screen of today's phase opens as a step, and any other screen opens as a view with Return. With no day open, the day's screens are refused. | no | The screen you were on, with its Return chain |
+| "go to Plan", "show me Do", "open the tree" | `frame.go:{screen}` works the menu entry. A screen of today's phase opens as a step, and any other screen opens as a view with Return. With no day open, the day's screens are refused. A screen's name never moves the day, so "go to Feel" on the overview only looks. | no | The screen you were on, with its Return chain |
 | "open the menu", "close the menu" | `frame.menu` opens or closes ☰ | no | The menu as it was |
-| "continue", "next", "go on" | `frame.next` works the bar's forward button. When that button moves the day, such as Start planning, the screen's own row applies and asks first. | no, unless that button does | The screen you were on |
+| "continue", "next", "go on" | `frame.next` works the bar's forward button while it is outlined, whatever its own name. A dark one, such as Start planning, is never `frame.next`: its own row works it, after a yes. | no | The screen you were on |
 | "mark Health red", "make Mind's condition green" | `square:{itemId}` or `circle:{itemId}` sets blue, green, white, yellow or red, as the palette does. It sets the square unless the words name the circle or condition (C3). It works only where that mark is a button. | no | The earlier color |
 
 ## Everything else in the frame
 
 | What you can say | What it does | Moves the day | Undo |
 | --- | --- | --- | --- |
-| "go back", "previous" | `frame.back` works the bar's back button. When that button moves the day, such as "‹ Back to Feel", it asks first. | no, unless that button does | The screen you were on |
+| "go back", "previous" | `frame.back` works the bar's back button while it is outlined, whatever its own name. A dark one, such as "‹ Back to Feel", is never `frame.back`: its own row works it, after a yes ([page 56.1](../../07-planning/56.1-sprint-015-align-conditions-and-live-check.md), C6). | no | The screen you were on |
 | "return", "take me back to where I was" | `frame.return` works "‹ Return to {origin}" in a view, from the bar or the header | no | The view |
-| "move the day back to Plan", "back to Opening" | `frame.group:{phase}` works an earlier group in the steps bar, which sends `back` and lands on that phase's first step. It asks first and is disabled offline. | **yes**, asks first | The day back in the phase it left (asks first) |
+| "move the day back to Plan", "back to Opening" | `frame.group:{phase}` works an earlier group in the steps bar, which sends `back` and lands on that phase's first step. It asks first and is disabled offline. | **yes**, asks first | One phase back: the day forward again (asks first). A jump back over several phases has no Undo yet ([page 07](07-differences-and-questions.md)). |
 | "review and close Dec 5", "close the old day" | `frame.review-old-day` works the notice link "Review and close" while an older day is still open. It sends `review` and lands on Close. It asks first. | **yes**, asks first | The day back in its earlier phase (asks first) |
 | "undo", "undo that" | `frame.undo` works the result line's Undo | as what it undoes | none |
 | "sync now", "send my changes" | `frame.sync-now` works "Sync now", in the sync panel or the Paused banner | no | none |

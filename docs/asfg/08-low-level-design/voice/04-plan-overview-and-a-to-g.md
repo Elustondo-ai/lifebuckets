@@ -12,7 +12,7 @@ Plan starts on the whole-life overview, then walks the seven categories, A to G,
 | --- | --- | --- | --- |
 | "plan Life", "open category B", "let's do Things" | `overview.category:{categoryId}` works a category row, opening A to G at that category | no | The overview |
 | "continue", "go to A to G" | `overview.continue` works "Continue: A–G" | no | The overview |
-| "back to Feel", "I want to redo my check-in" | `overview.back-to-feel` works the dark "‹ Back to Feel": `back` to Feel. It asks first and is disabled offline. | **yes**, asks first | The day back in Plan (asks first) |
+| "back to Feel", "I want to redo my check-in" | `overview.back-to-feel` works the dark "‹ Back to Feel": `back` to Feel. It asks first and is disabled offline. Its own words work it, while "go to Feel" only looks ([page 56.1](../../07-planning/56.1-sprint-015-align-conditions-and-live-check.md), C6). | **yes**, asks first | The day back in Plan (asks first) |
 
 ## A to G (`planning`)
 

@@ -13,14 +13,15 @@ sequenceDiagram
     You->>Bar: stress 7, and note: worried about the report
     Bar->>Feel: check-in.stress = 7, check-in.note + words
     Feel-->>You: Stress 7 of 10, note added · Undo
-    You->>Bar: start planning
-    Bar-->>You: Say yes to start planning
+    You->>Bar: motivation 6, and start planning
+    Bar->>Feel: check-in.motivation = 6
+    Bar-->>You: Motivation 6 of 10 · Undo. Say yes to start planning
     You->>Bar: yes
     Bar->>Feel: check-in.start-planning
     Feel-->>You: Overview, with the check-in saved
 ```
 
-*Figure 1: a check-in by voice. Each answer changes only the draft. Start planning asks for a yes, then sends the check-in.*
+*Figure 1: a check-in by voice. Each answer changes only the draft, at once. Start planning asks for a yes, then sends the check-in; anything but yes cancels only Start planning ([page 56.1](../../07-planning/56.1-sprint-015-align-conditions-and-live-check.md), C5).*
 
 | What you can say | What it does | Moves the day | Undo |
 | --- | --- | --- | --- |
@@ -29,10 +30,10 @@ sequenceDiagram
 | "I'm very stressed", "stress 8", "pretty calm today" | `check-in.stress` takes 0 to 10, from Calm (0) to Very stressed (10). A higher number means more stress. | no | The earlier value, or Not set |
 | "motivation is high", "I'm not motivated", "motivation 6" | `check-in.motivation` takes 0 to 10, from None (0) to Very motivated (10) | no | The earlier value, or Not set |
 | "clear stress", "skip motivation", "leave energy unanswered" | `check-in.{measure}` set to Not set, as the × button does | no | The earlier value |
-| "note: slept badly", "add to my notes that the walk helped" | `check-in.note` adds the words to the end of "In your own words" (Q3, decided by Pablo on 17 December). The note holds at most 280 characters; longer is refused. | no | The earlier text |
+| "note: slept badly", "add to my notes that the walk helped" | `check-in.note` adds the words to the end of "In your own words" (Q3, decided by Pablo on 17 December). The note holds at most 280 characters; longer is refused. Your words go in as heard, minus the command, and are never rewritten ([page 56.1](../../07-planning/56.1-sprint-015-align-conditions-and-live-check.md), C7). | no | The earlier text |
 | "replace my note with…", "clear my note" | `check-in.note` replaces the text, or empties it (Q3) | no | The earlier text |
 | "back to Awareness", "go back" | `check-in.back` works "‹ Awareness". The answers are kept. | no | Feel |
-| "start planning", "let's plan", "continue" | `check-in.start-planning` works the dark Start planning button: `next` with the check-in, then the overview. It asks "Say yes to start planning." first, and is disabled offline. | **yes**, asks first | The day back in Feel. The check-in stays saved, and starting again replaces it. |
+| "start planning", "let's plan", "continue" | `check-in.start-planning` works the dark Start planning button: `next` with the check-in, then the overview. It asks "Say yes to start planning." first, and is disabled offline. Answers in the same command apply at once, each with Undo, and anything but yes cancels only Start planning (C5). | **yes**, asks first | The day back in Feel. The check-in stays saved, and starting again replaces it. |
 
 ## From words to a number
 

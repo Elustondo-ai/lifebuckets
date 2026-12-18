@@ -10,8 +10,8 @@ Detailed thinking walks the buckets selected for today, one at a time. A bucket'
 
 | What you can say | What it does | Moves the day | Undo |
 | --- | --- | --- | --- |
-| "Mind is done for today", "not today for Health", "Body is still to do" | `today:{itemId}` takes done, still or not-today. Done writes blue. Not today writes white with its outcome. Still to do puts back the earlier color, or yellow. | no | The earlier choice and color |
-| "for Mind: a 20-minute walk", "write about Health: call the doctor", "replace Mind's reflection with…" | `reflection:{itemId}` adds the words to the end of the bucket's reflection (Q3, decided by Pablo on 17 December), and "replace … with" replaces it. A reflection holds at most 1,000 characters. It is saved through the queue, and no color changes. | no | The earlier text |
+| "Mind is done for today", "not today for Health", "Body is still to do" | `today:{itemId}` is a choice: done, still or not-today. Done writes blue. Not today writes white with its outcome. Still to do puts back the earlier color, or yellow. | no | The earlier choice and color |
+| "for Mind: a 20-minute walk", "write about Health: call the doctor", "replace Mind's reflection with…" | `reflection:{itemId}` adds the words to the end of the bucket's reflection (Q3, decided by Pablo on 17 December), and "replace … with" replaces it. A reflection holds at most 1,000 characters. Your words go in as heard and are never rewritten ([page 56.1](../../07-planning/56.1-sprint-015-align-conditions-and-live-check.md), C7). It is saved through the queue, and no color changes. | no | The earlier text |
 
 ## Detailed thinking (`thinking`)
 
@@ -29,8 +29,8 @@ Detailed thinking walks the buckets selected for today, one at a time. A bucket'
 | What you can say | What it does | Moves the day | Undo |
 | --- | --- | --- | --- |
 | "mark Mind green", "Mind's condition is blue" | `square:{itemId}` or `circle:{itemId}`. Read-only during Opening, with no day open, and in the tree outside Plan. | no | The earlier color |
-| "keep mine", "send it again" | `workspace.keep-mine` works "Keep mine" after the tracker refused a reflection, and queues it again | no | none |
-| "discard it" | `workspace.discard` works "Discard" and asks first, as its own dialog does today ("Discard this text?") | no | none: the text is gone |
+| "keep mine", "send it again" | `workspace.keep-mine` works "Keep mine" after the tracker refused a reflection, and queues it again. Not browser-tested yet ([page 07](07-differences-and-questions.md)). | no | none |
+| "discard it" | `workspace.discard` works "Discard" and asks first, as its own dialog does today ("Discard this text?"), through the registry's `asks` flag, since it doesn't move the day. Not browser-tested yet. | no | none: the text is gone |
 | "open Swimming", "show the sub-bucket Swimming" | `name:{itemId}` works a child's or a row's name, opening that page | no | The page you were on |
 | "open Things", "collapse Life" | `tree.category:{categoryId}` opens or closes a category in the tree | no | The tree as it was |
 | "show Body's sub-buckets", "hide them" | `tree.children:{itemId}` works "▸ {n}" or "▾" | no | The tree as it was |

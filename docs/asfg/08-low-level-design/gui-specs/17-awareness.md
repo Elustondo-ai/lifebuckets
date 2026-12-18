@@ -18,7 +18,7 @@ Awareness is the first step of the Opening group, right after Open today. It ans
 | 4 | Category counts, in the card | A-Life 2 · B-Things 3 · C-Work 1 | "A-Life, 2 red" and so on | Only categories with a red, in A to G order; each a red circle and a number. Plain text, not buttons |
 | 5 | Note, in the card | Red is a poor condition, not a deadline. How long each has been red will need your saved days, later. | Plain text | The third idea, a lasting concern, shows nothing until saved days can tell. Updated 11 December for SPRINT-012: no History-tab wording (R3) |
 | 6 | Drill-down link, 44 px | Show the {n} areas › | "Show the {n} red areas" | Opens the drill-down. Missing when nothing is red |
-| 7 | Back slot, **dark** | Undo opening | "Undo opening; today will not be open" | `cancel`, only while no Day cell is colored and no reflection is kept ([page 05](05-feel.md)). Dark like every control that moves the day, so dark always means "moves the day and asks for a yes": decided by Pablo on 17 December ([voice page 07](../voice/07-differences-and-questions.md), D1). The code draws it outlined until 09 changes it |
+| 7 | Back slot, **dark** | Undo opening | "Undo opening; today will not be open" | `cancel`, only while no Day cell is colored and no reflection is kept ([page 05](05-feel.md)). Dark like every control that moves the day, so dark always means "moves the day and asks for a yes": decided by Pablo on 17 December ([voice page 07](../voice/07-differences-and-questions.md), D1). Built in SPRINT-015 (`Awareness.tsx`:32) |
 | 8 | Forward, outlined | Continue: Feel | "Continue to Feel" | `step` to `check-in` |
 
 ## The drill-down
