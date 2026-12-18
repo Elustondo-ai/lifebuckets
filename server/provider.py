@@ -176,6 +176,9 @@ class OpenAIProvider:
         """One command (page 55, C9): the screen as JSON data in its own message, the words in another, structured
         output in COMMAND_SCHEMA, no retries, 15 seconds and store=False. An incomplete or unreadable answer is None,
         which the server's check treats as not understood, never as part of the steps."""
+        if "controls" in screen:
+            # Squares before circles: the page finds a row's circle first, and the square is a mark's usual meaning.
+            screen = {**screen, "controls": sorted(screen["controls"], key=lambda c: c["name"].startswith("circle:"))}
         try:
             async with asyncio.timeout(15):
                 response = await self.client.responses.create(
