@@ -16,8 +16,17 @@ Pablo, 17 December, after testing Feel by voice ("it sort of work… clumsy… i
 What is decided ([page 56](../07-planning/56-sprint-015-voice-for-every-control.md#sprint-016-decided-not-started)):
 1. **Two modes, as ChatGPT has both.** Today's bar stays (dictate or type, then send). A live conversation sits beside it: you talk, and the agent changes the screen as the conversation goes, with no tap per message. Never replace the bar.
 2. **Build on SPRINT-015.** The control list and stable names (`{screen}.{control}`, `frame.*`, `{kind}:{itemId}`) become the agent's tools. The server still checks every step. The spoken "yes" before moving the day still applies.
-3. **05 checks first:** cost per minute, latency, what goes to OpenAI and for how long, the "listening while on" notice and a change to the privacy line, with the google-verification sub-session. 05 started this before the reset; its note is `asfg-05-sprint-016-realtime-precheck.md` in the team's shared notes folder. Ask Pablo its open questions one at a time, then have 07 plan, run `asfg-sprint-align`, and start the sprint with `asfg-sprint-start` on his yes.
-4. **Ideas carried in:** 09 suggested that when the model is unsure it asks, for example "square or circle?". The real-model misses below are worth retesting in the new mode.
+3. **05's pre-check is done,** with the google-verification sub-session: `asfg-05-sprint-016-realtime-precheck.md` in the team's shared notes folder. It estimates about 0.9–1.5 s from end of speech to the screen changing, with no taps, against about 2.5–4 s and two taps today (unverified, since OpenAI publishes no latency). Cost is about 17¢ for a 10-minute day. No new Google scope is needed; the live-mode line says "each screen you open" and links the policy. The page must enforce SPRINT-015's server checks itself, because tool calls arrive in the browser. No 06 proof of concept: build step 1, a measured Feel slice on dev, is the go/no-go. The build is seven steps, about SPRINT-015's size.
+4. **Pablo answered 05's six questions on 17 December** (`asfg-00-sprint-016-decisions.md` in the notes folder; 05 records them on page 23 when the sprint starts):
+   1. Voice path: `gpt-realtime-2.1-mini` over WebRTC, with our server starting each session.
+   2. It stops after 60 seconds of silence, when you leave the app, and after 15 minutes at most.
+   3. Short spoken replies, one sentence, plus the result line.
+   4. Every dev account gets it, since nothing is hidden on dev.
+   5. It remembers earlier turns within a session, and nothing after.
+   6. No zero data retention for now; revisit before production.
+
+   Next: have 07 plan the sprint from 05's section 6, run `asfg-sprint-align`, and start it with `asfg-sprint-start` on Pablo's yes.
+5. **Ideas carried in:** 09 suggested that when the model is unsure it asks, for example "square or circle?". The real-model misses below are worth retesting in the new mode.
 
 ## Where things stand
 
