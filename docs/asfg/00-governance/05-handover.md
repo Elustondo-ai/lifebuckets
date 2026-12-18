@@ -19,7 +19,7 @@ What is decided ([page 56](../07-planning/56-sprint-015-voice-for-every-control.
 3. **05's pre-check is done,** with the google-verification sub-session: `asfg-05-sprint-016-realtime-precheck.md` in the team's shared notes folder. It estimates about 0.9–1.5 s from end of speech to the screen changing, with no taps, against about 2.5–4 s and two taps today (unverified, since OpenAI publishes no latency). Cost is about 17¢ for a 10-minute day. No new Google scope is needed; the live-mode line says "each screen you open" and links the policy. The page must enforce SPRINT-015's server checks itself, because tool calls arrive in the browser. No 06 proof of concept: build step 1, a measured Feel slice on dev, is the go/no-go. The build is seven steps, about SPRINT-015's size.
 4. **Pablo answered 05's six questions on 17 December** (`asfg-00-sprint-016-decisions.md` in the notes folder; 05 records them on page 23 when the sprint starts):
    1. Voice path: `gpt-realtime-2.1-mini` over WebRTC, with our server starting each session.
-   2. It stops after 60 seconds of silence, when you leave the app, and after 15 minutes at most.
+   2. It stops after 60 seconds of silence, when you leave the app or the page is hidden, and after 15 minutes at most. One tap starts a fresh session.
    3. Short spoken replies, one sentence, plus the result line.
    4. Every dev account gets it, since nothing is hidden on dev.
    5. It remembers earlier turns within a session, and nothing after.
@@ -36,7 +36,7 @@ What is decided ([page 56](../07-planning/56-sprint-015-voice-for-every-control.
 | Branch | `codex/sprint-015-voice-controls`, ahead of `origin/dev` by documents only (the review report and the close). Branch SPRINT-016 from it. |
 | Dev | Website and backend at `3827b20`. Backend revision `lifebuckets-chat-00029-pnl`. `LIFEBUCKETS_ASSISTANT_EVERYONE=on` gives every account the assistant, and works on dev only. `LIFEBUCKETS_DRIVE_FLOW=constrained` turns on folder sharing. The OpenAI key is version 2 of `lifebuckets-chat-openai`: an ElustondoAI service-account key with a $50 monthly hard limit, **expiring around 17 March 2027**. Model: gpt-4.1-mini, Responses API, strict output. |
 | Production | Untouched: revision `00003-rx7`, `main` at `d83a585`. No production change without Pablo's explicit yes. |
-| Waiting on Pablo | Destroy secret version 1, and delete the old OpenAI key in his Personal organization (he prefers no leftovers). Optionally, the rest of page 56.1's live check (L4 to L10). |
+| Waiting on Pablo | Destroy secret version 1, and delete the old OpenAI key in his Personal organization (he prefers no leftovers). Optionally, the rest of page 56.1's live check (L4 to L10). When SPRINT-016 starts, ask whether real-model agent runs with dev's key, under US$1 a run, are allowed again: his yes covered SPRINT-015 only. |
 
 ## Tests
 
@@ -68,6 +68,11 @@ What is decided ([page 56](../07-planning/56-sprint-015-voice-for-every-control.
 - Accept about 94–95% accuracy with 100% safety, E6 unchanged: C11 on page 56.1 and the review report.
 - Close with the live check incomplete: the receipt.
 - SPRINT-016, two modes: page 56 and memory.
+- SPRINT-016's six answers: this page, item 4, until 05 records them on page 23.
+
+## Decision audit before this reset
+
+A read-only check compared Pablo's 36 messages in this chat (17 December) with the stage pages, the close receipt, the git log, memory and the notes. It read the same sources as this chat, so it is not independent. It found 21 durable decisions: all 21 recorded, none missing. It flagged two soft gaps, now handled. The full stop rule is in item 4.2. "No zero data retention for now" (item 4.6) has gone to 07 for the production backlog, so it isn't lost when this page is replaced. It also updated memory `fluid-voice-conversation-idea`, and raised the question about real-model runs under "Waiting on Pablo".
 
 ## Open items carried forward
 
@@ -83,3 +88,5 @@ What is decided ([page 56](../07-planning/56-sprint-015-voice-for-every-control.
   - Codex's review of `codex/sprint-013-constrained-drive`.
 - **The lean documentation plan** ([04](04-lean-documentation.md)) waits for review. Nothing is archived yet.
 - **DC-51:** in local mode the bar is hidden, where GUI page 27 wanted a dimmed microphone with an explanation.
+- **Before production:** revisit zero data retention with OpenAI for live mode.
+- **Document receipts:** `asfg/00-governance/docs/documentation-authority.md` asks every role to append an AI-MODIFIED receipt to `.asfg/document-reviews.json`. Only ASFG Admin has done so; no stage role recorded one in SPRINT-014 or SPRINT-015. Ask ASFG Admin whether ordinary stage pages need them, before relying on that ledger.
