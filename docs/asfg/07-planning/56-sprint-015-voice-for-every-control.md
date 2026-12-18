@@ -50,6 +50,8 @@ SPRINT-014 closed unfinished on 17 Dec, by Pablo's choice, with its live runs ca
 
 ## At close
 
+SPRINT-015 closed unfinished on 17 Dec, receipt `9496aaa9`: Pablo said "yes, close it", with the live check incomplete ([review report](sprint-015-review-report.md)).
+
 Page 55 gets a one-line pointer to the catalog: voice now presses a control that moves the day after a yes, which SPRINT-014's `next` refused. The catalog's page 07 asks for this.
 
 ## SPRINT-016: decided, not started

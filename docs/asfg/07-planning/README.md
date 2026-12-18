@@ -10,21 +10,19 @@ flowchart TD
     dc --> s12["SPRINT-012<br/>closed unfinished 13 Dec"]
     s12 --> s13["SPRINT-013 constrained Drive<br/>closed unfinished 17 Dec"]
     s13 --> s14["SPRINT-014 voice commands<br/>closed unfinished 17 Dec"]
-    s14 --> s15["SPRINT-015 voice for<br/>every control, active"]
+    s14 --> s15["SPRINT-015 voice for every control<br/>closed unfinished 17 Dec"]
     classDef ok fill:#dcfce7,stroke:#15803d,color:#1f2937
     classDef warn fill:#fef3c7,stroke:#b45309,color:#1f2937
-    classDef now fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
     class s1 ok
-    class s6,s12,s13,s14 warn
-    class s15 now
+    class s6,s12,s13,s14,s15 warn
 ```
 
-*Figure: The sprints these pages plan. Green: delivered. Amber: closed unfinished. Blue: active. Uncolored: plan pages only.*
+*Figure: The sprints these pages plan. Green: delivered. Amber: closed unfinished. Uncolored: plan pages only.*
 
 ## Where the plan stands on 17 December 2026
 
-- **Active.** SPRINT-015, voice for every control, started on 17 December on `codex/sprint-015-voice-controls`, and Pablo chose to finish it the same day ("Yes, finish it"). Its plan and review report are item 15.
-- **Just closed.** SPRINT-013 and SPRINT-014 both closed unfinished on 17 December. SPRINT-014's live runs carry into SPRINT-015 (S015-AC05).
+- **Just closed.** SPRINT-015, voice for every control, closed unfinished on 17 December, receipt `9496aaa9`: Pablo said "yes, close it", with the live check incomplete. Its plan and review report are item 15. SPRINT-013 and SPRINT-014 also closed unfinished that day.
+- **Next.** No sprint is active. SPRINT-016, a real-time voice conversation beside the send bar, is decided but not started ([page 56](56-sprint-015-voice-for-every-control.md)).
 - **History.** Items 1 to 7 describe the plan as migrated on 30 November 2026. Items 8 to 13 are earlier sprints' planning, kept as history.
 
 ## Pages
@@ -43,7 +41,7 @@ flowchart TD
 12. [Daily-cycle align brief](27-daily-cycle-align-brief.md), the one brief for 02, 03, 04 and 05, with its [direction and questions](28-daily-cycle-align-direction-and-questions.md) and the exact sources with hashes ([08's pages](29-daily-cycle-align-sources-08.md), [the others](30-daily-cycle-align-sources-other.md)). Its result is the [alignment and readiness report](31-daily-cycle-align-report.md), with coverage ([02 to 05](32-daily-cycle-align-coverage-02-05.md), [06 to 08](33-daily-cycle-align-coverage-06-08.md)) and [sources](34-daily-cycle-align-sources-and-direction.md).
 13. [SPRINT-013 planning brief](44-sprint-013-planning-brief.md): hybrid Google access, security and privacy first, with the [owner answers and decisions](45-sprint-013-owner-answers-and-decisions.md), [Pablo's decisions](46-sprint-013-pablos-decisions.md), [registry rows for 00](47-sprint-registry-rows-proposal.md), [current state](48-sprint-013-current-state.md), [scope, order and owners](49-sprint-013-scope-order-and-owners.md) [risks, migration, backlog and the deliverable map](50-sprint-013-risks-migration-and-backlog.md), the [start definition](51-sprint-013-start-definition.md) with its [JSON](51-sprint-013-start-definition.json), the [plan for Pablo](52-sprint-013-plan-for-pablo.md), the [phase 2 gate verdict](53-sprint-013-phase-2-gate-verdict.md), and the [build plan for phases 3 and 4](54-sprint-013-build-plan-phases-3-and-4.md). It closed unfinished on 17 December 2026.
 14. [SPRINT-014 voice commands](55-sprint-014-voice-commands.md): the "Tell LifeBuckets…" bar with four commands and Undo, the align conditions C1 to C11 and the live check, with its [review report](sprint-014-review-report.md). It closed unfinished on 17 December 2026.
-15. [SPRINT-015 voice for every control](56-sprint-015-voice-for-every-control.md): the active sprint's goal, build order and carry-overs, built on 08's [voice catalog](../08-low-level-design/voice/README.md), with its [align conditions and live check](56.1-sprint-015-align-conditions-and-live-check.md) and its [review report](sprint-015-review-report.md).
+15. [SPRINT-015 voice for every control](56-sprint-015-voice-for-every-control.md): the goal, build order and carry-overs, built on 08's [voice catalog](../08-low-level-design/voice/README.md), with its [align conditions and live check](56.1-sprint-015-align-conditions-and-live-check.md) and its [review report](sprint-015-review-report.md). It closed unfinished on 17 December 2026.
 
 ## How to read these pages
 

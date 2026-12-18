@@ -2,6 +2,8 @@
 
 **For** Pablo. **Written by** 07 Planning, which owns this page, on 17 December 2026, before the sprint closed, and refreshed after Codex's review. **Branch** [`codex/sprint-015-voice-controls`](https://github.com/Elustondo-ai/lifebuckets/tree/codex/sprint-015-voice-controls) at [`3827b20`](https://github.com/Elustondo-ai/lifebuckets/commit/3827b20), the last code commit; later commits change documents only. The plan is [page 56](56-sprint-015-voice-for-every-control.md), with its conditions and live check on [page 56.1](56.1-sprint-015-align-conditions-and-live-check.md).
 
+**Closed unfinished** on 17 December 2026, receipt `9496aaa9`. You chose "Yes, finish it", then "Yes, fix first" after Codex's review, then "yes, close it" with the live check incomplete. The receipt passes AC01 to AC04, with gaps on AC03 and AC04, and leaves AC05 and AC06 unverified.
+
 **Goal, in plain words:** say what you would tap, on every daily screen, and watch it happen.
 
 **What you can do now, on lifebuckets-dev, with any account:** say or type to the "Tell LifeBuckets…" bar to work any button, field or mark on the screen, as a tap would, with **Undo**. Set Feel's measures and note, color a row, mark a bucket done, or press a step. A control that moves the day asks for your **yes** first. The bar shows your chosen privacy line before the first send.
@@ -58,8 +60,6 @@ All of catalog pages 01 to 06 are built ([`bb13980`](https://github.com/Elustond
 | AC04 every control, yes before moving the day | **Pass in tests.** L9 hasn't run live. |
 | AC05 SPRINT-014's carry-over | **Not run live.** |
 | AC06 tests, real model, production unchanged | **Tests pass.** Real model: 94.4% and 93.1%, below E6's 95%, accepted by you, with no unasked step. Production is unchanged. The live check is incomplete. |
-
-**Outcome at close:** you chose "Yes, finish it", then "Yes, fix first" after Codex's review. Every control is built, tested and fixed, accuracy is accepted below target, and the live check is incomplete.
 
 ## Decisions made in this sprint, all on 17 December
 
