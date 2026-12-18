@@ -6,7 +6,7 @@ import {FIRST_STEP,ORIGIN_NAMES,STEP_PHASE,useCycle,type CycleContext,type Voice
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 import {findRow,rowName} from './Plan';
 import {menuLabel} from './Menu';
-import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,needsYes,noteAfter,ownLine,plainWords,screenControls,undoOf,type Found} from './controls';
+import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,limitOf,movesDay,needsYes,noteAfter,ownLine,plainWords,screenControls,undoOf,type Found} from './controls';
 
 /** How long a target lights up before the step works it, so the user sees what happens (page 55). */
 export const SHOW_MS=600;
@@ -64,30 +64,30 @@ export default function CommandBar(){
   }else if(isYes(said)){setWords('');heard.current='';return refuse('Nothing is waiting for a yes. Nothing changed.')}
   // The last line stays until a new one replaces it, so its Undo is still there for "undo" (frame.undo).
   sending.current=true;setBusy(true);setProblem(null);
-  const key=v.screenKey;
+  // The command's lifetime is the cycle's, not this bar's: once the screen, the day or the tracker changes, or the
+  // cycle is gone, a late reply does nothing (Codex's review, finding B).
+  const token=v.begin();
   try{
    const answer=await command({...v.about,question:said},screenControls(document,v.goTo).map(f=>f.listed));
-   const now=latest.current.voice;
-   if(!now)return;
-   if(now.screenKey!==key)return refuse('The screen changed, so nothing was done.');
+   if(!v.alive(token))return refuse('The screen changed, so nothing was done.');
    setWords('');
    // The check's refusal goes on the line (R2); any other answer opens in the assistant's sheet.
-   if(!answer.steps.length)return answer.refused?refuse(answer.answer):now.showAnswer(said,answer.answer);
+   if(!answer.steps.length)return answer.refused?refuse(answer.answer):v.showAnswer(said,answer.answer);
    // Anything but a yes cancels what was waiting; the words then went on as a command of their own.
-   await run(said,answer.steps,wait?[cancelled(wait).replace(/\.$/,'')]:[]);
+   await run(said,answer.steps,wait?[cancelled(wait).replace(/\.$/,'')]:[],token);
   }catch(error){
    latest.current.voice?.setResult({kind:'error',line:error instanceof AssistantError?error.message:'Not sent. Try again.'});
   }finally{sending.current=false;setBusy(false);heard.current=''}
  }
  /** Every step is checked against the controls shown now first (R2, R4, C3); one that fails runs none. The steps then
   *  run in order; a last one that moves the day waits for a yes instead (C5). */
- async function run(said:string,steps:CommandStep[],before:string[]){
+ async function run(said:string,steps:CommandStep[],before:string[],token:number){
   const c=latest.current,v=c.voice!,found=screenControls(document,v.goTo);
   const text=steps.find(s=>kindOf(s.control)==='text');
   const note=text?String(found.find(f=>f.listed.name===text.control)?.element.dataset.value??''):'';
   const result=checkSteps(steps,found,{feel:c.address.screen==='check-in',words:said,note});
   if('refused' in result)return refuse(result.refused);
-  const undo:VoiceUndo={place:v.place(),changes:[]},parts=[...before];
+  const undo:VoiceUndo={place:v.place(),changes:[],day:v.now().openDay,tracker:v.now().tracker},parts=[...before];
   for(const {step,found:f} of result.checked){
    if(needsYes(step.control)){
     const ask=askLine(step.control,f.element.dataset.ask??f.label);
@@ -96,7 +96,13 @@ export default function CommandBar(){
     return;
    }
    if(!step.control.startsWith('frame.go:')){light(f.element);await pause(SHOW_MS)}
-   const outcome=await work(step,f,said);
+   // The user may have moved on during the highlight: then nothing more runs (finding B).
+   if(!v.alive(token)){
+    v.setResult({kind:'error',line:doneLine(said,[...parts,'The screen changed, so I stopped'+(undo.changes.length?'.':'. Nothing changed.')]),
+     ...(undo.changes.length?{undo}:{})});
+    return;
+   }
+   const outcome=await work(step,f,said,token);
    if('failed' in outcome){
     v.setResult({kind:'error',line:doneLine(said,[...parts,outcome.failed+(undo.changes.length?'.':'. Nothing changed.')]),
      ...(undo.changes.length?{undo}:{})});
@@ -113,21 +119,29 @@ export default function CommandBar(){
  }
  /** One control, worked as a tap would: a mark through the same queue as the palette, a measure or a note as its
   *  own input sets it, a button pressed. Nothing here is written per button. */
- async function work(step:CommandStep,f:Found,said:string):Promise<Outcome>{
+ async function work(step:CommandStep,f:Found,said:string,token:number):Promise<Outcome>{
   const c=latest.current,v=c.voice!;
   if(f.kind==='mark'){
    const mark=step.control.slice(0,step.control.indexOf(':')) as Mark,itemId=step.control.slice(mark.length+1);
    const row=findRow(c.view,itemId),name=row?rowName(row):itemId,from=f.listed.value as Color,to=step.value as Color;
    if(!c.editable)return {failed:'You can’t change '+name+'’s '+mark+' on this screen'};
+   // The client checks the color this command saw: a tap during the highlight wins (finding C).
    if(from!==to){
     try{await c.actions.setColor({itemId,field:MARK_FIELD[mark],expected:from,color:to})}
-    catch{return {failed:'Couldn’t change '+name}}
+    catch(error){return {failed:(error as {code?:string}).code==='changed'?name+'’s '+mark+' changed meanwhile, so I left it':'Couldn’t change '+name}}
    }
    return {part:name+'’s '+mark+' is now '+to,change:{kind:'mark',itemId,name,field:MARK_FIELD[mark],mark,from,to}};
   }
   if(f.kind==='measure'||f.kind==='text'){
-   const from=f.kind==='measure'?f.listed.value as number|null:f.element.dataset.value??'';
+   // Built and checked from the value shown now, just before it applies (findings C and D): a value the user changed
+   // during the highlight is left alone, and a text never passes its limit.
+   // Read by its name from the page as it is now: a slider set by hand is drawn as another element.
+   const now=shownValue(step.control);
+   if(now===undefined||now!==(f.kind==='measure'?f.listed.value:f.snapshot??''))return {failed:f.label+' changed meanwhile, so I left it'};
+   const from=now;
    const to=f.kind==='measure'?step.value as number|null:noteAfter(from as string,step.value as NoteMode,step.text??'');
+   if(f.kind==='text'&&(to as string).length>limitOf(step.control))
+    return {failed:'That would make '+f.label.toLowerCase()+' longer than '+limitOf(step.control)+' characters'};
    if(!v.setValue(step.control,to))return {failed:'Couldn’t change '+f.label};
    const part=f.kind==='measure'?f.label+(to===null?' not set':' '+to+' of 10'):
     step.value==='clear'?f.label+' cleared':f.label+(step.value==='add'?' added':' replaced')+': “'+step.text+'”';
@@ -145,6 +159,7 @@ export default function CommandBar(){
    // The menu entry, as the user would press it; a step of today's phase opens as a step, any other as a view (C5).
    const screen=step.control.slice('frame.go:'.length);
    v.setMenuOpen(true);await pause(SHOW_MS/2);
+   if(!v.alive(token)){v.setMenuOpen(false);return {failed:'The screen changed, so I stopped'}}
    const item=document.querySelector<HTMLElement>(`.menu-panel [data-control="${CSS.escape(step.control)}"]`);
    if(!item||!isShown(item)||!isEnabled(item)){v.setMenuOpen(false);return {failed:menuLabel(screen)+' isn’t in the menu here'}}
    light(item);await pause(SHOW_MS);item.click();
@@ -172,8 +187,9 @@ export default function CommandBar(){
   if(wait.undo)return void undoLast(wait.undo,true);
   const f=screenControls(document,v.goTo).find(x=>x.listed.name===wait.control);
   if(!f)return refuse('You can’t do that on this screen now. Nothing changed.');
-  const before=c.phase,place=v.place(),key=v.screenKey;
+  const before=c.phase,place=v.place(),key=v.screenKey,token=v.begin();
   light(f.element);await pause(SHOW_MS);
+  if(!v.alive(token))return refuse('The screen changed, so nothing was done.');
   f.element.click();
   // A control that asks without moving the day, such as Discard, is done once pressed, with no Undo.
   if(!movesDay(wait.control!))return v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed'])});
@@ -194,7 +210,7 @@ export default function CommandBar(){
   const backOne=moved&&before!==null&&after!==null&&phases.indexOf(after)===phases.indexOf(before)-1;
   // Close day is final: the registry gives it no Undo.
   const undoable=(forward||backOne)&&undoOf(wait.control!)!=='none';
-  const undo:VoiceUndo={place,changes:undoable?[{kind:'day',from:before,to:after}]:[]};
+  const undo:VoiceUndo={place,changes:undoable?[{kind:'day',from:before,to:after}]:[],day:v.now().openDay,tracker:v.now().tracker};
   v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(undoable?{undo}:{})});
  }
  /** Undo (R5, C6): each change back, newest first, expecting what the command set; one that changed since is left
@@ -202,6 +218,9 @@ export default function CommandBar(){
  async function undoLast(undo:VoiceUndo,confirmed=false){
   const c=latest.current,v=c.voice;
   if(!v)return;
+  // An Undo acts only on the day and tracker it was made on (Codex's review, finding C).
+  if(v.now().openDay!==undo.day||v.now().tracker!==undo.tracker)
+   return v.setResult({kind:'error',line:'That Undo was for another day, so nothing changed.'});
   const day=undo.changes.find(change=>change.kind==='day');
   if(day&&!confirmed){
    const where=ORIGIN_NAMES[(undo.place.address??{screen:FIRST_STEP[day.from??'feel']}).screen];

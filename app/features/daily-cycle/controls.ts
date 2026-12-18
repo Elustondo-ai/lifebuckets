@@ -62,7 +62,8 @@ export function shownColor(button:Element):Color|null{
 }
 
 /** One control the screen shows: what the command route is told, the element a step lights and works, and its kind. */
-export interface Found {listed:ListedControl;element:HTMLElement;kind:Kind;label:string}
+/** `snapshot`: a text's words when the screen was read, so a step can tell they changed before it applies (finding D). */
+export interface Found {listed:ListedControl;element:HTMLElement;kind:Kind;label:string;snapshot?:string}
 /** What the line calls a control: its `data-label`, else the words it shows, as SPRINT-014's line did. */
 function label(element:HTMLElement){
  return (element.dataset.label??(element.textContent?.trim()||element.getAttribute('aria-label'))??'').trim();
@@ -78,7 +79,8 @@ export function screenControls(root:ParentNode,goTo:readonly string[]):Found[]{
  const found=new Map<string,Found>();
  const add=(name:string,element:HTMLElement,kind:Kind,value?:number|null|Color,text?:string)=>{
   if(found.has(name)||!isShown(element)||!isEnabled(element))return;
-  found.set(name,{listed:{name,enabled:true,...(value!==undefined?{value}:{})},element,kind,label:text??label(element)});
+  found.set(name,{listed:{name,enabled:true,...(value!==undefined?{value}:{})},element,kind,label:text??label(element),
+   ...(kind==='text'?{snapshot:element.dataset.value??''}:{})});
  };
  for(const element of root.querySelectorAll<HTMLElement>('[data-control]')){
   const name=element.dataset.control!,kind=kindOf(name);

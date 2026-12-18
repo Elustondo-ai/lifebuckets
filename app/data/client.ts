@@ -626,6 +626,11 @@ function changeable(){
  if(!r.local&&!r.trusted&&(state.offline||!navigator.onLine))throw new ActionError(NOT_SAVED+' Reconnect and try again.','offline');
  return {r,user,view};
 }
+/** Whether the caller saw another color than the row shows now, queued changes included (Codex's review, finding C):
+ *  a change is checked against what its caller saw, apart from the value the queue started from, which it keeps. */
+export function expectedMismatch(row:{status:string;actionStatus:string},field:ColorField,expected:string):boolean{
+ return (field==='status'?row.status:row.actionStatus)!==expected;
+}
 /** A row as the screens show it, queued changes included. */
 export function shownRow(view:MapView,itemId:string):MapRow|undefined{
  for(const g of view.groups){if(g.category.itemId===itemId)return g.category;for(const b of g.buckets){if(b.itemId===itemId)return b;const s=b.subBuckets.find(x=>x.itemId===itemId);if(s)return s}}
@@ -668,6 +673,8 @@ export async function setColor(edit:ColorEdit):Promise<void>{
  if(field==='day'&&!view.openDay)throw new ActionError('Open a day first.','no_day');
  const row=shownRow(view,edit.itemId);
  if(!row)throw new ActionError(NOT_SAVED,'unknown_item');
+ // A tap or a command made between the caller's look and this change wins: nothing is overwritten (finding C).
+ if(expectedMismatch(row,edit.field,edit.expected))throw new ActionError('This color changed meanwhile. Nothing changed.','changed');
  const openDay=field==='day'?view.openDay!:undefined;
  const from=fromFor(r.sync?.entries()??[],edit.itemId,field,openDay,field==='day'?row.actionStatus:row.status);
  if(from==='unknown')throw new ActionError('This color can be changed only in your tracker.','unknown');

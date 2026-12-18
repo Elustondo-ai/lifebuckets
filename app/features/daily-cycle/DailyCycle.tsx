@@ -152,7 +152,8 @@ export interface CycleContext {
 /** SPRINT-014's command bar (page 55): where the user was, so Undo can go back (C6), and the last command's line,
  *  kept here so it outlives the screen a step changes. */
 export interface Place {address:Address|null;stack:Origin[];last:Address|null;menu:boolean;older?:string|null}
-export interface VoiceUndo {place:Place;changes:Change[]}
+/** `day` and `tracker`: the open day and the tracker the Undo was made on; it never acts on another (Codex, finding C). */
+export interface VoiceUndo {place:Place;changes:Change[];day:string|null;tracker:string}
 export interface VoiceResult {kind:'done'|'refused'|'error';line:string;undo?:VoiceUndo}
 /** A step that moves the day, or an Undo that would, waiting for a spoken or typed yes on this screen (R3, C3). */
 export type VoicePending={screenKey:string;ask:string}&({control:string;undo?:undefined}|{undo:VoiceUndo;control?:undefined});
@@ -164,7 +165,10 @@ export interface VoiceControls {
  /** The menu's screens, each `frame.go:{screen}` while the menu button is shown. */
  goTo:readonly string[];
  /** The cycle as it is now, for a bar whose screen a step has since replaced. */
- now:()=>{phase:Phase|null;busy:boolean;screenKey:string};
+ now:()=>{phase:Phase|null;busy:boolean;screenKey:string;openDay:string|null;tracker:string};
+ /** A command's lifetime, held here rather than in the bar (Codex, finding B): `begin` takes a token, and `alive` is
+  *  false once the screen, the open day or the tracker changed, or the cycle is gone, so a late reply does nothing. */
+ begin:()=>number;alive:(token:number)=>boolean;
  place:()=>Place;restore:(place:Place)=>void;setMenuOpen:(open:boolean)=>void;
  /** What a command says about this screen, as a question would (05's page 23), and the key that changes with it. */
  about:Omit<AskRequest,'question'>;screenKey:string;
@@ -308,7 +312,9 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const [asking,setAsking]=useState(false),[shown,setShown]=useState<string[]>([]);
  const [answered,setAnswered]=useState<{words:string;answer:string}|null>(null),[voiceResult,setVoiceResult]=useState<VoiceResult|null>(null);
  const [voicePending,setPending]=useState<VoicePending|null>(null),setters=useRef(new Map<string,(value:unknown)=>void>());
- const nowRef=useRef<{phase:Phase|null;busy:boolean;screenKey:string}>({phase:null,busy:false,screenKey:''});
+ const nowRef=useRef<{phase:Phase|null;busy:boolean;screenKey:string;openDay:string|null;tracker:string}>(
+  {phase:null,busy:false,screenKey:'',openDay:null,tracker:''});
+ const generation=useRef(0);
  const [thinking,setThinking]=useState<{day:string;ids:string[]}|null>(null);
  const landing=useRef<Address|null>(null),scrollTo=useRef<number|null>(null);
  // The stored phase this page last showed: undefined until the first render, so a link opened at another phase's step
@@ -339,7 +345,8 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
  const editable=canMark&&!plainMarks;
  const thinkingIds=thinking&&thinking.day===view.openDay?thinking.ids:thinkingList(view,shownAddress.item);
  const screenKey=addressQuery(shownAddress)+' '+(phase??noDay);
- nowRef.current={phase,busy,screenKey};
+ const trackerKey=mode+':'+(registration?.regId??'');
+ nowRef.current={phase,busy,screenKey,openDay:view.openDay,tracker:trackerKey};
  const firstRender=useRef(true);
  useEffect(()=>{
   setError('');setAsking(false);
@@ -354,6 +361,12 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   }
  },[screenKey]);
  useEffect(()=>{setDraft(null)},[view.openDay]);
+ // A command in flight dies with its screen, its day or its tracker, and with this cycle (Codex, finding B).
+ useEffect(()=>{generation.current++},[screenKey,view.openDay,trackerKey]);
+ useEffect(()=>()=>{generation.current++},[]);
+ // An Undo and a waiting yes belong to their day and tracker: another day shows no old Undo (finding C).
+ const firstDay=useRef(true);
+ useEffect(()=>{if(firstDay.current){firstDay.current=false;return}setVoiceResult(null);setPending(null)},[view.openDay,trackerKey]);
  // The phase moved elsewhere (a 409 changed, or a read after coming back online): show its current step (DC-07, DC-12).
  useEffect(()=>{if(moved&&phase)commit({screen:FIRST_STEP[phase]},[],false,{screen:FIRST_STEP[phase]})},[moved]);
  // A landing shown while an event is answered doesn't count: if the event fails with 409 changed, the step this page
@@ -435,6 +448,7 @@ export default function DailyCycle({view,offline:savedAt,online=true,notice,pend
   setValue:(control,value)=>{const set=setters.current.get(control);if(!set)return false;set(value);return true},
   register:(control,set)=>{if(set)setters.current.set(control,set);else setters.current.delete(control)},
   goTo:menuScreens(phase),now:()=>nowRef.current,
+  begin:()=>generation.current,alive:token=>token===generation.current,
   about:{...askFor(shownAddress,shown,draft),storedNote:view.cycle.checkIn?.note??null},
   place:()=>({address,stack,last,menu,older:oldShown}),
   restore:p=>{setMenu(p.menu);setOldShown(p.older??null);scrollTo.current=0;commit(p.address,p.stack,true,p.last)},

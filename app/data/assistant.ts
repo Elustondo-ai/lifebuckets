@@ -18,6 +18,14 @@ const NO_CONNECTION='The assistant needs a connection.';
 const NO_REPLY='No reply received. Please try again.';
 const NO_DICTATION="Dictation isn't available right now. Type instead.";
 const BAD_RECORDING='Use a supported recording up to 1 MB.';
+const NOT_SAVED_YET='Your latest changes haven’t reached your tracker yet, so the assistant can’t read this screen. Try again once Sync says Saved.';
+/** Sends the queue first and waits for a confirmed save (Codex's review, finding E): the server reads the tracker, so a
+ *  queue that times out, fails, pauses or is offline would let it read something other than the screen. */
+async function savedFirst(d:AssistantDeps){
+ let result:unknown;
+ try{result=await d.saveQueue()}catch{result='failed'}
+ if(result==='timeout'||result==='failed'||result==='paused'||result==='offline')throw new AssistantError(NOT_SAVED_YET);
+}
 
 /** What the page sends with a question: the screen's name and step, the Item IDs it shows, and on Feel only the
  *  check-in not yet sent. The server reads those rows from the tracker itself. Names are lowercase, such as `feel`,
@@ -80,7 +88,7 @@ async function post(deps:AssistantDeps,path:string,body:unknown,fallback:string)
 export async function ask(request:AskRequest,deps:Partial<AssistantDeps>={}):Promise<string>{
  const body=askBody(request),d=await resolve(deps);
  if(!d.online())throw new AssistantError(NO_CONNECTION);
- try{await d.saveQueue()}catch{}
+ await savedFirst(d);
  const answer=(await post(d,'/api/chatkit/ask',body,NOT_SENT)).answer;
  if(typeof answer!=='string'||!answer.trim())throw new AssistantError(NO_REPLY);
  return answer;
@@ -104,7 +112,7 @@ export function commandBody(request:AskRequest,controls:ListedControl[]):Record<
 export async function command(request:AskRequest,controls:ListedControl[],deps:Partial<AssistantDeps>={}):Promise<CommandAnswer>{
  const body=commandBody(request,controls),d=await resolve(deps);
  if(!d.online())throw new AssistantError(NO_CONNECTION);
- try{await d.saveQueue()}catch{}
+ await savedFirst(d);
  const value=await post(d,'/api/chatkit/command',body,NOT_SENT);
  const steps=commandSteps(value.steps),answer=typeof value.answer==='string'?value.answer.trim():'';
  if(steps===null)return {steps:[],answer:NOT_UNDERSTOOD,refused:true};

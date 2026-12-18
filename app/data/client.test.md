@@ -20,3 +20,5 @@ flowchart LR
 | Still to do after Done | The color before Done while queued, else yellow. | UI model 20 |
 
 Run with `npm run test:unit`.
+
+**Codex's review (17 Dec).** Written to fail first: `expectedMismatch` accepts the color a row shows now, queued changes included, and refuses any other, for the square and the circle alike (finding C).

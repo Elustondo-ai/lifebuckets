@@ -11,3 +11,4 @@
 | Lists that can't go | Empty, a name twice, over 200, or a body over 24 KB throw before sending. |
 | Wrong shapes | Steps of the wrong shape become "I didn't understand that. Nothing changed.", with no step and `refused`; the server's `refused` passes through. |
 | Answers and refusals | A question's answer passes through; the server's 429 is an `AssistantError` with its message. |
+| A confirmed save first | Codex's finding E, written to fail first: a queue that times out, fails, pauses or is offline stops the command, and nothing is sent. |

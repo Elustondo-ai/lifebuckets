@@ -41,5 +41,11 @@
 | Close | Page 06, C3 | "not today for Mind" on a row to resolve, with Undo; "back to Do" asks first and the yes lands on Do. |
 | Close day | Page 06, C3 | Its yes names the day; "no" leaves the day open and writes nothing. |
 | Closed | Page 06, C3 | "plan tomorrow" asks first and the yes lands on Awareness; its Undo asks "Say yes to undo opening." and the yes returns to Closed. |
+| Codex B | Review, 17 Dec | Written to fail first: a reply that arrives after the user tapped to another screen is refused, and the screen stays. |
+| Codex C, a tap during the highlight | Review | Written to fail first: the tap's yellow wins, and the command leaves the square, saying so. |
+| Codex C, another day | Review | Written to fail first: once another device closes the day and opens today, the old Undo is gone. |
+| Codex D | Review | Written to fail first: typing during the highlight never takes the note past 280; the command leaves it. |
+| Codex C, a tap before Undo | Review | Undo leaves the tap's color and says "Couldn't undo Mind: it changed." |
+| Codex C, a slider set by hand | Review | During the highlight, the hand-set Energy 5 stays, and the command says so. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

@@ -18,4 +18,6 @@ flowchart LR
 | Dictation | A WebM recording goes as `input.transcribe` in base64 with its type, and only the text comes back. | AC31 |
 | Dictation refusals | A WAV file or a recording over 1 MB is refused before any request. A failed request, an empty text or a 503 gives the field's message or the server's. | AC31 |
 
+| A confirmed save first | Codex's finding E, written to fail first: a queue that times out, fails, pauses or is offline stops the question, and nothing is sent. | E |
+
 Run with `npm run test:unit`. The sheet, the field microphones and the simulated provider are T8's and T9's.

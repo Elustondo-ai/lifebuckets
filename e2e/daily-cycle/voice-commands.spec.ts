@@ -734,3 +734,26 @@ test('Codex D: the note is checked again just before it changes, so typing durin
  expect((await note(page).inputValue()).length).toBeLessThanOrEqual(280);
  await expect(line(page)).toContainText('Nothing changed');
 });
+
+test('Codex C: a tap after a command, then its Undo: the Undo leaves the tap\'s color and says why',async({page})=>{
+ await load(page,'plan','/?step=planning&category=a');
+ const square=page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/});
+ await say(page,'mark Mind red');
+ await expect(square).toHaveAttribute('aria-label',/: red/);
+ await square.click();
+ await expect(square).toHaveAttribute('aria-label',/: yellow/);
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Couldn’t undo Mind: it changed.');
+ await expect(square).toHaveAttribute('aria-label',/: yellow/);
+});
+
+test('Codex C: a slider set by hand during the highlight is left as the user set it',async({page})=>{
+ await load(page,'feel','/?step=check-in');
+ await bar(page).fill('my energy is low');await bar(page).press('Enter');
+ await expect(page.locator('[data-control="check-in.energy"].voice-target')).toBeVisible();
+ await page.getByRole('button',{name:'Energy, not set'}).click();
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','5');
+ await expect(line(page)).toContainText('Energy changed meanwhile, so I left it. Nothing changed.');
+ await page.waitForTimeout(800);
+ await expect(hook(page,'check-in.energy')).toHaveAttribute('data-value','5');
+});
