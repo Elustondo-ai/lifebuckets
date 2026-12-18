@@ -8,4 +8,4 @@
 | Feel's hooks (E4) | Each measure shows its value (empty for Not set) and label; the note and both bar buttons are named. The body calls Feel `feel` while the code calls it `check-in` (C4). |
 | The page's checks | Each kind takes only its values. A control not shown gets R2's line. A button, and so a day move, comes last. Feel allows five steps, other screens three. A note's words must have been said, and the note must still fit at 280 characters (C7). A note adds on a new line, replaces or clears (Q3). |
 | The yes (C3) | "Yes.", "okay" and "Go ahead" count; "yes and set stress to 10", "yesterday" and "start planning" don't. The 12 controls are known, and Start planning asks "Say yes to start planning." |
-| The notice (C10) | The bar's line is the condition's text, word for word. |
+| The notice (C10) | The bar's line is the one Pablo chose on 17 December, word for word. |

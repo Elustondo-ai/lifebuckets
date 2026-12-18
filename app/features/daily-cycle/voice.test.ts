@@ -190,7 +190,7 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
 });
 
 describe('the notice (C10)',()=>{
- it('says where the words go, what OpenAI keeps, and that it asks before moving the day',()=>{
-  expect(PRIVACY).toBe('Your words and this screen go to OpenAI, which doesn’t train on them and may hold them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.');
+ it('says where the information stays, where the words go, what OpenAI keeps, and that it asks before moving the day',()=>{
+  expect(PRIVACY).toBe('Your information stays in your Google Drive and this browser; LifeBuckets’ servers keep only your account and links to your files, never what’s in them. Your words and this screen go to OpenAI to answer; it may keep them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.');
  });
 });

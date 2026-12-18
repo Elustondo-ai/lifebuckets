@@ -8,7 +8,7 @@
 
 | Part | Behaviour |
 | --- | --- |
-| Sheet | A dialog "Assistant" titled "Assistant · about {screen}", with "Your question and this screen go to OpenAI to answer. OpenAI doesn't train on them and may hold them up to 30 days for abuse checks." (C10, since "Nothing is kept" overstated it) |
+| Sheet | A dialog "Assistant" titled "Assistant · about {screen}", with "Your information stays in your Google Drive and this browser; LifeBuckets' servers keep only your account and links to your files, never what's in them. Your question and this screen go to OpenAI to answer; it may keep them up to 30 days for abuse checks." (C10, in the words Pablo chose on 17 December; "Nothing is kept" overstated it) |
 | Listening | "Listening… tap the red button to stop." and the words as heard, from [dictation](DictationField.md); "Or type here…" switches to typing. |
 | Check | "Check what was heard. Fix any word, then Send.", Discard and Send ("Sending…"); a failure says "Not sent. Try again." |
 | Answer | The words in quotes, the answer, and "Close, or leave this screen, and LifeBuckets forgets the conversation." |

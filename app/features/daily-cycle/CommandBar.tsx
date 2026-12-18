@@ -12,8 +12,8 @@ import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,needsYes
 export const SHOW_MS=600;
 const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 function light(element:Element){element.classList.add('voice-target');setTimeout(()=>element.classList.remove('voice-target'),SHOW_MS*2)}
-/** SPRINT-015's notice (C10), shown while the bar is in use, so before the first send. */
-export const PRIVACY='Your words and this screen go to OpenAI, which doesn’t train on them and may hold them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.';
+/** The notice (C10, in the words Pablo chose on 17 December), shown while the bar is in use, so before the first send. */
+export const PRIVACY='Your information stays in your Google Drive and this browser; LifeBuckets’ servers keep only your account and links to your files, never what’s in them. Your words and this screen go to OpenAI to answer; it may keep them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.';
 const MARK_FIELD:Record<Mark,ColorField>={circle:'status',square:'actionStatusDay'};
 const capital=(text:string)=>text[0].toUpperCase()+text.slice(1);
 /** "Say yes to start planning." becomes "Start planning cancelled." */

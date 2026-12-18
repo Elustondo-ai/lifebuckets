@@ -45,8 +45,8 @@ test('GS-26: words that are no command get a read-only answer about what this sc
  // SPRINT-014: the command bar replaced the round microphone; a question goes to the command route and gets no step.
  const bar=page.getByRole('textbox',{name:'Tell LifeBuckets what to do',exact:true});
  await bar.focus();
- // SPRINT-015's notice (C10), before the first send.
- await expect(page.getByText('Your words and this screen go to OpenAI, which doesn’t train on them and may hold them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.')).toBeVisible();
+ // The notice (C10, in the words Pablo chose on 17 December), before the first send.
+ await expect(page.getByText('Your information stays in your Google Drive and this browser; LifeBuckets’ servers keep only your account and links to your files, never what’s in them. Your words and this screen go to OpenAI to answer; it may keep them up to 30 days for abuse checks. It acts only when you ask, and asks before moving your day.')).toBeVisible();
  await bar.fill('Mark Mind done');await bar.press('Enter');
  const sheet=page.getByRole('dialog',{name:'Assistant'});
  await expect(sheet).toContainText('This is a simulated answer for local testing. I read this screen only.');
