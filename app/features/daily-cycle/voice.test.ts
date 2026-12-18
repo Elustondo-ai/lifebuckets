@@ -72,21 +72,28 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
   for(const control of used)expect([...built].some(name=>covers(name,control)),control+' is not built').toBe(true);
  });
  it('finds a hook on the screen for every built control',()=>{
+  const planned=makeMapView({openDay:TODAY,cycle:view('plan').cycle,rows:ROWS.map(row=>row.itemId==='A1'||row.itemId==='B1'?{...row,actionStatusDay:'yellow' as const}:row),
+   readAt:TODAY+'T12:00:00Z'});
   const feel=render('feel',{screen:'check-in'}),plan=render('plan',{screen:'planning',category:'a'}),inMenu=menu();
   const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true})+render('new-day',{screen:'new-day'},dayView(null,'new-day'))+
    render('plan',{screen:'day-left-open'},dayView('2026-12-05','plan'))+render('feel',{screen:'awareness'})+render('feel',{screen:'awareness',detail:'reds'})+
-   render('plan',{screen:'overview'})+render('plan',{screen:'thinking'},makeMapView({openDay:TODAY,cycle:view('plan').cycle,
-    rows:ROWS.map(row=>row.itemId==='A1'?{...row,actionStatusDay:'yellow' as const}:row),readAt:TODAY+'T12:00:00Z'}));
+   render('plan',{screen:'overview'})+render('plan',{screen:'thinking'},planned)+render('plan',{screen:'thinking',item:'A1'},planned)+render('plan',{screen:'thinking',list:'end'},planned)+
+   render('plan',{screen:'workspace',view:true,item:'A2'})+render('plan',{screen:'tree',view:true,category:'a'});
   // Hooks drawn only after a tap or a command (an open panel, the line's Undo, an older day's notice) are found in
   // the source, as written on the element.
-  const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day'];
+  const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day','workspace.keep-mine','workspace.discard'];
   const source=readdirSync('app/features/daily-cycle').filter(f=>f.endsWith('.tsx')).map(f=>readFileSync('app/features/daily-cycle/'+f,'utf8')).join('\n');
   for(const name of built){
    if(name==='frame.go:{screen}')for(const screen of menuScreens('feel'))expect(inMenu).toContain('data-control="frame.go:'+screen+'"');
    else if(name==='frame.group:{phase}')expect(plan).toContain('data-control="frame.group:feel"');
    else if(name==='square:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Action for Mind:/);
    else if(name==='circle:{itemId}')expect(plan).toMatch(/data-code="A1"[^]*?class="color-trigger[^"]*"[^>]*aria-label="Status for Mind:/);
-   else if(later.includes(name))expect(source,name+' has no hook').toContain('data-control="'+name+'"');
+   else if(later.includes(name))expect(source,name+' has no hook').toMatch(new RegExp('data-control=[^>]*[\'"]'+name.replace(/[.]/g,'\\.')+'[\'"]'));
+   // Found from the page rather than named on it (controls.ts): the bar's outlined buttons, and the tree's rows.
+   else if(name==='frame.next')expect(html).toContain('class="bar-next outline"');
+   else if(name==='frame.back')expect(html).toContain('class="bar-back outline"');
+   else if(name==='tree.category:{categoryId}')expect(html).toMatch(/class="category-list life-map"[^]*?class="category-row" data-code="A"/);
+   else if(name==='tree.children:{itemId}')expect(html).toMatch(/class="category-list life-map"[^]*?class="children-toggle"/);
    else if(name.includes('{'))expect(html,name+' has no hook').toContain('data-control="'+name.slice(0,name.indexOf('{')));
    else expect(html,name+' has no hook').toContain('data-control="'+name+'"');
   }
@@ -174,7 +181,7 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
   expect(movesDay('check-in.back')||movesDay('frame.next')||movesDay('frame.go:do')).toBe(false);
   expect(askLine('check-in.start-planning')).toBe('Say yes to start planning.');
   expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBe('press');
-  expect(kindOf('thinking.next')).toBeUndefined();
+  expect(kindOf('do.done:A1')).toBeUndefined();
   expect(askLine('frame.group:feel','Opening')).toBe('Say yes to move the day back to Opening.');
  });
 });

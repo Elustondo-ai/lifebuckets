@@ -15,3 +15,5 @@
 Exports `selectedRows(view)` and `crumbOf(view, row, ids)`.
 
 **Sprint 012.** A step's row is `GuidedRow`, and its For today group offers Not today (D5).
+
+**Voice (SPRINT-015, catalog page 05).** In the list, each category's disclosure is `thinking.group:{itemId}` (Undo presses it again), each row is `thinking.item:{itemId}`, the forward button is `thinking.start`, and the back button is `thinking.back`. The list names its categories among the Item IDs it shows, so "collapse Life" finds the group. At a step, Skip is `thinking.skip`, and the bar's buttons are `thinking.back` and `thinking.next`. Start Do is `thinking.start-do`, which moves the day and so waits for a yes. The step's row, reflection and For today come from `GuidedRow`, `ReflectionField` and `TodayChoices`.

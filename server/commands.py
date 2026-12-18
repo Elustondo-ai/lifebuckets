@@ -14,7 +14,10 @@ NOT_SET = "not-set"
 # Controls that take a value: Feel's four measures (0 to 10, or Not set), and the note, which keeps the user's words.
 MEASURE_CONTROLS = frozenset("check-in." + name for name in MEASURES)
 TEXT_LIMITS = {"check-in.note": 280}
+REFLECTION_LIMIT = 1000          # a reflection, `reflection:{itemId}` (catalog page 05)
 NOTE_MODES = ("add", "replace", "clear")
+# `today:{itemId}` takes one of For today's choices: done, still to do, or not today (catalog page 05).
+CHOICES = ("done", "still", "not-today")
 # The catalog's `{kind}:{itemId}` forms. A square is today's plan, a circle the lucket's condition; both take a color.
 MARK_KINDS = ("square", "circle")
 ITEM_KINDS = (*MARK_KINDS, "name", "children", "reflection", "today")
@@ -57,7 +60,7 @@ OWN_WORDS = {
     "awareness.undo-opening": ('undo', 'didn t mean', 'unopen'),
     "check-in.start-planning": ('start planning', 'let s plan', 'lets plan', 'start', 'continue', 'next', 'go on'),
     "overview.back-to-feel": ('back', 'redo', 'check in'),
-    "thinking.start-do": ('start',),
+    "thinking.start-do": ('start', 'ready'),
     "do.back-to-plan": ('back',),
     "do.go-to-close": ('close', 'next', 'continue'),
     "close.back-to-do": ('back',),
@@ -91,15 +94,24 @@ def item_of(name):
 
 
 def kind_of(name):
-    """measure, text, mark or press: what a control takes, by its name alone."""
+    """measure, text, mark, choice or press: what a control takes, by its name alone."""
     if name in MEASURE_CONTROLS:
         return "measure"
     if name in TEXT_LIMITS:
         return "text"
     form = ITEM_CONTROL.fullmatch(name)
-    if form and not SCREEN_CONTROL.fullmatch(name) and form.group(1) in MARK_KINDS:
-        return "mark"
+    if form and not SCREEN_CONTROL.fullmatch(name):
+        if form.group(1) in MARK_KINDS:
+            return "mark"
+        if form.group(1) == "reflection":
+            return "text"
+        if form.group(1) == "today":
+            return "choice"
     return "press"
+
+
+def text_limit(name):
+    return TEXT_LIMITS.get(name, REFLECTION_LIMIT)
 
 
 def moves_day(name):
@@ -166,7 +178,7 @@ COMMAND_INSTRUCTIONS = (
     "\"high motivation\" is 7, not 9; \"really high stress\" is 9; full of energy is 9, never 10; with energy not "
     "set, \"slightly more energy\" is 6; with mood at 6, \"slightly less mood\" is 5; with stress at 3, \"a little "
     "more stress\" is 4.\n"
-    "- check-in.note is the note: value is \"add\", which adds the user's words to the end of the note whatever it "
+    "- check-in.note and every reflection:{itemId} are texts. check-in.note is the note: value is \"add\", which adds the user's words to the end of the note whatever it "
     "holds now, unless the user says replace (\"replace\") or clear or empty (\"clear\"). text is the note's words "
     "exactly as the user said them, without the command itself (for \"note: slept badly\", text is \"slept "
     "badly\"): never rewrite, translate, shorten or correct them. For clear, text is empty. Only the note takes text.\n"
@@ -198,6 +210,15 @@ COMMAND_INSTRUCTIONS = (
     "buttons (\"next category\", \"go back\"); name:{itemId} opens a row's page (\"open Mind's page\"); "
     "children:{itemId} opens a parent's page to plan its sub-buckets. The meanings work as colors: warning is "
     "yellow, under control is green, done is blue, bad if missed is red, not planned is white.\n"
+    "- Detailed thinking: thinking.item:{itemId} goes to that bucket's step (\"go to Fasting\"); thinking.group:{itemId} "
+    "opens or closes a category of the list; thinking.start works \"Start: …\"; thinking.next and thinking.back are a "
+    "step's forward and back buttons; thinking.skip skips to the list's end; thinking.start-do starts Do and moves the "
+    "day. Shared rows, on detailed thinking, a bucket's page and Close: today:{itemId} takes done (\"Mind is done for "
+    "today\"), still (\"Body is still to do\") or not-today (\"not today for Health\"); reflection:{itemId} is the "
+    "row's reflection, a text like the note (add, replace or clear, the user's own words; \"for Mind: a 20-minute "
+    "walk\" adds \"a 20-minute walk\"). A bucket's page: workspace.keep-mine and workspace.discard answer a refused "
+    "reflection. The tree: tree.category:{itemId} opens or closes a category, tree.children:{itemId} shows or hides "
+    "a bucket's sub-buckets, and name:{itemId} opens a row's page.\n"
     "- On every screen: frame.back is the bar's back button, for \"go back\" or \"previous\", when it is listed; "
     "where the back button has its own name, such as check-in.back, use that name instead. frame.return leaves a "
     "view, for \"return\" or \"take me back to where I was\". \"Go to\", \"show me\" or \"open\" a screen is "
@@ -220,7 +241,7 @@ COMMAND_INSTRUCTIONS = (
     "anything else, give no step and answer briefly in say, in the language of the question. With steps, say is one "
     "short sentence of what you did.")
 
-VALUES = ("", *(str(n) for n in range(MEASURE_HIGH + 1)), NOT_SET, *COLORS, *NOTE_MODES)
+VALUES = ("", *(str(n) for n in range(MEASURE_HIGH + 1)), NOT_SET, *COLORS, *NOTE_MODES, *CHOICES)
 # Plain strings only, with "" for an unused field: nothing nullable, which strict structured output always accepts.
 # The schema stays the same for every screen, so OpenAI compiles it once; the list itself is checked here.
 STEP_SCHEMA = {
@@ -350,7 +371,9 @@ def check(result, context, words):
             if not any(said_in(word, heard) for word in CLEAR_WORDS):
                 return [], NOT_SAFE    # rule 2: a note is cleared only when the user says so
             steps.append({"control": name, "value": "clear", "text": ""})
-        elif kind == "text" and value in ("add", "replace") and text.strip() and len(text.strip()) <= TEXT_LIMITS[name] \
+        elif kind == "choice" and value in CHOICES:
+            steps.append({"control": name, "value": value})
+        elif kind == "text" and value in ("add", "replace") and text.strip() and len(text.strip()) <= text_limit(name) \
                 and said_in(plain(text), heard):
             # Rule 2: replace only when the words outside the note's own text say so; otherwise add (Q3).
             rest = f" {heard} ".replace(f" {plain(text)} ", " ", 1)
@@ -359,7 +382,7 @@ def check(result, context, words):
             steps.append({"control": name})      # a button takes nothing: a stray value or text is dropped
         else:
             return [], NOT_SAFE
-    if any(s["control"] in TEXT_LIMITS and s["value"] != "clear" for s in steps):
+    if any(kind_of(s["control"]) == "text" and s["value"] != "clear" for s in steps):
         # Rule 4: words for a note are never also a reason to move the day.
         steps = [s for s in steps if not moves_day(s["control"])]
     return steps, say

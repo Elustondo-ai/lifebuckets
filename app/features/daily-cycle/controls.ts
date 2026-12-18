@@ -1,7 +1,7 @@
 import type {ListedControl} from '../../data/assistant';
 import {colors,type Color} from '../../data/model';
-import type {CommandStep,NoteMode} from '../../data/commands';
-import {MAX_STEPS,MAX_STEPS_ON_FEEL} from '../../data/commands';
+import type {CommandStep,NoteMode,TodayChoice} from '../../data/commands';
+import {MAX_STEPS,MAX_STEPS_ON_FEEL,TODAY_CHOICES} from '../../data/commands';
 import table from './voice-phrases.json';
 
 /** Voice for every control (SPRINT-015, 08's voice catalog): which controls the current screen shows, by their stable
@@ -9,10 +9,11 @@ import table from './voice-phrases.json';
  *  the table doesn't name is never listed. A screen gives a control its name with `data-control` (and `data-value`
  *  where it has one); a row's marks are found inside its `data-code`; the menu's screens come from the menu. */
 
-export type Kind='measure'|'text'|'mark'|'press';
+export type Kind='measure'|'text'|'mark'|'choice'|'press';
 /** `undo`: "none" for no Undo, "again" to press the same control again, or the control whose press undoes it; by
- *  default Undo returns to the screen you were on. `line: "own"`: the control writes the bar's line itself (Undo). */
-type Entry={kind:Kind;limit?:number;undo?:string;line?:'own'};
+ *  default Undo returns to the screen you were on. `line: "own"`: the control writes the bar's line itself (Undo).
+ *  `asks`: a control that doesn't move the day but still waits for a yes, in these words (Discard). */
+type Entry={kind:Kind;limit?:number;undo?:string;line?:'own';asks?:string};
 const REGISTRY=table.controls as Record<string,Entry>;
 const MOVES=table.movesDay as Record<string,string>;
 /** A registry name with `{…}` matches any name with that prefix: `frame.go:{screen}` covers `frame.go:do`. */
@@ -24,6 +25,9 @@ export const kindOf=(name:string):Kind|undefined=>{const key=entry(name);return 
 export const limitOf=(name:string)=>{const key=entry(name);return key?REGISTRY[key].limit??0:0};
 export const undoOf=(name:string)=>{const key=entry(name);return key?REGISTRY[key].undo:undefined};
 export const ownLine=(name:string)=>{const key=entry(name);return !!key&&REGISTRY[key].line==='own'};
+const asksOf=(name:string)=>{const key=entry(name);return key?REGISTRY[key].asks:undefined};
+/** A control that waits for a spoken or typed yes: the 12 that move the day (R3, C3), and the few the registry asks for. */
+export const needsYes=(name:string)=>movesDay(name)||!!asksOf(name);
 /** Q1: the 12 controls that move the day (13 names) ask for a spoken yes, which the page matches itself (R3, C3). */
 export function movesDay(name:string):boolean{
  return name in MOVES||Object.keys(MOVES).some(key=>key.includes('{')&&name.startsWith(key.slice(0,key.indexOf('{'))));
@@ -31,7 +35,7 @@ export function movesDay(name:string):boolean{
 /** "Say yes to start planning."; a `{…}` in the table's words is the control's label, such as the steps bar's "Plan". */
 export function askLine(name:string,label=''):string{
  const key=name in MOVES?name:Object.keys(MOVES).find(k=>k.includes('{')&&name.startsWith(k.slice(0,k.indexOf('{'))));
- return 'Say yes to '+(key?MOVES[key].replace(/\{[a-z]+\}/,label):'go on')+'.';
+ return 'Say yes to '+(key?MOVES[key].replace(/\{[a-z]+\}/,label):asksOf(name)??'go on')+'.';
 }
 
 /** Words as the yes list compares them: lowercase, straight apostrophes, no punctuation, single spaces. */
@@ -85,6 +89,20 @@ export function screenControls(root:ParentNode,goTo:readonly string[]):Found[]{
   const mark=name.startsWith('Status for ')?'circle':name.startsWith('Action for ')?'square':null,color=shownColor(button);
   if(mark&&color)add(mark+':'+itemId,button,'mark',color);
  }
+ // The tree's own rows, drawn by the life map: a category opens or closes, a bucket shows its sub-buckets, a name
+ // opens its page (catalog page 05).
+ for(const button of root.querySelectorAll<HTMLElement>('.life-map button.category-row[data-code]'))
+  add('tree.category:'+button.dataset.code,button,'press',undefined,button.getAttribute('aria-label')??'');
+ for(const button of root.querySelectorAll<HTMLElement>('.life-map [data-code] button.children-toggle'))
+  add('tree.children:'+button.closest<HTMLElement>('[data-code]')!.dataset.code,button,'press');
+ for(const button of root.querySelectorAll<HTMLElement>('.life-map [data-code] button.name-button'))
+  add('name:'+button.closest<HTMLElement>('[data-code]')!.dataset.code,button,'press',undefined,button.getAttribute('aria-label')??'');
+ // Page 01's frame.next and frame.back are also the bar's own outlined buttons, by whatever name the screen gives
+ // them; never a dark one, which moves the day and so needs its own name and a yes.
+ for(const [alias,selector] of [['frame.next','.action-bar .bar-next'],['frame.back','.action-bar .bar-back']] as const){
+  const button=root.querySelector<HTMLElement>(selector);
+  if(button&&!button.classList.contains('dark')&&button.dataset.control)add(alias,button,'press');
+ }
  const menu=root.querySelector<HTMLElement>('[data-control="frame.menu"]');
  if(menu)for(const screen of goTo)add('frame.go:'+screen,menu,'press',undefined,screen);
  return [...found.values()];
@@ -106,6 +124,8 @@ export function checkSteps(steps:CommandStep[],found:Found[],{feel,words,note=''
   const last=index===steps.length-1,{value,text}=step;
   let ok:boolean;
   if(f.kind==='measure')ok=text===undefined&&(value===null||(Number.isInteger(value)&&(value as number)>=0&&(value as number)<=10));
+  else if(f.kind==='choice')ok=text===undefined&&TODAY_CHOICES.includes(value as TodayChoice)&&
+   !!f.element.querySelector(`[data-option="${value}"]`);
   else if(f.kind==='mark')ok=text===undefined&&colors.includes(value as Color);
   else if(f.kind==='press')ok=value===undefined&&text===undefined&&last;
   else{
@@ -114,7 +134,7 @@ export function checkSteps(steps:CommandStep[],found:Found[],{feel,words,note=''
    if(ok&&mode!=='clear'&&noteAfter(note,mode,text!).length>limitOf(step.control))
     return {refused:'That would make the note longer than '+limitOf(step.control)+' characters. Nothing changed.'};
   }
-  if(!ok||(movesDay(step.control)&&!last))return {refused:'I couldn’t do that safely. Nothing changed.'};
+  if(!ok||(needsYes(step.control)&&!last))return {refused:'I couldn’t do that safely. Nothing changed.'};
   checked.push({step,found:f});
  }
  return {checked};

@@ -18,3 +18,5 @@
 No color rolls up from children. A missing Item ID says "{code} isn't in your tracker any more."
 
 **Sprint 012.** `TodayChoices` is a radio group, "For today, {name}", with exactly one choice selected, read from the square and its outcome (`choiceOf`). Done for today writes blue. Not today (`actions.notToday`) is offered in detailed thinking and on Close, and shown here only when stored. Still to do today (`actions.stillToDo`) reopens either, and is hidden on an unplanned white square. The children use [PlanAtoG](PlanAtoG.md)'s `GuidedRow`.
+
+**Voice (SPRINT-015, catalog page 05).** `ReflectionField` is `reflection:{itemId}`, a text like Feel's note: its words are added on a new line, replaced or cleared through its own setter and the same queue, up to 1,000 characters. On a bucket's page, Keep mine and Discard are `workspace.keep-mine` and `workspace.discard`; Discard waits for a yes, as its catalog row says. `TodayChoices` is `today:{itemId}`, with each option's `data-option` (done, still, not-today), and Undo presses the option chosen before. The page's own marks sit in a `data-code` section, so voice finds them like a row's.

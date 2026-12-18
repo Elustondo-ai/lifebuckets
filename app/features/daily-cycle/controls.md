@@ -6,12 +6,13 @@
 
 | Name | Contract |
 | --- | --- |
-| `kindOf(name)`, `limitOf(name)` | The kind (`measure`, `text`, `mark`, `press`) and the text limit, from the registry. A name ending in `{…}` covers every name with that prefix. |
+| `kindOf(name)`, `limitOf(name)` | The kind (`measure`, `text`, `mark`, `choice`, `press`) and the text limit, from the registry. A name ending in `{…}` covers every name with that prefix. |
 | `movesDay(name)`, `askLine(name, label)` | Pablo's Q1: the 13 names of the 12 controls that move the day, and "Say yes to {what}." in the table's words, where `{…}` is the control's label ("move the day back to Opening"). |
+| `needsYes(name)` | A day move, or a control the registry marks `asks` (Discard): either waits for a yes, and `askLine` uses the registry's words for it. |
 | `undoOf(name)`, `ownLine(name)` | The registry's `undo` ("none", "again", or the control whose press undoes this one) and whether the control writes the bar's line itself (`frame.undo`). |
 | `isYes`, `isNo`, `plainWords` | The yes and no lists, matched exactly after lowercasing and dropping punctuation, so "Yes." counts and "yes and set stress to 10" doesn't (C3). |
 | `isShown(element)`, `isEnabled(element)` | Shown means connected, with no `hidden`, `inert` or `aria-hidden` on it or an ancestor, and visible to `checkVisibility`. So a mark in a closed category of the tree is left out of the list (R2, D4). Enabled means not `:disabled`, `aria-disabled`, or `data-disabled`. |
-| `screenControls(root, goTo)` | The controls shown and enabled, each once: registered hooks, then the marks that are buttons, then the menu's screens. Each comes with what the route is told (`listed`), its element, kind and label. |
+| `screenControls(root, goTo)` | The controls shown and enabled, each once: registered hooks, the marks that are buttons, the tree's own rows (a category, a bucket's sub-buckets, a name, found in the life map), `frame.next` and `frame.back` as aliases for the bar's outlined buttons whatever their own names (never a dark one), and the menu's screens. Each comes with what the route is told (`listed`), its element, kind and label. |
 | `checkSteps(steps, found, {feel, words, note})` | Checks every step, and refuses the whole command if one fails (R2, R4, C3, C7). Feel allows five steps, other screens three. A control not shown answers "You can't do that on this screen. Nothing changed." Each kind takes only its values. A button, and so a day move, must be last. A repeated control is refused. A note's words must appear in what was said, compared without case or punctuation, and the note must still fit its limit after the change. |
 | `noteAfter(note, mode, text)` | Q3: adds on a new line, replaces, or clears. |
 | `shownColor(button)` | The color a mark button shows, from its indicator. |

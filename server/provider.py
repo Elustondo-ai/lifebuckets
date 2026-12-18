@@ -95,8 +95,12 @@ class SimulatedProvider:
         answered as the table has it, so one the screen doesn't list is the server check's to refuse."""
         text, here = said(words), SCREEN_PREFIXES.get(screen.get("screen"), (screen.get("screen"),))[0]
         rows = [row for row in phrase_table()["phrases"] if said(row["words"]) == text]
-        row = next((r for r in rows if table_screen(r["screen"]) == here), None) or \
-            next((r for r in rows if r["screen"] == "any"), None)
+        mine = [r for r in rows if table_screen(r["screen"]) == here] or [r for r in rows if r["screen"] == "any"]
+        # Of this screen's rows with these words, the first whose controls the screen lists (a list and a step of
+        # detailed thinking share the words "next"), else the first.
+        listed = {control["name"] for control in screen.get("controls", [])}
+        row = next((r for r in mine if all(s["control"] in listed for s in table_steps(r["steps"], screen)[0])), None) or \
+            next(iter(mine), None)
         if row is None or not row["steps"]:
             return {"steps": [], "say": SIMULATED_ANSWER}
         steps, say = table_steps(row["steps"], screen)

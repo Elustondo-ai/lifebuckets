@@ -32,5 +32,9 @@
 | "undo opening" | Page 03, C3 | "go back" gets an answer and never undoes the opening; "undo opening" asks first, and the yes lands on New day. |
 | The overview | Page 04, C3 | "plan Life" and "continue" open A to G with Undo; "back to Feel" asks first and the yes lands on Feel; its Undo asks to move the day forward again, and the yes returns to the overview. |
 | A to G | Page 04 | A tab with Undo, "Mind is under control" as green, a row's page and a parent's sub-buckets with Undo, and next and previous category. |
+| Detailed thinking | Page 05 | A group closed and reopened by Undo, Start, "Mind is done for today" with Undo, a reflection's words added, next, previous and skip. |
+| "start Do" | Page 05, C3 | At the list's end it asks first; the yes lands on Do; Undo asks again and the yes returns to thinking. |
+| A bucket's page | Page 05 | Its own square, a child's page with Undo, its reflection's words and Done for today. |
+| The tree | Page 05 | A category opened and closed by Undo, "open Life" on an open category changing nothing, a bucket's sub-buckets, a row's page with Undo, and back to Plan. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

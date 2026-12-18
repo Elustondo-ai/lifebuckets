@@ -6,7 +6,7 @@ import {FIRST_STEP,ORIGIN_NAMES,STEP_PHASE,useCycle,type CycleContext,type Voice
 import {PROBLEM_TEXT,useDictation,useSpeechSupport,type DictationProblem} from './DictationField';
 import {findRow,rowName} from './Plan';
 import {menuLabel} from './Menu';
-import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,noteAfter,ownLine,screenControls,undoOf,type Found} from './controls';
+import {askLine,checkSteps,isEnabled,isNo,isShown,isYes,kindOf,movesDay,needsYes,noteAfter,ownLine,plainWords,screenControls,undoOf,type Found} from './controls';
 
 /** How long a target lights up before the step works it, so the user sees what happens (page 55). */
 export const SHOW_MS=600;
@@ -89,14 +89,14 @@ export default function CommandBar(){
   if('refused' in result)return refuse(result.refused);
   const undo:VoiceUndo={place:v.place(),changes:[]},parts=[...before];
   for(const {step,found:f} of result.checked){
-   if(movesDay(step.control)){
+   if(needsYes(step.control)){
     const ask=askLine(step.control,f.label);
     v.setPending({screenKey:v.now().screenKey,ask,control:step.control});
     v.setResult({kind:'done',line:doneLine(said,[...parts,ask]),...(undo.changes.length?{undo}:{})});
     return;
    }
    if(!step.control.startsWith('frame.go:')){light(f.element);await pause(SHOW_MS)}
-   const outcome=await work(step,f);
+   const outcome=await work(step,f,said);
    if('failed' in outcome){
     v.setResult({kind:'error',line:doneLine(said,[...parts,outcome.failed+(undo.changes.length?'.':'. Nothing changed.')]),
      ...(undo.changes.length?{undo}:{})});
@@ -113,7 +113,7 @@ export default function CommandBar(){
  }
  /** One control, worked as a tap would: a mark through the same queue as the palette, a measure or a note as its
   *  own input sets it, a button pressed. Nothing here is written per button. */
- async function work(step:CommandStep,f:Found):Promise<Outcome>{
+ async function work(step:CommandStep,f:Found,said:string):Promise<Outcome>{
   const c=latest.current,v=c.voice!;
   if(f.kind==='mark'){
    const mark=step.control.slice(0,step.control.indexOf(':')) as Mark,itemId=step.control.slice(mark.length+1);
@@ -133,6 +133,14 @@ export default function CommandBar(){
     step.value==='clear'?f.label+' cleared':f.label+(step.value==='add'?' added':' replaced')+': “'+step.text+'”';
    return {part,change:{kind:'value',control:step.control,label:f.label,from,to}};
   }
+  if(f.kind==='choice'){
+   // For today: the option as the user would press it; Undo presses the one that was chosen before, or Still to do.
+   const option=f.element.querySelector<HTMLElement>(`[data-option="${step.value}"]`);
+   if(!option||!isShown(option)||!isEnabled(option))return {failed:'You can’t choose that for '+f.label};
+   const before=f.element.querySelector<HTMLElement>('[aria-checked="true"]')??f.element.querySelector<HTMLElement>('[data-option="still"]');
+   option.click();
+   return {part:f.label+': '+(option.textContent?.trim()??''),change:before&&before!==option?{kind:'press',label:f.label,element:before}:undefined};
+  }
   if(step.control.startsWith('frame.go:')){
    // The menu entry, as the user would press it; a step of today's phase opens as a step, any other as a view (C5).
    const screen=step.control.slice('frame.go:'.length);
@@ -143,9 +151,13 @@ export default function CommandBar(){
    return {part:menuLabel(screen)+' opened'};
   }
   if(!isShown(f.element)||!isEnabled(f.element))return {failed:f.label+' isn’t there any more'};
+  // A toggle is pressed only toward what the words ask: "open Life" leaves an open group open (aria-expanded).
+  const expanded=f.element.getAttribute('aria-expanded'),words=plainWords(said);
+  if(expanded!==null&&(expanded==='true'?/\b(open|show|expand)\b/:/\b(collapse|close|hide)\b/).test(words))
+   return {part:f.label+' is already '+(expanded==='true'?'open':'closed')};
   // A panel's Undo presses the same control again, or the one the registry names; other presses return to the screen.
   const back=undoOf(step.control);
-  const change:Change|undefined=back==='again'?{kind:'press',label:f.label,element:f.element}:
+  const change:Change|undefined=back==='again'?{kind:'press',label:f.label,element:f.element,control:step.control}:
    back&&back!=='none'?{kind:'press',label:f.label,control:back}:undefined;
   f.element.click();
   return {part:step.control==='frame.menu'?'Menu opened':f.label+' pressed',change,own:ownLine(step.control)};
@@ -161,6 +173,8 @@ export default function CommandBar(){
   const before=c.phase,place=v.place(),key=v.screenKey;
   light(f.element);await pause(SHOW_MS);
   f.element.click();
+  // A control that asks without moving the day, such as Discard, is done once pressed, with no Undo.
+  if(!movesDay(wait.control!))return v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed'])});
   await pause(50);
   for(let waited=0;v.now().busy&&waited<20_000;waited+=100)await pause(100);
   const after=v.now().phase,moved=after!==before;

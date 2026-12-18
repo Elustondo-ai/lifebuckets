@@ -4,7 +4,7 @@
 
 | Name | Contract |
 | --- | --- |
-| `CommandStep` | `{control, value?, text?}`: a control by its stable name in 08's catalog. The value is a measure's 0 to 10 or null for Not set, a mark's color, or a note's mode (`add`, `replace`, `clear`), with the user's words as `text`. |
+| `CommandStep` | `{control, value?, text?}`: a control by its stable name in 08's catalog. The value is a measure's 0 to 10 or null for Not set, a mark's color, a note's or reflection's mode (`add`, `replace`, `clear`) with the user's words as `text`, or a For today choice (`TODAY_CHOICES`: done, still, not-today). |
 | `CommandAnswer` | `{steps, answer, refused?}`. `refused` means no step because the server's check refused, so the bar shows the answer on its line instead of in the sheet. |
 | `MAX_STEPS`, `MAX_STEPS_ON_FEEL` | 3, and 5 on Feel's check-in (Q5). |
 | `commandSteps(value)` | The steps, or null for any other shape: not an array, more than five steps, a name not in the catalog's form, an unknown field, a value outside the allowed kinds, or text on anything but a note mode (C8). |

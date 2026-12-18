@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {MAX_REFLECTION,choiceOf,type Choice,type Color,type MapRow} from '../../data/model';
 import ColorPicker from '../life-map/ColorPicker';
 import {PlainMark} from '../life-map/LifeMap';
-import {ActionBar,Heading,PHASE_NAMES,useCycle,useShown,useWaiting} from './DailyCycle';
+import {ActionBar,Heading,PHASE_NAMES,useCycle,useShown,useVoiceSetter,useWaiting} from './DailyCycle';
 import DictationField from './DictationField';
 import {NotSavedLines,findRow,meaningWord,placeOf,rowName} from './Plan';
 import {GuidedRow} from './PlanAtoG';
@@ -11,7 +11,7 @@ const NOT_YET='You can change today\'s plan once planning starts.';
 /** Reflection and intentions, or today's engagement (GUI pages 20, 21 and 25): each change queues like a mark and writes
  *  no color. The line under it says where the text is; a refused text stays with Keep mine and Discard. */
 export function ReflectionField({row,label,question,autoFocus}:{row:MapRow;label:string;question?:string;autoFocus?:boolean}){
- const {reflections,actions,canMark,offline,sync,view,queued,assistant}=useCycle();
+ const {reflections,actions,canMark,offline,sync,view,queued,assistant,address}=useCycle();
  const refused=sync?.notSaved.find(n=>n.itemId===row.itemId&&n.field==='reflection');
  const waiting=queued.some(q=>q.itemId===row.itemId&&q.field==='reflection');
  const [error,setError]=useState('');
@@ -21,14 +21,19 @@ export function ReflectionField({row,label,question,autoFocus}:{row:MapRow;label
   setError('');
   try{actions.setReflection(row.itemId,text)}catch(e){setError(e instanceof Error?e.message:'Not saved.')}
  }
- return <div className="reflection">
+ // Voice (SPRINT-015, catalog page 05): `reflection:{itemId}`, set as typing would set it, through the same queue.
+ useVoiceSetter('reflection:'+row.itemId,text=>change(text as string));
+ // Keep mine and Discard are named on a bucket's page, the screen the catalog gives them.
+ const own=address.screen==='workspace';
+ return <div className="reflection" data-control={'reflection:'+row.itemId} data-value={reflections[row.itemId]??''}
+  data-label={'Reflection for '+rowName(row)} data-disabled={locked||undefined}>
   {question&&<p className="question">{question}</p>}
   <DictationField label={label} value={reflections[row.itemId]??''} maxLength={MAX_REFLECTION} rows={4} disabled={locked}
    autoFocus={autoFocus} help={view.openDay?kept:NOT_YET} recordingAllowed={assistant} onChange={change}/>
   {refused&&<div className="refused" role="alert"><p>Not saved: your tracker no longer takes this reflection.</p>
    <div className="refused-actions">
-    <button type="button" className="plain-button" onClick={()=>actions.keepReflection(row.itemId)}>Keep mine</button>
-    <button type="button" className="plain-button" onClick={()=>actions.discardReflection(row.itemId)}>Discard</button></div></div>}
+    <button type="button" className="plain-button" data-control={own?'workspace.keep-mine':undefined} onClick={()=>actions.keepReflection(row.itemId)}>Keep mine</button>
+    <button type="button" className="plain-button" data-control={own?'workspace.discard':undefined} onClick={()=>actions.discardReflection(row.itemId)}>Discard</button></div></div>}
   {error&&<p className="row-error" role="alert">{error}</p>}
  </div>;
 }
@@ -49,10 +54,13 @@ export function TodayChoices({row,notToday}:{row:MapRow;notToday?:boolean}){
    else await actions.stillToDo(row.itemId);
   }catch(e){setError(e instanceof Error?e.message:'Not saved.')}
  }
+ // Voice (SPRINT-015, catalog page 05): `today:{itemId}`, each option by the command's word for it.
+ const word:Record<Choice,string>={'done':'done','still-to-do':'still','not-today':'not-today'};
  const option=(value:Choice,label:string)=><button key={value} type="button" role="radio" aria-checked={choice===value}
-  aria-disabled={locked||undefined} onClick={()=>void pick(value)}>{label}</button>;
+  aria-disabled={locked||undefined} data-option={word[value]} onClick={()=>void pick(value)}>{label}</button>;
  return <div className="today-choices">
-  <div role="radiogroup" aria-label={'For today, '+name} className="choice-buttons">
+  <div role="radiogroup" aria-label={'For today, '+name} className="choice-buttons" data-control={'today:'+row.itemId} data-label={name}
+   data-disabled={locked||undefined}>
    {option('done','Done for today')}
    {choice!==null&&option('still-to-do','Still to do today')}
    {(notToday||choice==='not-today')&&option('not-today','Not today')}
@@ -76,7 +84,7 @@ export default function Workspace(){
  return <>
   <Heading>{row.itemId} {name}</Heading>
   <p className="crumb">{crumb} · opened from {returnLabel} · day: {phase?PHASE_NAMES[phase]:'none open'}</p>
-  <section className="condition" aria-label={'How '+name+' is, and today'}>
+  <section className="condition" aria-label={'How '+name+' is, and today'} data-code={row.itemId}>
    <div className="condition-mark">{plainMarks?<PlainMark kind="Status" name={name} value={row.status} waiting={waiting(row.itemId,'status')}/>:
     <ColorPicker itemId={row.itemId} name={name} kind="Status" value={row.status} readOnly={!editable}
     waiting={waiting(row.itemId,'status')} onStep={actions.stepColor} onEdit={actions.setColor}/>}

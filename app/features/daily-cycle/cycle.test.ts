@@ -184,21 +184,21 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(list).toContain('>Start: A1 Mind</button>');
   expect(crumbOf(v,selectedRows(v)[1],['A1','A21'])).toBe("A-Life › A2 Body › A21 Fasting · Body isn't selected, so Fasting comes in its place");
   const step=render(v,{screen:'thinking',item:'A21'});
-  expect(step).toContain('Selected bucket 2 of 2');expect(step).toContain('class="bar-next dark">Start Do</button>');
+  expect(step).toContain('Selected bucket 2 of 2');expect(step).toContain('class="bar-next dark" data-control="thinking.start-do">Start Do</button>');
   expect(step).toContain('What is today&#x27;s engagement?');expect(step).toContain('>Not today</button>');
   // Done for today made A1 blue: its step stays, at its place in the list, with the Done line (GS-23).
   const done=render(view(TODAY,'plan',FOUR.map(row=>row.itemId==='A1'?{...row,actionStatusDay:'blue' as const}:row)),{screen:'thinking',item:'A1'});
-  expect(done).toContain('Selected bucket 1 of 3');expect(done).toContain('role="radiogroup" aria-label="For today, Mind"');expect(done).toContain('role="radio" aria-checked="true">Done for today</button>');
+  expect(done).toContain('Selected bucket 1 of 3');expect(done).toContain('role="radiogroup" aria-label="For today, Mind"');expect(done).toContain('role="radio" aria-checked="true" data-option="done">Done for today</button>');
   expect(done).toContain('Done for today made the square blue. Status stays red');
   const nothing=render(view(TODAY,'plan',BLANK),{screen:'thinking'});
-  expect(nothing).toContain('Nothing is selected for today.');expect(nothing).toContain('class="bar-next dark">Start Do</button>');
+  expect(nothing).toContain('Nothing is selected for today.');expect(nothing).toContain('class="bar-next dark" data-control="thinking.start-do">Start Do</button>');
  });
  it('the workspace shows its place, its own marks, Current Focus, the reflection and its children (GS-21)',()=>{
   const html=render(view(TODAY,'plan'),{screen:'workspace',view:true,item:'A2'},{reflections:{A2:'Walk at noon'}});
   expect(html).toContain('A-Life › A2 Body · opened from ');expect(html).toContain('Nothing recorded.');
   expect(html).toContain('Within Body');expect(html).toContain('data-code="A21"');
   expect(html).toContain('>Walk at noon</textarea>');expect(html).toContain('Saved in your tracker');
-  expect(html).toContain('role="radiogroup" aria-label="For today, Body"');expect(html).toContain('role="radio" aria-checked="true">Still to do today</button>');
+  expect(html).toContain('role="radiogroup" aria-label="For today, Body"');expect(html).toContain('role="radio" aria-checked="true" data-option="still">Still to do today</button>');
   expect(html).not.toContain('>Not today</button>');
   const feel=render(view(TODAY,'feel'),{screen:'workspace',view:true,item:'A2'});
   expect(feel).toContain('You can change today&#x27;s plan once planning starts.');
@@ -290,7 +290,7 @@ describe('Sprint 012: outcomes, local mode and Drive (GUI pages 02, 08, 09, 18, 
   const closing=render(withOutcome('close','A1'));
   expect(closing).toContain('aria-label="Planned 4, done 1, under control 1, not today 1, to resolve 1"');
   expect(closing).toContain('role="radiogroup" aria-label="For today, Body"');
-  expect(closing).toMatch(/role="radio" aria-checked="true">Still to do today<\/button>/);expect(closing).toContain('>Not today</button>');
+  expect(closing).toMatch(/role="radio" aria-checked="true" data-option="still">Still to do today<\/button>/);expect(closing).toContain('>Not today</button>');
  });
  it('local mode shows the notice on every screen, says Saved in this browser, and keeps phase buttons working offline',()=>{
   const local=render(view(TODAY,'do'),null,{mode:'local',registration:{state:'local',regId:'r',driveAllowed:true,formerLink:false,local:null},online:false});

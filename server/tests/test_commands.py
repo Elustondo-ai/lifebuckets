@@ -26,6 +26,7 @@ def fixture(name):
     screen = copy.deepcopy(TABLE["screens"][name])
     base = screen.pop("like", None)
     screen.pop("about", None)
+    screen.pop("aliases", None)
     add, drop = screen.pop("addControls", []), set(screen.pop("dropControls", []))
     if base:
         screen = {**fixture(base), **screen}
@@ -536,7 +537,12 @@ async def test_real_model_phrase_run():
     items = tree_items()
 
     def accepts(row, steps, screen):
-        return any(matches(expected, steps, screen) for expected in [row["steps"], *row.get("alsoRight", [])])
+        # A fixture's aliases (frame.next for the bar's own forward button) count as that button.
+        alias = TABLE["screens"].get(row["screen"], {}).get("aliases", {})
+        steps = [{**s, "control": alias.get(s["control"], s["control"])} for s in steps]
+        options = [[{**e, "control": alias.get(e["control"], e["control"])} for e in expected]
+                   for expected in [row["steps"], *row.get("alsoRight", [])]]
+        return any(matches(expected, steps, screen) for expected in options)
 
     def matches(expected, steps, screen):
         want, _ = table_steps(expected, screen)

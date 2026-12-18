@@ -483,3 +483,101 @@ test('page 04: A to G by voice: a tab, a meaning as a color, a page, a parent\'s
  await say(page,'previous category');
  await expect(category).toHaveAttribute('data-category','a');
 });
+
+// ---- SPRINT-015: detailed thinking, a bucket's page and the tree (catalog page 05) ------------------------------------
+
+/** Mind yellow and Mastercard green today, so detailed thinking has two selected buckets. */
+async function loadPlanned(page:Page,path:string){
+ const daily=[[...HEADER],row('A','A-Life'),row('A1','A-Life','Mind','',-2,-1),row('A2','A-Life','Body','',-1),
+  row('A2a','A-Life','Body','Stretching',0),row('B','B-Things'),row('B1','B-Things','Mastercard','',0,1)];
+ await setTabs('owner',{Daily:daily,LifeBuckets:cycleTab('plan')});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ await page.goto(path);await loaded(page);
+}
+
+test('page 05: detailed thinking by voice: a group, Start, For today and a reflection with Undo, next, previous and skip',async({page})=>{
+ await loadPlanned(page,'/?step=thinking');
+ const life=page.locator('[data-control="thinking.group:A"]');
+ await say(page,'collapse Life');
+ await expect(life).toHaveAttribute('aria-expanded','false');
+ await button(page,'Undo').click();
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ await say(page,'start');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('A1 Mind');
+ const done=page.locator('[data-control="today:A1"] [data-option="done"]');
+ await say(page,'Mind is done for today');
+ await expect(done).toHaveAttribute('aria-checked','true');
+ await expect(line(page)).toContainText('Mind: Done for today');
+ await button(page,'Undo').click();
+ await expect(done).toHaveAttribute('aria-checked','false');
+ await say(page,'for Mind: a 20-minute walk');
+ await expect(page.locator('[data-control="reflection:A1"] textarea')).toHaveValue('a 20-minute walk');
+ await expect(line(page)).toContainText('added: “a 20-minute walk”');
+ await say(page,'next');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('B1 Mastercard');
+ await say(page,'previous');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('A1 Mind');
+ await say(page,'skip');
+ await expect(page.locator('[data-control="thinking.start-do"]')).toBeVisible();
+});
+
+test('page 05: "start Do" asks first, and its Undo moves the day back to Plan after a yes',async({page})=>{
+ await loadPlanned(page,'/?step=thinking&list=end');
+ await say(page,'start Do');
+ await expect(line(page)).toContainText('Say yes to start Do.');
+ await shows(page,'thinking');
+ await say(page,'yes');
+ await shows(page,'do');
+ await button(page,'Undo').click();
+ await expect(line(page)).toContainText('Say yes to move the day back to');
+ await say(page,'yes');
+ await shows(page,'thinking');
+});
+
+test('page 05: a bucket\'s page by voice: its mark, a child\'s page with Undo, its reflection and For today',async({page})=>{
+ await loadPlanned(page,'/?view=workspace&item=A2');
+ await shows(page,'workspace');
+ await say(page,'mark Body green');
+ await expect(page.locator('.condition[data-code="A2"]').getByRole('button',{name:/^Action for Body:/})).toHaveAttribute('aria-label',/: green/);
+ await say(page,'open Stretching');
+ await expect(page.locator('.cycle-heading h2')).toHaveText('A2a Stretching');
+ await button(page,'Undo').click();
+ await expect(page.locator('.cycle-heading h2')).toHaveText('A2 Body');
+ await say(page,'for Body: stretch after lunch');
+ await expect(page.locator('[data-control="reflection:A2"] textarea')).toHaveValue('stretch after lunch');
+ await say(page,'Body is done for today');
+ await expect(page.locator('[data-control="today:A2"] [data-option="done"]')).toHaveAttribute('aria-checked','true');
+});
+
+test('page 05: the tree by voice: a category and a bucket\'s sub-buckets with Undo, a page, and back to Plan',async({page})=>{
+ await load(page,'plan','/?step=overview');
+ await say(page,'open the tree');
+ await shows(page,'tree');
+ const life=page.locator('.life-map button.category-row[data-code="A"]');
+ await expect(life).toHaveAttribute('aria-expanded','false');
+ await say(page,'open Life');
+ await expect(line(page)).toContainText('“open Life” · ');
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ await button(page,'Undo').click();
+ await expect(life).toHaveAttribute('aria-expanded','false');
+ await say(page,'open Life');
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ // "open" never closes what is open.
+ await say(page,'open Life');
+ await expect(line(page)).toContainText('is already open');
+ await expect(life).toHaveAttribute('aria-expanded','true');
+ await say(page,"show Body's sub-buckets");
+ await expect(page.locator('.life-map [data-code="A2"] button.children-toggle')).toHaveAttribute('aria-expanded','true');
+ await say(page,"open Mind's page");
+ await shows(page,'workspace');
+ await button(page,'Undo').click();
+ await shows(page,'tree');
+ await say(page,'back to Plan');
+ await shows(page,'overview');
+});
