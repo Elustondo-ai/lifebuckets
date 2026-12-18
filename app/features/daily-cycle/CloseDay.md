@@ -24,3 +24,5 @@ flowchart LR
 | `Closed` | "Saved to History as {name}", or "Saved in this browser."; **Plan {tomorrow} now**. |
 
 `closeDecision` is R1's M1, unchanged.
+
+**Voice (SPRINT-015, catalog page 06).** A row to resolve takes For today by voice (`today:{itemId}`). The checks' Reload links are `close.reload` and their Sync now is `frame.sync-now`. "‹ Back to Do" is `close.back-to-do`. Close day is `close.close-day`: its yes names the day ("Say yes to close Saturday, Dec 5.", from the button's `ask`) and it has no Undo, since Close day is final. On Closed, Plan {date} now is `closed.plan-tomorrow`, which asks first; its Undo asks "Say yes to undo opening.".

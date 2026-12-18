@@ -209,8 +209,8 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(html).toContain('<p>1 of 4 done</p>');expect(html).toContain('class="lucket-row do-card done" data-code="B1"');
   expect(html).toContain('Call the bank');expect(html).toContain('aria-label="Open A1 Mind&#x27;s page"');
   expect(html).toContain('aria-label="Mark A1 Mind done"');expect(html).toContain('aria-label="Action for Mind: red, bad if missed. Tap for yellow."');
-  expect(html).toContain('class="bar-back dark" aria-label="Back to Plan">‹ Back to Plan</button>');
-  expect(html).toContain('class="bar-next dark" aria-label="Go to Close">Go to Close</button>');
+  expect(html).toContain('class="bar-back dark" aria-label="Back to Plan" data-control="do.back-to-plan">‹ Back to Plan</button>');
+  expect(html).toContain('class="bar-next dark" aria-label="Go to Close" data-control="do.go-to-close">Go to Close</button>');
   expect(render(view(TODAY,'do',BLANK))).toContain('Nothing is planned for today.');
  });
  it('Close shows the counts and checks; waiting changes wait, refused ones stop it (GS-19)',()=>{
@@ -239,7 +239,7 @@ describe('the screens (GUI pages 03 to 21)',()=>{
   expect(render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}),null,{closedCopy:{fileId:'f',name:'2026-12-08 — LifeBuckets — 2026-12-09T03-41-00Z'}}))
    .toContain('Saved to History as 2026-12-08 — LifeBuckets — 2026-12-09T03-41-00Z');
   expect(render(view(null,'new-day',FOUR,{lastClosedDay:TODAY,closedAt:'2026-12-09T03:41:00Z'}),null,{mode:'local'})).toContain('Saved in this browser.');
-  expect(html).toMatch(/class="bar-next dark" aria-describedby="([^"]+)">Plan Wednesday, Dec 9 now<\/button>[^]*id="\1">Or rest\./);
+  expect(html).toMatch(/class="bar-next dark" aria-describedby="([^"]+)" data-control="closed.plan-tomorrow">Plan Wednesday, Dec 9 now<\/button>[^]*id="\1">Or rest\./);
  });
  it('formats short days and weekdays without the device time zone',()=>{
   process.env.TZ='Pacific/Kiritimati';
@@ -296,7 +296,7 @@ describe('Sprint 012: outcomes, local mode and Drive (GUI pages 02, 08, 09, 18, 
   const local=render(view(TODAY,'do'),null,{mode:'local',registration:{state:'local',regId:'r',driveAllowed:true,formerLink:false,local:null},online:false});
   expect(local).toContain('aria-label="Where your work is saved"');
   expect(local).toContain('data-state="saved" aria-label="Saved in this browser. Show details"');
-  expect(local).toContain('class="bar-next dark" aria-label="Go to Close">Go to Close</button>');
+  expect(local).toContain('class="bar-next dark" aria-label="Go to Close" data-control="do.go-to-close">Go to Close</button>');
   expect(render(view(TODAY,'do'),{screen:'tree',view:true},{mode:'local'})).toContain('aria-label="Where your work is saved"');
   expect(render(view(TODAY,'do'))).not.toContain('Where your work is saved');
  });

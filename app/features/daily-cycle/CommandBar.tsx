@@ -90,7 +90,7 @@ export default function CommandBar(){
   const undo:VoiceUndo={place:v.place(),changes:[]},parts=[...before];
   for(const {step,found:f} of result.checked){
    if(needsYes(step.control)){
-    const ask=askLine(step.control,f.label);
+    const ask=askLine(step.control,f.element.dataset.ask??f.label);
     v.setPending({screenKey:v.now().screenKey,ask,control:step.control});
     v.setResult({kind:'done',line:doneLine(said,[...parts,ask]),...(undo.changes.length?{undo}:{})});
     return;
@@ -155,10 +155,12 @@ export default function CommandBar(){
   const expanded=f.element.getAttribute('aria-expanded'),words=plainWords(said);
   if(expanded!==null&&(expanded==='true'?/\b(open|show|expand)\b/:/\b(collapse|close|hide)\b/).test(words))
    return {part:f.label+' is already '+(expanded==='true'?'open':'closed')};
-  // A panel's Undo presses the same control again, or the one the registry names; other presses return to the screen.
-  const back=undoOf(step.control);
+  // A panel's Undo presses the same control again, or the one the registry names; Done's puts the square's earlier
+  // color back; other presses return to the screen.
+  const back=undoOf(step.control),item=step.control.slice(step.control.indexOf(':')+1),row=back==='square'?findRow(c.view,item):undefined;
   const change:Change|undefined=back==='again'?{kind:'press',label:f.label,element:f.element,control:step.control}:
-   back&&back!=='none'?{kind:'press',label:f.label,control:back}:undefined;
+   row&&row.actionStatus!=='unknown'&&row.actionStatus!=='blue'?{kind:'mark',itemId:item,name:rowName(row),field:'actionStatusDay',mark:'square',from:row.actionStatus,to:'blue'}:
+   back&&back!=='none'&&back!=='square'?{kind:'press',label:f.label,control:back}:undefined;
   f.element.click();
   return {part:step.control==='frame.menu'?'Menu opened':f.label+' pressed',change,own:ownLine(step.control)};
  }
@@ -175,7 +177,13 @@ export default function CommandBar(){
   f.element.click();
   // A control that asks without moving the day, such as Discard, is done once pressed, with no Undo.
   if(!movesDay(wait.control!))return v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed'])});
+  // Wait for the move: some presses save first (Close day), so give up only once nothing is busy for 5 seconds.
   await pause(50);
+  for(let waited=0,idle=0;waited<30_000&&idle<5_000;waited+=100){
+   const now=v.now();
+   if(now.phase!==before||now.screenKey!==key)break;
+   idle=now.busy?0:idle+100;await pause(100);
+  }
   for(let waited=0;v.now().busy&&waited<20_000;waited+=100)await pause(100);
   const after=v.now().phase,moved=after!==before;
   // A press that only shows another screen, such as Review and close on a day already at Close, moves nothing.
@@ -184,8 +192,10 @@ export default function CommandBar(){
   // jump back over several phases.
   const forward=moved&&(before===null?after==='feel':after!==null&&phases.indexOf(after)>phases.indexOf(before));
   const backOne=moved&&before!==null&&after!==null&&phases.indexOf(after)===phases.indexOf(before)-1;
-  const undo:VoiceUndo={place,changes:forward||backOne?[{kind:'day',from:before,to:after}]:[]};
-  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(forward||backOne?{undo}:{})});
+  // Close day is final: the registry gives it no Undo.
+  const undoable=(forward||backOne)&&undoOf(wait.control!)!=='none';
+  const undo:VoiceUndo={place,changes:undoable?[{kind:'day',from:before,to:after}]:[]};
+  v.setResult({kind:'done',line:doneLine(said,[f.label+' pressed']),...(undoable?{undo}:{})});
  }
  /** Undo (R5, C6): each change back, newest first, expecting what the command set; one that changed since is left
   *  alone. A day the command moved asks for a yes first, then goes back to the phase and screen it left. */

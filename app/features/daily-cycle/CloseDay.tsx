@@ -66,10 +66,12 @@ export function CloseScreen(){
    reason:paused?'Sync is paused. '+changes(waiting)+(waiting===1?' is':' are')+' kept on this device.':changes(failed)+(failed===1?' was':' were')+' not saved.',
    problem:waiting>0&&!paused&&failed===0?changes(waiting)+(waiting===1?' is':' are')+' waiting. Close day sends them first.':paused?<>
     {'Sync is paused. '+changes(waiting)+(waiting===1?' is':' are')+' kept on this device. '}
-    <button type="button" className="link-button" onClick={actions.syncNow}>Sync now</button></>:<>
-    {changes(failed)+(failed===1?' was':' were')+' not saved. '}<button type="button" className="link-button" onClick={()=>void reload()}>Reload</button></>},
+    <button type="button" className="link-button" data-control="frame.sync-now" onClick={actions.syncNow}>Sync now</button></>:<>
+    {changes(failed)+(failed===1?' was':' were')+' not saved. '}<button type="button" className="link-button" data-control="close.reload"
+     onClick={()=>void reload()}>Reload</button></>},
   {ok:fresh==='match',waits:false,label:'The numbers match your tracker.',reason:fresh==='checking'?'Checking…':'Your tracker changed elsewhere. Reload to see it.',
-   problem:fresh==='changed'?<>{'Your tracker changed elsewhere. Reload to see it. '}<button type="button" className="link-button" onClick={()=>void check()}>Reload</button></>:null},
+   problem:fresh==='changed'?<>{'Your tracker changed elsewhere. Reload to see it. '}<button type="button" className="link-button" data-control="close.reload"
+    onClick={()=>void check()}>Reload</button></>:null},
   {ok:n.toResolve===0,waits:false,label:'Every planned lucket has an outcome.',
    reason:n.toResolve+' to resolve. Choose Done or Not today for each to close the day.',problem:null},
  ];
@@ -114,8 +116,9 @@ export function CloseScreen(){
     <TodayChoices row={row} notToday/><NotSavedLines row={row}/></li>)}</ul>}
   </section>
   <ActionBar reason={reason}
-   back={{label:'‹ Back to Do',name:'Back to Do',dark:true,disabled:offline,onClick:()=>void send({event:'back',to:'do'},{screen:'do'})}}
+   back={{label:'‹ Back to Do',name:'Back to Do',dark:true,disabled:offline,control:'close.back-to-do',onClick:()=>void send({event:'back',to:'do'},{screen:'do'})}}
    next={{label:busy&&!stage.copying?(local?'Clearing today…':'Saving a copy of your day…'):label,name:'Close day, '+displayDay(day),dark:true,
+    control:'close.close-day',ask:displayDay(day),
     disabled:offline||!!driveApproval||!!failing||!!stage.saving||!!stage.copying,describedBy:historyId,onClick:()=>void closeDay()}}
    note={<>{stopped&&<p className="bar-error" role="alert">{stopped}</p>}
     <p className="bar-note" id={historyId}>{local?'Close day saves today in this browser, then clears today’s Action squares.':
@@ -136,7 +139,7 @@ export function Closed({closedAt,tomorrow}:{closedAt:string|null;tomorrow:string
   {mode==='local'||localClosed?<p className="history-line">Saved in this browser.</p>:
    closedCopy?<p className="history-line">Saved to History as {closedCopy.name}</p>:null}
   <ActionBar reason={offline?'Opening a day needs a connection.':undefined}
-   next={{label:busy?'Opening…':'Plan '+displayDay(tomorrow)+' now',dark:true,disabled:offline,describedBy:restId,
+   next={{label:busy?'Opening…':'Plan '+displayDay(tomorrow)+' now',dark:true,disabled:offline,describedBy:restId,control:'closed.plan-tomorrow',
     onClick:()=>void send({event:'open',date:tomorrow},{screen:'awareness'},openWording(name))}}
    note={<p className="bar-note" id={restId}>Or rest. After midnight this page shows {name} as a new day.</p>}/>
  </>;

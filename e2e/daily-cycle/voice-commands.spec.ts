@@ -581,3 +581,86 @@ test('page 05: the tree by voice: a category and a bucket\'s sub-buckets with Un
  await say(page,'back to Plan');
  await shows(page,'overview');
 });
+
+// ---- SPRINT-015: Do, Close and Closed (catalog page 06) ------------------------------------------------------------------
+
+/** Mind yellow (to resolve at Close) and Mastercard green today, at the given phase. */
+async function loadAt(page:Page,phase:string,path:string,mindDay=-1){
+ const daily=[[...HEADER],row('A','A-Life'),row('A1','A-Life','Mind','',-2,mindDay),row('A2','A-Life','Body','',-1),
+  row('A2a','A-Life','Body','Stretching',0),row('B','B-Things'),row('B1','B-Things','Mastercard','',0,1)];
+ await setTabs('owner',{Daily:daily,LifeBuckets:cycleTab(phase)});
+ await page.clock.setFixedTime(new Date(TODAY+'T12:00:00Z'));
+ await page.goto('/');
+ await page.getByLabel('Email',{exact:true}).fill('owner@example.test');
+ await page.getByLabel('Password',{exact:true}).fill(PASSWORD);
+ await page.getByLabel('Remember data').check();
+ await page.getByRole('button',{name:'Log in with your Google account'}).click();
+ await loaded(page);
+ await page.goto(path);await loaded(page);
+}
+const mindSquare=(page:Page)=>page.locator('.lucket-row[data-code="A1"]').getByRole('button',{name:/^Action for Mind:/});
+
+test('page 06: Do by voice: Done with Undo, a page with Undo, and Go to Close after a yes',async({page})=>{
+ await loadAt(page,'do','/?step=do');
+ await say(page,'Mind is done');
+ await expect(mindSquare(page)).toHaveAttribute('aria-label',/: blue/);
+ await button(page,'Undo').click();
+ await expect(mindSquare(page)).toHaveAttribute('aria-label',/: yellow/);
+ await say(page,"open Mind's page");
+ await shows(page,'workspace');
+ await button(page,'Undo').click();
+ await shows(page,'do');
+ await say(page,'go to Close');
+ await expect(line(page)).toContainText('Say yes to go to Close.');
+ await say(page,'yes');
+ await shows(page,'close');
+});
+
+test('page 06: "back to Plan" from Do asks first, and its Undo moves the day forward to Do again',async({page})=>{
+ await loadAt(page,'do','/?step=do');
+ await say(page,'back to Plan');
+ await expect(line(page)).toContainText('Say yes to move the day back to Plan.');
+ await say(page,'yes');
+ await shows(page,'thinking');
+ await button(page,'Undo').click();
+ await expect(line(page)).toContainText('Say yes to move the day forward to Do.');
+ await say(page,'yes');
+ await shows(page,'do');
+});
+
+test('page 06: Close by voice: For today on a row to resolve, with Undo, and Back to Do after a yes',async({page})=>{
+ await loadAt(page,'close','/?step=close');
+ const notToday=page.locator('[data-control="today:A1"] [data-option="not-today"]');
+ await say(page,'not today for Mind');
+ await expect(notToday).toHaveAttribute('aria-checked','true');
+ await button(page,'Undo').click();
+ await expect(notToday).toHaveAttribute('aria-checked','false');
+ await say(page,'back to Do');
+ await expect(line(page)).toContainText('Say yes to move the day back to Do.');
+ await say(page,'yes');
+ await shows(page,'do');
+});
+
+test('page 06: Close day\'s yes names the day, and a no leaves it open',async({page})=>{
+ await loadAt(page,'close','/?step=close',2);
+ await expect(page.getByRole('button',{name:/^Close day, /})).not.toHaveAttribute('aria-disabled','true');
+ await say(page,'close the day');
+ await expect(line(page)).toContainText(/Say yes to close \w+day, \w+ \d+\./);
+ await say(page,'no');
+ await expect(line(page)).toContainText('cancelled. Nothing else changed.');
+ await shows(page,'close');
+ expect(await cycleWrites()).toEqual([]);
+});
+
+test('page 06: Closed\'s "plan tomorrow" opens it after a yes, and its Undo undoes the opening',async({page})=>{
+ await loadWith(page,LABELS.map((label,i)=>i===2?[label,3]:i===5?[label,TODAY]:i===6?[label,TODAY+'T21:00:00Z']:[label]));
+ await shows(page,'closed');
+ await say(page,'plan tomorrow');
+ await expect(line(page)).toContainText('Say yes to plan tomorrow.');
+ await say(page,'yes');
+ await shows(page,'awareness');
+ await button(page,'Undo').click();
+ await expect(line(page)).toHaveText('Say yes to undo opening.');
+ await say(page,'yes');
+ await shows(page,'closed');
+});

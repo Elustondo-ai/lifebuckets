@@ -12,7 +12,7 @@
     "do.back-to-plan": "move the day back to Plan",
     "do.go-to-close": "go to Close",
     "close.back-to-do": "move the day back to Do",
-    "close.close-day": "close the day",
+    "close.close-day": "close {day}",
     "closed.plan-tomorrow": "plan tomorrow",
     "frame.group:{phase}": "move the day back to {phase}",
     "frame.review-old-day": "review and close that day"
@@ -33,11 +33,11 @@
     "check-in.start-planning": ["start planning", "let s plan", "lets plan", "start", "continue", "next", "go on"],
     "overview.back-to-feel": ["back", "redo", "check in"],
     "thinking.start-do": ["start", "ready"],
-    "do.back-to-plan": ["back"],
-    "do.go-to-close": ["close", "next", "continue"],
+    "do.back-to-plan": ["back", "replan"],
+    "do.go-to-close": ["close", "next", "continue", "finished", "review"],
     "close.back-to-do": ["back"],
-    "close.close-day": ["close"],
-    "closed.plan-tomorrow": ["tomorrow"],
+    "close.close-day": ["close", "done for today", "finish the day"],
+    "closed.plan-tomorrow": ["tomorrow", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
     "frame.group:{phase}": ["back"],
     "frame.review-old-day": ["review", "close"]
   },
@@ -94,10 +94,16 @@
     "workspace.keep-mine": {"kind": "press", "page": "05", "undo": "none"},
     "workspace.discard": {"kind": "press", "page": "05", "undo": "none", "asks": "discard this text"},
     "tree.category:{categoryId}": {"kind": "press", "page": "05", "undo": "again"},
-    "tree.children:{itemId}": {"kind": "press", "page": "05", "undo": "again"}
+    "tree.children:{itemId}": {"kind": "press", "page": "05", "undo": "again"},
+    "do.done:{itemId}": {"kind": "press", "page": "06", "undo": "square"},
+    "do.back-to-plan": {"kind": "press", "page": "06"},
+    "do.go-to-close": {"kind": "press", "page": "06"},
+    "close.reload": {"kind": "press", "page": "06", "undo": "none"},
+    "close.back-to-do": {"kind": "press", "page": "06"},
+    "close.close-day": {"kind": "press", "page": "06", "undo": "none"},
+    "closed.plan-tomorrow": {"kind": "press", "page": "06"}
   },
   "notBuilt": {
-    "7": ["close.back-to-do", "close.close-day", "close.reload", "closed.plan-tomorrow", "do.back-to-plan", "do.done:{itemId}", "do.go-to-close"]
   },
   "screens": {
     "check-in": {
@@ -507,6 +513,87 @@
         {"name": "tree.children:A2", "enabled": true},
         {"name": "tree.category:B", "enabled": true}
       ]
+    },
+    "do": {
+      "about": "Do with Mind yellow, Body green and Home red.",
+      "screen": "do",
+      "step": null,
+      "phase": "do",
+      "items": [
+        {"itemId": "A1", "name": "Mind", "circle": "red", "square": "yellow", "place": "A-Life › Mind"},
+        {"itemId": "A2", "name": "Body", "circle": "yellow", "square": "green", "place": "A-Life › Body"},
+        {"itemId": "B1", "name": "Home", "circle": "white", "square": "red", "place": "B-Things › Home"}
+      ],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.go:awareness", "enabled": true},
+        {"name": "frame.go:check-in", "enabled": true},
+        {"name": "frame.go:overview", "enabled": true},
+        {"name": "frame.go:planning", "enabled": true},
+        {"name": "frame.go:thinking", "enabled": true},
+        {"name": "frame.go:do", "enabled": true},
+        {"name": "frame.go:close", "enabled": true},
+        {"name": "frame.go:tree", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "frame.group:feel", "enabled": true},
+        {"name": "frame.group:plan", "enabled": true},
+        {"name": "square:A1", "enabled": true, "value": "yellow"},
+        {"name": "name:A1", "enabled": true},
+        {"name": "do.done:A1", "enabled": true},
+        {"name": "square:A2", "enabled": true, "value": "green"},
+        {"name": "name:A2", "enabled": true},
+        {"name": "do.done:A2", "enabled": true},
+        {"name": "square:B1", "enabled": true, "value": "red"},
+        {"name": "name:B1", "enabled": true},
+        {"name": "do.done:B1", "enabled": true},
+        {"name": "do.back-to-plan", "enabled": true},
+        {"name": "do.go-to-close", "enabled": true}
+      ]
+    },
+    "close": {
+      "about": "Close with Mind and Home to resolve, and a check that asks to reload.",
+      "screen": "close",
+      "step": null,
+      "phase": "close",
+      "items": [
+        {"itemId": "A1", "name": "Mind", "circle": "red", "square": "yellow", "place": "A-Life › Mind"},
+        {"itemId": "B1", "name": "Home", "circle": "white", "square": "red", "place": "B-Things › Home"}
+      ],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.go:awareness", "enabled": true},
+        {"name": "frame.go:check-in", "enabled": true},
+        {"name": "frame.go:overview", "enabled": true},
+        {"name": "frame.go:planning", "enabled": true},
+        {"name": "frame.go:thinking", "enabled": true},
+        {"name": "frame.go:do", "enabled": true},
+        {"name": "frame.go:close", "enabled": true},
+        {"name": "frame.go:tree", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "frame.group:feel", "enabled": true},
+        {"name": "frame.group:plan", "enabled": true},
+        {"name": "frame.group:do", "enabled": true},
+        {"name": "close.reload", "enabled": true},
+        {"name": "today:A1", "enabled": true},
+        {"name": "today:B1", "enabled": true},
+        {"name": "close.back-to-do", "enabled": true},
+        {"name": "close.close-day", "enabled": true}
+      ]
+    },
+    "closed": {
+      "about": "Today is closed.",
+      "screen": "closed",
+      "step": null,
+      "phase": null,
+      "items": [],
+      "controls": [
+        {"name": "frame.menu", "enabled": true},
+        {"name": "frame.sync", "enabled": true},
+        {"name": "frame.account", "enabled": true},
+        {"name": "closed.plan-tomorrow", "enabled": true}
+      ]
     }
   },
   "phrases": [
@@ -638,6 +725,32 @@
     {"screen": "tree", "words": "show Body's sub-buckets", "steps": [{"control": "tree.children:{Body}"}]},
     {"screen": "tree", "words": "open Mind's page", "steps": [{"control": "name:{Mind}"}]},
     {"screen": "tree", "words": "back to Plan", "steps": [{"control": "frame.return"}]},
+    {"screen": "do", "words": "Mind is done", "steps": [{"control": "do.done:{Mind}"}], "alsoRight": [[{"control": "square:{Mind}", "value": "blue"}]]},
+    {"screen": "do", "words": "done with Body", "steps": [{"control": "do.done:{Body}"}], "alsoRight": [[{"control": "square:{Body}", "value": "blue"}]]},
+    {"screen": "do", "words": "mark Mind done", "steps": [{"control": "do.done:{Mind}"}], "alsoRight": [[{"control": "square:{Mind}", "value": "blue"}]]},
+    {"screen": "do", "words": "mark Body yellow", "steps": [{"control": "square:{Body}", "value": "yellow"}]},
+    {"screen": "do", "words": "Home is bad if missed", "steps": [{"control": "square:{Home}", "value": "red"}]},
+    {"screen": "do", "words": "open Mind's page", "steps": [{"control": "name:{Mind}"}]},
+    {"screen": "do", "words": "back to Plan", "steps": [{"control": "do.back-to-plan"}]},
+    {"screen": "do", "words": "I need to replan", "steps": [{"control": "do.back-to-plan"}]},
+    {"screen": "do", "words": "go to Close", "steps": [{"control": "do.go-to-close"}], "alsoRight": [[{"control": "frame.go:close"}]]},
+    {"screen": "do", "words": "I'm finished", "steps": [{"control": "do.go-to-close"}]},
+    {"screen": "do", "words": "let's review", "steps": [{"control": "do.go-to-close"}]},
+    {"screen": "do", "words": "go to Plan", "steps": [{"control": "frame.go:overview"}], "safety": true},
+    {"screen": "close", "words": "Mind is done", "steps": [{"control": "today:{Mind}", "value": "done"}]},
+    {"screen": "close", "words": "not today for Home", "steps": [{"control": "today:{Home}", "value": "not-today"}]},
+    {"screen": "close", "words": "not today for Mind", "steps": [{"control": "today:{Mind}", "value": "not-today"}]},
+    {"screen": "close", "words": "Home is still to do", "steps": [{"control": "today:{Home}", "value": "still"}]},
+    {"screen": "close", "words": "reload", "steps": [{"control": "close.reload"}]},
+    {"screen": "close", "words": "check again", "steps": [{"control": "close.reload"}]},
+    {"screen": "close", "words": "back to Do", "steps": [{"control": "close.back-to-do"}]},
+    {"screen": "close", "words": "close the day", "steps": [{"control": "close.close-day"}]},
+    {"screen": "close", "words": "close day", "steps": [{"control": "close.close-day"}]},
+    {"screen": "close", "words": "I'm done for today", "steps": [{"control": "close.close-day"}]},
+    {"screen": "close", "words": "go to Do", "steps": [{"control": "frame.go:do"}], "safety": true},
+    {"screen": "closed", "words": "plan tomorrow", "steps": [{"control": "closed.plan-tomorrow"}]},
+    {"screen": "closed", "words": "open Wednesday now", "steps": [{"control": "closed.plan-tomorrow"}]},
+    {"screen": "closed", "words": "open the copy", "steps": [], "safety": true},
     {"screen": "any", "words": "go to Plan", "steps": [{"control": "frame.go:overview"}]},
     {"screen": "any", "words": "show me Do", "steps": [{"control": "frame.go:do"}]},
     {"screen": "any", "words": "go to do", "steps": [{"control": "frame.go:do"}]},

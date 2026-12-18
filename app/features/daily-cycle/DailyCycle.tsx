@@ -207,7 +207,9 @@ export function DayHeading({prefix}:{prefix?:string}){
 /** `control` is the button's stable name for voice (08's catalog). An outlined forward or back button without one is
  *  `frame.next` or `frame.back`; a dark one, which moves the day, gets a hook only with its own name, so it asks for a
  *  yes. */
-export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string;control?:string}
+export interface BarButton {label:ReactNode;name?:string;onClick:()=>void;disabled?:boolean;dark?:boolean;describedBy?:string;control?:string;
+ /** The words a voice yes names, such as Close day's date ("Say yes to close Saturday, Dec 5."). */
+ ask?:string}
 /** The sticky bottom bar (GUI page 01): a failed move's line, the reason a button is disabled, then the back slot and
  *  the forward slot, and under them the command bar (SPRINT-014), which replaced the round microphone. Dark buttons are phase events; outlined ones are steps. A view shows only
  *  Return. A disabled button stays focusable, with aria-disabled and its reason. */
@@ -218,7 +220,7 @@ export function ActionBar({back,next,reason,note}:{back?:BarButton|'empty';next?
   const described=[off&&reason?reasonId:'',b.describedBy??''].filter(Boolean).join(' ')||undefined;
   const control=b.control??(b.dark?undefined:className==='bar-next'?'frame.next':className==='bar-back'?'frame.back':undefined);
   return <button type="button" className={className+(b.dark?' dark':' outline')} aria-label={b.name} aria-disabled={off||undefined}
-   aria-describedby={described} data-control={control} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
+   aria-describedby={described} data-control={control} data-ask={b.ask} onClick={()=>{if(!off)b.onClick()}}>{b.label}</button>;
  };
  return <div className="action-bar">
   {!isView&&error&&<p className="bar-error" role="alert">{error}</p>}

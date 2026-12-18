@@ -36,5 +36,10 @@
 | "start Do" | Page 05, C3 | At the list's end it asks first; the yes lands on Do; Undo asks again and the yes returns to thinking. |
 | A bucket's page | Page 05 | Its own square, a child's page with Undo, its reflection's words and Done for today. |
 | The tree | Page 05 | A category opened and closed by Undo, "open Life" on an open category changing nothing, a bucket's sub-buckets, a row's page with Undo, and back to Plan. |
+| Do | Page 06, C3 | "Mind is done" turns the square blue and Undo puts yellow back; a page with Undo; "go to Close" asks first and the yes lands on Close. |
+| "back to Plan" from Do | Page 06, C3 | It asks first, the yes lands on thinking, and Undo asks to move the day forward to Do, which the yes does. |
+| Close | Page 06, C3 | "not today for Mind" on a row to resolve, with Undo; "back to Do" asks first and the yes lands on Do. |
+| Close day | Page 06, C3 | Its yes names the day; "no" leaves the day open and writes nothing. |
+| Closed | Page 06, C3 | "plan tomorrow" asks first and the yes lands on Awareness; its Undo asks "Say yes to undo opening." and the yes returns to Closed. |
 
 Questions (S014-AC05) are in [help.spec.ts](../chatkit/help.spec.md) (GS-26), and the bar's visibility rules for other users and offline in [tracker.spec.ts](../tracker/tracker.spec.md).

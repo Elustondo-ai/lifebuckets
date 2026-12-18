@@ -72,16 +72,19 @@ describe('the catalog is covered: every stable name has a phrase, a hook and a r
   for(const control of used)expect([...built].some(name=>covers(name,control)),control+' is not built').toBe(true);
  });
  it('finds a hook on the screen for every built control',()=>{
-  const planned=makeMapView({openDay:TODAY,cycle:view('plan').cycle,rows:ROWS.map(row=>row.itemId==='A1'||row.itemId==='B1'?{...row,actionStatusDay:'yellow' as const}:row),
-   readAt:TODAY+'T12:00:00Z'});
+  const phased=(phase:Cycle['phase'])=>makeMapView({openDay:TODAY,cycle:view(phase).cycle,
+   rows:ROWS.map(row=>row.itemId==='A1'||row.itemId==='B1'?{...row,actionStatusDay:'yellow' as const}:row),readAt:TODAY+'T12:00:00Z'});
+  const planned=phased('plan');
   const feel=render('feel',{screen:'check-in'}),plan=render('plan',{screen:'planning',category:'a'}),inMenu=menu();
   const html=feel+plan+inMenu+render('plan',{screen:'tree',view:true})+render('new-day',{screen:'new-day'},dayView(null,'new-day'))+
    render('plan',{screen:'day-left-open'},dayView('2026-12-05','plan'))+render('feel',{screen:'awareness'})+render('feel',{screen:'awareness',detail:'reds'})+
    render('plan',{screen:'overview'})+render('plan',{screen:'thinking'},planned)+render('plan',{screen:'thinking',item:'A1'},planned)+render('plan',{screen:'thinking',list:'end'},planned)+
-   render('plan',{screen:'workspace',view:true,item:'A2'})+render('plan',{screen:'tree',view:true,category:'a'});
+   render('plan',{screen:'workspace',view:true,item:'A2'})+render('plan',{screen:'tree',view:true,category:'a'})+
+   render('do',{screen:'do'},phased('do'))+render('close',{screen:'close'},phased('close'))+render('new-day',{screen:'closed'},
+    makeMapView({openDay:null,cycle:{...view('plan').cycle,phase:'new-day',lastClosedDay:TODAY,closedAt:TODAY+'T20:00:00Z'},rows:ROWS,readAt:TODAY+'T21:00:00Z'}));
   // Hooks drawn only after a tap or a command (an open panel, the line's Undo, an older day's notice) are found in
   // the source, as written on the element.
-  const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day','workspace.keep-mine','workspace.discard'];
+  const later=['frame.sync-now','frame.sync-close','frame.undo','frame.review-old-day','workspace.keep-mine','workspace.discard','close.reload'];
   const source=readdirSync('app/features/daily-cycle').filter(f=>f.endsWith('.tsx')).map(f=>readFileSync('app/features/daily-cycle/'+f,'utf8')).join('\n');
   for(const name of built){
    if(name==='frame.go:{screen}')for(const screen of menuScreens('feel'))expect(inMenu).toContain('data-control="frame.go:'+screen+'"');
@@ -181,7 +184,7 @@ describe('a yes from a short fixed list, matched on the page and never by the mo
   expect(movesDay('check-in.back')||movesDay('frame.next')||movesDay('frame.go:do')).toBe(false);
   expect(askLine('check-in.start-planning')).toBe('Say yes to start planning.');
   expect(kindOf('frame.go:do')).toBe('press');expect(kindOf('square:A1')).toBe('mark');expect(kindOf('frame.group:plan')).toBe('press');
-  expect(kindOf('do.done:A1')).toBeUndefined();
+  expect(kindOf('nothing.here')).toBeUndefined();expect(kindOf('do.done:A1')).toBe('press');
   expect(askLine('frame.group:feel','Opening')).toBe('Say yes to move the day back to Opening.');
  });
 });

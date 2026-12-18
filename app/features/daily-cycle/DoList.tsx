@@ -28,12 +28,12 @@ function DoRow({row}:{row:MapRow}){
    <ColorPicker itemId={row.itemId} name={name} kind="Action" value={row.actionStatus} readOnly={!editable}
    waiting={waiting(row.itemId,'day')} onStep={actions.stepColor} onEdit={actions.setColor}/>}
   <span className="do-name">
-   <button type="button" className="name-link" aria-label={'Open '+row.itemId+' '+name+"'s page"}
-    onClick={()=>open({screen:'workspace',item:row.itemId})}><span className="row-code">{row.itemId}</span> <span className="row-name">{name}</span></button>
+   <button type="button" className="name-link" aria-label={'Open '+row.itemId+' '+name+"'s page"} data-control={'name:'+row.itemId}
+    data-label={'Open '+name+"'s page"} onClick={()=>open({screen:'workspace',item:row.itemId})}><span className="row-code">{row.itemId}</span> <span className="row-name">{name}</span></button>
    {row.currentFocus&&<span className="row-focus">{row.currentFocus}</span>}</span>
   {done?<span className="done-mark" aria-label="Done"><span aria-hidden="true">✓ </span>Done</span>:
    <button type="button" className="done-button" aria-label={'Mark '+row.itemId+' '+name+' done'}
-    aria-disabled={locked||undefined} onClick={()=>void ask('blue')}>Done</button>}
+    aria-disabled={locked||undefined} data-control={'do.done:'+row.itemId} data-label={name+' done'} onClick={()=>void ask('blue')}>Done</button>}
   <NotSavedLines row={row}/>{error}
  </li>;
 }
@@ -58,8 +58,8 @@ export default function DoList(){
    <ul className="do-list">{rows.map(row=><DoRow key={row.id} row={row}/>)}</ul>
   </>}
   <ActionBar reason={offline?NEEDS_CONNECTION:undefined}
-   back={{label:'‹ Back to Plan',name:'Back to Plan',dark:true,disabled:offline,
+   back={{label:'‹ Back to Plan',name:'Back to Plan',dark:true,disabled:offline,control:'do.back-to-plan',
     onClick:()=>void send({event:'back',to:'plan'},{screen:'thinking',list:'end'})}}
-   next={{label:'Go to Close',name:'Go to Close',dark:true,disabled:offline,onClick:()=>void send({event:'next'},{screen:'close'})}}/>
+   next={{label:'Go to Close',name:'Go to Close',dark:true,disabled:offline,control:'do.go-to-close',onClick:()=>void send({event:'next'},{screen:'close'})}}/>
  </>;
 }

@@ -16,3 +16,5 @@
 `useOutcome(row)` is the queued Done and Not today that [Close](CloseDay.md) reuses.
 
 **Sprint 012.** A Not today item, white with its outcome, leaves Do and is counted apart: "{t} not today" under the progress, so Do agrees with Close.
+
+**Voice (SPRINT-015, catalog page 06).** A row's Done is `do.done:{itemId}`, whose Undo puts the square's earlier color back (the registry's `undo: "square"`), and its name is `name:{itemId}`. "‹ Back to Plan" is `do.back-to-plan` and Go to Close is `do.go-to-close`; both move the day, so a voice command waits for a yes, and each Undo asks to move the day the other way again.

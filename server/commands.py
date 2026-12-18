@@ -61,11 +61,11 @@ OWN_WORDS = {
     "check-in.start-planning": ('start planning', 'let s plan', 'lets plan', 'start', 'continue', 'next', 'go on'),
     "overview.back-to-feel": ('back', 'redo', 'check in'),
     "thinking.start-do": ('start', 'ready'),
-    "do.back-to-plan": ('back',),
-    "do.go-to-close": ('close', 'next', 'continue'),
+    "do.back-to-plan": ('back', 'replan'),
+    "do.go-to-close": ('close', 'next', 'continue', 'finished', 'review'),
     "close.back-to-do": ('back',),
-    "close.close-day": ('close',),
-    "closed.plan-tomorrow": ('tomorrow',),
+    "close.close-day": ('close', 'done for today', 'finish the day'),
+    "closed.plan-tomorrow": ('tomorrow', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'),
     "frame.group:{phase}": ('back',),
     "frame.review-old-day": ('review', 'close'),
 }
@@ -219,6 +219,12 @@ COMMAND_INSTRUCTIONS = (
     "walk\" adds \"a 20-minute walk\"). A bucket's page: workspace.keep-mine and workspace.discard answer a refused "
     "reflection. The tree: tree.category:{itemId} opens or closes a category, tree.children:{itemId} shows or hides "
     "a bucket's sub-buckets, and name:{itemId} opens a row's page.\n"
+    "- Do: do.done:{itemId} is a row's Done, which makes its square blue (\"Mind is done\"); do.back-to-plan moves the "
+    "day back to Plan (\"back to Plan\", \"I need to replan\"); do.go-to-close moves the day on to Close (\"I'm "
+    "finished\", \"let's review\"). Close: today:{itemId} resolves a row; close.reload reads the tracker again "
+    "(\"reload\", \"check again\"); close.back-to-do moves the day back to Do; close.close-day closes the day "
+    "(\"close the day\", \"I'm done for today\"). Closed: closed.plan-tomorrow opens tomorrow (\"plan tomorrow\", "
+    "\"open Wednesday now\"). Opening the saved copy stays a tap.\n"
     "- On every screen: frame.back is the bar's back button, for \"go back\" or \"previous\", when it is listed; "
     "where the back button has its own name, such as check-in.back, use that name instead. frame.return leaves a "
     "view, for \"return\" or \"take me back to where I was\". \"Go to\", \"show me\" or \"open\" a screen is "
