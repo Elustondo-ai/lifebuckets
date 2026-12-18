@@ -23,7 +23,7 @@ flowchart TD
 
 ## Where the plan stands on 17 December 2026
 
-- **Active.** SPRINT-015, voice for every control, started on 17 December on `codex/sprint-015-voice-controls`. Its plan is item 15.
+- **Active.** SPRINT-015, voice for every control, started on 17 December on `codex/sprint-015-voice-controls`, and Pablo chose to finish it the same day ("Yes, finish it"). Its plan and review report are item 15.
 - **Just closed.** SPRINT-013 and SPRINT-014 both closed unfinished on 17 December. SPRINT-014's live runs carry into SPRINT-015 (S015-AC05).
 - **History.** Items 1 to 7 describe the plan as migrated on 30 November 2026. Items 8 to 13 are earlier sprints' planning, kept as history.
 
@@ -43,7 +43,7 @@ flowchart TD
 12. [Daily-cycle align brief](27-daily-cycle-align-brief.md), the one brief for 02, 03, 04 and 05, with its [direction and questions](28-daily-cycle-align-direction-and-questions.md) and the exact sources with hashes ([08's pages](29-daily-cycle-align-sources-08.md), [the others](30-daily-cycle-align-sources-other.md)). Its result is the [alignment and readiness report](31-daily-cycle-align-report.md), with coverage ([02 to 05](32-daily-cycle-align-coverage-02-05.md), [06 to 08](33-daily-cycle-align-coverage-06-08.md)) and [sources](34-daily-cycle-align-sources-and-direction.md).
 13. [SPRINT-013 planning brief](44-sprint-013-planning-brief.md): hybrid Google access, security and privacy first, with the [owner answers and decisions](45-sprint-013-owner-answers-and-decisions.md), [Pablo's decisions](46-sprint-013-pablos-decisions.md), [registry rows for 00](47-sprint-registry-rows-proposal.md), [current state](48-sprint-013-current-state.md), [scope, order and owners](49-sprint-013-scope-order-and-owners.md) [risks, migration, backlog and the deliverable map](50-sprint-013-risks-migration-and-backlog.md), the [start definition](51-sprint-013-start-definition.md) with its [JSON](51-sprint-013-start-definition.json), the [plan for Pablo](52-sprint-013-plan-for-pablo.md), the [phase 2 gate verdict](53-sprint-013-phase-2-gate-verdict.md), and the [build plan for phases 3 and 4](54-sprint-013-build-plan-phases-3-and-4.md). It closed unfinished on 17 December 2026.
 14. [SPRINT-014 voice commands](55-sprint-014-voice-commands.md): the "Tell LifeBuckets…" bar with four commands and Undo, the align conditions C1 to C11 and the live check, with its [review report](sprint-014-review-report.md). It closed unfinished on 17 December 2026.
-15. [SPRINT-015 voice for every control](56-sprint-015-voice-for-every-control.md): the active sprint's goal, build order and carry-overs, built on 08's [voice catalog](../08-low-level-design/voice/README.md), with its [align conditions and live check](56.1-sprint-015-align-conditions-and-live-check.md).
+15. [SPRINT-015 voice for every control](56-sprint-015-voice-for-every-control.md): the active sprint's goal, build order and carry-overs, built on 08's [voice catalog](../08-low-level-design/voice/README.md), with its [align conditions and live check](56.1-sprint-015-align-conditions-and-live-check.md) and its [review report](sprint-015-review-report.md).
 
 ## How to read these pages
 
