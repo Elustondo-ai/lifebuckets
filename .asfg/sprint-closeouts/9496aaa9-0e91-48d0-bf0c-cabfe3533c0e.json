@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-18T02:49:38Z",
+  "sprint_sha256": "630d438ecc186e8fd9949f80052ae17eaa249663c1486af30d3652d8dfcab7c3",
+  "sprint_snapshot": {
+    "status": "active",
+    "sprint_id": "SPRINT-015",
+    "objective": "Voice for every control: a per-screen catalog of what you can say, and one generic design that lets the bar work any button, field or mark on the current screen, built screen by screen starting with Feel's check-in.",
+    "scope": [
+      "app/features/daily-cycle/",
+      "app/data/commands.ts",
+      "app/data/commands.md",
+      "app/data/commands.test.ts",
+      "app/data/commands.test.md",
+      "app/data/assistant.ts",
+      "app/data/assistant.md",
+      "app/data/assistant.test.ts",
+      "app/data/assistant.test.md",
+      "server/app.py",
+      "server/app.md",
+      "server/provider.py",
+      "server/provider.md",
+      "server/commands.py",
+      "server/commands.md",
+      "server/tests/test_commands.py",
+      "server/tests/test_commands.md",
+      "server/tests/test_chat.py",
+      "e2e/daily-cycle/voice-commands.spec.ts",
+      "e2e/daily-cycle/voice-commands.spec.md",
+      "scripts/fixtures/seed.mjs",
+      "scripts/fixtures/seed.md",
+      "e2e/chatkit/help.spec.ts",
+      "e2e/chatkit/help.spec.md",
+      "app/data/client.ts",
+      "app/data/client.md",
+      "app/data/client.test.ts",
+      "app/data/client.test.md"
+    ],
+    "acceptance_criteria": [
+      "S015-AC01: A per-screen catalog lists every button, field and mark on each daily-cycle screen, with what you can say, the control it works, whether it moves the day, and Undo; 08 Specs has checked it and Pablo has accepted it.",
+      "S015-AC02: The bar gives the AI the controls shown on the current screen; the page works the chosen control as a tap would, only if it is still shown and enabled, with no code written per button.",
+      "S015-AC03: On Feel's check-in, \"my energy is low\" sets Energy (0 to 10) by voice and by typing, and Undo puts it back.",
+      "S015-AC04: Every control in the accepted catalog works by voice, screen by screen; Start planning and Close day run only after a spoken \"yes\".",
+      "S015-AC05: SPRINT-014 carry-over runs live on dev: \"mark {a row} red\" with Undo, and \"go to Do\".",
+      "S015-AC06: Server, unit and browser tests cover AC02 to AC04 with the simulated provider; the feature works on lifebuckets-dev with the real provider, with pushes to dev authorized for Pablo's tests; production is unchanged."
+    ]
+  },
+  "review": {
+    "assessed_at": "2026-12-18T02:49:38Z",
+    "revision": "f60f8511d2dc220b39f164af7d415640b232876b",
+    "working_tree": "clean",
+    "criteria": [
+      {
+        "criterion": "S015-AC01: A per-screen catalog lists every button, field and mark on each daily-cycle screen, with what you can say, the control it works, whether it moves the day, and Undo; 08 Specs has checked it and Pablo has accepted it.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "docs/asfg/08-low-level-design/voice/README.md",
+          "Pablo accepted the catalog on 17 Dec 2026 at 7f96d2e ('yes, accept it'), with Q1-Q5 and D1"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S015-AC02: The bar gives the AI the controls shown on the current screen; the page works the chosen control as a tap would, only if it is still shown and enabled, with no code written per button.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "app/features/daily-cycle/controls.ts",
+          "server/commands.py",
+          "server/tests/test_commands.py",
+          "e2e/daily-cycle/voice-commands.spec.ts",
+          "Codex fixes A-E with failing tests first: 2f8168e, 6ab2c42, e8fe65a, 3827b20"
+        ],
+        "gap": null
+      },
+      {
+        "criterion": "S015-AC03: On Feel's check-in, \"my energy is low\" sets Energy (0 to 10) by voice and by typing, and Undo puts it back.",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "e2e/daily-cycle/voice-commands.spec.ts",
+          "Pablo's live L1-L3 on dev at 5e8789d (revision 00027-t52): 'it sort of work... clumsy... feels slow'"
+        ],
+        "gap": "Live check on Feel partly passed (clumsy, slow); fixes at 3827b20 not re-tried live"
+      },
+      {
+        "criterion": "S015-AC04: Every control in the accepted catalog works by voice, screen by screen; Start planning and Close day run only after a spoken \"yes\".",
+        "result": "PASS",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "coverage test (notBuilt empty) in app/features/daily-cycle",
+          "e2e/daily-cycle/voice-commands.spec.ts and e2e/chatkit/help.spec.ts: 46 of 46",
+          "bb13980 (catalog pages 01-06 built)"
+        ],
+        "gap": "Passes with the simulated provider; L9 (yes before Start planning / Close day) not run live; real-model accuracy 94.4% own, 93.1% tree"
+      },
+      {
+        "criterion": "S015-AC05: SPRINT-014 carry-over runs live on dev: \"mark {a row} red\" with Undo, and \"go to Do\".",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "docs/asfg/07-planning/56.1-sprint-015-align-conditions-and-live-check.md"
+        ],
+        "gap": "L4 ('mark {a row} red' with Undo) and L5 ('go to Do') not run live on dev"
+      },
+      {
+        "criterion": "S015-AC06: Server, unit and browser tests cover AC02 to AC04 with the simulated provider; the feature works on lifebuckets-dev with the real provider, with pushes to dev authorized for Pablo's tests; production is unchanged.",
+        "result": "UNVERIFIED",
+        "evidence": [
+          "docs/asfg/07-planning/sprint-015-review-report.md",
+          "test:chat 971 passed 1 skipped; test:unit 248 passed; typecheck clean; full browser suite at e8fe65a 151 passed, 2 skipped, 7 known failures",
+          "C13 runs 15 and 16 (agent runs, gpt-4.1-mini): own 95.4%/94.4%, tree 93.1%, no unasked step 20/20 and 8/8",
+          "dev website 3827b20 (run 50202581996 success); backend lifebuckets-chat-00029-pnl at 100%, no ERROR logs",
+          "production lifebuckets-chat-00003-rx7 unchanged; main at d83a585"
+        ],
+        "gap": "Live check with the real provider incomplete: L1-L3 partly passed, L4-L10 not run. Accuracy below E6's 95% target, accepted by Pablo on 17 Dec ('yes'), safety (no unasked step) 100%, E6 unchanged"
+      }
+    ],
+    "limitations": [
+      "Reviewed by 07 Planning (report) and 00 Governance from the same team; Codex's review at 5e8789d was the independent check, and its fixes were not re-reviewed by Codex.",
+      "C13 real-model runs are agent runs, not live evidence.",
+      "Dev logs were read by 00 (no ERROR after the 3827b20 deploy); 07 did not read them.",
+      "Pablo's live check ran at 5e8789d, before the Codex fixes."
+    ]
+  },
+  "outcome": "unfinished",
+  "carry_forward": [
+    "Live checks L4-L10 on page 56.1 (includes AC05 and L9), and a re-try of L1-L3 after the fixes.",
+    "Recurring real-model misses: 'feeling a bit sad' gives Mood 5; 'add to my note: ...' does nothing; 'go to A to G' and 'back to Plan' pick the wrong target. 09's idea: when unsure, ask 'square or circle?'.",
+    "Accuracy below E6 (94.4% own, 93.1% tree) accepted for SPRINT-015 only; E6 stays 95% right and 100% safe.",
+    "Three limits: a jump back over several phases has no Undo; Keep mine and Discard aren't browser-tested; 'go to Close' on Do may only look.",
+    "08 records the fix-round built state in the voice catalog (rule 4 removed, ask again on disagreement, 'Which one?' for two rows of one name).",
+    "SPRINT-016, decided by Pablo on 17 Dec: a real-time voice conversation that keeps the send bar too (both modes); 05 is pre-checking cost, latency and the listening notice in the notes folder.",
+    "Privacy line: move the 30 days to a policy link once the privacy policy is published on lifebuckets.ca.",
+    "Seven known browser failures (local DC-34/46 and DC-51, register DC-33, close-copy DC-42, outcomes DC-48-50).",
+    "Pablo: destroy secret version 1 of lifebuckets-chat-openai and delete the old OpenAI key in the Personal organization.",
+    "Dev OpenAI key expires around 2027-03-17.",
+    "SPRINT-013 open items and the lean documentation plan."
+  ],
+  "human_decision": "Pablo, 17 Dec 2026, in the 00 chat: 'yes, close it', answering 'Should I close SPRINT-015 now, with the live check left incomplete?'",
+  "closure_observations": [
+    {
+      "observed_at": "2026-12-18T02:49:48Z",
+      "command": "python3 asfg/scripts/cli.py sprint stop",
+      "exit_code": 0,
+      "observed_state": {
+        "status": "inactive",
+        "sprint_id": null,
+        "objective": null,
+        "scope": [],
+        "acceptance_criteria": []
+      },
+      "result": "closed"
+    }
+  ]
+}
