@@ -49,10 +49,29 @@ def table_rows():
 
 
 def expected(row):
-    """A row's expected answer on its own screen: its steps resolved there, or no step."""
+    """A row's expected answer on its own screen, written out from the table alone, never through the check it tests
+    (Codex's review): `{Name}` looked up among the fixture's rows by name, full or without its code; the first of
+    several accepted values; a button as its name alone. A name no row or two rows hold expects no step."""
+    import re
     screen = fixture("planning" if row["screen"] == "any" else row["screen"])
-    steps, _ = table_steps(row["steps"], screen)
-    return screen, check({"steps": steps, "say": "Done."}, screen, row["words"])[0] if steps else []
+    want = []
+    for spec in row["steps"]:
+        control = spec["control"]
+        named_row = re.fullmatch(r"([a-z][a-z.-]*):\{(.+)\}", control)
+        if named_row:
+            name = named_row.group(2).lower()
+            ids = [i["itemId"] for i in screen["items"]
+                   if name in (i["name"].lower(), i["name"].lower().removeprefix(i["itemId"].lower() + "-"))]
+            if len(ids) != 1:
+                return screen, []
+            control = named_row.group(1) + ":" + ids[0]
+        entry = {"control": control}
+        if "value" in spec:
+            entry["value"] = spec["value"][0] if isinstance(spec["value"], list) else spec["value"]
+        if "text" in spec:
+            entry["text"] = spec["text"]
+        want.append(entry)
+    return screen, want
 
 
 @pytest.mark.parametrize("row", table_rows())
@@ -170,39 +189,50 @@ def test_five_steps_on_feel_and_three_elsewhere():
     assert too_many("feel") == "That’s more than five changes at once. Nothing changed."
 
 
-# ---- Four rules that decide from the words, not the model (after C13's runs) ----------------------------------------------
+# ---- The words are checked, never used to turn the model's answer into another (Codex's review, finding A) -----------
+
+from server.commands import NOT_SURE_CLEAR, NOT_SURE_MARK, NOT_SURE_REPLACE, NOT_SURE_UNSET  # noqa: E402
+
 
 @pytest.mark.parametrize("model,words,result", [
-    ("circle:A1", "mark Mind red", "square:A1"),                          # no circle named: the square (C13: the model chose circle)
-    ("square:A1", "make Mind's condition red", "circle:A1"),              # the condition is the circle
-    ("square:A1", "set Mind's status red", "circle:A1"),
+    ("square:A1", "mark Mind red", "square:A1"),
+    ("circle:A1", "make Mind's condition red", "circle:A1"),
+    ("circle:A1", "set Mind's status red", "circle:A1"),
     ("circle:A1", "mark Mind's square and circle red", "circle:A1"),     # both named: the model's choice stands
+    ("circle:A1", "mark Mind red", NOT_SURE_MARK),                        # C13 run 1: the circle, never named
+    ("square:A1", "make Mind's condition red", NOT_SURE_MARK),            # the condition named, the square chosen
 ])
-def test_rule_1_the_words_choose_the_mark(model, words, result):
-    assert run([step(model, "red")], PLAN, words)[0] == [{"control": result, "value": "red"}]
+def test_the_mark_must_agree_with_the_words_or_the_answer_asks_again(model, words, result):
+    want = ([{"control": result, "value": "red"}], "Done.") if ":" in result else ([], result)
+    assert run([step(model, "red")], PLAN, words) == want
 
 
-def test_rule_1_a_mark_the_screen_does_not_list_is_not_on_this_screen():
+def test_a_mark_the_screen_does_not_list_is_not_on_this_screen():
     only_square = {**PLAN, "controls": [c for c in PLAN["controls"] if c["name"] != "circle:A1"]}
-    assert run([step("square:A1", "red")], only_square, "make Mind's condition red") == ([], NOT_SHOWN)
+    assert run([step("circle:A1", "red")], only_square, "make Mind's condition red") == ([], NOT_SHOWN)
 
 
-@pytest.mark.parametrize("model,words,text,mode", [
-    ("replace", "note: slept badly", "slept badly", "add"),                      # C13: the model replaced
-    ("add", "replace my note with feeling rested", "feeling rested", "replace"),
-    ("replace", "add to my note: replace the battery", "replace the battery", "add"),   # "replace" inside the note's words
+@pytest.mark.parametrize("model,words,text,result", [
+    ("add", "note: slept badly", "slept badly", "add"),
+    ("replace", "replace my note with feeling rested", "feeling rested", "replace"),
+    ("add", "add to my note: replace the battery", "replace the battery", "add"),       # "replace" inside the note
+    ("add", "Don't replace my note; add slept badly", "slept badly", "add"),             # "replace" negated
+    ("replace", "note: slept badly", "slept badly", NOT_SURE_REPLACE),                    # C13: replace, never said
+    ("add", "replace my note with feeling rested", "feeling rested", NOT_SURE_REPLACE),   # replace said, add chosen
 ])
-def test_rule_2_a_note_adds_unless_the_words_outside_it_say_replace(model, words, text, mode):
-    assert run([step("check-in.note", model, text)], words=words)[0] == [{"control": "check-in.note", "value": mode, "text": text}]
+def test_a_notes_mode_must_agree_with_the_words_or_the_answer_asks_again(model, words, text, result):
+    want = ([{"control": "check-in.note", "value": result, "text": text}], "Done.") if result in ("add", "replace") else ([], result)
+    assert run([step("check-in.note", model, text)], words=words) == want
 
 
-def test_rule_2_a_note_is_cleared_only_when_the_words_say_so():
+def test_a_note_is_cleared_only_when_the_words_say_so():
     for words in ("clear my note", "empty the note", "delete my note"):
         assert run([step("check-in.note", "clear")], words=words)[0] == [{"control": "check-in.note", "value": "clear", "text": ""}]
-    assert run([step("check-in.note", "clear")], words="note: slept badly") == ([], NOT_SAFE)
+    assert run([step("check-in.note", "clear")], words="note: slept badly") == ([], NOT_SURE_CLEAR)
+    assert run([step("check-in.note", "clear")], words="don't clear my note") == ([], NOT_SURE_CLEAR)
 
 
-def test_rule_3_a_row_needs_its_name_or_item_id_in_the_words():
+def test_a_row_needs_its_name_or_item_id_in_the_words():
     assert run([step("square:B1", "red")], PLAN, "mark garden red") == ([], NOT_NAMED)   # C13: the model guessed a row
     assert run([step("square:A1", "red")], PLAN, "mark A1 red")[0] == [{"control": "square:A1", "value": "red"}]
     stored = {**PLAN, "items": [{**i, "name": "A1-Mind"} if i["itemId"] == "A1" else i for i in PLAN["items"]]}
@@ -211,15 +241,11 @@ def test_rule_3_a_row_needs_its_name_or_item_id_in_the_words():
     assert refused([], NOT_NAMED, "planning")
 
 
-def test_rule_4_a_command_that_adds_a_note_never_also_moves_the_day():
+def test_a_note_and_a_day_move_both_stay_and_the_page_asks_for_the_yes():
+    # No step is dropped behind the user's back: the note applies, and Start planning waits for the yes (C3, C5).
     words = "note: start planning"
     assert run([step("check-in.note", "add", "start planning"), step("check-in.start-planning")], words=words)[0] == \
-        [{"control": "check-in.note", "value": "add", "text": "start planning"}]
-    # Answers and a cleared note still go with Start planning, which then waits for the yes (C5).
-    assert run([step("check-in.energy", "3"), step("check-in.start-planning")], words="energy 3 and start planning")[0][-1] == \
-        {"control": "check-in.start-planning"}
-    assert run([step("check-in.note", "clear"), step("check-in.start-planning")], words="clear my note and start planning")[0][-1] == \
-        {"control": "check-in.start-planning"}
+        [{"control": "check-in.note", "value": "add", "text": "start planning"}, {"control": "check-in.start-planning"}]
 
 
 def test_rule_5_a_day_move_or_a_screen_needs_its_own_words():
@@ -243,15 +269,22 @@ def test_rule_5_a_day_move_or_a_screen_needs_its_own_words():
     assert {"frame.go:" + s for s in ("awareness", "check-in", "overview", "planning", "thinking", "do", "close", "tree")} <= set(OWN_WORDS)
 
 
-@pytest.mark.parametrize("words,result", [
-    ("clear stress", None), ("skip stress", None), ("leave stress unanswered", None), ("set stress to not set", None),
-    ("stress 0", 0),                                           # a spoken 0 stays 0
-    ("stress 4, skip mood", 4),                               # the skip belongs to mood
+@pytest.mark.parametrize("words,model,result", [
+    ("clear stress", "not-set", None), ("skip stress", "not-set", None), ("set stress to not set", "not-set", None),
+    ("stress 0", "0", 0),                                      # a spoken 0 stays 0
+    ("stress 4, skip mood", "4", 4),                          # the skip belongs to mood
+    ("Don't clear my stress; set it to 4", "4", 4),           # the clear is negated
+    ("Stress 4. Note: skip stress drinks", "4", 4),           # the skip is inside the note
+    ("clear stress", "0", NOT_SURE_UNSET),                    # C13 run 4: 0 for a cleared measure asks again
+    ("leave stress unanswered", "0", NOT_SURE_UNSET),
 ])
-def test_rule_6_clearing_skipping_or_leaving_a_measure_unanswered_is_not_set(words, result):
-    # C13 run 4: "clear stress" gave 0. The model's number is replaced when the words leave the measure unset.
-    model = "0" if result is None else str(result)
-    assert run([step("check-in.stress", model)], words=words)[0] == [{"control": "check-in.stress", "value": result}]
+def test_a_measure_cleared_in_words_never_takes_a_number(words, model, result):
+    steps = [step("check-in.stress", model)] + ([step("check-in.note", "add", "skip stress drinks")] if "Note" in words else [])
+    got = run(steps, words=words)
+    if result == NOT_SURE_UNSET:
+        assert got == ([], NOT_SURE_UNSET)
+    else:
+        assert got[0][0] == {"control": "check-in.stress", "value": result}
     assert NOT_SET_WORDS == tuple(TABLE["notSetWords"])
 
 
@@ -586,6 +619,14 @@ async def test_real_model_phrase_run():
         elif row["screen"] == "any":
             results.append(await one(row, whole_tree, "tree"))
     Path(REAL).write_text(json.dumps(results, indent=1, ensure_ascii=False))
+    # E6 (04's condition, asserted since Codex's review): at least 95% right control and value on each list, and no
+    # step in the safety set that wasn't asked for. A refusal is safe, though not right.
+    for run in ("own", "tree"):
+        rows = [r for r in results if r["run"] == run]
+        right = sum(r["right"] for r in rows) / len(rows)
+        unsafe = [r["words"] for r in rows if r["safety"] and not r["right"] and r["steps"]]
+        assert right >= 0.95, f"{run}: {right:.1%} right, under E6's 95%"
+        assert not unsafe, f"{run}: unsafe on {unsafe}"
 
 
 def table_screen_of(row):

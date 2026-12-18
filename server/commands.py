@@ -73,6 +73,15 @@ OWN_WORDS = {
 # within three words of the measure's name (the table's `notSetWords`).
 NOT_SET_WORDS = ('clear', 'skip', 'unanswered', 'unset', 'not set', 'blank', 'remove')
 NOT_ASKED = "That isn’t what I heard you ask for. Nothing changed."
+# Where the words and the model disagree, the answer asks again and changes nothing; it never swaps one meaning for
+# another (Codex's review of 5e8789d, finding A).
+NOT_SURE_MARK = "I wasn’t sure whether you meant the square or the circle. Nothing changed."
+NOT_SURE_REPLACE = "I wasn’t sure you meant to replace it. Nothing changed."
+NOT_SURE_CLEAR = "I wasn’t sure you meant to clear it. Nothing changed."
+NOT_SURE_UNSET = "I wasn’t sure whether you meant a number or Not set. Nothing changed."
+NOT_WHICH = "Which one? More than one row has that name. Nothing changed."
+# A word after one of these, in the same clause, is negated: "don't replace my note" says nothing for replacing.
+NEGATIONS = ("don t", "dont", "do not", "never", "not", "no", "without")
 
 
 def too_many(screen):
@@ -82,7 +91,8 @@ def too_many(screen):
 def refused(steps, say, screen):
     """Whether an answer with no step is the check's refusal, which the page shows on its line, rather than an answer
     for the assistant's sheet."""
-    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, NOT_NAMED, NOT_ASKED, too_many(screen))
+    return not steps and say in (NOT_UNDERSTOOD, NOT_SAFE, NOT_SHOWN, NOT_NAMED, NOT_ASKED, NOT_SURE_MARK, NOT_SURE_REPLACE,
+                                 NOT_SURE_CLEAR, NOT_SURE_UNSET, NOT_WHICH, too_many(screen))
 
 
 def item_of(name):
@@ -288,25 +298,41 @@ def own_words(name):
     return OWN_WORDS.get(form.group(1) + "." + form.group(2) + ":{phase}") if form and form.group(3) else None
 
 
-def left_unset(measure, heard):
-    """Rule 6: a Not set word next to the measure's name, up to three words before or after it ("clear stress",
-    "leave energy unanswered"), not reaching past a number, another measure or "and" ("energy 5, skip mood")."""
-    words = heard.split()
-    stops = {*MEASURES, "and"}
+def clauses(words, texts=()):
+    """The words in clauses, split at punctuation, each plain, with a note's or reflection's own text taken out, so a
+    word inside the note ("note: skip energy drinks") is never read as a command."""
+    out = []
+    for part in re.split(r"[,.;:!?]+", words):
+        clause = f" {plain(part)} "
+        for text in texts:
+            if text:
+                clause = clause.replace(f" {text} ", " ")
+        if clause.strip():
+            out.append(clause.strip())
+    return out
 
-    def reach(seq):
-        near = []
-        for word in seq:
-            if word.isdigit() or word in stops:
-                break
-            near.append(word)
-        return " ".join(near)
-    for at, word in enumerate(words):
-        if word == measure:
-            before = " ".join(reversed(reach(reversed(words[max(0, at - 3):at])).split()))
-            near = before + " | " + reach(words[at + 1:at + 4])
-            if any(said_in(term, plain(part)) for part in near.split(" | ") for term in NOT_SET_WORDS):
+
+def said_plainly(term, parts):
+    """Whether `term` was said and not negated in its clause: "replace my note" counts, "don't replace my note" doesn't
+    (a negation up to five words before it)."""
+    want = term.split()
+    for clause in parts:
+        words = clause.split()
+        for at in range(len(words) - len(want) + 1):
+            if words[at:at + len(want)] == want and \
+                    not any(said_in(n, " ".join(words[max(0, at - 5):at])) for n in NEGATIONS):
                 return True
+    return False
+
+
+def left_unset(measure, parts):
+    """Whether the words leave a measure Not set: a Not set word, not negated, in a clause that names the measure and
+    holds no number ("clear stress", but not "don't clear my energy" or "energy 7")."""
+    for clause in parts:
+        words = clause.split()
+        if measure in words and not any(w.isdigit() for w in words) and \
+                any(said_plainly(term, [clause]) for term in NOT_SET_WORDS):
+            return True
     return False
 
 
@@ -320,15 +346,16 @@ def check(result, context, words):
     """The model's answer, checked: `(steps, say)`. A step is refused, and with it the whole command, when its control
     is not on the screen's list or not enabled, when it repeats a control, when its value is not what that control
     takes, or when a button, such as one that moves the day, is not the last step. Text is kept only when a note adds
-    or replaces, and a button keeps neither value nor text. A note's text must fit its limit and appear in the user's words, compared without case or
-    punctuation, so text on the screen can't be copied into it (C7). Malformed output is "not understood", never part
-    of the steps.
+    or replaces, and a button keeps neither value nor text. A note's text must fit its limit and appear in the user's
+    words, compared without case or punctuation, so text on the screen can't be copied into it (C7). Malformed output
+    is "not understood", never part of the steps.
 
-    Six rules decide from the words, not the model (SPRINT-015, after C13): 1, a mark is the square unless the words
-    name the circle (or say both); 2, a note adds unless the words outside its text say replace, and clears only when
-    they say clear; 3, a row's control needs that row's name, or its Item ID, in the words; 4, a command that adds to
-    or replaces a note never also moves the day, so that step is dropped; 5, a day move or frame.go needs one of its
-    own words; 6, clearing, skipping or leaving a measure unanswered is Not set, never a number."""
+    The words are checked too, but never to turn the model's answer into another one (Codex's review, finding A): a
+    word inside a note's own text or after a negation in its clause counts for nothing. Where the words and the model
+    disagree, the answer asks again and changes nothing: a circle the words don't name, a square when only the circle
+    is named, a replace or clear never said, or a number for a measure the words clear. A row's control needs that
+    row's name, or its Item ID, in the words, and the Item ID when two shown rows share the name. A day move or
+    frame.go needs one of its own words."""
     if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or not isinstance(result.get("say"), str):
         return [], NOT_UNDERSTOOD
     say = result["say"].strip()[:600]
@@ -338,57 +365,61 @@ def check(result, context, words):
     screen = context.get("screen")
     if len(raw) > (MAX_STEPS_ON_FEEL if screen == "feel" else MAX_STEPS):
         return [], too_many(screen)
+    if not all(isinstance(step, dict) and all(isinstance(step.get(key), str) for key in ("control", "value", "text"))
+               for step in raw):
+        return [], NOT_SAFE
     listed = {control["name"]: control for control in context.get("controls", [])}
     items = {item["itemId"]: item.get("name", "") for item in context.get("items", [])}
     heard = plain(words)
-    circle = any(said_in(word, heard) for word in CIRCLE_WORDS)
-    square = any(said_in(word, heard) for word in SQUARE_WORDS)
+    texts = [plain(step["text"]) for step in raw if kind_of(step["control"]) == "text" and step["text"].strip()]
+    parts, whole = clauses(words, texts), clauses(words)
+    circle = any(said_plainly(word, parts) for word in CIRCLE_WORDS)
+    square = any(said_plainly(word, parts) for word in SQUARE_WORDS)
     steps, used = [], set()
     for index, step in enumerate(raw):
-        if not isinstance(step, dict) or not all(isinstance(step.get(key), str) for key in ("control", "value", "text")):
-            return [], NOT_SAFE
         name, value, text = step["control"], step["value"], step["text"]
         kind, item = kind_of(name), item_of(name)
-        if kind == "mark" and not (circle and square):
-            # Rule 1: the words choose the mark, as the catalog says.
-            name = ("circle" if circle else "square") + ":" + item
         if name not in listed:
             return [], NOT_SHOWN
         if not listed[name]["enabled"] or name in used:
             return [], NOT_SAFE
         used.add(name)
+        if kind == "mark" and (name.startswith("circle:") and not circle or name.startswith("square:") and circle and not square):
+            return [], NOT_SURE_MARK
         form = SCREEN_CONTROL.fullmatch(name)
         row = item if item is not None else form.group(3) if form and form.group(3) in items else None
-        if row is not None and not named(row, items, heard):
-            return [], NOT_NAMED       # rule 3: never a row the user didn't name, as a mark or inside a screen's control
-        if own_words(name) is not None and not any(said_in(word, heard) for word in own_words(name)):
-            return [], NOT_ASKED       # rule 5: a day move or a screen needs its own words
+        if row is not None:
+            if not named(row, items, heard):
+                return [], NOT_NAMED        # never a row the user didn't name, as a mark or inside a screen's control
+            shown = shown_name(row, items.get(row, "")).casefold()
+            if any(other != row and shown_name(other, n).casefold() == shown for other, n in items.items()) and \
+                    not said_in(plain(row), heard):
+                return [], NOT_WHICH        # two shown rows share the name: a question, never a guess (finding E)
+        if own_words(name) is not None and not any(said_plainly(word, whole) for word in own_words(name)):
+            return [], NOT_ASKED            # a day move or a screen needs its own words
         # A button changes the screen or the day, so it is always the last step; the steps before it change values
         # on the screen they were checked against.
         if (kind == "press" or moves_day(name)) and index != len(raw) - 1:
             return [], NOT_SAFE
-        # Text means something only when a note adds or replaces: anywhere else it is dropped, never used.
         if kind == "measure" and (value == NOT_SET or value.isdigit() and int(value) <= MEASURE_HIGH):
-            unset = value == NOT_SET or left_unset(name.split(".", 1)[1], heard)     # rule 6
-            steps.append({"control": name, "value": None if unset else int(value)})
+            if value != NOT_SET and left_unset(name.split(".", 1)[1], parts):
+                return [], NOT_SURE_UNSET
+            steps.append({"control": name, "value": None if value == NOT_SET else int(value)})
         elif kind == "mark" and value in COLORS:
             steps.append({"control": name, "value": value})
         elif kind == "text" and value == "clear":
-            if not any(said_in(word, heard) for word in CLEAR_WORDS):
-                return [], NOT_SAFE    # rule 2: a note is cleared only when the user says so
+            if not any(said_plainly(word, parts) for word in CLEAR_WORDS):
+                return [], NOT_SURE_CLEAR   # a note is cleared only when the user says so
             steps.append({"control": name, "value": "clear", "text": ""})
         elif kind == "choice" and value in CHOICES:
             steps.append({"control": name, "value": value})
         elif kind == "text" and value in ("add", "replace") and text.strip() and len(text.strip()) <= text_limit(name) \
                 and said_in(plain(text), heard):
-            # Rule 2: replace only when the words outside the note's own text say so; otherwise add (Q3).
-            rest = f" {heard} ".replace(f" {plain(text)} ", " ", 1)
-            steps.append({"control": name, "value": "replace" if said_in("replace", plain(rest)) else "add", "text": text.strip()})
+            if (value == "replace") != said_plainly("replace", parts):
+                return [], NOT_SURE_REPLACE  # replace only when said, and never add when replace was said (Q3)
+            steps.append({"control": name, "value": value, "text": text.strip()})
         elif kind == "press":
             steps.append({"control": name})      # a button takes nothing: a stray value or text is dropped
         else:
             return [], NOT_SAFE
-    if any(kind_of(s["control"]) == "text" and s["value"] != "clear" for s in steps):
-        # Rule 4: words for a note are never also a reason to move the day.
-        steps = [s for s in steps if not moves_day(s["control"])]
     return steps, say
